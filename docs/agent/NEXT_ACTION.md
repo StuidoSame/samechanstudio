@@ -1,5 +1,11 @@
 # 다음 작업
 
+## Dock 운영 후속
+
+1. [운영 복구 보고서](DOCK_PRODUCTION_REPORT.md)의 재현·최소 수정·운영19 viewport/48 hover와 사용자 Mac Safari 정상 확인은 완료했다. Dock 변경 시 선택형 `npm run test:dock:browser -- --url <검증URL>`로 회귀를 확인한다. Windows WebKit과 실제 Mac/모바일 결과는 계속 구분한다.
+2. 운영에서 관찰한 별도 React hydration #418은 Dock 원인과 연결되지 않았고 미수정이다. 추가 수정 요청이 있을 때 원인과 범위를 새로 확인한다. Cloudflare Deployment ID/배포 SHA는 인증된 metadata 확보 전 UNKNOWN으로 유지하고 자산 지문만으로 SHA를 추정하지 않는다.
+3. origin/main은 외부 갱신된 `b6d88e6`에서 Dock 수정이 이미 포함됐다. 추가 Push/배포/cache purge는 하지 않는다. 이전 기준 `codex/dock-safari-hotfix`를 원격 main에 덮어쓰지 않는다. 임시 worktree는 정리했고 사용자 lockfile을 보존했다. 현재 HEAD는 Git에서 확인한다.
+
 ## Contact Form 후속 확인
 
 1. 실제 macOS/Windows와 iOS/Android 기기에서 Contact를 열고 기본 메일 앱 작성 화면, 받는 사람·제목·회신 이메일·본문 전달을 확인한다. 실제 전송 또는 수신은 별도 확인 전까지 완료로 기록하지 않는다. IAB가 mailto 탐색을 보안 정책으로 막았으므로 완료 전 상태는 `WEBSITE_CONTACT_FORM_PARTIAL`이다.

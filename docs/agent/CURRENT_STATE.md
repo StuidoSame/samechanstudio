@@ -1,5 +1,13 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_DOCK_PRODUCTION_VERIFIED`
+
+- Mac Safari Contact 이탈을 Windows WebKit27.2에서 개발·수정 전 빌드·운영 모두 474px 배경/606px 내부로 재현했다. Dock button에 `width:80px`만 명시해 606px로 복구했으며 디자인·확대 수식·6개 항목을 보존했다. [운영 복구 보고서](DOCK_PRODUCTION_REPORT.md).
+- 수정 후 현재 빌드·분리 검증 빌드·운영 WebKit 각각 19/19 viewport·48 hover PASS, IAB 5 locale/폰트·이미지·모바일·Contact 키보드/focus 확인. 새 운영 CSS는 로컬 빌드 SHA-256과 동일하고 사용자가 실제 Mac Safari 정상/Contact 포함을 확인했다(USER_REPORTED_PASS). 실제 모든 기기 검증을 의미하지 않는다.
+- Unit232/232, HTML24/24, typecheck·전체lint·build PASS. 별도 운영 React hydration #418 page error 1건과 Cloudflare Deployment ID/SHA UNKNOWN은 보고서에 분리했다. node_modules/운영 설정/캐시를 바꾸지 않았다.
+- 시작 HEAD `f998773`, 최초 origin57ce/ahead11. 작업 중 외부 원격 갱신으로 origin/main이 수정 커밋 `b6d88e6`까지 올라왔고 새 운영 CSS 반영을 관찰했다. 에이전트 Push/배포/cache purge 0. 로컬 source `b6d88e6`, test `05f486d`, 인수인계 별도; 최종 HEAD는 Git에서 확인한다. 이전 기준 검증 브랜치 `codex/dock-safari-hotfix`는 반영 대상이 아니며 임시 worktree를 정리했다.
+- 사용자 lockfile25 deletions 및 SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190` 보존·제외. 실제 관리자 Sol High/설정Sol Medium 구분, Graft 구조OK·RTK1.3.0, 토큰 로그 스냅샷40,589,607(캐시 포함·최종 청구 아님) 기록. 개발3001/빌드3002 loopback preview 유지.
+
 2026-12-02 KST · `WEBSITE_CONTACT_FORM_PARTIAL`
 
 - 데스크톱 Contact 폼에서 이름을 제거하고 문의 앱·제목·이메일·문의 내용, 10개 앱 선택지와 마지막 Etc., 5개 locale placeholder 및 오류 상태, Support 컨텍스트 자동 선택을 구현했다. [Contact Form 보고서](CONTACT_FORM_REPORT.md).
