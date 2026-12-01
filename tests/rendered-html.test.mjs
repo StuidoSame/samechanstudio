@@ -209,7 +209,7 @@ test("desktop registry exposes six dock actions, official assets and real store 
   const menuLabels = [...menu.matchAll(/<(button|a)\b[^>]*>([\s\S]*?)<\/\1>/g)]
     .map(([, , contents]) => contents.replace(/<[^>]*>/g, "").replaceAll("⌄", "").trim());
   assert.deepEqual(menuLabels, [copy.menu.apps, copy.menu.support, copy.menu.privacy, copy.menu.terms, copy.menu.language]);
-  assert.match(html, /<a class="studio-desktop__wordmark desktop-menu__brand" href="\/">SAME STUDIO<\/a>/);
+  assert.match(html, /<a class="studio-desktop__wordmark desktop-menu__brand" href="\/"><img src="\/assets\/favicon\/orbit-v1\/favicon-512x512\.png" width="24" height="24" alt=""\/>SAME STUDIO<\/a>/);
   assert.ok(html.includes(`<strong>ZESTOC</strong><small>${copy.apps.comingSoon}</small>`));
   assert.doesNotMatch(html, /aria-modal="true"/);
 });

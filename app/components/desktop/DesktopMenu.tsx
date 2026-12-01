@@ -61,8 +61,9 @@ export function DesktopMenu({ onOpenApps, onOpenDocument, documentButtonsRef, me
   return (
     <header ref={menuRef} className="studio-desktop__menu desktop-menu" onKeyDown={escape}>
       {/* The brand deliberately starts a full document entry to replay the intro. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a className="studio-desktop__wordmark desktop-menu__brand" href="/">SAME STUDIO</a>
+      {/* The existing favicon is a small decorative asset; the link intentionally reloads the intro. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages, @next/next/no-img-element */}
+      <a className="studio-desktop__wordmark desktop-menu__brand" href="/"><img src="/assets/favicon/orbit-v1/favicon-512x512.png" width="24" height="24" alt="" />SAME STUDIO</a>
       <div ref={containerRef} className="desktop-menu__container" onBlur={event => {
         if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) closeMenus();
       }}>
