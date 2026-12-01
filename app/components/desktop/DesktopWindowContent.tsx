@@ -7,7 +7,7 @@ import { getDesktopMessages } from "../../i18n/desktopMessages";
 import { apps, type AppItem } from "../../lib/apps";
 import { getAppScreenshotSet, getAvailableDetailScreens } from "../../lib/appScreenshots";
 import { SEO_CONTENT } from "../../lib/seo";
-import { FEATURED_APPS, getDesktopAppLabel, getFeaturedWindowId, type DesktopWindowId } from "./desktopRegistry";
+import { FEATURED_APPS, getDesktopAppLabel, getFeaturedWindowId, type DesktopWindowId, ZESTOC_ICON } from "./desktopRegistry";
 import "./desktop-content.css";
 import { createContactMailto } from "./contactMailto";
 
@@ -84,7 +84,11 @@ function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
                 <span className="desktop-list-chevron" aria-hidden="true">›</span>
               </button>
             </li>
-            {app.id === FEATURED_APPS.pulto.id && <li><button onClick={() => onOpen("zestoc")}><span className="desktop-zestoc-placeholder" aria-hidden="true" /><span><strong>ZESTOC</strong><small>{copy.apps.comingSoon}</small></span><span className="desktop-list-chevron" aria-hidden="true">›</span></button></li>}
+            {app.id === FEATURED_APPS.pulto.id && <li><button onClick={() => onOpen("zestoc")}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={ZESTOC_ICON} width={36} height={36} alt="" loading="lazy" />
+              <span><strong>ZESTOC</strong><small>{copy.apps.comingSoon}</small></span><span className="desktop-list-chevron" aria-hidden="true">›</span>
+            </button></li>}
             </Fragment>
           ))}
         </ul>

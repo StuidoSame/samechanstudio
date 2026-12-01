@@ -8,6 +8,8 @@ export const FEATURED_APPS = {
   pulto: apps.find((app) => app.id === "runtronome")!,
 } satisfies Partial<Record<DesktopWindowId, AppItem>>;
 
+export const ZESTOC_ICON = "/assets/icons/zestoc_icon.png";
+
 export function getDesktopAppLabel(app: AppItem) {
   return app.id === FEATURED_APPS.pulto.id ? app.name.toUpperCase() : app.name;
 }
@@ -15,7 +17,7 @@ export function getDesktopAppLabel(app: AppItem) {
 export const DESKTOP_ITEMS: readonly { id: DesktopWindowId; label: string; icon?: string; arrivalOrder: number }[] = [
   { id: "mapary", label: getDesktopAppLabel(FEATURED_APPS.mapary), icon: FEATURED_APPS.mapary.icon, arrivalOrder: 0 },
   { id: "pulto", label: getDesktopAppLabel(FEATURED_APPS.pulto), icon: FEATURED_APPS.pulto.icon, arrivalOrder: 1 },
-  { id: "zestoc", label: "ZESTOC", arrivalOrder: 2 },
+  { id: "zestoc", label: "ZESTOC", icon: ZESTOC_ICON, arrivalOrder: 2 },
   { id: "apps", label: "Apps", arrivalOrder: 3 },
   { id: "about", label: "About", arrivalOrder: 5 },
   { id: "contact", label: "Contact", arrivalOrder: 4 },
