@@ -1,5 +1,16 @@
 # 현재 작업 상태
 
+2026-12-01 KST · WEBSITE_DUAL_STORE_PARTIAL
+
+- Dock 및 Apps의 8개 앱 상세를 기존 창 시스템의 공통 Store Window로 연결했다. Apple·Google 탭은 OS별로 숨기지 않고 같은 창에서 전환한다. 실제 공개 정보와 상태만 제공하고 unverified/coming-soon 앱에는 스토어 다운로드 링크를 제공하지 않는다.
+- Apple 공개 Lookup API 6개 앱·5 locale과 Google Play 공식 공개 데이터 3개 앱·5 locale로 45개 정적 스냅샷을 저장했다. Google 데이터에서 제공되지 않은 버전·평점·업데이트 정보는 만들지 않는다. Google Play SAMEORIGIN을 확인했고 Apple 정상 iframe 정책은 429로 UNKNOWN이다. 내부 iframe 없이 스냅샷을 쓴다. [스토어 데이터·제한](../store-data.md), [전체 구현·검증 보고서](DUAL_STORE_REPORT.md).
+- 최종 Unit 206/206, store 대상 테스트 12/12, 빌드 후 HTML 20/20, typecheck·영향 lint·production build, 브라우저 8개 앱의 두 탭·검증된 URL, 다운로드 현재 탐색 문맥, 창 bounds 유지, Escape/ArrowRight 갤러리 및 포커스 복귀 PASS. 최종 로그는 `outputs/dual-store-build-final.log`다. 45건 전체 HTTP 503 주입 시 45건 유지·JSON 동일도 확인했다.
+- 삭제한 것은 사용이 끝난 `public/assets/desktop-previews/README.md`와 Mapary/Pulto locale WebP 10개뿐이다. 원본 스크린샷·아이콘을 보존했다. Android 전용 로컬 스크린샷 폴더는 없으며 Apple 이미지로 대체하지 않는다.
+- IAB 10개 viewport·5 locale의 양쪽 Mapary 스토어·창 컨트롤·실제 동일 탭 다운로드를 검증했다. Native OS/실기기·실제 touch·OS zoom은 남아 있으므로 `WEBSITE_DUAL_STORE_PARTIAL`이다. 공개 수집에 인증 자료나 비밀을 쓰지 않았고 push·배포하지 않았다.
+- 시작 HEAD `a642a871b358601d4df2ea4bcf13d46381b9e55d`; `main`, fetch 후 ahead 8 / behind 0. 사용자 `package-lock.json` 25 deletions 및 SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190` 보존·제외. 소스 커밋 `bba2eb2`, `b57249b`, 정리 및 기록 시점 HEAD `d6a21e496afa46f818c23d68aee23a9d278692b2`; 인수인계 문서는 별도 커밋이다. 현재 HEAD는 Git으로 확인한다. 실제 모델과 측정 시각이 있는 토큰 차이는 보고서에 기록했다.
+
+### Previous ZESTOC icon
+
 2026-12-01 KST · ZESTOC 아이콘 적용
 
 - 사용자 제공 `icon.png`를 변형 없이 `public/assets/icons/zestoc_icon.png`로 보존하고 Dock·Apps 목록에서 공통으로 사용한다. 원본 1024×1024 / 1,159,024 B, SHA-256 `E171A1F69B37C8663D0F5F844072606DEDBFCCBC1707B93E251AB6D061B7C91C` 일치. 출시 예정 표시와 빈 소개창을 유지했다.
