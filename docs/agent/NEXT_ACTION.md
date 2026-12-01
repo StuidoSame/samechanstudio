@@ -1,8 +1,8 @@
 # 다음 작업
 
-1. 다음 허용된 브라우저 세션에서 기존 IAB의 320×568 viewport override부터 원복하고 [데스크톱](http://localhost:3001/?intro=skip)을 확인한다. Windows Firefox는 현재 CUA URL 정책 지원 제한으로 창 선택에서 중단되므로 다른 자동화 도구로 우회하지 않는다. [Adaptive 검증 기록](CROSS_PLATFORM_ADAPTIVE_REPORT.md)의 미실행 범위를 재개한다.
-2. 수정 후 320px Dock 여섯 항목·앱 한 열·768px About, 창 제어, Contact 초안/키보드, fold·회전·resize 후 사용자 배치, safe area·글꼴 확대·실제 zoom·console·이미지 비율을 확인한다. 요청한 19개 viewport와 경계 값은 Node 회귀를 통과했으며 실제 브라우저 결과로 대신하지 않는다.
-3. macOS Safari/Chrome 및 실제 iOS/iPadOS/Android/Samsung Internet·태블릿·폴더블 환경의 중요 검증 전까지 `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`을 유지한다. 인트로 일반·모션 감소, 실제 hidden 탭, FPS·장시간 메모리도 필요 범위에서 확인한다. 기존 사용자 `package-lock.json` 변경과 ZESTOC 빈 상태를 보존한다. Push·배포는 별도 요청 전 수행하지 않는다. 로컬 서버는 `localhost:3001`의 IPv6 loopback이며 LAN·방화벽 설정은 변경하지 않았다.
+1. 실제 BFCache 복귀로 홈 인트로가 다시 재생되고 여섯 창이 닫히는지 확인한다. 다음 작업 시작 시 `git rev-parse HEAD`와 `git status --short`로 상태를 확인하고 기존 사용자 `package-lock.json` 변경을 보존한다.
+2. IAB viewport reset은 끝났고 현재 1440×900 root home의 인트로가 완료된 상태다. Wide screenshot은 capture backend가 crop하므로 wide 전체 화면 시각검증을 별도 수단이 지원될 때 보완하고, 현재 DOM bounds PASS를 전체 시각 PASS로 대체하지 않는다.
+3. macOS Safari/Chrome, 실제 iOS/iPadOS/Android/Samsung Internet·태블릿·폴더블, touch·safe area·virtual keyboard·zoom·DPR·실물 회전/BFCache 검증 전까지 `WEBSITE_DESKTOP_UI_REVISION_PARTIAL` 및 `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`을 유지한다. 실제 BFCache 재진입도 별도 미검증이다. Push·배포는 별도 요청 전 하지 않으며 로컬 서버는 `localhost:3001` IPv6 loopback, LAN·방화벽 설정은 그대로 둔다.
 
 ## 환경 유지
 
