@@ -3,24 +3,9 @@
   scrollbar-width: thin;
   scrollbar-color: #c6b7d9 transparent;
 }
-.desktop-showcase {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(100px, 41%);
-  gap: 18px;
-  min-height: 100%;
-  max-width: 900px;
-  margin: 0 auto;
-}
-.desktop-app-icon { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; }
 .studio-window__content h2 { margin: 9px 0 7px; font-size: calc(25px * var(--display-font-scale, 1)); line-height: 1.15; letter-spacing: -.04em; font-weight: 700; }
 .studio-window__content p { margin: 0 0 12px; font-size: calc(14px * var(--font-scale, 1)); line-height: 1.55; color: #403848; }
-.desktop-app-features { display: flex; flex-wrap: wrap; gap: 3px 9px; padding: 0; margin: 0 0 12px; list-style: none; font-size: calc(12px * var(--font-scale, 1)); line-height: 1.5; color: #71637e; }
-.desktop-store-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 9px; }
-.desktop-store-links a { display: inline-flex; justify-content: center; align-items: center; min-height: 29px; padding: 5px 14px; border-radius: 999px; background: #26212d; color: white; font-size: 12px; font-weight: 700; text-decoration: none; box-shadow: 0 3px 8px #2b16451a; }
-.desktop-store-links a:nth-child(2) { background: #fff; color: #292330; box-shadow: 0 2px 8px #40265c14; }
 .desktop-text-link { color: #644798; text-decoration: underline; text-underline-offset: 3px; font-size: calc(13px * var(--font-scale, 1)); }
-.desktop-showcase__preview { align-self: start; justify-self: end; width: 100%; max-width: 300px; overflow: hidden; border-radius: 19px; background: #eee7f8; box-shadow: 0 4px 16px #30203b1f; }
-.desktop-showcase__preview img { display: block; width: 100%; height: auto; }
 .desktop-app-list { list-style: none; padding: 0; margin: 15px 0 0; }
 .desktop-app-list li + li { margin-top: 5px; }
 .desktop-app-list button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 11px; border: 1px solid #ffffffaa; border-radius: 13px; background: #ffffff94; text-align: left; color: #24202b; cursor: pointer; }
@@ -50,21 +35,18 @@
 .studio-desktop .desktop-contact__send { font-weight: var(--font-weight-bold); }
 .studio-window__content .desktop-contact__notice { font-size: calc(11px * var(--font-scale, 1)); color: #6d617b; margin: 0; }
 .desktop-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.desktop-showcase__info, .desktop-about > div, .desktop-app-list button > span { min-width: 0; overflow-wrap: anywhere; }
+.desktop-about > div, .desktop-app-list button > span { min-width: 0; overflow-wrap: anywhere; }
 
 @container (max-width: 380px) {
-  .desktop-showcase, .desktop-about { grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
-  .desktop-showcase__preview { justify-self: center; max-width: 200px; }
+  .desktop-about { grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
   .desktop-about__graphic { width: min(140px, 100%); margin: 6px auto; }
   .desktop-contact input, .desktop-contact textarea { font-size: max(16px, calc(14px * var(--font-scale, 1))); }
 }
 @supports not (container-type: inline-size) {
-  [data-desktop-layout="single"] .desktop-showcase,
   [data-desktop-layout="single"] .desktop-about { grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
-  [data-desktop-layout="single"] .desktop-showcase__preview { justify-self: center; max-width: 200px; }
   [data-desktop-layout="single"] .desktop-about__graphic { width: min(140px, 100%); margin: 6px auto; }
 }
 @media (any-pointer: coarse) {
   .desktop-contact input, .desktop-contact textarea { font-size: max(16px, calc(14px * var(--font-scale, 1))); }
-  .desktop-store-links a, .desktop-contact__send, .desktop-back { min-height: 44px; }
+  .desktop-contact__send, .desktop-back { min-height: 44px; }
 }

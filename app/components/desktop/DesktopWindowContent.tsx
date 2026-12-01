@@ -5,48 +5,11 @@ import Link from "next/link";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getDesktopMessages } from "../../i18n/desktopMessages";
 import { apps, type AppItem } from "../../lib/apps";
-import { getAppScreenshotSet, getAvailableDetailScreens } from "../../lib/appScreenshots";
 import { SEO_CONTENT } from "../../lib/seo";
 import { FEATURED_APPS, getDesktopAppLabel, getFeaturedWindowId, type DesktopWindowId, ZESTOC_ICON } from "./desktopRegistry";
 import "./desktop-content.css";
 import { createContactMailto } from "./contactMailto";
-
-function AppShowcase({ app }: { app: AppItem }) {
-  const { locale, messages, format } = useI18n();
-  const copy = getDesktopMessages(locale);
-  const screenshotSet = getAppScreenshotSet({ appId: app.screenshotId ?? app.id, locale, screen: "phone" });
-  const screenshot = screenshotSet.screenshots[0];
-  const previewSource = (app.id === "mapary" || app.id === "runtronome") && screenshot
-    ? `/assets/desktop-previews/${app.id}-${screenshotSet.locale}.webp`
-    : screenshot?.src;
-  const details = messages.appDetail.apps[app.id as keyof typeof messages.appDetail.apps]?.iphone;
-  const devices = getAvailableDetailScreens(app.screenshotId ?? app.id).map(screen => ({ phone: "iPhone", ipad: "iPad", watch: "Apple Watch" })[screen]);
-  if (app.googlePlayUrl) devices.push("Android");
-  return (
-    <article className="desktop-showcase">
-      <div className="desktop-showcase__info">
-        {/* Existing official assets are reused without replacing their brand identity. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="desktop-app-icon" src={app.icon} alt="" width={64} height={64} />
-        <h2>{getDesktopAppLabel(app)}</h2>
-        <p>{SEO_CONTENT[locale].home.appDescriptions[app.id] ?? app.tagline}</p>
-        {details && <ul className="desktop-app-features">{details.keywords.map((feature) => <li key={feature}>{feature}</li>)}</ul>}
-        <p className="desktop-app-devices">{devices.join(" · ")}</p>
-        <div className="desktop-store-links">
-          {app.appStoreUrl && <a href={app.appStoreUrl} target="_blank" rel="noopener noreferrer">App Store</a>}
-          {app.googlePlayUrl && <a href={app.googlePlayUrl} target="_blank" rel="noopener noreferrer">Google Play</a>}
-        </div>
-        <Link className="desktop-text-link" href="/support/">{copy.apps.support}</Link>
-      </div>
-      {screenshot && (
-        <div className="desktop-showcase__preview">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={previewSource} alt={format(copy.apps.screenshotAlt, { name: app.name })} width={screenshot.width} height={screenshot.height} loading="lazy" decoding="async" />
-        </div>
-      )}
-    </article>
-  );
-}
+import { StoreWindow } from "../store/StoreWindow";
 
 function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
   const { locale } = useI18n();
@@ -93,7 +56,7 @@ function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
           ))}
         </ul>
       </div>
-      {selected && <div><button className="desktop-back" onClick={() => setSelected(null)}>{copy.apps.back}</button><AppShowcase key={selected.id + locale} app={selected} /></div>}
+      {selected && <div><button className="desktop-back" onClick={() => setSelected(null)}>{copy.apps.back}</button><StoreWindow key={selected.id} appId={selected.id} /></div>}
     </div>
   );
 }
@@ -149,11 +112,9 @@ function ContactStudio() {
 }
 
 export function DesktopWindowContent({ id, onOpen }: { id: DesktopWindowId; onOpen: (id: DesktopWindowId) => void }) {
-  const { locale } = useI18n();
-  const copy = getDesktopMessages(locale);
-  if (id === "mapary" || id === "pulto") return <AppShowcase app={FEATURED_APPS[id]} />;
+  if (id === "mapary" || id === "pulto") return <StoreWindow appId={FEATURED_APPS[id].id} />;
   if (id === "apps") return <AppsPortfolio onOpen={onOpen} />;
   if (id === "about") return <AboutStudio />;
   if (id === "contact") return <ContactStudio />;
-  return <span className="desktop-sr-only">ZESTOC {copy.apps.comingSoon}</span>;
+  return <StoreWindow appId="zestoc" />;
 }
