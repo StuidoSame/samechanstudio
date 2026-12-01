@@ -1,5 +1,13 @@
 # 현재 작업 상태
 
+2026-12-01 KST · `WEBSITE_INTRO_ZOOM_SCREEN_FIT_PARTIAL`
+
+- 인트로와 데스크톱이 공유하는 배경을 같은 웨이브의 SVG로 재구성하고, 글자를 확대되는 장치 레이어에서 분리했다. 실제 화면과 776×398 안전 영역을 기준으로 정렬하며 6.9초 재생과 원본 제품 사진을 보존했다. 사진과 벡터는 픽셀 단위로 동일하지 않다. [검증 보고서](INTRO_ZOOM_SCREEN_FIT_REPORT.md)
+- IAB 7개 화면(390×844, 844×390, 768×1024, 1280×800, 1440×900, 1920×1080, 3440×1440)의 실제 크기·화면 맞춤을 확인했다. 고정 프레임 비교와 6.9초 정상 재생을 구분해 검증했다. 단위 177개·대상 54개·빌드 HTML 17개·타입·영향 파일 lint·프로덕션 빌드를 통과했다. 넓은 캡처의 잘림, 실제 macOS/모바일·DPR은 미검증이다.
+- 소스 커밋과 기록 시점 HEAD는 `00bea4ae4d6c9a28d641260fdfea2bb155a4556f`다. `main`, origin 대비 6 ahead/0 behind이며 인수인계는 별도 문서 커밋이다. 사용자 lockfile 25 deletions와 SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190`을 보존·제외했다. Push·배포 0건.
+
+### Previous Desktop UI revision
+
 2026-12-01 KST · `WEBSITE_DESKTOP_UI_REVISION_PARTIAL`
 
 - Desktop UI Revision으로 root 인트로 상시 재생과 all-closed 기본 데스크톱, 6항목 통합 Dock/App SVG magnification, 공통 Top Menu 및 5 locale 메시지를 구현했다. 정책 URL·지원 콘텐츠·앱 데이터·원본 인트로 아트를 보존했다. [상세 결과 및 증거](DESKTOP_UI_REVISION_REPORT.md)

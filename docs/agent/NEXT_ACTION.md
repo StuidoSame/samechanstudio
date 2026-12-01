@@ -1,8 +1,7 @@
 # 다음 작업
 
-1. 실제 BFCache 복귀로 홈 인트로가 다시 재생되고 여섯 창이 닫히는지 확인한다. 다음 작업 시작 시 `git rev-parse HEAD`와 `git status --short`로 상태를 확인하고 기존 사용자 `package-lock.json` 변경을 보존한다.
-2. IAB viewport reset은 끝났고 현재 1440×900 root home의 인트로가 완료된 상태다. Wide screenshot은 capture backend가 crop하므로 wide 전체 화면 시각검증을 별도 수단이 지원될 때 보완하고, 현재 DOM bounds PASS를 전체 시각 PASS로 대체하지 않는다.
-3. macOS Safari/Chrome, 실제 iOS/iPadOS/Android/Samsung Internet·태블릿·폴더블, touch·safe area·virtual keyboard·zoom·DPR·실물 회전/BFCache 검증 전까지 `WEBSITE_DESKTOP_UI_REVISION_PARTIAL` 및 `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`을 유지한다. 실제 BFCache 재진입도 별도 미검증이다. Push·배포는 별도 요청 전 하지 않으며 로컬 서버는 `localhost:3001` IPv6 loopback, LAN·방화벽 설정은 그대로 둔다.
+1. macOS·실제 mobile/tablet 및 DPR 환경에서 sharpness·safe rectangle·handoff를 확인하기 전까지 `WEBSITE_INTRO_ZOOM_SCREEN_FIT_PARTIAL`을 유지한다. IAB viewport QA는 완료됐지만 1280px 이상 screenshot은 backend crop 때문에 전체 시각 검증이 남아 있다.
+2. 기존 데스크톱/Adaptive First 잔여 확인은 각 보고서 상태를 따른다. Push·배포는 별도 요청 전 하지 않으며 서버는 `localhost:3001` IPv6 loopback으로 유지한다.
 
 ## 환경 유지
 
