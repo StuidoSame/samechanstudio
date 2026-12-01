@@ -21,6 +21,7 @@
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
     "test:font-assets": "node --experimental-strip-types --test tests/font-assets.test.mjs",
     "test:favicon-assets": "node --experimental-strip-types --test tests/favicon-assets.test.mjs",
+    "test:dock:browser": "node scripts/verify-dock-browser.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
