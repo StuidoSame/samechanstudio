@@ -56,7 +56,7 @@ const INITIAL_LAYOUT: Record<DesktopWindowId, DesktopBounds> = {
   zestoc: { x: 1134, y: 96, width: 458, height: 310 },
   apps: { x: 147, y: 420, width: 400, height: 300 },
   about: { x: 498, y: 360, width: 666, height: 378 },
-  contact: { x: 1164, y: 420, width: 363, height: 306 },
+  contact: { x: 1164, y: 420, width: 520, height: 680 },
   support: { x: 366, y: 54, width: 940, height: 650 },
   privacy: { x: 366, y: 54, width: 940, height: 650 },
   terms: { x: 366, y: 54, width: 940, height: 650 },
