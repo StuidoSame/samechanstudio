@@ -1,5 +1,10 @@
 # 다음 작업
 
+1. 실제 Chrome/Edge/Firefox/Safari 탭 UI의 light/dark 표시와 Windows/macOS/mobile/iPad/Android 기기 표시를 확인하기 전까지 `WEBSITE_FAVICON_PARTIAL`을 유지한다. 404 favicon fallback과 production cache/SW 영향도 실제 브라우저에서 확인한다.
+2. 기존 Intro Zoom, Desktop UI, Adaptive First 상태는 해당 보고서를 따른다. Push·배포는 별도 요청 전 하지 않는다.
+
+### Previous Intro Zoom Screen-Fit
+
 1. macOS·실제 mobile/tablet 및 DPR 환경에서 sharpness·safe rectangle·handoff를 확인하기 전까지 `WEBSITE_INTRO_ZOOM_SCREEN_FIT_PARTIAL`을 유지한다. IAB viewport QA는 완료됐지만 1280px 이상 screenshot은 backend crop 때문에 전체 시각 검증이 남아 있다.
 2. 기존 데스크톱/Adaptive First 잔여 확인은 각 보고서 상태를 따른다. Push·배포는 별도 요청 전 하지 않으며 서버는 `localhost:3001` IPv6 loopback으로 유지한다.
 

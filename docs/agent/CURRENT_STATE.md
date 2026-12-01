@@ -1,5 +1,13 @@
 # 현재 작업 상태
 
+2026-12-01 KST · `WEBSITE_FAVICON_PARTIAL`
+
+- 사용자 제공 라벤더 오비트 PNG에서 transparent favicon PNG/ICO, Apple 180px, manifest 192/512 아이콘을 생성하고 versioned root-relative SSR 링크 7개를 연결했다. 마스터 원본 hash 동일, 파생 foreground artwork 보존. [상세 검증](FAVICON_IMPLEMENTATION_REPORT.md)
+- Unit 183/183, asset 6/6, SSR 19/19, TypeScript·target lint·production build PASS. IAB에서 다섯 route와 다섯 locale head, dev HTTP 응답·cache validator를 확인했다. 탭 UI 자체는 도구에서 관측 불가하며 16px 별 디테일, 404, Windows/macOS/mobile 실제 브라우저, production cache/SW는 미검증이라 PARTIAL.
+- 시작 HEAD `f1c50971a12039f3b41711b77714a6823eee8aa1`; source commits `5a4db612916e2ec9810f65ebba6ccb02b9690a82`, `2a27582c4979cec8444ba393bdf75390ed0e106f`. 기록 시점 HEAD는 두 번째 SHA, main origin 0 behind/2 ahead. 현재 dirty tree는 사용자 lockfile 25 deletions SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190`만이다. 문서 handoff는 별도 커밋. Push/deploy 0.
+
+### Previous Intro Zoom Screen-Fit
+
 2026-12-01 KST · `WEBSITE_INTRO_ZOOM_SCREEN_FIT_PARTIAL`
 
 - 인트로와 데스크톱이 공유하는 배경을 같은 웨이브의 SVG로 재구성하고, 글자를 확대되는 장치 레이어에서 분리했다. 실제 화면과 776×398 안전 영역을 기준으로 정렬하며 6.9초 재생과 원본 제품 사진을 보존했다. 사진과 벡터는 픽셀 단위로 동일하지 않다. [검증 보고서](INTRO_ZOOM_SCREEN_FIT_REPORT.md)
