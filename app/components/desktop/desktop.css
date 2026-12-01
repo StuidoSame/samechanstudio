@@ -410,6 +410,9 @@
 }
 [data-desktop-layout="single"] .studio-desktop__dock-label {
   font-size: calc(11px * var(--font-scale, 1));
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 @media(max-height: 499px) {
   [data-desktop-layout="single"] .studio-desktop__dock {
