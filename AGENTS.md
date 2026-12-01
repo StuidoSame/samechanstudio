@@ -6,7 +6,7 @@
 
 - 요청한 목표를 Inspect → Plan → Implement → Verify → Repair → Commit → Report 순서로 완수한다. 안전한 로컬 작업의 승인을 반복 요청하지 않는다.
 - 디자인, 앱 목록, 스토어 링크, 기존 기능과 사용자 변경을 보존한다. 작업 범위 밖의 리팩터링을 하지 않는다.
-- 허용 모델은 **GPT-6.1 Sol Extra High (`xhigh`) / Max (`max`)**뿐이다. 기본은 Extra High이며 승격 기준은 [MODEL_ROUTING](docs/agent/MODEL_ROUTING.md)을 따른다. 지원하지 않는 자동 전환을 주장하지 않는다.
+- 기본 관리 모델과 허용 조합은 [MODEL_ROUTING](docs/agent/MODEL_ROUTING.md)을 따른다. GPT-6.1 Sol Max는 직접 선택과 fallback 모두 금지한다.
 - 구조 탐색은 **이 저장소를 가리키는 Graft**를 우선한다. 다른 프로젝트의 MCP 결과는 폐기한다. [GRAFT](docs/agent/GRAFT.md)의 검증된 실행기를 사용하고 수정할 원본은 직접 확인한다.
 - 독립적이고 검증 가능한 변경마다 작은 로컬 커밋을 만든다. 사용자 변경을 섞지 않는다. **명시적인 사용자 요청 없이 push, 원격 브랜치·태그 생성, 배포를 하지 않는다.**
 - 검증은 위험도에 비례한다. 실행하지 않은 검사를 PASS로 기록하지 않는다. 실패는 실제 로그에 따라 최소 수정하고 새로운 증거 없이 반복하지 않는다.

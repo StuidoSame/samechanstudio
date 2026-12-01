@@ -15,7 +15,7 @@
 
 Next.js App Router API + React 19 + Vinext/Vite + TypeScript, npm, Tailwind/전역 CSS, Three/R3F, Cloudflare Workers를 확인했다. [PROJECT_STRUCTURE](PROJECT_STRUCTURE.md)에 route·기능 상태·자산·state·DB 예제 경계·코드 위치를 기록했다.
 
-AGENTS와 WORKFLOW, MODEL_ROUTING, GIT_POLICY, GRAFT, PROJECT_STRUCTURE, DESIGN_SYSTEM, TESTING, SECURITY, PERFORMANCE, CROSS_PLATFORM, TROUBLESHOOTING을 구축했다. 요청한 Sol Extra High/Max 정책은 문서화했으며 현재 채팅의 추론 강도를 바꾸거나 자동 강제했다고 주장하지 않는다.
+AGENTS와 WORKFLOW, MODEL_ROUTING, GIT_POLICY, GRAFT, PROJECT_STRUCTURE, DESIGN_SYSTEM, TESTING, SECURITY, PERFORMANCE, CROSS_PLATFORM, TROUBLESHOOTING을 구축했다. 당시 Sol Extra High/Max 정책을 문서화했다. 현재 적용하는 정책은 [MODEL_ROUTING](MODEL_ROUTING.md)의 7단계 표를 따른다.
 
 ## 3. Graft
 

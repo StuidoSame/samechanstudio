@@ -8,4 +8,4 @@
 - 의존성의 install/postinstall과 네이티브 실행 파일을 설치 전 확인한다. 출처가 불명확한 동명 Graft 패키지를 설치하지 않는다. `npm audit fix --force`로 의존성을 자동 교체하지 않는다.
 - 로컬 서버를 loopback에 유지하고 필요 없는 LAN 노출·포트 개방을 하지 않는다. 다른 프로젝트의 Node/Android/Docker 프로세스를 종료하지 않는다.
 
-현재 npm audit 결과는 이미 존재하는 의존성 위험을 나타낸다. 경고 발견과 실제 악용 가능성 판단은 구분하고, 보안 개선은 영향 분석과 [MODEL_ROUTING](MODEL_ROUTING.md)의 Max 검토를 통해 별도 변경으로 수행한다. 공개 사이트 응답만으로 운영 환경의 비밀 설정이나 배포 revision을 추정하지 않는다.
+현재 npm audit 결과는 이미 존재하는 의존성 위험을 나타낸다. 경고 발견과 실제 악용 가능성 판단은 구분하고, 보안 개선은 영향 분석과 [MODEL_ROUTING](MODEL_ROUTING.md)의 고위험 검토 절차를 따라 별도 변경으로 수행한다. 공개 사이트 응답만으로 운영 환경의 비밀 설정이나 배포 revision을 추정하지 않는다.

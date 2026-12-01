@@ -1,0 +1,3 @@
+# Default coordinator for SAME STUDIO. See docs/agent/MODEL_ROUTING.md.
+model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
