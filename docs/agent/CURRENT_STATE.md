@@ -1,5 +1,13 @@
 # 현재 작업 상태
 
+2026-12-01 KST · `WEBSITE_LINE_SEED_TYPOGRAPHY_PARTIAL`
+
+- LINE Seed KR/EN/JP/TW와 Noto Sans SC를 기존 locale에 연결하고 400/700, prepaint font locale, bounded intro wait, active CJK subsets를 적용했다. 자산은 109 WOFF2 / 16,808,120 B와 4 licenses / 17,610 B. 출처/hash는 [FONT_SOURCES](FONT_SOURCES.md), 상세 검증은 [Typography report](LINE_SEED_TYPOGRAPHY_REPORT.md).
+- Unit 194/194, SSR 20/20, typecheck·관련 lint·production build, 109 asset hashes, 한국어 Contact IAB 19 viewport, HTTP, 정상 인트로·새 글꼴 고정 프레임 및 console 0/0 PASS. Actual browser zoom, cold CLS, native OS glyph fallback/실기기·와이드 전체 시각은 미검증이므로 PARTIAL. BMJUA 1,302,452 B 삭제, net font storage growth 15,505,668 B.
+- 시작 HEAD `9310eab46c3c7ed6891a873471b1a558ca465170`; commits `934ae1db5d851a1c0e532b0bf847c0790d1c8d1f`와 `9285db0b5c844c2725d7b3d8e709ae69f31ffedb`. 기록 시점 HEAD는 core commit, main origin 0 behind/5 ahead. user lockfile 보존; push/deploy 0.
+
+### Previous Official Favicon
+
 2026-12-01 KST · `WEBSITE_FAVICON_PARTIAL`
 
 - 사용자 제공 라벤더 오비트 PNG에서 transparent favicon PNG/ICO, Apple 180px, manifest 192/512 아이콘을 생성하고 versioned root-relative SSR 링크 7개를 연결했다. 마스터 원본 hash 동일, 파생 foreground artwork 보존. [상세 검증](FAVICON_IMPLEMENTATION_REPORT.md)

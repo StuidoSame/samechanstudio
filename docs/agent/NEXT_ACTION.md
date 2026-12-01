@@ -1,5 +1,10 @@
 # 다음 작업
 
+1. Actual browser zoom, cold-load CLS/FPS, native OS glyph fallback/지역 한자 형태, 와이드 전체 시각과 macOS·실제 모바일/태블릿/데스크톱 브라우저 검증은 남아 있다. 미실행 항목 때문에 `WEBSITE_LINE_SEED_TYPOGRAPHY_PARTIAL`을 유지한다.
+2. 로컬 구현과 보고서의 검사는 완료했다. 후속 타이포그래피 검증은 [Typography report](LINE_SEED_TYPOGRAPHY_REPORT.md)와 [FONT_SOURCES.md](FONT_SOURCES.md)에 이어 기록한다. user lockfile 보존, push/deploy 금지.
+
+### Previous Official Favicon
+
 1. 실제 Chrome/Edge/Firefox/Safari 탭 UI의 light/dark 표시와 Windows/macOS/mobile/iPad/Android 기기 표시를 확인하기 전까지 `WEBSITE_FAVICON_PARTIAL`을 유지한다. 404 favicon fallback과 production cache/SW 영향도 실제 브라우저에서 확인한다.
 2. 기존 Intro Zoom, Desktop UI, Adaptive First 상태는 해당 보고서를 따른다. Push·배포는 별도 요청 전 하지 않는다.
 
