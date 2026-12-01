@@ -1,10 +1,22 @@
 # 현재 작업 상태
 
-2026-12-01 KST · `WEBSITE_GOVERNANCE_7_LAYER_PARTIAL`
+2026-12-01 KST · `AUTOMATIC_MODEL_ROUTING_READY` (새 Codex CLI 세션 검증)
 
-- 거버넌스 검증 `PASS`. [7계층 개발 절차](WORKFLOW.md), [7단계 모델 정책](MODEL_ROUTING.md), [초미세 커밋 정책](GIT_POLICY.md) 및 상태 인수인계를 확인했다. Codex 모델 카탈로그 캐시는 승인 조합 7개를 모두 포함한다. GPT-6.1 Sol Max의 선택 및 fallback 금지는 저장소 운영 정책이다. 저장소 전용 Skill은 발견되지 않았으며 모델 확인에 호스트의 `openai-docs`를 사용했다.
-- 모델 환경 `PARTIAL`. 15:23:37 KST에 시작한 현재 데스크톱 채팅 턴의 `turn_context`에서 GPT-6.2 Sol High(`gpt-6.2-sol`, `high`)를 확인했다. 목표 조합과 일치하지 않아 모델 완료 조건은 미충족이다. [프로젝트 기본값](../../.codex/config.toml)은 GPT-6.1 Sol Medium이다.
-- [Graft](GRAFT.md) `GRAFT_READY`. 기존 `same-studio-graft` MCP 등록에 무결성을 확인한 공식 Graft 0.18.0을 `.graft/local.json`으로 연결했다. Node 24.14.1과 기존 VS 2022 Build Tools로 `tree-sitter-kotlin` 0.3.8의 네이티브 모듈을 빌드했다. 구조 인덱스 파일 97개, MCP 6/6 및 구조 freshness를 확인했다. 증거는 Git에서 제외된 `outputs/graft-verification.json`에 있다.
-- RTK `PASS` (명시적 호출). 새 PowerShell에서 프로필 사용 여부와 관계없이 초기 PATH로는 `rtk`를 찾을 수 없었다. [다음 작업](NEXT_ACTION.md)의 PowerShell 설정을 적용한 뒤 `outputs/tools/rtk/rtk.exe`가 해석됐고 `rtk --version`(1.3.0), `rtk git status`, `rtk gain --project`가 모두 성공했다. Codex 자동 훅은 미등록이다. 이전 비교에서 `git status`는 155→59바이트, `git log -5`는 979→464바이트였고, 누락된 ref의 표준 오류와 종료 코드 128이 원본과 일치했다.
-- 최초 검증 턴의 13:43:05 KST 기준 채팅 누계는 입력 1,312,001, 출력 11,301, 합계 1,323,302 토큰이다. 캐시 입력 1,224,832와 추론 출력 1,310은 각각 입력과 출력에 포함된다. 청구 비용은 `UNKNOWN`이다.
-- 이번 재검증 시작 HEAD는 `c9b376d38ad07a98029a6d4b117264a897ef0265`다. `fetch` 및 fast-forward 전용 `pull` 후 `main`은 원격보다 5개 앞서고 뒤처짐은 0이었다. Graft MCP 검사 6/6을 재확인했다. 앱 빌드와 브라우저 검증은 `SKIP`했다. 최신 HEAD는 `git rev-parse HEAD`로 확인한다.
+- [공식 규격](https://learn.chatgpt.com/docs/agent-configuration/subagents#custom-agents)에 따라 `.codex/agents/`에 7개 역할을 구성했다. [AGENTS.md](../../AGENTS.md)의 자동 위임을 적용하며 동시 하위 작업 한도는 2개다. `model/list`에서 승인 조합을 확인했다.
+- 새 관리 세션 `01a23057-f29d-7410-9b40-642ae77802d5`는 실제 Sol Medium으로 시작해 7개 작업 유형을 각 역할에 순차 위임하고 반환 결과를 통합했다. `session_meta`, `turn_context`, 완료 이벤트를 대조했다. 역할 호출에는 모델·추론 override를 지정하지 않았다.
+
+| 역할 | 실제 모델 | 실제 추론 | 결과 |
+| --- | --- | --- | --- |
+| `luna-medium` | `gpt-6-luna` | `medium` | PASS |
+| `luna-high` | `gpt-6-luna` | `high` | PASS |
+| `luna-max` | `gpt-6-luna` | `max` | PASS |
+| `terra-medium` | `gpt-6.1-terra` | `medium` | PASS |
+| `sol-medium` | `gpt-6.1-sol` | `medium` | PASS |
+| `sol-high` | `gpt-6.1-sol` | `high` | PASS |
+| `sol-extra-high` | `gpt-6.1-sol` | `xhigh` | PASS |
+
+- 별도 새 세션 `01a2305a-25c2-76b3-9aac-d44d4c6a8270`에서는 역할·모델 지정 없는 번역 요청이 `luna-high`로 자동 위임되고 Sol Medium이 결과를 반환했다. CLI에서 수동 모델 전환은 필요하지 않았다. 증거는 Git 제외 경로 `outputs/model-routing-verification.json`과 관련 이벤트·최종 응답 파일에 있다.
+- 금지된 fallback 가정에 관리자가 `BLOCKED`를 반환했고 검증 대상 하위 호출 8개는 모두 승인 조합이었다. 제한은 지침과 고정된 역할 설정으로 적용한다. 임의 모델 선택을 전면 차단하는 OS allowlist는 구성하지 않았다.
+- 처음 짧은 번역은 위임을 생략해 규칙을 명확히 한 후 새 세션에서 성공했다. 번역 검증 CLI의 shell 도구는 `registered Core process has no package identity`로 실패했지만 자동 하위 호출·번역 반환은 성공했다. 상속된 일부 외부 MCP에는 인증·경로 경고가 있었다. 이번 데스크톱 관리 턴은 Sol High였고 새 데스크톱 채팅의 기본 선택은 별도 실측이 필요하다.
+- Graft 구조 freshness와 RTK 1.3.0의 명시적 실행·압축·통계를 확인했다. TOML·Markdown·상대 참조·경로 이식성 및 diff 검사를 통과했다. 이번 전체 토큰·청구 비용은 `UNKNOWN`이다. 홈페이지 빌드·브라우저 검증은 `SKIP`했다.
+- 시작 HEAD `995a6d210413b45ff7761dab9e5b70605a56ea17`을 보존하고 `fetch`·fast-forward 전용 `pull`을 완료했다. 자동 라우팅 설정 커밋은 `1790758`이다. 인수인계 기록 후 최신 HEAD는 `git rev-parse HEAD`로 확인한다.
