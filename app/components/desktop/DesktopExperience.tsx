@@ -5,6 +5,10 @@ import { DesktopWindowContent } from "./DesktopWindowContent";
 import { createDesktopState, desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN_BOUNDS } from "./desktopState";
 import { useDesktopViewport } from "./useDesktopViewport";
 import "./desktop.css";
+import { DesktopMenu } from "./DesktopMenu";
+import { DesktopDock } from "./DesktopDock";
+import { useI18n } from "../../i18n/I18nProvider";
+import { getDesktopMessages } from "../../i18n/desktopMessages";
 type Bounds = {
     x: number;
     y: number;
@@ -23,24 +27,9 @@ type Gesture = {
     handle: HTMLElement;
     frame: number | null;
 };
-function Icon({ id, icon }: {
-    id: DesktopWindowId;
-    icon?: string;
-}) {
-    if (icon) {
-        // These small official assets already match their display size.
-        // eslint-disable-next-line @next/next/no-img-element
-        return <img src={icon} alt="" draggable={false}/>;
-    }
-    if (id === "apps")
-        return <span className="studio-desktop__grid-icon" aria-hidden="true"><i /><i /><i /><i /></span>;
-    if (id === "about")
-        return <span className="studio-desktop__brand-icon" aria-hidden="true"><i /><i /><i /></span>;
-    if (id === "contact")
-        return <span className="studio-desktop__mail-icon" aria-hidden="true"><i /></span>;
-    return <span className="studio-desktop__missing-icon" aria-hidden="true"/>;
-}
 export function DesktopExperience() {
+    const { locale, format } = useI18n();
+    const copy = getDesktopMessages(locale);
     const [state, dispatch] = useReducer(desktopReducer, undefined, () => createDesktopState(1440, 900));
     const gesture = useRef<Gesture | null>(null);
     const root = useRef<HTMLElement>(null);
@@ -195,14 +184,7 @@ export function DesktopExperience() {
         } else if (active && (event.target as HTMLElement).closest("[data-window-id]")) docks.current[active]?.focus({ preventScroll: true });
       }}>
         <div className="studio-desktop__wallpaper" aria-hidden="true" />
-        <header ref={menu} className="studio-desktop__menu">
-          <span className="studio-desktop__wordmark">SAME STUDIO</span>
-          <nav className="studio-desktop__navigation" aria-label="Desktop navigation">
-            {DESKTOP_ITEMS.map(item => (
-              <button key={item.id} onClick={() => open(item.id)}>{item.label}</button>
-            ))}
-          </nav>
-        </header>
+        <DesktopMenu menuRef={menu} onOpenApps={() => open("apps")} />
         <div ref={workspace} className="studio-desktop__workspace">
           {DESKTOP_ITEMS.map((item) => {
             const win = state.windows[item.id];
@@ -216,7 +198,7 @@ export function DesktopExperience() {
                 className={"studio-window" + (active === item.id ? " is-active" : "") + (win.maximized ? " is-maximized" : "")}
                 data-window-id={item.id}
                 data-state={!win.open ? "closed" : win.minimized ? "minimized" : "open"}
-                aria-label={item.label + " window"}
+                aria-label={format(copy.window.label, { name: item.label })}
                 aria-hidden={!visible || undefined}
                 inert={!visible}
                 hidden={!visible}
@@ -234,7 +216,7 @@ export function DesktopExperience() {
                   className="studio-window__titlebar"
                   ref={node => { titles.current[item.id] = node; }}
                   tabIndex={0}
-                  aria-label={item.label + " window title bar. Use arrow keys to move."}
+                  aria-label={format(mobile ? copy.window.titlebarSingle : copy.window.titlebar, { name: item.label })}
                   onKeyDown={e => keyboard(e, item.id, "move")}
                   onPointerDown={e => start(e, item.id, "move")}
                   onPointerMove={move}
@@ -243,9 +225,9 @@ export function DesktopExperience() {
                   onLostPointerCapture={cancelGesture}
                 >
                   <div className="studio-window__controls">
-                    <button type="button" aria-label={"Close " + item.label} onClick={() => hide(item.id, "close")}><span className="studio-window__close" /></button>
-                    <button type="button" aria-label={"Minimize " + item.label} onClick={() => hide(item.id, "minimize")}><span className="studio-window__minimize" /></button>
-                    <button type="button" disabled={mobile} aria-disabled={mobile || undefined} aria-label={mobile ? item.label + " already fills the available workspace" : (win.maximized ? "Restore " : "Maximize ") + item.label} onClick={() => { cancelGesture(); dispatch({ type: "toggle-maximize", id: item.id }); }}><span className="studio-window__maximize" /></button>
+                    <button type="button" aria-label={format(copy.window.close, { name: item.label })} onClick={() => hide(item.id, "close")}><span className="studio-window__close" /></button>
+                    <button type="button" aria-label={format(copy.window.minimize, { name: item.label })} onClick={() => hide(item.id, "minimize")}><span className="studio-window__minimize" /></button>
+                    <button type="button" disabled={mobile} aria-disabled={mobile || undefined} aria-label={format(mobile ? copy.window.alreadyFull : win.maximized ? copy.window.restore : copy.window.maximize, { name: item.label })} onClick={() => { cancelGesture(); dispatch({ type: "toggle-maximize", id: item.id }); }}><span className="studio-window__maximize" /></button>
                   </div>
                   <span className="studio-window__title">{item.label}</span>
                 </div>
@@ -254,7 +236,7 @@ export function DesktopExperience() {
                   type="button"
                   hidden={mobile || win.maximized}
                   className="studio-window__resize"
-                  aria-label={"Resize " + item.label + " window with arrow keys"}
+                  aria-label={format(copy.window.resize, { name: item.label })}
                   onKeyDown={e => keyboard(e, item.id, "resize")}
                   onPointerDown={e => { e.stopPropagation(); start(e, item.id, "resize"); }}
                   onPointerMove={move}
@@ -266,22 +248,7 @@ export function DesktopExperience() {
             );
           })}
         </div>
-        <nav ref={dock} className="studio-desktop__dock" aria-label="Desktop dock">
-          {DESKTOP_ITEMS.map(item => (
-            <button
-              type="button"
-              key={item.id}
-              data-dock-id={item.id}
-              ref={node => { docks.current[item.id] = node; }}
-              onClick={() => open(item.id)}
-              aria-label={"Open " + item.label}
-            >
-              <span className="studio-desktop__dock-icon"><Icon id={item.id} icon={item.icon} /></span>
-              <span className="studio-desktop__dock-label">{item.label}</span>
-              <span className={"studio-desktop__dock-dot" + (state.windows[item.id].open && !state.windows[item.id].minimized ? " is-open" : "")} aria-hidden="true" />
-            </button>
-          ))}
-        </nav>
+        <DesktopDock windows={state.windows} onOpen={open} dockRef={dock} buttonsRef={docks} label={copy.dock.label} openLabel={name => format(copy.dock.openWindow, { name })} />
       </main>
     );
 }

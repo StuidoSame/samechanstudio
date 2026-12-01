@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 import { DELETE_ACCOUNT_MESSAGES } from "../app/delete-account/deleteAccountMessages.ts";
+import { getDesktopMessages } from "../app/i18n/desktopMessages.ts";
 import { ko } from "../app/i18n/locales/ko.ts";
 import { apps } from "../app/lib/apps.ts";
 import { PRIVACY_MESSAGES } from "../app/privacy/privacyMessages.ts";
@@ -87,22 +88,48 @@ test("every direct route emits one edge-to-edge viewport without restricting zoo
 
 test("desktop registry exposes six dock actions, official assets and real store links", async () => {
   const html = await (await render()).text();
-  const ids = ["mapary", "pulto", "zestoc", "apps", "about", "contact"];
+  const copy = getDesktopMessages("ko");
+  const items = [
+    ["mapary", "Mapary"], ["pulto", "PULTO"], ["zestoc", "ZESTOC"],
+    ["apps", "Apps"], ["about", "About"], ["contact", "Contact"],
+  ];
+  const ids = items.map(([id]) => id);
   assert.deepEqual([...html.matchAll(/data-dock-id="([^"]+)"/g)].map(match => match[1]), ids);
   assert.deepEqual([...html.matchAll(/<section[^>]*data-window-id="([^"]+)"/g)].map(match => match[1]), ids);
-  for (const label of ["Mapary", "PULTO", "ZESTOC", "Apps", "About", "Contact"]) {
-    assert.ok(html.includes('aria-label="Open ' + label + '"'));
-    assert.ok(html.includes('aria-label="Close ' + label + '"'));
-    assert.ok(html.includes('aria-label="Minimize ' + label + '"'));
-    assert.ok(html.includes('aria-label="Maximize ' + label + '"'));
+  const windows = [...html.matchAll(/<section\b[^>]*data-window-id="([^"]+)"[^>]*>/g)];
+  for (const id of ids) {
+    const openingTag = windows.find(([, windowId]) => windowId === id)?.[0];
+    assert.ok(openingTag, `${id} window section should be server rendered`);
+    assert.match(openingTag, /data-state="closed"/, id);
+    assert.match(openingTag, /aria-hidden="true"/, id);
+    assert.match(openingTag, /\shidden(?:="")?(?=\s|>)/, id);
+    assert.match(openingTag, /\sinert(?:="")?(?=\s|>)/, id);
+  }
+  for (const [id, name] of items) {
+    const withName = template => template.replace("{name}", name);
+    for (const template of [
+      copy.dock.openWindow, copy.window.close, copy.window.minimize, copy.window.maximize,
+    ]) {
+      assert.ok(html.includes(`aria-label="${withName(template)}"`), `${id} localized action label`);
+    }
   }
   for (const app of apps) assert.ok(html.includes(app.icon.replaceAll("&", "&amp;")), app.id);
   for (const app of apps.slice(0, 2)) {
     assert.ok(html.includes(app.appStoreUrl.replaceAll("&", "&amp;")));
     assert.ok(html.includes(app.googlePlayUrl.replaceAll("&", "&amp;")));
   }
+  assert.ok(html.includes('src="/assets/icons/apps-launcher.svg"'));
+  const launcherSvg = await readFile(new URL("../public/assets/icons/apps-launcher.svg", import.meta.url), "utf8");
+  assert.match(launcherSvg, /^<svg\b[^>]*viewBox="0 0 64 64"[\s\S]*<\/svg>\s*$/);
+
+  const menu = html.match(/<nav\b[^>]*class="desktop-menu__items"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+  assert.ok(menu, "the desktop menu should be server rendered");
+  const menuLabels = [...menu.matchAll(/<(button|a)\b[^>]*>([\s\S]*?)<\/\1>/g)]
+    .map(([, , contents]) => contents.replace(/<[^>]*>/g, "").replaceAll("⌄", "").trim());
+  assert.deepEqual(menuLabels, [copy.menu.apps, copy.menu.support, copy.menu.privacy, copy.menu.terms, copy.menu.language]);
+  assert.match(html, /<a class="studio-desktop__wordmark desktop-menu__brand" href="\/">SAME STUDIO<\/a>/);
+  assert.ok(html.includes(`<strong>ZESTOC</strong><small>${copy.apps.comingSoon}</small>`));
   assert.doesNotMatch(html, /aria-modal="true"/);
-  assert.match(html, /ZESTOC 출시 준비 중/);
 });
 
 test("renders the seven-app catalog and TOCOBI without restoring removed app entries", async () => {
@@ -154,7 +181,8 @@ test("home entry retains cinematic artwork without mounting the replaced space-f
   const html = await (await render()).text();
   assert.doesNotMatch(html, /data-flight-planet=|data-flight-constellation=/);
   assert.match(html, /class="cinematic-desktop"/);
-  assert.match(html, /aria-label="Open Mapary"/);
+  const copy = getDesktopMessages("ko");
+  assert.ok(html.includes(`aria-label="${copy.dock.openWindow.replace("{name}", "Mapary")}"`));
 });
 
 test("renders unique page metadata, canonical URLs, and social cards", async () => {
@@ -521,44 +549,35 @@ test("initializes and validates the saved font size before hydration", async () 
   });
 });
 
-test("the built intro script executes and ignores development replay parameters", async () => {
+test("the built pre-paint script always marks the home intro despite session, history, hash, or production query", async () => {
   const html = await (await render()).text();
   const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(
-    (match) => match[1].includes("same-studio-cinematic-intro-v1"),
+    (match) => match[1].includes("shouldPlayCinematicIntro"),
   );
   assert.ok(script, "intro initialization must be in the server-rendered head");
   assert.ok(html.indexOf(script[0]) < html.indexOf("<body>"));
-  const execute = (seen, reducedMotion, pathname = "/", failure = null) => {
+  const execute = (pathname = "/", search = "", hash = "", navigation = "navigate") => {
     const root = { dataset: {} };
-    const document = { documentElement: root, visibilityState: "visible" };
+    const timeouts = [];
+    const document = { documentElement: root, querySelector: () => null };
     vm.runInNewContext(script[1], {
       document, URLSearchParams,
       window: {
-        document,
-        location: { pathname, hash: "", search: "?intro=full" },
-        scrollY: 0,
-        sessionStorage: { getItem: () => {
-          if (failure === "storage") throw new Error("Storage blocked");
-          return seen === true ? "1" : typeof seen === "string" ? seen : null;
-        } },
-        matchMedia: () => {
-          if (failure === "initialization") throw new Error("Initialization failed");
-          return { matches: reducedMotion };
-        },
-        performance: { getEntriesByType: () => [{ type: "navigate" }] },
-        setTimeout() {},
+        location: { pathname, hash, search },
+        performance: { getEntriesByType: () => [{ type: navigation }] },
+        sessionStorage: { getItem: () => "complete" },
+        setTimeout(callback, delay) { timeouts.push({ callback, delay }); },
       },
     });
-    return root.dataset;
+    return { dataset: root.dataset, timeouts };
   };
-  assert.deepEqual(execute(true, false), {});
-  assert.deepEqual(execute(false, true), { cinematicIntro: "true" });
-  assert.deepEqual(execute(false, false), { cinematicIntro: "true" });
+  const root = execute("/", "?intro=skip", "#apps", "back_forward");
+  assert.deepEqual(root.dataset, { cinematicIntro: "true" });
+  assert.equal(root.timeouts.length, 1);
+  assert.equal(root.timeouts[0].delay, 8000);
+  root.timeouts[0].callback();
+  assert.deepEqual(root.dataset, {});
   for (const pathname of ["/support/", "/privacy/", "/terms/", "/delete-account/"]) {
-    assert.deepEqual(execute(false, false, pathname), {});
+    assert.deepEqual(execute(pathname, "?intro=full", "#apps", "back_forward").dataset, {});
   }
-  for (const stored of ["started", "skipped", "interrupted"]) {
-    assert.deepEqual(execute(stored, false), {});
-  }
-  assert.deepEqual(execute(false, false, "/", "storage"), {});
 });
