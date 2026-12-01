@@ -1,0 +1,16 @@
+html[data-cinematic-intro] {
+  background: #f5effd;
+}
+html[data-cinematic-intro="true"], html[data-cinematic-intro="true"] body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html[data-cinematic-intro] .cinematic-legacy { display: none; }
+html[data-cinematic-intro="true"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #f5effd;
+}
+html[data-cinematic-intro="arrived"] body { overflow: auto; }

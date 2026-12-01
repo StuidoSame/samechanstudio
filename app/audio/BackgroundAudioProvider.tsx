@@ -111,6 +111,10 @@ export function BackgroundAudioProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const requestPlayback = useCallback(() => {
+    if (document.documentElement.dataset.cinematicIntro) {
+      installPlaybackListeners();
+      return;
+    }
     const audio = audioRef.current;
     if (!audio || audio.muted) return;
 

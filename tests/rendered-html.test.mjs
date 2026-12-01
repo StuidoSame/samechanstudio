@@ -3,7 +3,6 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 import { DELETE_ACCOUNT_MESSAGES } from "../app/delete-account/deleteAccountMessages.ts";
-import { COSMIC_INTRO_TIMELINE_CSS } from "../app/components/cosmic-intro/introTiming.mjs";
 import { ko } from "../app/i18n/locales/ko.ts";
 import { apps } from "../app/lib/apps.ts";
 import { PRIVACY_MESSAGES } from "../app/privacy/privacyMessages.ts";
@@ -70,12 +69,9 @@ test("server-renders the SAME STUDIO app explorer", async () => {
   assert.match(html, /aria-controls="font-size-panel"/);
   assert.match(html, /SAME STUDIO/);
   assert.match(html, /class="site-shell is-ready"/);
-  assert.match(html, /class="cosmic-intro" aria-hidden="true"/);
-  assert.ok(html.includes(COSMIC_INTRO_TIMELINE_CSS), "SSR supplies the shared six-second CSS clock before hydration");
-  const letters = [...html.matchAll(/class="cosmic-intro-letter" style="--cosmic-letter-index:(\d+)" aria-hidden="true">([^<]+)<\/span>/g)];
-  assert.deepEqual(letters.map((match) => [Number(match[1]), match[2]]),
-    Array.from("SAMESTUDIO", (letter, index) => [index, letter]));
-  assert.match(html, /class="cosmic-intro-letter-gap"[^>]*> <\/span>/);
+  assert.match(html, /class="cinematic-legacy"/);
+  assert.match(html, /\/assets\/cinematic-intro\/lavender-desktop\.webp/);
+  assert.doesNotMatch(html, /class="cosmic-intro"/);
   assert.doesNotMatch(html, /preloader|data-loader-progress|Loading \d+%|site-shell is-loading/);
   assert.match(html, /\/assets\/icons\/Mapary_icon\.png/);
   assert.match(html, /aria-label="Select Pulto"/);
@@ -178,14 +174,11 @@ test("direct route HTML exposes a live destination status without a departure ov
   }
 });
 
-test("binds six world bodies and two constellation planes to the spatial flight renderer", async () => {
+test("the home entry preserves legacy content without mounting the replaced space-flight intro", async () => {
   const html = await (await render()).text();
-  assert.deepEqual([...html.matchAll(/data-flight-planet="([^"]+)"/g)].map((match) => match[1]),
-    ["rocky", "gas", "atmosphere", "ice", "moon", "distant"]);
-  assert.deepEqual([...html.matchAll(/data-flight-constellation="([^"]+)"/g)].map((match) => match[1]),
-    ["north", "south"]);
-  const starCount = [...html.matchAll(/class="cosmic-flight-star"/g)].length;
-  assert.ok(starCount > 0 && starCount <= 144, "keep the shared SVG starfield within its DOM budget");
+  assert.doesNotMatch(html, /data-flight-planet=|data-flight-constellation=/);
+  assert.match(html, /class="cinematic-legacy"/);
+  assert.match(html, /aria-label="Select Mapary"/);
 });
 
 test("renders unique page metadata, canonical URLs, and social cards", async () => {
@@ -555,7 +548,7 @@ test("initializes and validates the saved font size before hydration", async () 
 test("the built intro script executes and ignores development replay parameters", async () => {
   const html = await (await render()).text();
   const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(
-    (match) => match[1].includes("same-studio-cosmic-intro-v2"),
+    (match) => match[1].includes("same-studio-cinematic-intro-v1"),
   );
   assert.ok(script, "intro initialization must be in the server-rendered head");
   assert.ok(html.indexOf(script[0]) < html.indexOf("<body>"));
@@ -577,13 +570,14 @@ test("the built intro script executes and ignores development replay parameters"
           return { matches: reducedMotion };
         },
         performance: { getEntriesByType: () => [{ type: "navigate" }] },
+        setTimeout() {},
       },
     });
     return root.dataset;
   };
   assert.deepEqual(execute(true, false), {});
-  assert.deepEqual(execute(false, true), { cosmicIntro: "true", cosmicIntroMotion: "reduced" });
-  assert.deepEqual(execute(false, false), { cosmicIntro: "true", cosmicIntroMotion: "full" });
+  assert.deepEqual(execute(false, true), { cinematicIntro: "true" });
+  assert.deepEqual(execute(false, false), { cinematicIntro: "true" });
   for (const pathname of ["/support/", "/privacy/", "/terms/", "/delete-account/"]) {
     assert.deepEqual(execute(false, false, pathname), {});
   }
@@ -591,5 +585,4 @@ test("the built intro script executes and ignores development replay parameters"
     assert.deepEqual(execute(stored, false), {});
   }
   assert.deepEqual(execute(false, false, "/", "storage"), {});
-  assert.deepEqual(execute(false, false, "/", "initialization"), {});
 });

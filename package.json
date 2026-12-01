@@ -20,7 +20,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --test tests/app-data.test.mjs tests/app-carousel-timing.test.mjs tests/cosmic-intro.test.mjs tests/support-inquiries.test.mjs tests/space-flight.test.mjs tests/cosmic-navigation.test.mjs"
+    "test:unit": "node --test tests/app-data.test.mjs tests/app-carousel-timing.test.mjs tests/cosmic-intro.test.mjs tests/support-inquiries.test.mjs tests/space-flight.test.mjs tests/cosmic-navigation.test.mjs tests/cinematic-intro-geometry.test.mjs tests/cinematic-intro-policy.test.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.6.1",

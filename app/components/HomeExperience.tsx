@@ -23,7 +23,6 @@ import {
   wrapAppIndex,
 } from "./app-carousel/appCarouselTiming";
 import { CosmicInteractionLayer } from "./CosmicInteractionLayer";
-import { CosmicIntro } from "./cosmic-intro/CosmicIntro";
 import { DeviceShowcase } from "./device-showcase/DeviceShowcase";
 import "./cosmic-story.css";
 import "./cosmic-ending.css";
@@ -1824,7 +1823,6 @@ export function HomeExperience() {
         className="site-shell is-ready"
         style={accentStyle}
       >
-        <CosmicIntro />
         <div
           ref={mainPointerGlowRef}
           className="main-pointer-glow"
