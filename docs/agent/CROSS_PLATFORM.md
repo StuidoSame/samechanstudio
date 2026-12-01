@@ -28,8 +28,4 @@ Graft 네이티브 parser는 OS별 설치가 필요하다. Windows에서 만든 
 
 ## 검증 상태
 
-- **CURRENT_OS_VERIFIED:** 이번 세션은 Windows에서 실제 명령을 실행한다. 구체적 성공·실패는 [BOOTSTRAP_REPORT](BOOTSTRAP_REPORT.md)에 기록한다.
-- **OTHER_OS_STATICALLY_CHECKED:** macOS에 대해 npm 명령, Node 경로 처리, 셸 문법과 기존 Seatbelt polling 구성을 정적 검토한다.
-- **OTHER_OS_RUNTIME_NOT_VERIFIED:** 이번 세션에는 macOS 실행 환경이 없다. macOS 첫 실행에서 설치, dev, HTTP·브라우저, typecheck·lint·관련 테스트를 실행해야 한다.
-
-정적 호환성 검토는 macOS 런타임 PASS가 아니다.
+[초기 환경 구축](BOOTSTRAP_REPORT.md)에서는 Windows 명령을 실제 실행했고 macOS는 npm 명령·Node 경로·셸 문법·Seatbelt polling 구성을 정적으로 확인했다. macOS 설치, dev, HTTP·브라우저, 타입·lint·관련 테스트는 macOS 환경에서 처음 사용할 때 확인한다. 현재 작업은 [검증 지침](TESTING.md)에 따라 OS별 실제 결과를 기록한다.

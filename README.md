@@ -22,6 +22,8 @@ and zsh without shell-specific environment variable assignments.
 
 ## Validation
 
+Select checks for the change using the [validation guide](docs/agent/TESTING.md).
+
 ```bash
 npm run typecheck
 npm run lint
@@ -36,9 +38,6 @@ and `/support/`.
 
 ## Agent development guide
 
-Start with [AGENTS.md](AGENTS.md). The scoped guides under [docs/agent](docs/agent/PROJECT_STRUCTURE.md)
-describe the existing architecture, design baseline, workflow, security and
-cross-platform checks. See [Graft setup](docs/agent/GRAFT.md) for repository-bound
-code navigation and [bootstrap results](docs/agent/BOOTSTRAP_REPORT.md) for actual
-verification evidence and remaining issues. All commits remain local unless
-the user explicitly requests a push; deployment is a separate authorized task.
+Start with [AGENTS.md](AGENTS.md) and the [seven-layer workflow](docs/agent/WORKFLOW.md).
+See [Graft setup](docs/agent/GRAFT.md) for repository-bound code navigation and
+the [bootstrap report](docs/agent/BOOTSTRAP_REPORT.md) for historical verification evidence.

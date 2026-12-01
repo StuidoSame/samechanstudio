@@ -4,7 +4,7 @@
 
 2026-10-29 확인 버전은 **`@nanonets/graft` 0.18.0**이다. 로컬 기존 설치의 package metadata, CLI help와 실제 MCP `tools/list`로 식별했다. 공식 [기존 저장소](https://github.com/NanoNets/context-graph-engine)는 현재 [Trail-Code](https://github.com/trailhq/Trail-Code)로 연결되지만, 이번 작업은 기존 Graft를 재사용하며 다른 이름의 패키지나 새 버전으로 교체하지 않는다.
 
-세션에 처음 노출된 `mcp__graft__*`는 Mapary를 가리켰다. 이 결과는 본 저장소 분석 증거가 아니다. 별도 **`same-studio-graft`** Codex MCP 등록과 `scripts/graft.mjs` 실행기를 사용한다. 실행기는 자신의 위치에서 루트를 계산하므로 다른 채팅의 cwd를 상속해도 SAME STUDIO를 탐색한다. 기존 Mapary 등록은 보존한다. 현재 채팅의 도구 목록은 자동 갱신을 보장하지 않으므로 재연결 전에는 CLI 또는 MCP 검증기로 접근한다.
+초기 구축 때 노출된 `mcp__graft__*`는 Mapary를 가리켰다. 다른 저장소의 검색 결과는 폐기한다. SAME STUDIO 전용 **`same-studio-graft`** Codex MCP 등록과 `scripts/graft.mjs` 실행기를 사용한다. 실행기는 자신의 위치에서 루트를 계산하므로 다른 채팅의 cwd를 상속해도 SAME STUDIO를 탐색한다. 기존 Mapary 등록은 보존한다. 채팅의 도구 목록이 갱신되기 전에는 CLI 또는 MCP 검증기로 접근한다.
 
 ## 설치와 연결
 
@@ -56,6 +56,8 @@ map → 관련 심볼 → 파일 API → 호출·참조 → 필요한 원본 →
 `build/`에는 생성물이 아닌 실제 Vite 플러그인이 있으므로 `--include-dir build`가 필요하다. `graft/`는 재생성 캐시로 ignore하며 네이티브 node_modules, dist, 대형 자산을 탐색하지 않는다. ignored `.graft/config.json`은 이 include 정책을 로컬에 보존하므로 각 OS에서 위 최초 build 명령을 실행한다. 실행기는 telemetry와 graph/.ignore 자동 추가를 끄며 필요한 `/graft/`, `/.graft/` ignore 규칙은 저장소에 포함한다. 별도 watcher·daemon·포트는 필요 없다.
 
 ## 검증과 freshness 해석
+
+세션에서 `node scripts/graft.mjs --version`으로 설치를 확인하고, MCP 등록과 실제 실행 결과를 각각 확인한다. 등록만 남아 있고 실행기를 시작할 수 없으면 `GRAFT_BLOCKED`다.
 
 `scripts/verify-graft.mjs`는 실제 stdio MCP 초기화 → tools/list → 여섯 도구 호출 → 본 저장소 경로·심볼 assertion을 순차 수행한다. 증거는 ignored `outputs/graft-verification.json`이다.
 
