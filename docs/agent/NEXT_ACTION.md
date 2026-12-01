@@ -1,7 +1,7 @@
 # 다음 작업
 
-1. [인트로부터 데스크톱까지](http://localhost:3001/?intro=full) 또는 [데스크톱 바로 보기](http://localhost:3001/?intro=skip)에서 사용자 디자인 확인을 진행한다. [Phase 2 검증 기록](DESKTOP_EXPERIENCE_PHASE2.md)을 참고한다. ZESTOC은 출시 준비 중이므로 사용자가 자료를 제공할 때까지 빈 상태를 유지한다.
-2. Safari·Firefox·모바일 실기기·실제 브라우저 확대·일반 모션 FPS·장시간 메모리는 환경이 있을 때 확인한다. 기존 `package-lock.json` 미커밋 변경은 보존한다. Push·배포는 별도 요청 전 수행하지 않는다.
+1. [개선된 인트로 전체 재생](http://localhost:3001/?intro=full)에서 사용자 시각 확인을 진행한다. [모션 개선 기록](CINEMATIC_MOTION_REFINEMENT.md)의 개선 전후 샘플 클립·느린 프레임 재생 자료를 참고한다. OS 모션 감소는 `?intro=replay`로 확인한다. ZESTOC은 자료 제공 전까지 빈 상태를 유지한다.
+2. 실제 hidden 탭에서 전체 전환의 정지·재개, Safari·Firefox·모바일 실기기·브라우저 확대·실제 표시 FPS·장시간 메모리는 환경이 있을 때 확인한다. visible-time 정지·정리 회귀 검사는 실제 effect 실행으로 통과했으며 브라우저 실측과 구분한다. 기존 `package-lock.json` 변경은 보존하고 Push·배포는 별도 요청 전 수행하지 않는다.
 
 ## 환경 유지
 
