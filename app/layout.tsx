@@ -58,9 +58,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#191522",
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
+  // Vinext 0.0.50 omits viewportFit. Emit one complete tag below instead.
+  width: undefined,
+  initialScale: undefined,
 };
 
 export default function RootLayout({
@@ -71,6 +71,7 @@ export default function RootLayout({
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
         <script
           dangerouslySetInnerHTML={{ __html: fontSizeInitializationScript }}

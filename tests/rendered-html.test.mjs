@@ -73,6 +73,18 @@ test("server-renders the six-window SAME STUDIO desktop with preserved metadata"
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);
 });
 
+test("every direct route emits one edge-to-edge viewport without restricting zoom", async () => {
+  for (const path of ["/", "/support/", "/terms/", "/privacy/", "/delete-account/"]) {
+    const html = await (await render(path)).text();
+    const tags = [...html.matchAll(/<meta\b[^>]*name="viewport"[^>]*>/g)];
+    assert.equal(tags.length, 1, path);
+    assert.match(tags[0][0], /width=device-width/);
+    assert.match(tags[0][0], /initial-scale=1/);
+    assert.match(tags[0][0], /viewport-fit=cover/);
+    assert.doesNotMatch(tags[0][0], /maximum-scale|user-scalable=no/);
+  }
+});
+
 test("desktop registry exposes six dock actions, official assets and real store links", async () => {
   const html = await (await render()).text();
   const ids = ["mapary", "pulto", "zestoc", "apps", "about", "contact"];
