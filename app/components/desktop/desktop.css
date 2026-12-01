@@ -212,6 +212,8 @@
 }
 .studio-desktop__dock button {
   flex: 0 0 80px;
+  /* WebKit's intrinsic bar width needs the item width as well as flex-basis. */
+  width: 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
