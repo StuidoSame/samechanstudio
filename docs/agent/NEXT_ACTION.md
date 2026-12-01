@@ -1,5 +1,12 @@
 # 다음 작업
 
+## Document Center 후속 검증
+
+1. [Document Center 보고서](DOCUMENT_CENTER_REPORT.md)의 완료된 로컬 검사(unit 227 / HTML 23 / local URL 18 / public URL 13 / IAB 14 viewport·5 locale·33 문서 조합)를 반복 구현하지 않는다. 실제 macOS Safari/Chrome, 별도 Windows browser, iOS/iPadOS/Android 및 touch·회전/fold·safe area·가상 키보드·실제 browser/OS zoom을 확인해 증거를 추가한다. 완료 전까지 cross-platform 상태는 PARTIAL이다.
+2. 기존 5개 locale 법률 번역의 승인 상태는 UNKNOWN이다. 검토 결과가 있을 때만 상태를 갱신하며, 정책 내용·시행일·개정일·적용 대상을 임의로 수정하지 않는다. ZESTOC/PINI/PEPESNAP 별도 정책은 실제 자료가 확보될 때 등록한다. 새 앱에 공통 법률 문서를 자동 적용하지 않는다.
+3. 운영 URL/metadata/`_redirects`·Delete Account를 보존한다. EVRUNE 안내는 기존 이메일 작성이며 서버 삭제가 아니다. 별도 preview 서버와 실제 배포 환경의 신규 UI는 검증하지 않았고 push/deploy는 명시 요청 전 금지한다. 사용자 lockfile 변경을 보존한다.
+4. 최종 HEAD는 Git으로 확인한다. 소스 checkpoint `3fd5eab`, 인수인계 포함 로컬 커밋 7개. Graft 구조 freshness, 실제 모델 메타데이터, 새 셸 RTK 수동 PATH 및 사용량의 측정 범위는 보고서에 기록했다.
+
 ## Dual Store 후속 검증
 
 1. 로컬 구현·206 unit·20 built HTML·typecheck·영향 lint·production build·IAB 10 viewport와 5 locale 검증은 완료했다. [통합 보고서](DUAL_STORE_REPORT.md)를 기준으로 실제 macOS Safari/Chrome, 별도 Windows 브라우저, iOS/iPadOS/Android 및 touch·safe area·OS zoom·가상 키보드를 검증한다. 수행 전까지 `WEBSITE_DUAL_STORE_PARTIAL`을 유지한다.

@@ -1,5 +1,14 @@
 # 현재 작업 상태
 
+2026-12-01–02 KST · WEBSITE_DOCUMENT_CENTER_PARTIAL
+
+- Support / Privacy / Terms 3개 독립 문서 창과 공통 Finder 스타일 렌더러를 완성했다. 전체 등록 창 9개, 기존 Dock 6개, 첫 진입 창 모두 닫힘. Studio·현행 7개·ZESTOC·PINI·PEPESNAP 총 11개 항목과 실제 아이콘 8개를 사용한다. 앱별 정책은 확인된 공통 적용 관계만 연결하며 ZESTOC/legacy 미확인 문서는 missing이다. [구현·검증·실행 보고서](DOCUMENT_CENTER_REPORT.md).
+- 원본 정책·5개 locale·날짜·운영 URL·Delete Account 보존. 독립 검토 30 legal render / 원문 3,115값 누락 0, hostile 10 / contact-only 15 / query 4 통과. 법률 번역 승인 UNKNOWN. EVRUNE 삭제는 기존 메일 작성 경로이며 실제 삭제/발송하지 않았다.
+- 최종 unit 227/227, built HTML 23/23, typecheck·관련 lint·production build PASS. 공개 URL 13/13, 최종 local 18/18 기대 응답 확인. 기존 `.html` 301과 raw query 보존; 정규화 전 handler가 기존 `_redirects`를 재사용한다.
+- IAB 33개 앱/문서 조합, 8개 앱 상세 연결, 5 locale, 14 CSS viewport, 검색·FAQ·읽기 상태·창 복원·keyboard·직접 URL 검증 완료. 최종 콘솔 오류/경고 0/0. 실제 macOS/mobile/native browser·touch·실제 browser/OS zoom·safe area/가상 키보드는 UNKNOWN이므로 전체 상태 PARTIAL이다.
+- 중복 UI 8개 파일 / 실제 작업 사본 45,141 bytes 정리, 참조 없음. Graft 구조 898 nodes / 1,942 edges / 144 cards OK; RTK 1.3.0 새 셸 수동 PATH 설정 후 실행. 관리 세션 actual Sol High / 설정 default Sol Medium 구분. 토큰 로그 스냅샷 합계 75,788,021은 캐시 포함 세션 카운터 단순 합산이며 최종 청구량이 아니다.
+- 시작 HEAD `57ce533287462a3d304903def6d08673b08aae47`, main fetch 후 0 ahead/0 behind, 사용자 dirty lockfile로 pull 생략. 소스/정리 6개 커밋 `2a0e29f`, `1ad7e90`, `e54e2cc`, `4985e9b`, `0de2248`, `3fd5eab`; 인수인계는 별도 7번째 커밋이다. 최종 HEAD는 Git에서 확인한다. 사용자 lockfile 25 deletions / SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190` 그대로 보존·제외. Push/배포 0건. 로컬 `http://localhost:3001/?intro=full`.
+
 2026-12-01 KST · WEBSITE_DUAL_STORE_PARTIAL
 
 - Dock 및 Apps의 8개 앱 상세를 기존 창 시스템의 공통 Store Window로 연결했다. Apple·Google 탭은 OS별로 숨기지 않고 같은 창에서 전환한다. 실제 공개 정보와 상태만 제공하고 unverified/coming-soon 앱에는 스토어 다운로드 링크를 제공하지 않는다.
