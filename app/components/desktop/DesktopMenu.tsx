@@ -90,7 +90,7 @@ export function DesktopMenu({ onOpenApps, onOpenDocument, documentButtonsRef, me
         if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) closeMenus();
       }}>
         <button ref={toggleRef} className="desktop-menu__toggle" type="button" aria-label={expanded ? copy.menu.closeMenu : copy.menu.openMenu} aria-expanded={expanded} aria-controls={navigationId} onClick={() => {
-          if (navigationRef.current?.contains(document.activeElement)) toggleRef.current?.focus();
+          toggleRef.current?.focus();
           setExpanded(value => !value);
           setLanguageOpen(false);
         }}>
