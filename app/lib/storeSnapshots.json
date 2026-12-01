@@ -1,0 +1,3187 @@
+{
+  "schemaVersion": 1,
+  "listings": {
+    "evrune": {
+      "apple": {
+        "ko": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6766725193&country=kr&lang=ko_kr",
+          "fetchedAt": "2026-12-01T14:02:18.256Z",
+          "storefrontLocale": "ko",
+          "sourceLocale": "ko",
+          "title": "EVRUNE",
+          "developer": "SAME STUDIO",
+          "description": "EVRUNE은 하루에 하나의 질문을 통해 나의 생각과 하루를 기록하는 개인 저널 앱입니다.\n\n매일 새로운 질문을 읽고 떠오른 생각을 기록하세요.\n한 장씩 쌓인 기록은 시간이 지나 다시 돌아볼 수 있는 나만의 책이 됩니다.\n\n캘린더에서 이전 기록을 찾아보고,\n같은 날짜에 남긴 서로 다른 연도의 답변도 비교할 수 있습니다.\n\n기록은 기본적으로 기기에 저장되며,\n원하는 경우 iCloud를 이용해 직접 백업하고 복원할 수 있습니다.\n\nLight, Dark, System 화면 모드를 지원하며\n여러 언어로 EVRUNE을 사용할 수 있습니다.\n\n기본 사용자는 하루 최대 250자까지 기록할 수 있으며,\nEVRUNE Premium 30일 이용권을 사용하면 최대 1,000자까지 기록할 수 있습니다.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/29/e1/c3/29e1c3a0-4d15-f678-63e4-48258d373330/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/19/e4/8a/19e48a23-0357-29e3-acd5-73ccea38935d/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/3a/90/fc/3a90fcdb-271d-947d-4b02-9c04444a5de8/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ac/23/14/ac2314fc-f7e5-9135-b97d-72cca7568174/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/8a/84/5d/8a845d1d-d6d2-f4ba-2b0e-42ec6a8694d2/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/01/7a/8c/017a8c65-4d99-119a-075a-a69becd82af7/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/36/40/92/3640922a-bf1a-3499-9710-bdd11595d785/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c7/a6/6f/c7a66f5b-2968-4490-c856-6fcd40f024c8/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5e/8e/32/5e8e329c-1d14-d9eb-8d86-83f34e51eea6/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/94/a9/a8/94a9a84d-c065-07b0-6b31-f9f996b994f0/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e1/9c/80/e19c8010-cdc7-d9f8-66ce-9d661348c119/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/kr/app/evrune/id6766725193?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "EVRUNE 2.1.0\n\n• 오늘 더 기록하기\nPremium에서 매일 추가 질문 2개와 나만의 질문 1개 중 원하는 질문을 기록하고, 원하면 세 질문 모두 작성할 수 있습니다.\n\n• 기본 기록 최대 1,000자\nPremium에서는 오늘의 기본 기록을 최대 1,000자까지 남길 수 있습니다.\n\n• 새로워진 홈 화면 위젯\nSmall, Medium, Large 위젯을 EVRUNE의 책과 종이 느낌에 맞게 새롭게 디자인했습니다.\n\n• 더 유연해진 알림\n점심과 저녁 알림 시간을 직접 설정할 수 있고, 매일 조금씩 다른 문장으로 오늘의 기록을 떠올릴 수 있습니다.\n\n• 안정성과 표현 개선\n첫 실행, 기록 저장, 캘린더, 위젯 등 앱 전반의 안정성과 성능을 개선하고 지원 언어의 표현도 다듬었습니다.",
+          "releaseDate": "2026-05-20T07:00:00Z",
+          "updatedAt": "2026-10-03T09:07:26Z",
+          "rating": 5,
+          "ratingCount": 1
+        },
+        "en": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6766725193&country=us&lang=en_us",
+          "fetchedAt": "2026-12-01T14:02:24.311Z",
+          "storefrontLocale": "en",
+          "sourceLocale": "en",
+          "title": "EVRUNE",
+          "developer": "SAME STUDIO",
+          "description": "EVRUNE is a personal journal app for recording your thoughts and your day through one question each day.\n\nRead a new question every day and write down whatever comes to mind.\nAs each entry builds, it becomes your own book to revisit over time.\n\nFind past entries in the calendar and compare answers written on the same date in different years.\n\nEntries are stored on your device by default. If you choose, you can manually back up and restore them with iCloud.\n\nEVRUNE supports Light, Dark, and System appearance modes and is available in multiple languages.\n\nFree users can write up to 250 characters per day. With an EVRUNE Premium 30-day pass, you can write up to 1,000 characters per day.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/29/e1/c3/29e1c3a0-4d15-f678-63e4-48258d373330/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/01/c9/c2/01c9c227-90f3-74fe-a244-358b9c18d78c/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e7/2d/a9/e72da972-01cc-6a28-d5dd-2bedcdfeebd9/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/8a/d6/8a/8ad68a9e-3677-cde7-50e3-26a9efef3010/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/82/2f/ea/822feafa-2388-15ef-17a0-db6111687019/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f7/5d/a7/f75da7f2-80e1-d219-389a-6427faebb46a/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/87/1b/4d/871b4db9-fbe7-90d8-6f8b-68eb4df93914/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b9/90/d7/b990d7e9-6c99-b02c-3d26-d8d1d57c6ce2/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/32/30/dc/3230dc9a-ad2a-6b30-d86e-0f424cfd9ffd/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b7/f3/6f/b7f36fd6-3d1e-e797-95eb-ca001c4076c1/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/41/b5/9e/41b59efd-70e9-e6e9-c97d-a2775de05350/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/us/app/evrune/id6766725193?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "EVRUNE 2.1.0\n\n• Write a little more\nWith Premium, choose from two extra questions and one question of your own each day. Answer one, two, or all three—it’s up to you.\n\n• Daily entries up to 1,000 characters\nPremium lets you write up to 1,000 characters in your main Daily entry.\n\n• Redesigned Home Screen widgets\nSmall, Medium, and Large widgets now reflect EVRUNE’s book and paper style.\n\n• More flexible reminders\nSet your own lunch and evening reminder times. A slightly different message each day invites you back to today’s entry.\n\n• Stability and wording improvements\nWe’ve improved first launch, saving entries, the calendar, widgets, and overall performance, and refined wording in supported languages.",
+          "releaseDate": "2026-05-20T07:00:00Z",
+          "updatedAt": "2026-10-03T09:07:26Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "ja": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6766725193&country=jp&lang=ja_jp",
+          "fetchedAt": "2026-12-01T14:02:30.634Z",
+          "storefrontLocale": "ja",
+          "sourceLocale": "ja",
+          "title": "EVRUNE",
+          "developer": "SAME STUDIO",
+          "description": "EVRUNEは、1日に1つの質問を通して私の思考と一日を記録する個人ジャーナルアプリです。\n\n毎日新しい質問を読んで、思い出した思いを記録してください。\n一枚ずつ積み上げられた記録は、時間が経つとまた振り返ることができる自分だけの本になります。\n\nカレンダーで以前の履歴を閲覧し、\n同じ日付に残された異なる年の回答も比較できます。\n\n履歴はデフォルトで端末に保存され、\n必要に応じて、iCloudを使用して直接バックアップして復元できます。\n\nLight、Dark、System画面モードに対応\n複数の言語でEVRUNEを使用できます。\n\nデフォルトのユーザーは1日最大250文字まで記録できます。\nEVRUNE Premium 30日間のライセンスを使用すると、最大1,000文字まで記録できます。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/29/e1/c3/29e1c3a0-4d15-f678-63e4-48258d373330/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ab/d1/b7/abd1b7d7-be16-91b2-73e6-6670adc4b1b1/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/31/4b/d2/314bd260-9e7e-f786-88ef-d5532abc7a7f/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c4/f3/fc/c4f3fc03-f5d5-7eea-8a38-7d334bb5088e/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/70/70/44/707044ac-18b0-4ae8-8e09-cb32ce404155/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/0f/84/24/0f842417-410a-32bc-01cf-c0b6fd89888b/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/45/b9/c2/45b9c2e6-50a7-2d43-65a5-074819f561eb/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/97/28/16/972816d7-daa9-efff-4d14-f5281fb2062d/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/43/ba/a7/43baa78b-ec11-5c27-b0f9-55c5df21125c/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/7b/51/29/7b512967-6673-1a76-4c73-5b3b79e8d0d1/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b5/62/0b/b5620b58-67a1-b218-efbe-bdcc1c565e2b/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/jp/app/evrune/id6766725193?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "EVRUNE 2.1.0\n\n• 今日はもう少し書く\nPremiumでは、毎日届く追加の問い2つと自分だけの問い1つから、書きたいものを選べます。1つでも2つでも、書きたい日は3つすべてでも。\n\n• 基本の記録は最大1,000文字\nPremiumでは、今日の基本の記録を最大1,000文字まで書けます。\n\n• ホーム画面ウィジェットをリニューアル\nSmall、Medium、Largeのウィジェットを、EVRUNEらしい本と紙の風合いに合わせてデザインし直しました。\n\n• リマインダーをもっと自由に\nお昼と夜のお知らせ時刻を自分で設定できます。毎日少しずつ違う言葉が、今日の記録を思い出すきっかけに。\n\n• 安定性と表現の改善\n初回起動、記録の保存、カレンダー、ウィジェットなどの安定性と動作を改善し、対応言語の表現も見直しました。",
+          "releaseDate": "2026-05-20T07:00:00Z",
+          "updatedAt": "2026-10-03T09:07:26Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-CN": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6766725193&country=cn&lang=zh_cn",
+          "fetchedAt": "2026-12-01T14:02:36.617Z",
+          "storefrontLocale": "zh-CN",
+          "sourceLocale": null,
+          "title": "EVRUNE",
+          "developer": "SAME STUDIO",
+          "description": "EVRUNE是一款个人日记应用，通过每天问一个问题来记录你的想法和一天。\n\n每天阅读一个新问题并记录您想到的任何想法。\n一点一滴积累的记录，就成了你自己的书，可以日积月累地回顾。\n\n浏览日历中以前的记录，\n您还可以比较同一日期不同年份的回复。\n\n记录默认存储在设备上，\n如果需要，可以直接使用iCloud进行备份和恢复。\n\n支持Light、Dark、System屏幕模式。\nEVRUNE 有多种语言版本。\n\n基础用户每天最多可录制 250 个字符。\nEVRUNE Premium 如果您使用 30 天通行证，则最多可以记录 1,000 个字符。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/29/e1/c3/29e1c3a0-4d15-f678-63e4-48258d373330/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/35/b7/03/35b703b7-a6dd-2928-2485-cfd974c6964f/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/30/b5/e5/30b5e562-395e-2016-b1ab-eefc6ce7d710/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/8b/84/a5/8b84a58f-417b-a901-4232-95d582baaaac/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f6/6d/f4/f66df46c-63cd-1601-2694-2f045df76bda/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/97/cc/6f/97cc6fab-eaa3-ed54-5a59-b786caec7afb/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1b/6a/f5/1b6af5c3-96d4-84cd-8bef-7726a5928987/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c8/3a/fd/c83afda1-2d0a-01e9-7feb-6c10baaff225/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5d/b8/56/5db85667-7d8d-da32-cf3b-ee9d59c02392/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a4/a8/62/a4a8621a-d979-eea5-d4eb-90d0caf7d285/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b9/6f/e7/b96fe7a3-0fe0-f10b-8d4e-a3deea46ae08/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/cn/app/evrune/id6766725193?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "EVRUNE 2.1.0\n\n• 今天再写一点\nPremium 每天提供 2 个额外问题和 1 个自己的问题。你可以任选一个、两个，也可以在想写的时候回答全部三个。\n\n• 基本记录最多 1,000 字\n使用 Premium，今天的基本记录最多可以写 1,000 字。\n\n• 焕新的主屏幕小组件\nSmall、Medium、Large 小组件采用全新设计，延续 EVRUNE 的书本与纸张质感。\n\n• 更灵活的提醒\n午间和晚间的提醒时间可以自行设置，每天略有不同的文字，轻轻提醒你留下今天的记录。\n\n• 稳定性与文字优化\n改善了首次启动、记录保存、日历、小组件等功能的稳定性和整体性能，也润色了支持语言的表达。",
+          "releaseDate": "2026-05-20T07:00:00Z",
+          "updatedAt": "2026-10-03T09:07:26Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-TW": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6766725193&country=tw&lang=zh_tw",
+          "fetchedAt": "2026-12-01T14:02:43.636Z",
+          "storefrontLocale": "zh-TW",
+          "sourceLocale": null,
+          "title": "EVRUNE",
+          "developer": "SAME STUDIO",
+          "description": "EVRUNE是一款個人日記應用，透過每天問一個問題來記錄你的想法和一天。\n\n每天閱讀一個新問題並記錄您想到的任何想法。\n一點一滴累積的記錄，就成了自己的書，可以日積月累地回顧。\n\n瀏覽日曆中以前的記錄，\n您也可以比較同一日期不同年份的回覆。\n\n記錄預設儲存在設備上，\n如果需要，可以直接使用iCloud進行備份和還原。\n\n支援Light、Dark、System螢幕模式。\nEVRUNE 有多種語言版本。\n\n基礎使用者每天最多可錄製 250 個字元。\nEVRUNE Premium 如果您使用 30 天通行證，則最多可以記錄 1,000 個字元。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/29/e1/c3/29e1c3a0-4d15-f678-63e4-48258d373330/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/96/bb/0b/96bb0b15-027c-c87a-a9e8-f4411f13d3ed/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/29/b9/93/29b9938b-2a94-f471-c172-1b358f14475a/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ab/fd/70/abfd709e-5920-63af-a9e5-0fa2e6a0a624/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/42/1c/f8/421cf89d-991f-9dcb-e2f5-f37455dee92e/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/05/81/db/0581db6e-3e57-a0b6-f631-6a7a46321a12/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/3f/c8/f7/3fc8f7e9-64d7-ce16-ce79-5a2a7e50c8ab/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/10/01/3c/10013c2e-6bd3-7457-c94c-54b6997b6077/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/13/8c/72/138c72cf-5cba-287d-e664-4a79dbc479b2/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/1a/98/36/1a983658-5d73-ddd8-5a0b-0eb00b155fe8/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/50/39/1f/50391f79-951c-cf00-b890-61dc124e27d2/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/tw/app/evrune/id6766725193?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "EVRUNE 2.1.0\n\n• 今天再寫一點\nPremium 每天提供 2 個額外問題和 1 個自己的問題。你可以任選一個、兩個，想多寫一些時，也能回答全部三個。\n\n• 基本記錄最多 1,000 字\n使用 Premium，今天的基本記錄最多可寫 1,000 字。\n\n• 全新主畫面小工具\nSmall、Medium、Large 小工具重新設計，以書本與紙張的質感呈現 EVRUNE 的風格。\n\n• 更有彈性的提醒\n自行設定午間與晚間的提醒時間。每天稍有不同的文字，輕輕提醒你留下今天的記錄。\n\n• 穩定性與文字優化\n改善初次啟動、記錄儲存、日曆、小工具等功能的穩定性與整體效能，也潤飾了支援語言的用詞。",
+          "releaseDate": "2026-05-20T07:00:00Z",
+          "updatedAt": "2026-10-03T09:07:26Z",
+          "rating": 0,
+          "ratingCount": 0
+        }
+      }
+    },
+    "mapary": {
+      "apple": {
+        "ko": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6760998507&country=kr&lang=ko_kr",
+          "fetchedAt": "2026-12-01T14:01:16.077Z",
+          "storefrontLocale": "ko",
+          "sourceLocale": "ko",
+          "title": "Mapary - 지도 기반 메모앱",
+          "developer": "SAME STUDIO",
+          "description": "Mapary는 장소와 함께 소중한 기억을 기록하는 지도 기반 메모 앱입니다.\n\n기억하고 싶은 장소를 길게 누르면 지도 위에 나만의 기억을 남길 수 있습니다. 제목과 메모를 작성하고, 대표 사진과 추가 사진을 함께 저장하여 그날의 순간을 더욱 생생하게 기록할 수 있습니다.\n\n검색과 캘린더를 통해 원하는 장소와 날짜의 기록을 빠르게 다시 찾아볼 수 있으며, 커스텀 마커와 사진을 활용해 나만의 지도를 만들어갈 수 있습니다.\n\nMapary Premium을 이용하면 하루 작성 제한 없이 기억을 자유롭게 기록할 수 있으며, 더 긴 제목과 내용을 작성할 수 있습니다. Premium은 비소모성 상품으로 한 번만 구매하면 동일한 Apple 계정에서 계속 사용할 수 있습니다.\n\n주요 기능\n\n• 지도 위에 장소별 기억 저장\n• 대표 사진 및 추가 사진 첨부\n• 장소 검색 및 기록 검색\n• 날짜별 캘린더 보기\n• 다양한 마커 커스터마이징\n• iCloud 백업 및 복원\n• 한국어, English, 日本語, 简体中文, 繁體中文 지원\n\n소중한 순간을 잊지 않도록,\nMapary와 함께 장소의 기억을 오래 간직해 보세요.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3f/57/e0/3f57e086-c06c-a784-72b7-0a34047dcc0e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/44/ce/b5/44ceb5bc-ae30-495d-b4d7-f8b8472c6982/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/62/1c/27/621c2710-c394-8dee-c1c3-5762634bfa1b/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/4c/79/ff/4c79fffb-8f15-cd81-c52d-2a466dfb3776/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/63/82/5b/63825b1b-ad3a-3736-8fb3-37d752872dd9/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e9/8d/d2/e98dd211-181b-7a1f-ef0d-2a1e82c5cc1c/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/3f/1d/c5/3f1dc589-2525-1d2d-f457-c4b663bac781/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/89/a2/bd/89a2bd89-5d22-3815-a126-8ee608398c93/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c9/bc/be/c9bcbeef-2b98-fb92-f718-f5cf5d944ec6/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/73/c0/8f/73c08f2e-63b8-7373-2abc-37d956ab108a/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/af/27/f7/af27f7b2-27f1-aa36-437e-a1d04321ff79/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d6/ff/70/d6ff707a-6e25-debe-decc-a1eae869d3ed/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/36/5d/ee/365dee41-677d-6912-c047-94b76d47dfd8/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/kr/app/mapary-%EC%A7%80%EB%8F%84-%EA%B8%B0%EB%B0%98-%EB%A9%94%EB%AA%A8%EC%95%B1/id6760998507?uo=4",
+          "version": "3.1.1",
+          "releaseNotes": "MAPARY 3.1.1에서는 기록 경험을 더 밝고 편리하게 다듬었습니다.\n\n• 동선 기록 화면을 새롭게 디자인했습니다. 경과 시간, 거리, 남긴 기억을 더 쉽게 확인할 수 있습니다.\n• Dynamic Island에서 동선 기록 상태와 경과 시간을 확인할 수 있습니다.\n• 홈 화면 위젯을 더 밝고 미니멀한 디자인으로 개선했습니다.\n• 캘린더에서 마커만 남긴 날, 동선만 기록한 날, 둘 다 있는 날을 서로 다른 색의 점으로 한눈에 구분할 수 있습니다.\n• 무료 버전에서는 현재 저장된 기억을 최대 3개까지 작성할 수 있으며, Premium에서는 제한 없이 기록할 수 있습니다.\n• 여러 UI와 안정성 문제를 함께 개선했습니다.",
+          "releaseDate": "2026-04-02T07:00:00Z",
+          "updatedAt": "2026-09-30T19:49:35Z",
+          "rating": 5,
+          "ratingCount": 1
+        },
+        "en": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6760998507&country=us&lang=en_us",
+          "fetchedAt": "2026-12-01T14:01:23.654Z",
+          "storefrontLocale": "en",
+          "sourceLocale": "en",
+          "title": "Mapary - Map Journal",
+          "developer": "SAME STUDIO",
+          "description": "Mapary is a map-based journal for keeping meaningful memories connected to the places where they happened.\n\nLong-press a place on the map to create a memory. Add a title and note, then attach a cover photo and more photos to bring the moment back to life.\n\nQuickly find entries by place, text, or date with search and calendar views. Custom markers and photos turn the map into a personal record of your life.\n\nMapary Premium removes the daily entry limit and lets you write longer titles and notes. Premium is a one-time, non-consumable purchase that remains available with the same Apple Account.\n\nKey features\n\n• Save memories by place on a map\n• Attach a cover photo and additional photos\n• Search places and saved memories\n• Browse memories in a calendar\n• Personalize markers\n• Back up and restore with iCloud\n• Korean, English, Japanese, Simplified Chinese, and Traditional Chinese\n\nHold on to the places behind your favorite moments with Mapary.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3f/57/e0/3f57e086-c06c-a784-72b7-0a34047dcc0e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/51/4a/66/514a6631-83b2-efca-8fdf-3c5f63fa8f76/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/eb/ab/f9/ebabf9c5-5b09-01fb-0b3d-d2d6573fa1b7/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/0b/79/19/0b7919ea-0957-649c-0355-dab019c45d51/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/bc/32/a4/bc32a485-7585-6683-6c66-7e65fa9d6a25/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/5a/25/f9/5a25f9ab-26c2-b179-31cd-8444b336be3c/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b8/cd/ee/b8cdee2a-5a77-d7db-b360-100dcb6bf0b0/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/3a/71/90/3a7190c4-f7e8-2361-8cd0-b1d8876ea3b8/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ca/4a/4a/ca4a4a23-8d4b-3e89-8661-54a5a051bcf6/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b7/3d/1c/b73d1c96-6469-77d0-3f54-1ef8abb7a175/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/0f/44/15/0f4415fc-54e9-f373-3f5f-6d6fb7b170c0/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/05/bb/3f/05bb3fc5-07d3-9dfa-a1fa-81d820dc6e7a/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/82/5d/1d/825d1dd9-0aad-e5d1-4ca2-0915230f2a37/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/us/app/mapary-map-journal/id6760998507?uo=4",
+          "version": "3.1.1",
+          "releaseNotes": "MAPARY 3.1.1 makes recording your moments brighter and easier.\n\n• The route recording screen has been redesigned so you can see elapsed time, distance, and saved memories more clearly.\n• You can now check your active route recording and elapsed time from Dynamic Island.\n• Home Screen widgets now feature a brighter, more minimal design.\n• Calendar indicators now distinguish days with memories, routes, or both using different colors.\n• The free version supports up to 3 saved memories, while Premium lets you create without limits.\n• We also improved several UI details and overall stability.",
+          "releaseDate": "2026-04-02T07:00:00Z",
+          "updatedAt": "2026-09-30T19:49:35Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "ja": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6760998507&country=jp&lang=ja_jp",
+          "fetchedAt": "2026-12-01T14:01:31.016Z",
+          "storefrontLocale": "ja",
+          "sourceLocale": "ja",
+          "title": "Mapary - 思い出を残す地図",
+          "developer": "SAME STUDIO",
+          "description": "Maparyは、大切な思い出を場所と一緒に記録できる地図ベースのメモアプリです。\n\n覚えておきたい場所を地図上で長押しするだけで、自分だけの思い出を作成できます。タイトルとメモを書き、代表写真や追加写真を添えて、その日の空気まで鮮やかに残せます。\n\n検索やカレンダーから場所・日付ごとの記録をすぐに振り返れます。マーカーや写真を自由に選び、自分だけの思い出の地図を育てましょう。\n\nMapary Premiumでは1日の作成数制限がなくなり、より長いタイトルと本文を記録できます。買い切り型の非消耗アイテムなので、同じApple Accountで継続して利用できます。\n\n主な機能\n\n• 地図上に場所ごとの思い出を保存\n• 代表写真と追加写真を添付\n• 場所と記録を検索\n• 日付別カレンダー表示\n• マーカーを自由にカスタマイズ\n• iCloudでバックアップと復元\n• 韓国語、英語、日本語、簡体字中国語、繁体字中国語に対応\n\n大切な瞬間を忘れないように、Maparyで場所の思い出をいつまでも残しましょう。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3f/57/e0/3f57e086-c06c-a784-72b7-0a34047dcc0e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/10/28/d7/1028d755-5d9c-5b2d-3a22-718bf8b14eb8/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/d8/60/5a/d8605a73-283f-881f-4c8f-30ea8c29bd38/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/fc/21/9c/fc219c46-07d5-f5e9-0b05-ac07af187316/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/38/5c/57/385c5728-dcef-f79b-8831-c91af2380337/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/97/40/cd/9740cd00-6bda-d3b6-f763-9df8b7a6c0b9/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6a/df/68/6adf6829-fe0d-2020-4107-99c5f52f9b28/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0b/7b/f8/0b7bf878-48c8-0eda-e454-55680c18cdd8/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/95/67/53/95675323-d0db-842d-6d35-197950e0ab3b/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/5c/2e/97/5c2e973c-3043-76b1-cfa4-b4640ab7831b/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d3/8b/d3/d38bd36d-5c36-382f-0e48-41b4e5df39f8/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a6/b5/a3/a6b5a38e-cee2-ef5c-0962-ac70435b0272/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/87/ee/af/87eeaf9d-0ebe-3c57-3902-859ac9febca7/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/jp/app/mapary-%E6%80%9D%E3%81%84%E5%87%BA%E3%82%92%E6%AE%8B%E3%81%99%E5%9C%B0%E5%9B%B3/id6760998507?uo=4",
+          "version": "3.1.1",
+          "releaseNotes": "MAPARY 3.1.1で、思い出を記録する体験がより明るく快適になりました。\n\n• ルート記録画面を新しくデザインし、経過時間、距離、保存した思い出をより見やすくしました。\n• Dynamic Islandでルート記録の状態と経過時間を確認できるようになりました。\n• ホーム画面ウィジェットを、より明るくミニマルなデザインに改善しました。\n• カレンダーでは、思い出だけの日、ルートだけの日、両方ある日を色の違う点で区別できます。\n• 無料版で同時に保存できる思い出は最大3件です。Premiumでは無制限に作成できます。\n• さまざまなUIの細部と安定性も改善しました。",
+          "releaseDate": "2026-04-02T07:00:00Z",
+          "updatedAt": "2026-09-30T19:49:35Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-CN": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6760998507&country=cn&lang=zh_cn",
+          "fetchedAt": "2026-12-01T14:01:38.596Z",
+          "storefrontLocale": "zh-CN",
+          "sourceLocale": null,
+          "title": "Mapary - 地图回忆日记",
+          "developer": "SAME STUDIO",
+          "description": "Mapary 是一款以地图为核心的笔记应用，帮你把珍贵回忆与发生的地点一起保存。\n\n长按地图上的任意地点即可创建专属回忆。写下标题和内容，添加封面照片与更多图片，让当天的瞬间更加鲜活。\n\n通过搜索和日历，可以快速找回某个地点或日期的记录。搭配自定义标记和照片，逐步绘制只属于你的回忆地图。\n\nMapary Premium 取消每日创建限制，并支持更长的标题和内容。Premium 为一次购买、永久使用的非消耗型项目，可在同一 Apple Account 下持续使用。\n\n主要功能\n\n• 在地图上按地点保存回忆\n• 添加封面照片和更多照片\n• 搜索地点与回忆\n• 按日期浏览日历\n• 自定义多种地图标记\n• iCloud 备份与恢复\n• 支持韩语、英语、日语、简体中文和繁体中文\n\n别让珍贵时刻被遗忘，用 Mapary 长久珍藏每个地点的故事。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3f/57/e0/3f57e086-c06c-a784-72b7-0a34047dcc0e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b3/15/0b/b3150b85-f4c2-62f8-01e1-dd98dd3cc787/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/97/e5/9d/97e59d42-91b0-870e-df04-1badd7055ca8/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/27/86/85/27868529-ebc7-fe40-f677-c8981b7aa2f7/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/14/0f/d3/140fd36f-0003-b78f-d19b-c90ffea1f259/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/41/3a/13/413a135f-2581-dabe-62ad-f07bf934a7e2/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a5/32/1e/a5321e00-272e-4cf1-96e6-c474d925d9b0/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f4/c0/ff/f4c0ff51-4097-cf2e-5e0d-aa65fe94a491/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/22/08/ec/2208ec1f-162e-78bd-ff8b-1704219fb7a3/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/4d/24/b6/4d24b68e-343c-ba06-4534-14c244577ef7/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/5d/ec/e1/5dece19d-9ed8-6efa-19a2-346cf810ef53/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/4e/e2/bd/4ee2bd84-9408-9c8e-52e8-e540d07de31a/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/04/16/bd/0416bd6b-115e-d027-2dbf-f1c5ca558fab/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/cn/app/mapary-%E5%9C%B0%E5%9B%BE%E5%9B%9E%E5%BF%86%E6%97%A5%E8%AE%B0/id6760998507?uo=4",
+          "version": "3.1.1",
+          "releaseNotes": "MAPARY 3.1.1 让记录回忆的体验更明亮、更轻松。\n\n• 全新设计了路线记录界面，让你更清楚地查看已用时间、距离和保存的回忆。\n• 现在可以在 Dynamic Island 中查看路线记录状态和已用时间。\n• 主屏幕小组件采用了更明亮、更简约的设计。\n• 日历用不同颜色的圆点区分仅有回忆标记、仅有路线以及两者都有的日期。\n• 免费版最多可同时保存 3 条回忆，Premium 不限数量。\n• 我们还改进了多处 UI 细节和整体稳定性。",
+          "releaseDate": "2026-04-02T07:00:00Z",
+          "updatedAt": "2026-09-30T19:49:35Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-TW": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6760998507&country=tw&lang=zh_tw",
+          "fetchedAt": "2026-12-01T14:01:47.036Z",
+          "storefrontLocale": "zh-TW",
+          "sourceLocale": null,
+          "title": "Mapary - 地圖回憶日記",
+          "developer": "SAME STUDIO",
+          "description": "Mapary 是一款以地圖為核心的筆記 App，幫你把珍貴回憶與發生的地點一起保存。\n\n長按地圖上的任意地點即可建立專屬回憶。寫下標題與內容，加入代表照片和更多圖片，讓當天的瞬間更加鮮明。\n\n透過搜尋和日曆，可以快速找回某個地點或日期的記錄。搭配自訂標記與照片，逐步打造只屬於你的回憶地圖。\n\nMapary Premium 取消每日建立限制，並支援更長的標題與內容。Premium 為買斷制非消耗型項目，可在同一 Apple Account 下持續使用。\n\n主要功能\n\n• 在地圖上依地點保存回憶\n• 加入代表照片與更多照片\n• 搜尋地點和回憶\n• 依日期瀏覽日曆\n• 自訂多種地圖標記\n• iCloud 備份與還原\n• 支援韓文、英文、日文、簡體中文與繁體中文\n\n別讓珍貴時刻被遺忘，用 Mapary 長久珍藏每個地點的故事。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3f/57/e0/3f57e086-c06c-a784-72b7-0a34047dcc0e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/20/d8/80/20d88026-86b0-1ff0-b34b-d3efc8fb4093/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/00/3c/0e/003c0eb7-c24e-c162-8d98-d03a242c1d55/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a5/37/75/a5377534-e404-021f-da67-01d58fb912de/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/45/b3/b1/45b3b1d7-672d-2ec3-88b7-d60cca37a0b2/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/03/9b/60/039b60a6-1ef4-3736-81e2-dd5db5a8f5d4/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e5/57/a7/e557a79c-51bb-7192-f3a6-fc49f3c8fbbb/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/2e/12/05/2e120558-f949-5253-d680-41f0c0d71cbd/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5f/93/fc/5f93fc27-18e1-4977-2c03-cdffbb4fc4dd/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5e/21/7b/5e217b78-e561-bbeb-bd8d-3e7ebe4ff338/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/df/88/06/df880615-e46c-8e01-9183-4a22c187bf79/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d7/ea/65/d7ea6521-3645-9029-149f-b83cbbc1e54e/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c4/aa/8b/c4aa8b7d-8b4c-9639-8bf8-6a1a1540827c/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/tw/app/mapary-%E5%9C%B0%E5%9C%96%E5%9B%9E%E6%86%B6%E6%97%A5%E8%A8%98/id6760998507?uo=4",
+          "version": "3.1.1",
+          "releaseNotes": "MAPARY 3.1.1 讓記錄回憶的體驗更明亮、更輕鬆。\n\n• 全新設計了路線記錄畫面，讓你更清楚地查看經過時間、距離和已儲存的回憶。\n• 現在可以在 Dynamic Island 中查看路線記錄狀態和經過時間。\n• 主畫面小工具採用更明亮、更簡約的設計。\n• 行事曆用不同顏色的圓點區分只有回憶標記、只有路線，以及兩者都有的日期。\n• 免費版最多可同時儲存 3 則回憶，Premium 則沒有數量限制。\n• 我們也改善了多項 UI 細節和整體穩定性。",
+          "releaseDate": "2026-04-02T07:00:00Z",
+          "updatedAt": "2026-09-30T19:49:35Z",
+          "rating": 0,
+          "ratingCount": 0
+        }
+      },
+      "google": {
+        "ko": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=ko&gl=KR",
+          "fetchedAt": "2026-12-01T14:05:48.905Z",
+          "storefrontLocale": "ko",
+          "sourceLocale": "ko",
+          "title": "Mapary",
+          "developer": "SAME STUDIO",
+          "description": "Mapary는 지도에 소중한 장소를 저장하고 각 위치별로 메모를 관리할 수 있는 위치 기반 메모 앱입니다.\n\n자주 가는 곳, 다시 가고 싶은 곳, 중요한 할 일 등을 지도에 바로 기록해 보세요. 저장된 장소 근처에 도착하면 알림을 받아 중요한 내용을 놓치지 않도록 도와줍니다.\n\n주요 기능\n\n• 지도에서 장소를 검색하고 저장\n• 각 장소에 제목과 메모 추가\n• 장소 기록에 사진 첨부\n• 다양한 색상으로 장소를 쉽게 분류\n• 저장된 장소 수정 또는 삭제\n• 데이터 백업 및 복원\n• 광고 제거를 위한 일회성 구매\n\nMapary와 함께 장소에 얽힌 추억과 중요한 할 일들을 한눈에 관리하세요.\n\n위치 기반 알림 시점은 기기의 위치 설정, 배터리 최적화 설정 및 운영체제 환경에 따라 달라질 수 있습니다.\n----\n개발자 연락처 :\n세임스튜디오 대한민국 대전광역시 서구\n서구 문정로90번길 65, 1동, 6층 602 - S91호(탄방동)\n35263 272-08-03608 026-대전서구-0768 대전광역시 서구청",
+          "shortDescription": "기억에 남는 장소를 지도에 저장하고 각 위치에 대한 메모를 관리하세요.",
+          "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/CQx3Isr1Edirl4msOSsZ6QbmyjfZ01lVkG3QI-t5TwLAA1sL2BmlE1yNCAgdv9btPFhgK6sdA7CdvIoWyOUWVA=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/c2_bDeAXKXOezB0LkntDsNgw_Vrd60IaBHa5TPFwmCMxfrgNNwrzmjcAAdHH5gWWqK0wLvz26puxoCIgDrZJuA=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/KD_lApiXJVgn16w7q8Jf9tymNEw7QJToN_0Dah65O-Pe7kfhQNlhDTFKtKeGB1N6xH7PJ0YGlIbrpFyBDpdxrw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/VFSUTeWVPioafQarEmW1nZphVNsCYZ-dnNRECKLKf78rUupzMFbog6AMOHir5Bz_xsN5tJFEnPm_A3FwNJosWw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=ko&gl=KR"
+        },
+        "en": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=en&gl=US",
+          "fetchedAt": "2026-12-01T14:05:51.356Z",
+          "storefrontLocale": "en",
+          "sourceLocale": "en",
+          "title": "Mapary",
+          "developer": "SAME STUDIO",
+          "description": "Mapary is a location-based note-taking app that lets you save memorable places on a map and manage notes for each location.\n\nRecord frequently visited places, locations you would like to revisit, and important tasks directly on the map. Receive notifications when you approach a saved location so you do not miss anything important.\n\nKey Features\n\n• Search for and save places on the map\n• Add titles and notes to each location\n• Attach photos to your place records\n• Organize places easily with different colors\n• Edit or delete saved places\n• Back up and restore your data\n• One-time purchase to remove ads\n\nManage memories connected to places and important tasks at a glance with Mapary. \n\nThe timing of location-based notifications may vary depending on your device’s location settings, battery optimization settings, and operating system environment.",
+          "shortDescription": "Save memorable places on a map and manage notes for each location.",
+          "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/Eoogghx7nnZp0by558Tmx6mFKEYFqZaSwFtcZGxKvKm-GjwYMg5e3pyiHvXWdTTp5Kuo5OIToJwbuCnYZZc1qj8=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/bwoZDl_TYvdGikQlVY_UvIPmbodPjAftcdxMRS1L-dbr-y-ofsA3ATTRIxkngwEMrwQlEghq5n5s_XYakzF_hA=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/g_J9_7K_Vah2r0JwRo-q-RYsJsH62x1Ub6vuP-cJbAN3WNnNDWIzYwJ8UFYpy3VP00o0sMt1Cm6MuTWBr_p90g=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/BEPGPcCNneqV_vOMMr2t4_HGJZ90mwCOUkX5xmED8zIfJwgs-Em5aUH01FzNIC029n7x1E02hWnhxu4VS5gcHNY=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=en&gl=US"
+        },
+        "ja": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=ja&gl=JP",
+          "fetchedAt": "2026-12-01T14:05:53.729Z",
+          "storefrontLocale": "ja",
+          "sourceLocale": "ja",
+          "title": "Mapary",
+          "developer": "SAME STUDIO",
+          "description": "Mapary は、思い出の場所を地図上に記録し、それぞれの場所にメモを残せる位置情報メモアプリです。\n\nよく行く場所やまた訪れたい場所、重要なタスクなどを地図上に直接保存できます。保存した場所に近づくと通知が届くので、大切な用事などを忘れる心配がありません。\n\n主な機能\n\n• 地図上で場所を検索・保存\n• 各場所にタイトルとメモを追加\n• 場所の記録に写真を添付\n• 色分けで場所を簡単に整理\n• 保存した場所の編集・削除\n• データのバックアップと復元\n• 広告非表示の買い切りオプション\n\nMapary で、場所と紐づいた思い出や重要なタスクをひと目で管理しましょう。\n\n位置情報に基づく通知のタイミングは、ご利用のデバイスの位置情報設定、バッテリー最適化設定、OS 環境などによって異なる場合があります。",
+          "shortDescription": "思い出に残る場所を地図上に保存し、それぞれの場所に関するメモを管理できます。",
+          "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/mQ5paFw7vSncnIxYezeJCBxEcnijg5FUDBaZiESZvcLsSwQvzVJi3QhOv8fxFK80Br4Ba00YE8TnLcWGZ-uqtg=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/0q1zHpT-zFtnbChJbp_siCaN4R71KZ7t8RzU6bvmyY5e4l9cujs0s5Puzetg9My6bO81gji2sqBMs3UM1N8-EA=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/Ot-2q2q2TTQgh_2Q2CYXOhEQAIaX8RnRJRUA9OYBBrto47IXsh_rxR6b3knQv8n1ZZOx0m9dCi1YKHVdT-v9tw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/2AF4O-SAAq26xHKUfSJC5H5EQHGMbPWjbKrT-HzlVHApfz8Wcwd08kfxwVOPKkGUvz7paiGmNilGFzucM8ul=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=ja&gl=JP"
+        },
+        "zh-CN": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=zh_CN&gl=CN",
+          "fetchedAt": "2026-12-01T14:05:56.280Z",
+          "storefrontLocale": "zh-CN",
+          "sourceLocale": null,
+          "title": "Mapary",
+          "developer": "SAME STUDIO",
+          "description": "Mapary 是一款基于位置的笔记应用，您可以在地图上标记并保存那些值得纪念的地方，并为每个地点添加笔记。\n\n您可以直接在地图上记录常去的地方、想再次访问的地点以及重要的待办事项。当您靠近已保存的地点时，应用会发送通知提醒您，确保您不会错过任何重要的事情。\n\n主要功能\n\n• 在地图上搜索并保存地点\n• 为每个地点添加标题和笔记\n• 为您的地点记录附加照片\n• 使用不同颜色轻松分类和管理地点\n• 编辑或删除已保存的地点\n• 备份和恢复您的数据\n• 一次性购买即可移除广告\n\n使用 Mapary，您可以轻松管理与地点相关的回忆和重要的待办事项，一切尽收眼底。\n\n基于位置的通知的发送时间可能会因您设备的定位设置、电池优化设置和操作系统环境而有所不同。",
+          "shortDescription": "在地图上保存难忘地点，并管理每个地点的笔记。",
+          "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/0oE3nYmOXEK3ah-ZtZyZZ5-56CokVwTqCWzhiesmVkPLoyf8pMh4Hft294RR0Xq5zpmRFX1Ymjh7dCJZgovjwQ=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/FnMBhfk083RelLiIrJOR7AsQV-0ugp49JpkdOVZtvs9sVmLE2Fi1x90cj9T9oMFfYdkMSyGl6csRfctm6XO6zw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/UZcbJxd6c2DUD_tLJ4W_nBJLi9e9iS2kAHVNvGZSRw2_CgrZC0vScqfoJxkoBme3rNwz0zhebY76b6GZpKVZQMw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/TMrB3asVN-6_rQs-2_W-i9DEwTSFMabrGnrQvHt-ZM7kxXOTw9OKn0CPNThOti6hqTl_ycXgxyW0D17lol8R5kA=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=zh_CN&gl=CN"
+        },
+        "zh-TW": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=zh_TW&gl=TW",
+          "fetchedAt": "2026-12-01T14:05:58.645Z",
+          "storefrontLocale": "zh-TW",
+          "sourceLocale": null,
+          "title": "Mapary",
+          "developer": "SAME STUDIO",
+          "description": "Mapary 是一款以位置為基礎的備忘錄應用程式，可將想要記住的地點儲存到地圖上，並管理每個地點的備註。\n\n將經常前往的地點、想再次造訪的地方，以及不能忘記的事情記錄在地圖上。當您抵達所設定地點附近時，應用程式會發送通知，協助您避免錯過重要事項。\n\n主要功能\n\n• 在地圖上搜尋並儲存地點\n• 為每個地點新增標題和備註\n• 新增照片，記錄地點資訊\n• 使用不同顏色輕鬆分類地點\n• 編輯或刪除已儲存的地點\n• 備份及還原資料\n• 支援一次性購買以移除廣告\n\n使用 Mapary，輕鬆管理與地點相關的回憶和待辦事項。\n\n位置通知的觸發時間可能會因裝置的位置設定、電池最佳化設定及作業系統環境而有所不同。",
+          "shortDescription": "在地圖上儲存地點和備註，並在想要的位置留下標記。",
+          "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/E3CaWAStRDNOhVcvte3wTDH-jwEmMVoiFKoJcFs0m8F_UIizEwG4QKimV9IdHheh5Z8o-DA78lfQNFml6w17ZA=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/5PCEdY_vPASPZvUrhzd35nTFGGWthL0kMRo9f4TM_G8z_dtWDbjvv0LufGWEV-XqFkTceeIRPPvRW8bSakgi=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/MexPWwf61gDL-xtkQVRMqOzX7RsJMP0wUW21J9C7D_1LSEe4t-3ueeJZUVBE53Y_E6ahX6bq2YxW29de4wdX=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/qYCI5JMrK1JPeJRS7C4d4qZEZ795mI0LDN9PX8rO4czh_G1PEwd0W1Ne7vBRdAdlQriHr1DO_VfNNn3FqXvSZg=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=zh_TW&gl=TW"
+        }
+      }
+    },
+    "runtronome": {
+      "apple": {
+        "ko": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6762429079&country=kr&lang=ko_kr",
+          "fetchedAt": "2026-12-01T14:01:56.293Z",
+          "storefrontLocale": "ko",
+          "sourceLocale": "ko",
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Runtronome은 러너를 위한 러닝 메트로놈 앱입니다.\n\n원하는 BPM을 설정하고 일정한 박자에 맞춰 달리며 안정적인 케이던스를 유지할 수 있습니다.\n\n주요 기능\n• 원하는 BPM 설정\n• 다양한 메트로놈 사운드\n• 볼륨 조절\n• 세션 타이머\n• 진동 강도 설정\n• 라이트 모드와 다크 모드\n• Apple Watch 지원\n\niPhone의 모든 기본 기능은 무료이며, Apple Watch 기능은 한 번의 구매로 이용할 수 있습니다.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2c/85/9b/2c859b7a-2847-b541-6dc2-ca80198c1ea6/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/aa/95/f7/aa95f743-f233-ed2b-123c-40527096d43b/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ee/ba/cf/eebacfe5-d88d-7dd6-d3dd-05d8a504f35d/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/dd/04/06/dd040675-ff56-92bb-616b-fce884227e89/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/fa/3e/b8/fa3eb8e0-c822-71f9-874f-67d006425ca8/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/5b/cf/3b/5bcf3b38-a58b-19b3-b6e3-a012334a7838/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/32/32/11/3232114d-9307-1484-8756-bc6138f742a4/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            }
+          ],
+          "url": "https://apps.apple.com/kr/app/pulto/id6762429079?uo=4",
+          "version": "3.1.0",
+          "releaseNotes": "이번 업데이트에서는 운동 기록 경험을 크게 개선했습니다.\n\n• 새로워진 운동 결과와 케이던스 분석\n• Apple Health 걸음 수 연동\n• Apple Watch 경험 및 기록 연동 개선\n• 운동 종료 후 기록 알림 추가\n• 세션 타이머와 운동 제어 개선\n• iPhone Duo 접힘·펼침 화면 최적화\n• 백그라운드 실행 및 안정성 개선",
+          "releaseDate": "2026-04-23T07:00:00Z",
+          "updatedAt": "2026-09-28T20:15:46Z",
+          "rating": 5,
+          "ratingCount": 1
+        },
+        "en": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6762429079&country=us&lang=en_us",
+          "fetchedAt": "2026-12-01T14:02:00.320Z",
+          "storefrontLocale": "en",
+          "sourceLocale": "en",
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Runtronome is a running metronome built for runners.\n\nSet your ideal BPM, run to a consistent beat, and keep your cadence steady.\n\nKey features\n• Adjust BPM\n• Choose from metronome sounds\n• Control volume\n• Session timer\n• Haptic intensity\n• Light and Dark Mode\n• Apple Watch support\n\nCore iPhone features are free. Apple Watch features unlock with a one-time purchase.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2c/85/9b/2c859b7a-2847-b541-6dc2-ca80198c1ea6/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/8e/31/df/8e31dfe1-b0ec-6654-b274-56d80fb57223/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/22/fd/01/22fd0163-96d3-67fb-65ae-690c1e9f955f/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/77/95/e1/7795e195-69f2-ee27-5cc7-25018e6fa2a5/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/96/82/e4/9682e4af-a6ea-a248-a31f-8fe96e45b0cf/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ad/15/30/ad153018-56e1-558f-9788-2396e191ba36/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/d7/f4/3b/d7f43b7f-ec94-25d1-8173-65f06cf6692c/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            }
+          ],
+          "url": "https://apps.apple.com/us/app/pulto/id6762429079?uo=4",
+          "version": "3.1.0",
+          "releaseNotes": "This update makes it easier to review your workouts.\n\n• Refreshed workout results and running cadence analysis\n• View your step count from Apple Health\n• Improved Apple Watch experience and record syncing\n• A local reminder to review your record after a workout\n• Improved session timer and workout controls\n• Optimized layouts for folded and unfolded iPhone Duo\n• Improved background operation and stability",
+          "releaseDate": "2026-04-23T07:00:00Z",
+          "updatedAt": "2026-09-28T20:15:46Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "ja": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6762429079&country=jp&lang=ja_jp",
+          "fetchedAt": "2026-12-01T14:02:03.713Z",
+          "storefrontLocale": "ja",
+          "sourceLocale": "ja",
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Runtronomeはランナーのためのランニングメトロノームです。\n\n好みのBPMを設定し、一定のビートに合わせて走ることでケイデンスを安定させます。\n\n主な機能\n• BPMの調整\n• 複数のメトロノームサウンド\n• 音量調整\n• セッションタイマー\n• 振動の強さ\n• ライト／ダークモード\n• Apple Watch対応\n\niPhoneの基本機能は無料。Apple Watch機能は一度の購入で利用できます。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2c/85/9b/2c859b7a-2847-b541-6dc2-ca80198c1ea6/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a7/13/42/a7134272-bea4-fd9b-6a36-62fa80a0ea5e/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/d9/66/26/d9662676-2226-2be5-9b26-413237cea198/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/75/59/53/75595329-82a5-6f12-ad6d-e14d2f992db8/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a1/ac/2b/a1ac2b97-fcbb-20d7-83e2-f474f37f9206/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/9e/8b/24/9e8b248e-5b23-7785-0b8e-c633680782c7/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/cb/15/a9/cb15a98f-361f-fba4-5800-181a059145a1/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            }
+          ],
+          "url": "https://apps.apple.com/jp/app/pulto/id6762429079?uo=4",
+          "version": "3.1.0",
+          "releaseNotes": "今回のアップデートでは、ワークアウトの記録を確認する体験を大きく改善しました。\n\n• 新しくなった運動結果とランニングのケイデンス分析\n• Apple Healthの歩数を表示\n• Apple Watchでの使い心地と記録の同期を改善\n• ワークアウト終了後に記録を確認するローカル通知を追加\n• セッションタイマーと運動操作を改善\n• iPhone Duoの折りたたみ・展開時の画面を最適化\n• バックグラウンド動作と安定性を改善",
+          "releaseDate": "2026-04-23T07:00:00Z",
+          "updatedAt": "2026-09-28T20:15:46Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-CN": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6762429079&country=cn&lang=zh_cn",
+          "fetchedAt": "2026-12-01T14:02:07.430Z",
+          "storefrontLocale": "zh-CN",
+          "sourceLocale": null,
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Runtronome 是一款为跑者设计的跑步节拍器。\n\n设定合适的 BPM，跟随稳定节拍跑步，帮助保持均匀步频。\n\n主要功能\n• 调整 BPM\n• 多种节拍器音效\n• 音量控制\n• 训练计时器\n• 振动强度设置\n• 浅色与深色模式\n• 支持 Apple Watch\n\niPhone 基础功能免费使用；Apple Watch 功能支持一次性购买解锁。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2c/85/9b/2c859b7a-2847-b541-6dc2-ca80198c1ea6/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ff/7c/b5/ff7cb5b5-5dae-0c2b-167b-f5b380703ce2/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b0/1b/03/b01b0382-9db8-bc17-55c7-bdbe89e9dca7/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0c/3f/58/0c3f5835-36cf-3c34-76cd-628d32dca858/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/fd/05/35/fd0535cc-0d38-7e34-add2-7489e2271681/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/bd/9e/aa/bd9eaa1f-22c1-fbbb-98df-648ef53865b7/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/55/1e/b3/551eb3c5-d9c8-ff42-3c41-43b8be6ad309/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            }
+          ],
+          "url": "https://apps.apple.com/cn/app/pulto/id6762429079?uo=4",
+          "version": "3.1.0",
+          "releaseNotes": "本次更新大幅改进了运动记录体验。\n\n• 焕新的运动结果与跑步步频分析\n• 显示来自 Apple Health 的步数\n• 改进 Apple Watch 体验与记录同步\n• 新增运动结束后的本地记录提醒\n• 改进训练计时器与运动控制\n• 优化 iPhone Duo 折叠和展开时的界面\n• 改进后台运行与稳定性",
+          "releaseDate": "2026-04-23T07:00:00Z",
+          "updatedAt": "2026-09-28T20:15:46Z",
+          "rating": 5,
+          "ratingCount": 1
+        },
+        "zh-TW": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6762429079&country=tw&lang=zh_tw",
+          "fetchedAt": "2026-12-01T14:02:13.614Z",
+          "storefrontLocale": "zh-TW",
+          "sourceLocale": null,
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Runtronome 是一款為跑者設計的跑步節拍器。\n\n設定合適的 BPM，跟隨穩定節拍跑步，幫助維持均勻步頻。\n\n主要功能\n• 調整 BPM\n• 多種節拍器音效\n• 音量控制\n• 訓練計時器\n• 震動強度設定\n• 淺色與深色模式\n• 支援 Apple Watch\n\niPhone 基本功能免費使用；Apple Watch 功能可透過一次性購買解鎖。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2c/85/9b/2c859b7a-2847-b541-6dc2-ca80198c1ea6/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a6/9a/38/a69a3854-abe9-09bc-6d8a-50a68ada69e5/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/49/40/2e/49402ea1-8b68-cab1-36ba-a4d26ffa455a/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/85/2f/91/852f9137-7f34-4b6f-c41c-1e8c8322dac0/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/43/ad/4a/43ad4a26-0c62-6b10-ae16-28cc18faa112/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/2f/17/88/2f178844-5274-42e9-5e24-c6dec3f959aa/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/02/80/e7/0280e7fc-31fd-b581-392b-1850ac1e4316/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            }
+          ],
+          "url": "https://apps.apple.com/tw/app/pulto/id6762429079?uo=4",
+          "version": "3.1.0",
+          "releaseNotes": "這次更新大幅改善了運動紀錄體驗。\n\n• 全新的運動結果與跑步步頻分析\n• 顯示來自 Apple Health 的步數\n• 改善 Apple Watch 體驗與紀錄同步\n• 新增運動結束後的本機紀錄提醒\n• 改善訓練計時器與運動控制\n• 最佳化 iPhone Duo 摺疊與展開時的畫面\n• 改善背景執行與穩定性",
+          "releaseDate": "2026-04-23T07:00:00Z",
+          "updatedAt": "2026-09-28T20:15:46Z",
+          "rating": 0,
+          "ratingCount": 0
+        }
+      },
+      "google": {
+        "ko": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=ko&gl=KR",
+          "fetchedAt": "2026-12-01T14:06:01.146Z",
+          "storefrontLocale": "ko",
+          "sourceLocale": "ko",
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Pulto는 안정적이고 일정한 케이던스를 유지하려는 러너를 위한 메트로놈입니다.\n\n원하는 BPM을 설정하고 박자에 맞춰 달려보세요. 다양한 사운드와 리듬 패턴 중에서 자신의 러닝 스타일에 맞는 구성을 선택할 수 있습니다.\n\n세션 타이머로 훈련을 체계적으로 구성하고, 달리는 동안에도 백그라운드에서 박자를 계속 재생할 수 있습니다.\n\nWear OS 지원은 일회성 구매로 이용할 수 있으며, 워치에서 직접 리듬을 제어할 수 있습니다.\n----\n개발자 연락처 :\n세임스튜디오 대한민국 대전광역시 서구\n서구 문정로90번길 65, 1동, 6층 602 - S91호(탄방동)\n35263 272-08-03608 026-대전서구-0768 대전광역시 서구청",
+          "shortDescription": "일정한 케이던스와 리듬을 위한 러닝 메트로놈",
+          "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/97MP_CPKT9rdktUtdbQSpW7POAxiEgKXGNO05La7A5nLsK1FR95J3TmRM8k26BTofd2osgmxFRqTgCI_XdYWI84=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/-zIpkp-28oc7SeBM8iJEa2Ib4hLsfcU8TguBwCpk1B_x3ssGWRbVSBcFZJ3_ZHenrJ0SVVRAhbesjXCcv1g-iQ=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/ExtX0ofJ-VvnF3YmpbrPih7131WGJsaEfAfCwqycNl8YSSB5GZUBrmOCKXiKjKAecgeb1S1yB7pmKzwWqGK6fU4=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/vAk4WjFffYg8tqigKye1w9zWwU8wrnn8TNzhS18iV5AssA-2bkfuP075iL18P4s0Ce9Yv3sG2nxOwvhs_VV5rA=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=ko&gl=KR"
+        },
+        "en": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=en&gl=US",
+          "fetchedAt": "2026-12-01T14:06:03.770Z",
+          "storefrontLocale": "en",
+          "sourceLocale": "en",
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Pulto is a metronome designed for runners who want to maintain a steady and consistent cadence.\n\nSet your preferred BPM and run along with the beat. Choose from multiple sounds and rhythm patterns to match your running style.\n\nUse the session timer to structure your training, and keep the beat playing in the background while you run.\n\nWear OS support is available as a one-time purchase, allowing you to control your rhythm directly from your watch.",
+          "shortDescription": "A running metronome for steady cadence and rhythm",
+          "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/P9uaXADklsLrRaXLf0pBcUqx0k9n7J9zhTJBpzghuqxIti6wN0o0HVnRH4qr5Dz04aWhlilNNSGYgO9RxPc3=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/uUFLFZ7WH350VmzzI8aDTlbFYUzNONBydDnKxYti_bejsGuDO3-ktLB-kQjD_5knSntbW0c9stBUhCW5rx2m=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/ePDKIGGwMB8ytPzpGS5eSiY80HIbFqShaezJsmh4qx8og6jhYN4kkGY6j1vLd1tt3J7etg_HCH2NX4Hpwxqw6g=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/av9AqkezOXXczOcnjAN3cR1R14pY-SCyf9OeA2G9DikPZcdwm19B6Crs-b-_drTVVNiZF-IZ27h4le2EK5s1dw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=en&gl=US"
+        },
+        "ja": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=ja&gl=JP",
+          "fetchedAt": "2026-12-01T14:06:06.494Z",
+          "storefrontLocale": "ja",
+          "sourceLocale": "ja",
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Pultoは、安定した一定のケイデンスを保ちたいランナー向けのメトロノームです。\n\n好みのBPMを設定し、ビートに合わせて走れます。複数のサウンドとリズムパターンから、自分の走り方に合うものを選べます。\n\nセッションタイマーでトレーニングを組み立て、走っている間もバックグラウンドでビートを再生できます。\n\nWear OS対応は1回限りの購入で利用でき、腕時計から直接リズムを操作できます。",
+          "shortDescription": "安定したケイデンスとリズムを支えるランニングメトロノーム",
+          "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/spJ7TyUGxZ3tjzlh8OlDU_VroAQ4wWdu2Y7__dOH7nEFKb-9KK-38IzUVeNEwUX5EiD8xZSmZgBrOHhEdvOT=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/FOV8WqFVzmF7EeGiWcKiTG_xAx-eS1Q8KdiidfjSJ3afL7hI5d6U6giCk82gd_q9d-zByuf38n9p1CQplIg-khw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/rRY4MxgWI70YLqcrUeddEqDBywTmP2bdAod89PzJd8OXvYQP98D1WF3DVur1dzooFTBxBSVqBjav36167F1d=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/isAgECIHGfaRtJxI7gMMWW4Qmd9x_HSNq1PAOJqbOIFXVbDnsXX8MGp93mL7noYz1oT1oWoJ6-tqumFgsEvN=w526-h296",
+              "width": 166,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=ja&gl=JP"
+        },
+        "zh-CN": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=zh_CN&gl=CN",
+          "fetchedAt": "2026-12-01T14:06:08.470Z",
+          "storefrontLocale": "zh-CN",
+          "sourceLocale": null,
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Pulto 是一款专为希望保持稳定、一致步频的跑者设计的节拍器。\n\n设置你偏好的 BPM，跟随节拍跑步。你可以从多种声音和节奏模式中选择适合自己跑步风格的组合。\n\n使用训练计时器安排训练结构，并在跑步时让节拍继续在后台播放。\n\n一次性购买即可获得 Wear OS 支持，让你直接通过手表控制节奏。",
+          "shortDescription": "帮助保持稳定步频和节奏的跑步节拍器",
+          "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/fYdl09_p6K0z_a32z8cU0i_SKxhQdQaud6KsmuVutITriuo47Ak64wk9bV3RYDDCP5O2uWwW5Qpsqz3l10z5IX8=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/J7NqvazCTyaEBkyCmGfE9NDTkWr9IfkGoq6Jvw4qNTzf_CsohLVleJ0b7xxpIzRo_qZ2Gwsb4TVh2bkW3GGy=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/pmHi7zviPOkX2mxkEBlG9L2XOg8B1M3lytY-tK9Zx4tqfD_nemB3yM2J-iVhDaiFlWGuw26_fPmD5v0YzzJV=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/7EBXyYfrdAXMlu9RvY-y_byca95Kit-xAL7nwl2ZYkLLOOCewDCetuPn2-YVHKIVoMPs4vyqrTH76z7X6BiU3Q=w526-h296",
+              "width": 166,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=zh_CN&gl=CN"
+        },
+        "zh-TW": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=zh_TW&gl=TW",
+          "fetchedAt": "2026-12-01T14:06:11.304Z",
+          "storefrontLocale": "zh-TW",
+          "sourceLocale": null,
+          "title": "Pulto",
+          "developer": "SAME STUDIO",
+          "description": "Pulto 是一款專為希望維持穩定、一致步頻的跑者設計的節拍器。\n\n設定偏好的 BPM，跟隨節拍跑步。你可以從多種聲音與節奏模式中，選擇符合自己跑步風格的組合。\n\n使用訓練計時器安排訓練架構，並在跑步時讓節拍持續於背景播放。\n\n只需購買一次即可使用 Wear OS 支援，讓你直接透過手錶控制節奏。",
+          "shortDescription": "協助維持穩定步頻與節奏的跑步節拍器",
+          "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/ZVIrBJ9HZXTO_0l8qr_gWHir5Ei5stYrR7SvSBF6QIo7f3jgS7bIj8VzADi54sxFB16yn1liCe0pAeSYJ5K1fg=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/zkE2bzOGHWIGXtwp4H7WCb8MSi48p-Ey-5uoiYX6T0s92WYegMPA68yQJHfIwIR6DO_d2v6fFlbhcOOycL6fPQ=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/MofFfMAeyzhfu6n3iTdldxy_o1ciMUSKoKTjRa5jxjKrkvx_tO44IKnDV4AEVhnhVTpoSXb88XryfEw6bsSfHv8=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/MJZe0QIZe2r-NlQ1mIDX8pvFjOEoMtnoDu-huBR8O69KyeyEz-ysE4w5qKfZ9bJOBcTPjYLCi63Pc4ZKFCkA=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=zh_TW&gl=TW"
+        }
+      }
+    },
+    "skkoo": {
+      "apple": {
+        "ko": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6791977588&country=kr&lang=ko_kr",
+          "fetchedAt": "2026-12-01T14:03:22.563Z",
+          "storefrontLocale": "ko",
+          "sourceLocale": "ko",
+          "title": "SKKOO",
+          "developer": "SAME STUDIO",
+          "description": "평범한 하루도 나만의 방식으로 남기면 특별해져요. SKKOO는 사진, 글, 손글씨와 스티커로 하루를 꾸미고 캘린더에 모아 보는 다이어리예요.\n\n내 마음대로 꾸미는 하루\n좋아하는 사진을 놓고, 짧은 글로 마음을 적어보세요. 손글씨와 그림을 더하고 귀여운 스티커로 마무리하면 나만의 기록이 완성돼요.\n\n캘린더에 모이는 추억\n날짜를 골라 하루를 기록하고, 캘린더에서 지난날의 소중한 순간을 돌아보세요.\n\n취향대로 고르는 스티커팩\n다양한 스티커팩을 둘러보세요. 1 크레딧으로 스티커팩 1개 전체를 영구 해제할 수 있어요. 팩 안의 모든 스티커를 계속 사용할 수 있답니다. 아직 받지 않은 분께는 한 번만 지급되는 환영 선물 +3 크레딧도 준비되어 있어요.\n\nSKKOO Premium\n월간 자동 갱신 구독으로, 구독 기간 동안 모든 스티커를 크레딧 차감 없이 사용할 수 있어요. 구독이 종료되어도 크레딧으로 영구 해제한 팩은 계속 사용할 수 있어요.\n\n화면에서도 만나는 나의 하루\n홈 화면과 잠금 화면 위젯으로 나의 기록을 가까이 두세요.\n\niPhone에서도, iPad에서도\niPad의 넓은 화면에서도 편하게 꾸며보세요. 직접 따라 해보는 튜토리얼로 시작하고, iCloud 백업과 복원 기능으로 소중한 기록을 보관하세요.\n\n이용 약관(EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a3/12/55/a3125506-bac7-0592-3c88-58a79f4dc746/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/fd/eb/f5/fdebf59f-5fda-182c-d5e2-54c5cf191d88/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6e/26/88/6e26886d-5099-0a7e-fd8f-ef7575c25744/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/3c/94/82/3c94827e-8de4-1a2f-df04-4791855bcae7/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/6e/60/54/6e6054ff-aaa3-62d8-8960-ee9d35a0c513/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0a/50/23/0a50237d-32b6-a994-18e9-c73041c90b47/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b0/d5/59/b0d55989-b98e-1fe4-997a-63af0f1d773f/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6a/9b/81/6a9b81b8-97cd-045e-7210-f5271ff457c6/7.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c4/ce/c7/c4cec767-5052-e421-57bd-b90561b7ce94/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a6/76/0a/a6760a91-8aed-f0b0-beae-a0717df12ebd/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/3b/ef/54/3bef5417-6285-0301-4249-931d5af7d17a/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a5/7b/cd/a57bcdd7-ffeb-b065-933b-35ed508cc33c/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/09/a4/0d/09a40d97-e3bb-47d1-cd42-aea3c72a2438/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6f/2c/5d/6f2c5d7f-2cb5-2c49-39dc-43c4a4d17299/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/8f/4e/51/8f4e5163-ba24-1eb2-43a1-1156bc9a5df6/7.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/kr/app/skkoo/id6791977588?uo=4",
+          "version": "2.0.0",
+          "releaseNotes": "SKKOO 2.0.0으로 하루 꾸미기가 더 즐거워졌어요.\n\n• 새로운 다이어리 에디터: 사진, 글, 손글씨와 스티커 편집 개선\n• 새로워진 스티커 스토어와 1 크레딧으로 팩 전체 영구 해제\n• 구독 중 모든 스티커를 크레딧 차감 없이 사용하는 SKKOO Premium\n• 직접 따라 해보는 튜토리얼\n• 홈 화면과 잠금 화면 위젯 개선\n• iPad 화면 구성과 앱 안정성 개선",
+          "releaseDate": "2026-07-21T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:01Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "en": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6791977588&country=us&lang=en_us",
+          "fetchedAt": "2026-12-01T14:03:30.731Z",
+          "storefrontLocale": "en",
+          "sourceLocale": "en",
+          "title": "SKKOO",
+          "developer": "SAME STUDIO",
+          "description": "Make a little room for your day. SKKOO is a calendar diary for photos, words, handwriting, and stickers—small moments, made your own.\n\nCreate your kind of diary\nArrange a favorite photo, add some text, draw or write by hand, and finish with cute stickers. Pick a date in the calendar to save a moment or revisit a memory.\n\nFind your favorite sticker packs\nExplore a variety of packs. 1 Credit permanently unlocks 1 entire sticker pack, so every sticker in that pack is yours to keep using. A one-time welcome gift of +3 Credits awaits anyone who hasn't received it yet.\n\nSKKOO Premium\nThis monthly auto-renewable subscription lets you use all stickers without spending Credits while subscribed. When Premium ends, packs permanently unlocked with Credits remain available.\n\nKeep your days close\nBring your diary to your Home Screen and Lock Screen with widgets. Enjoy room to create on iPhone and iPad, get started with an interactive tutorial, and keep your memories with iCloud backup and restore.\n\nTerms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a3/12/55/a3125506-bac7-0592-3c88-58a79f4dc746/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/9a/73/66/9a736658-9a86-2bc6-35ca-58d64600bb4e/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ae/d4/78/aed47803-63f1-b3a8-1a69-d9b6cc263b19/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0c/89/29/0c8929b2-3c8d-e4b3-d8e3-1bb53380ef57/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/49/c5/a7/49c5a7fa-f8ae-2a22-9f50-0406710844d2/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d4/14/71/d41471a0-d6d0-9a59-9ea8-ab669ba17197/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/99/d5/a3/99d5a3bd-057c-e3d1-bcc1-65e131841566/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1d/00/6f/1d006f55-6b4d-128a-ac72-6853e282b2ce/7.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/bf/3c/8c/bf3c8cb4-9d85-6493-0389-5da390c1d7c2/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/84/25/13/84251319-3262-565a-594a-05f6ac253494/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/48/d4/19/48d419c4-81c2-94a2-b7fe-4f14f79a6451/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/5b/33/2d/5b332d53-8a6c-56db-4abd-700fb2d335b1/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/18/94/98/18949877-e67e-2021-4e51-5118e513e0b2/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/12/7e/27/127e272e-80cd-abec-d76b-60ef3bb4348a/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a2/b3/cd/a2b3cdf1-f71d-99fb-7fb5-b0b92f59df33/7.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/us/app/skkoo/id6791977588?uo=4",
+          "version": "2.0.0",
+          "releaseNotes": "Meet SKKOO 2.0.0!\n\n• A new diary editor with better photo, text, drawing, and sticker editing\n• A redesigned sticker store: permanently unlock an entire pack for 1 Credit\n• SKKOO Premium: all stickers, no Credit spending while subscribed\n• An interactive tutorial\n• Improved Home Screen and Lock Screen widgets\n• iPad layout and stability improvements",
+          "releaseDate": "2026-07-21T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:01Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "ja": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6791977588&country=jp&lang=ja_jp",
+          "fetchedAt": "2026-12-01T14:03:39.438Z",
+          "storefrontLocale": "ja",
+          "sourceLocale": "ja",
+          "title": "SKKOO",
+          "developer": "SAME STUDIO",
+          "description": "何気ない一日も、自分らしく残せば大切な思い出に。SKKOOは、写真、テキスト、手書き、ステッカーで一日を彩り、カレンダーで振り返るダイアリーです。\n\n好きなかたちで一日を残す\nお気に入りの写真を置いて、短い言葉で気持ちを添えて。手書きやイラスト、かわいいステッカーで、自分だけのページを作れます。カレンダーで日付を選んで記録したり、過去の思い出を見返したりしましょう。\n\nお気に入りのステッカーパックを探す\nさまざまなパックから選べます。1クレジットでステッカーパック1個をまるごと永久解除。パック内のすべてのステッカーをずっと使えます。まだ受け取っていない方には、1回限りのウェルカムギフトとして3クレジットをプレゼント。\n\nSKKOO Premium\n月額の自動更新サブスクリプションです。加入期間中は、クレジットを使わずにすべてのステッカーを利用できます。加入期間が終わっても、クレジットで永久解除したパックは引き続き使えます。\n\n思い出をいつもそばに\nホーム画面とロック画面のウィジェットに、自分の記録を。iPhoneでもiPadの広い画面でも楽しくデコレーション。操作しながら学べるチュートリアルで始めて、iCloudのバックアップ・復元機能で大切な記録を保存しましょう。\n\n利用規約（EULA）： https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a3/12/55/a3125506-bac7-0592-3c88-58a79f4dc746/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/19/e1/ae/19e1ae3f-df67-4bef-223d-6e936ee5d042/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d7/dc/d1/d7dcd1fb-be21-46f0-5c24-6b1086d8e040/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1d/ca/a2/1dcaa2a2-6011-9a61-8404-2452b18da7cd/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b9/99/b6/b999b6f0-b0f3-b210-dc5f-4ce7b1a4aad9/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/4c/f6/42/4cf642ad-5701-c5f0-2d24-60f0c2713f7b/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ff/ea/80/ffea8055-0ccc-52a9-3cfc-10e1b2af8275/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/af/26/de/af26de60-f200-247e-52fc-9ad82fc4116a/7.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/46/96/0c/46960c87-b6a1-cdd6-e0af-3b8c288cc37b/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e4/bf/42/e4bf428e-c894-e821-a864-53146eacf01e/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a2/15/3f/a2153f97-bd9e-0053-c15f-fecbae40eb20/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e0/92/f4/e092f4fb-6c08-39f1-b8a9-6709627cf684/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/23/f5/8f/23f58f35-c4cf-8173-cad0-02027392e5b0/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/57/90/b8/5790b834-61f8-6fe1-ba21-f16d06dbdfcd/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6f/dc/97/6fdc97a9-f067-010c-5f8c-aea2945faffa/7.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/jp/app/skkoo/id6791977588?uo=4",
+          "version": "2.0.0",
+          "releaseNotes": "SKKOO 2.0.0で、毎日のデコレーションがもっと楽しく！\n\n• 新しいダイアリーエディター：写真、テキスト、手書き、ステッカーの編集を改善\n• 新しいステッカーストア：1クレジットでパックをまるごと永久解除\n• SKKOO Premium：加入期間中は全ステッカーをクレジット消費なしで利用可能\n• 操作しながら学べるチュートリアル\n• ホーム画面・ロック画面ウィジェットを改善\n• iPadのレイアウトと安定性を改善",
+          "releaseDate": "2026-07-21T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:01Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-CN": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6791977588&country=cn&lang=zh_cn",
+          "fetchedAt": "2026-12-01T14:03:48.209Z",
+          "storefrontLocale": "zh-CN",
+          "sourceLocale": null,
+          "title": "SKKOO",
+          "developer": "SAME STUDIO",
+          "description": "平凡的一天，也值得用自己的方式珍藏。SKKOO是一款日历日记应用，让你用照片、文字、手写和贴纸记录生活，在日历里回看每个小瞬间。\n\n把一天装点成喜欢的样子\n放上喜欢的照片，写下心情，添上手写文字或涂鸦，再用可爱贴纸点缀。选择日期，记录今天，也翻看过去的回忆。\n\n挑选喜欢的贴纸包\n探索丰富的贴纸包。1点即可永久解锁1整个贴纸包，包内所有贴纸都能一直使用。尚未领取欢迎礼物的用户，还可获得一次性赠送的3点。\n\nSKKOO Premium\n按月自动续订的订阅服务。订阅有效期间可使用所有贴纸，不扣除点数。订阅结束后，用点数永久解锁的贴纸包仍可继续使用。\n\n让回忆常伴左右\n通过主屏幕和锁定屏幕小组件，随时看看自己的记录。在iPhone或iPad上自由创作，跟着互动教程轻松上手，用iCloud备份与恢复功能保存珍贵记录。\n\n使用条款（EULA）： https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a3/12/55/a3125506-bac7-0592-3c88-58a79f4dc746/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/58/d9/4f/58d94fbf-0131-bf72-76a8-5f1c9273e8c6/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/02/44/9e/02449efc-dfd1-8be9-a8b0-b9d026ce87d9/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/1a/51/70/1a517023-63a8-698c-f68f-f4cdfacbd3e3/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/8d/44/bd/8d44bdd5-c558-d34e-e0e7-5dd7db129825/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b2/60/30/b26030c5-bc6e-b396-93f0-6147683f8310/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e0/0d/4c/e00d4cb0-2b0a-2970-9e03-be989f8eb21c/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c4/2f/d8/c42fd841-e83a-dd3f-f816-cbacb329068b/7.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e5/d0/3f/e5d03fa7-f75a-1535-40dd-40a486f0c170/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/dc/2c/ce/dc2cce7a-cd3a-96cc-8e37-8344648c5058/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a9/aa/b0/a9aab0c9-0199-bf4e-a0a9-f4043003c238/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b6/f1/26/b6f1261a-280f-d023-bd76-a4e562e55754/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/25/64/9c/25649c07-73a8-44f0-93c7-d7ed36ce1877/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c9/ea/0f/c9ea0f16-b996-9bb4-dec4-0e14218e5128/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5e/23/75/5e2375bc-12f9-1117-f559-27e244aa7324/7.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/cn/app/skkoo/id6791977588?uo=4",
+          "version": "2.0.0",
+          "releaseNotes": "欢迎体验SKKOO 2.0.0！\n\n• 全新日记编辑器：优化照片、文字、手写涂鸦和贴纸编辑\n• 焕新贴纸商店：1点永久解锁整个贴纸包\n• SKKOO Premium：订阅期间使用所有贴纸，不扣除点数\n• 互动教程，边操作边学习\n• 优化主屏幕和锁定屏幕小组件\n• 改善iPad界面布局与应用稳定性",
+          "releaseDate": "2026-07-21T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:01Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-TW": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6791977588&country=tw&lang=zh_tw",
+          "fetchedAt": "2026-12-01T14:03:57.201Z",
+          "storefrontLocale": "zh-TW",
+          "sourceLocale": null,
+          "title": "SKKOO",
+          "developer": "SAME STUDIO",
+          "description": "平凡的一天，也值得用自己的方式珍藏。SKKOO是一款行事曆日記App，讓你用照片、文字、手寫和貼圖紀錄生活，在行事曆裡回顧每個小瞬間。\n\n把一天佈置成喜歡的樣子\n放上喜歡的照片，寫下心情，添上手寫文字或塗鴉，再用可愛貼圖點綴。選擇日期，紀錄今天，也翻看過去的回憶。\n\n挑選喜歡的貼圖包\n探索各式各樣的貼圖包。1點就能永久解鎖1整個貼圖包，包內所有貼圖都能一直使用。尚未領取歡迎禮物的使用者，還能獲得一次性贈送的3點。\n\nSKKOO Premium\n按月自動續訂的訂閱服務。訂閱有效期間可使用所有貼圖，不扣除點數。訂閱結束後，以點數永久解鎖的貼圖包仍可繼續使用。\n\n讓回憶常伴左右\n透過主畫面與鎖定畫面小工具，隨時看看自己的紀錄。在iPhone或iPad上自在創作，跟著互動教學輕鬆上手，用iCloud備份與回復功能保存珍貴紀錄。\n\n使用條款（EULA）： https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a3/12/55/a3125506-bac7-0592-3c88-58a79f4dc746/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/39/9e/df/399edf74-a62b-c739-bab9-506d14acc708/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e7/ca/56/e7ca56b0-b5b4-139d-cd10-dcf9ac848723/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/68/31/e2/6831e21e-2051-dad2-b453-2dc9f413b4ad/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/58/7b/4c/587b4cee-833b-78c9-53b1-3cb20a094563/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/fe/d0/07/fed007fc-9435-1a9f-5382-c55d3efba802/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/82/db/27/82db271e-3c9f-089e-24b4-0e7ef968ec8f/6.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/26/87/78/2687783c-2d3e-d5fa-4669-5f3df16e5140/7.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/48/56/23/48562346-b014-06bb-0819-c1d69505f549/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/47/01/de/4701de91-3326-3fc3-4e9c-7ce5590a6ba3/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/6e/13/d7/6e13d7b3-06ce-543c-081c-0393fcc9e5bf/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/20/21/51/2021514b-798c-0f18-96ef-0a418545319b/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/9a/d1/83/9ad18344-1bae-a41f-6c23-bb4ac777307a/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d3/ac/d6/d3acd606-6986-6be7-f6fe-375346f92751/6.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/64/39/de/6439deab-cedc-6bd1-a2ed-3bc3ce9823ab/7.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/tw/app/skkoo/id6791977588?uo=4",
+          "version": "2.0.0",
+          "releaseNotes": "歡迎體驗SKKOO 2.0.0！\n\n• 全新日記編輯器：改善照片、文字、手寫塗鴉與貼圖編輯\n• 煥新貼圖商店：1點永久解鎖整個貼圖包\n• SKKOO Premium：訂閱期間使用所有貼圖，不扣除點數\n• 互動教學，邊操作邊學習\n• 改善主畫面與鎖定畫面小工具\n• 改善iPad介面配置與App穩定性",
+          "releaseDate": "2026-07-21T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:01Z",
+          "rating": 0,
+          "ratingCount": 0
+        }
+      }
+    },
+    "terubozu": {
+      "apple": {
+        "ko": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6789223358&country=kr&lang=ko_kr",
+          "fetchedAt": "2026-12-01T14:04:05.522Z",
+          "storefrontLocale": "ko",
+          "sourceLocale": "ko",
+          "title": "TeruBozu - 하늘의 아이",
+          "developer": "SAME STUDIO",
+          "description": "TeruBozu는 하루의 작은 소원을 하늘에 보내는 감성 날씨 소원 앱입니다.\n\n지도에서 원하는 위치를 고르고, 그곳의 날씨와 함께 소원을 남겨보세요. 소원은 글과 함께 사진 또는 영상을 첨부할 수 있으며, 사진과 영상은 원할 경우 비공개로 설정할 수 있습니다.\n\n전 세계 사용자들이 남긴 소원 마커를 지도에서 만나보고, 마음에 드는 소원에는 하트를 남길 수도 있습니다. 각 소원 마커는 생성 후 24시간 동안 지도에 머물며, 시간이 지나면 조용히 사라집니다.\n\n소원 작성 가능 시간은 선택한 지역의 현지 시간을 기준으로 오전 8시부터 밤 10시 전까지입니다.\n\nTeruBozu Premium에서는 더 많은 이야기를 남길 수 있습니다.\n- 소원 글 최대 500자\n- 하루 최대 25개의 소원 마커\n- 반짝이고 부드럽게 커지는 Premium 마커 효과\n\n오늘의 마음을 TeruBozu와 함께 하늘에 보내보세요.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/68/70/3d/68703dcb-782c-2718-7ea3-3bfbf7921306/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/11/95/c1/1195c131-9aa6-9d1f-843e-915c65c7664c/01.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f5/8c/d8/f58cd846-091c-277f-4325-796a86054128/02.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a5/8a/2a/a58a2aca-10c0-f5eb-3e77-9a6e6c5da34c/03.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e8/d2/a8/e8d2a82b-591d-6d59-9535-ec68fedcecae/04.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/25/dd/79/25dd79eb-e6df-1ee6-9345-c2b76800dba9/05.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/be/bc/ef/bebcefd9-7824-45c7-bfeb-70f565e649cb/06.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a1/2e/eb/a12eeb78-e121-b404-7fce-829fc1d41112/01.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c6/76/e3/c676e3cb-754d-ea9e-872a-3167341624b4/02.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/bb/8e/03/bb8e0339-ed0c-ac09-d1e3-9e0f97d05f05/03.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/84/a7/5b/84a75bb4-8a83-38a9-9cce-bd5e727383c5/04.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0d/43/40/0d434056-60b6-3b3a-6acb-30e61f2614ea/05.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/2f/5d/b0/2f5db08b-4fba-ed6d-abc8-f6571e6190eb/06.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/kr/app/terubozu-%ED%95%98%EB%8A%98%EC%9D%98-%EC%95%84%EC%9D%B4/id6789223358?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "TeruBozu 2.1.0\n\n이번 업데이트에서는 소원을 전하는 경험을 더욱 편안하고 안정적으로 다듬었습니다.\n\n• 네트워크 오류나 응답 지연 후에도 소원 전송 상태를 안전하게 복구할 수 있도록 개선했습니다.\n\n• 중복 제출과 소원 횟수의 불일치를 방지하도록 저장 처리를 강화했습니다.\n\n• iPad와 다양한 화면 크기에 맞춰 화면 구성과 팝업 배치를 개선했습니다.\n\n• 일부 오류를 수정하고 전반적인 안정성을 높였습니다.\n\n여러분의 작은 소원이 오늘의 하늘에 닿기를 바랍니다.\n\n— SAME STUDIO",
+          "releaseDate": "2026-07-14T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:16Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "en": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6789223358&country=us&lang=en_us",
+          "fetchedAt": "2026-12-01T14:04:13.707Z",
+          "storefrontLocale": "en",
+          "sourceLocale": "en",
+          "title": "TeruBozu - Child of the Sky",
+          "developer": "SAME STUDIO",
+          "description": "TeruBozu is an emotional weather wish app that sends small wishes of the day to the sky.\n\nPick your desired location on the map and leave a wish along with the weather there. You can attach a photo or video to your wish along with the text, and the photo and video can be set to private if you wish.\n\nYou can see wish markers left by users around the world on the map, and even leave hearts for wishes you like. Each wish marker stays on the map for 24 hours after creation, and then quietly disappears.\n\nWishes can be made from 8 AM to 10 PM local time in the selected region.\n\nYou can leave more stories at TeruBozu Premium.\n- Wish text up to 500 characters\n- Up to 25 wish markers per day\n- Premium marker effect that sparkles and grows smoothly\n\nSend today’s feelings to the sky with TeruBozu.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/68/70/3d/68703dcb-782c-2718-7ea3-3bfbf7921306/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/52/04/84/520484c6-dbd2-5f73-2cbc-1c6f54570f34/01.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e2/6e/34/e26e349b-5168-9a84-23f3-a793841a1577/02.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1e/5f/d7/1e5fd784-cd35-088e-41b2-0d427842ecf4/03.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/02/c5/fe/02c5fe22-8adb-b98e-7c16-7b779c3d34cf/04.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b1/02/a2/b102a2b6-cbfe-8ab2-3b6e-60130a3f1a68/05.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/88/f2/fc/88f2fcf2-22ef-65bb-b696-9c254b33a151/06.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/33/a4/b8/33a4b8c8-5ffc-733b-619e-50a477cb56ea/01.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/69/69/ab/6969abd3-44e7-76a9-04b3-d0c213c7767b/02.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/2f/8e/4f/2f8e4f19-d62d-32ac-34e7-523008d1a2a2/03.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/15/90/ae/1590ae32-6564-264e-a9b4-07529efbb058/04.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/1a/76/02/1a76025e-56a2-2a6d-e626-5090678b53f1/05.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/35/42/5c/35425c17-2908-41dc-ba83-a40b3667bcaa/06.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/us/app/terubozu-child-of-the-sky/id6789223358?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "TeruBozu 2.1.0\n\nWe've made sending wishes smoother and more reliable.\n\n• Improved recovery of sending status after network errors or delayed responses.\n• Strengthened saving to prevent duplicate submissions and mismatched wish counts.\n• Improved screen layouts and pop-up positioning on iPad and across screen sizes.\n• Fixed some bugs and improved overall stability.\n\nMay your little wish reach today's sky.\n\n— SAME STUDIO",
+          "releaseDate": "2026-07-14T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:16Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "ja": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6789223358&country=jp&lang=ja_jp",
+          "fetchedAt": "2026-12-01T14:06:25.600Z",
+          "storefrontLocale": "ja",
+          "sourceLocale": "ja",
+          "title": "TeruBozu - 空の子",
+          "developer": "SAME STUDIO",
+          "description": "TeruBozuは、一日の小さな願いを空に送る感性天気願いアプリです。\n\n地図上で好きな場所を選び、そこの天気と願いを残してください。願いは文と一緒に写真や映像を添付することができ、写真や映像は必要に応じて非公開に設定できます。\n\n世界中のユーザーが残した願いマーカーを地図上で会って見たり、好きな願いにはハートを残すこともできます。各願いマーカーは作成後24時間マップにとどまり、時間が経つと静かに消えます。\n\n願い作成可能時間は、選択した地域の現地時間を基準に午前8時から夜10時前までです。\n\nTeruBozu Premiumでは、より多くの物語を残すことができます。\n- 願い文最大500文字\n- 1日最大25個の願いマーカー\n- キラキラとスムーズに大きくなるPremiumマーカー効果\n\n今日の心をTeruBozuと一緒に空に送ってください。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/68/70/3d/68703dcb-782c-2718-7ea3-3bfbf7921306/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/11/de/df/11dedf21-f8d2-23ff-6e88-78acc856798e/01.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/22/f7/e9/22f7e9ac-563b-4320-ab36-87e90eeb4eea/02.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ad/06/a5/ad06a5d9-3622-4236-6915-056b68beb3c4/03.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/03/a9/fe/03a9fe32-eb04-ee7a-eaec-ca9bd027a641/04.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/db/b5/e4/dbb5e45c-7416-9b6d-abc4-f753d4b3a270/05.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/99/90/19/999019ad-2a40-5e6c-17bc-abcecede3304/06.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ce/15/0b/ce150b6a-469d-dc8e-6601-40dd6d7551ad/01.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0a/1d/ea/0a1dea1c-444b-f4c6-1613-e34a74da579e/02.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/66/a8/ca/66a8cae9-7be9-a35c-9430-5d4a9442e442/03.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e6/3f/e6/e63fe624-a458-cd36-5f3b-28acd183e27a/04.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d3/a7/76/d3a776e1-5406-d9bf-d18e-162c5ed51d57/05.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/9e/a4/33/9ea43306-f8e3-adf2-b34b-9aa69423a653/06.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/jp/app/terubozu-%E7%A9%BA%E3%81%AE%E5%AD%90/id6789223358?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "TeruBozu 2.1.0\n\n願いを届ける体験を、より快適で安定したものに整えました。\n\n• 通信エラーや応答の遅れがあった後も、送信状況を安全に復旧できるよう改善しました。\n• 二重送信や願いの回数のずれを防ぐため、保存処理を強化しました。\n• iPadやさまざまな画面サイズに合わせて、画面構成とポップアップの配置を改善しました。\n• 一部の不具合を修正し、全体の安定性を高めました。\n\nあなたの小さな願いが、今日の空に届きますように。\n\n— SAME STUDIO",
+          "releaseDate": "2026-07-14T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:16Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-CN": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6789223358&country=cn&lang=zh_cn",
+          "fetchedAt": "2026-12-01T14:04:38.724Z",
+          "storefrontLocale": "zh-CN",
+          "sourceLocale": null,
+          "title": "TeruBozu - 天空之子",
+          "developer": "SAME STUDIO",
+          "description": "TeruBozu是一款情感天气愿望应用程序，将当天的小愿望发送到天空。\n\n在地图上选择您想要的位置，然后留下愿望以及那里的天气。您可以将照片或视频与文字一起附加到您的愿望中，如果您愿意，可以将照片和视频设置为私人。\n\n你可以在地图上看到世界各地用户留下的愿望标记，甚至可以为你喜欢的愿望留下爱心。每个愿望标记在创建后会在地图上保留 24 小时，然后悄悄消失。\n\n可以在所选地区当地时间上午 8 点至晚上 10 点许愿。\n\n您可以在TeruBozu Premium留下更多故事。\n- 愿望文本最多 500 个字符\n- 每天最多 25 个愿望标记\n- Premium 标记效果闪闪发光并顺利成长\n\n用TeruBozu把今天的心情寄向天空。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/68/70/3d/68703dcb-782c-2718-7ea3-3bfbf7921306/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ac/37/81/ac37818c-3b27-94db-2249-41b34a5d6ace/01.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a0/8f/ba/a08fba3c-20fa-4479-7545-f16afd3ec8fb/02.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/68/1b/5d/681b5d62-5230-94c6-010b-e9878da4228b/03.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1e/3e/a7/1e3ea717-e5ff-529c-287f-482c04938dc4/04.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/16/fc/0c/16fc0c76-5fc1-0e42-2852-6d316ba5d4c4/05.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/99/81/ed/9981edd4-9b92-f1c2-f1ec-c2140d070d2e/06.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/6e/80/76/6e807672-8da2-fbb4-45bd-b15b51fa5f20/01.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d5/6b/07/d56b07c1-2f57-93e4-9597-ab6fd21d8e29/02.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/6e/1d/c2/6e1dc2af-d844-672a-c938-d2ada2894ca3/03.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b8/9e/84/b89e84e1-6ee7-4ad4-d81a-9b96244e99bb/04.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/9f/3e/73/9f3e730b-9091-305f-c38d-a184ffe7686a/05.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/87/cc/6b/87cc6b64-85eb-c256-8229-ae05f589ae1c/06.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/cn/app/terubozu-%E5%A4%A9%E7%A9%BA%E4%B9%8B%E5%AD%90/id6789223358?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "TeruBozu 2.1.0\n\n这次更新让传递心愿的体验更加顺畅、稳定。\n\n• 改善了网络出错或响应延迟后的发送状态恢复。\n• 加强了保存处理，避免重复提交和心愿次数不一致。\n• 优化了 iPad 和不同屏幕尺寸下的界面布局与弹窗位置。\n• 修复了部分问题，提升了整体稳定性。\n\n愿你的小小心愿，抵达今天的天空。\n\n— SAME STUDIO",
+          "releaseDate": "2026-07-14T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:16Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-TW": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6789223358&country=tw&lang=zh_tw",
+          "fetchedAt": "2026-12-01T14:04:46.059Z",
+          "storefrontLocale": "zh-TW",
+          "sourceLocale": null,
+          "title": "TeruBozu - 天空之子",
+          "developer": "SAME STUDIO",
+          "description": "TeruBozu是一款情感天氣願望應用程序，將當天的小願望發送到天空。\n\n在地圖上選擇您想要的位置，然後留下願望以及那裡的天氣。您可以將照片或影片與文字一起附加到您的願望中，如果您願意，可以將照片和影片設定為私人。\n\n你可以在地圖上看到世界各地用戶留下的願望標記，甚至為你喜歡的願望留下愛心。每個願望標記在創建後會在地圖上保留 24 小時，然後悄悄消失。\n\n可在所選地區當地時間上午 8 點至晚上 10 點許願。\n\n您可以在TeruBozu Premium留下更多故事。\n- 願望文本最多 500 個字符\n- 每天最多 25 個願望標記\n- Premium 標記效果閃閃發光並順利成長\n\n用TeruBozu把今天的心情寄向天空。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/68/70/3d/68703dcb-782c-2718-7ea3-3bfbf7921306/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/59/07/7b/59077b62-6a8f-11ae-a968-0cb5aca64d33/01.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ba/06/99/ba0699a8-5c83-8377-017a-5aa1970f5da7/02.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/1d/ac/4e/1dac4ee7-b723-b146-7c94-20b94399977a/03.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/3c/28/49/3c28496b-3d87-b046-1675-81b3a2eb0c38/04.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a8/be/31/a8be3169-9f4d-d962-8851-6a6ef6231ed5/05.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/bb/74/b6/bb74b678-2a84-e146-d0df-431e9d17abcb/06.png/320x480bb.jpg",
+              "width": 320,
+              "height": 148,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/89/1e/f6/891ef68b-e371-d847-d3cf-358c70f71c63/01.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c8/5d/8d/c85d8dec-9e1b-4d08-29a3-7d990f106361/02.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ef/cf/5a/efcf5a4c-efa7-7fab-52f0-017503d9a4a3/03.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f6/f9/57/f6f95766-5a11-5d6a-7c1f-3ae8977d6dd3/04.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/27/a8/84/27a8840b-47a9-d198-e3c8-d15d35047293/05.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/76/da/ad/76daad09-7002-c223-f05a-b806bd73d965/06.png/360x480bb.jpg",
+              "width": 360,
+              "height": 270,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/tw/app/terubozu-%E5%A4%A9%E7%A9%BA%E4%B9%8B%E5%AD%90/id6789223358?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "TeruBozu 2.1.0\n\n這次更新讓傳遞心願的體驗更加順暢、穩定。\n\n• 改善了網路出錯或回應延遲後的傳送狀態復原。\n• 強化了儲存處理，避免重複提交與心願次數不一致。\n• 最佳化了 iPad 和不同螢幕尺寸下的畫面配置與彈出視窗位置。\n• 修正了部分問題，提升了整體穩定性。\n\n願你的小小心願，抵達今天的天空。\n\n— SAME STUDIO",
+          "releaseDate": "2026-07-14T07:00:00Z",
+          "updatedAt": "2026-11-11T02:29:16Z",
+          "rating": 0,
+          "ratingCount": 0
+        }
+      }
+    },
+    "tocklist": {
+      "apple": {
+        "ko": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6782831874&country=kr&lang=ko_kr",
+          "fetchedAt": "2026-12-01T14:02:49.614Z",
+          "storefrontLocale": "ko",
+          "sourceLocale": "ko",
+          "title": "Tocobi",
+          "developer": "SAME STUDIO",
+          "description": "Tocobi는 하루의 계획을 시간의 흐름과 함께 한눈에 볼 수 있는 개인 시간 관리 앱입니다. 하루를 시간 단위로 계획하고, 현재 진행 중인 계획을 확인하고, 지나간 계획과 기록을 돌아볼 수 있습니다.\n\n• 시간대별 하루 계획과 시계형 Daily Clock·Timeline\n• 계획 시작 알림과 하루 회고 알림\n• 글, 사진, 영상으로 남기는 하루 기록과 회고\n• 홈 화면 및 잠금 화면 위젯\n• iCloud 데이터 백업 및 복원\n\nTocobi Premium에서는 계획 템플릿, 날짜별 계획 복사, 주간·월간 인사이트, 기록한 하루를 모아보는 Memories를 이용할 수 있습니다.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/af/9f/85/af9f85ef-c8dc-9694-98fc-c6f3f1ce2d75/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/6a/5f/f8/6a5ff888-afbb-f097-f65d-898665da8a27/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/6d/a7/3d/6da73d0b-dc14-f075-650e-6d259f846111/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/0e/9c/ba/0e9cba0e-cb61-9474-3d0d-52215fa3558b/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c2/bd/b6/c2bdb683-d240-c9cc-f9d0-68f416e61231/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5a/f2/97/5af29730-e8b7-6842-1950-5bcf9dd5f9f1/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/7a/8a/a4/7a8aa493-9c35-77ae-12e8-41e1f9a4aeb6/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/86/b3/6d/86b36d3d-1baa-e55e-4682-a799886527fb/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/96/f6/eb/96f6eb55-2644-abcd-51aa-b8794143bb7f/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ed/80/37/ed803717-856b-da9c-31b4-b62a568a9dce/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/97/df/86/97df8698-00ed-5f4f-1e6b-b3337a20de16/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/kr/app/tocobi/id6782831874?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "Tocobi 2.1.0\n\n• iPhone Duo의 접힌 화면과 펼친 화면에 맞게 시작 화면을 최적화했어요.\n• 다양한 화면 크기에 맞게 시작 화면의 레이아웃을 개선했어요.\n• 로딩 표시가 화면 아래에 가려지거나 잘리지 않도록 개선했어요.\n• 앱 시작 과정의 안정성과 사용성을 개선했어요.",
+          "releaseDate": "2026-07-03T07:00:00Z",
+          "updatedAt": "2026-10-04T23:25:02Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "en": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6782831874&country=us&lang=en_us",
+          "fetchedAt": "2026-12-01T14:02:55.857Z",
+          "storefrontLocale": "en",
+          "sourceLocale": "en",
+          "title": "Tocobi",
+          "developer": "SAME STUDIO",
+          "description": "Tocobi is a personal time management app that shows your daily plans along the flow of time. Plan in time blocks, see what is happening now, and reflect on the day later.\n\n• Time-blocked daily plans with Daily Clock and Timeline views\n• Plan start notifications and daily reflection reminders\n• Daily records and reflections with photos or videos\n• Home Screen and Lock Screen widgets\n• iCloud data backup and restore\n\nTocobi Premium includes plan templates, copying a day’s plans to another date, weekly and monthly insights, and Memories for revisiting recorded days.",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/af/9f/85/af9f85ef-c8dc-9694-98fc-c6f3f1ce2d75/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/68/8c/61/688c61ae-5dc5-4358-a982-2b20f3d3e33f/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/3b/75/3e/3b753ee4-0c40-79bc-68c0-5372a66cee5f/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/01/83/ea/0183ead3-9a20-c54d-2b0f-0cfdaf1b3816/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d9/be/bc/d9bebceb-355e-ae4e-5542-24a5cbcf1915/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d4/fe/71/d4fe71c1-e537-32f2-84d0-e5bbc1978d80/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/8c/9e/72/8c9e725c-f4f8-a1cb-ac22-c80bd91aa6ce/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/59/fb/db/59fbdb82-373d-2c52-4596-e8599af55e84/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/4a/a7/75/4aa7750e-fbe2-20db-9ca9-cd72ada9c248/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/9f/9e/10/9f9e1080-4b7d-8d01-37f6-a294bcfa6a4c/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b9/09/16/b909164d-1882-ea9d-b8d1-7c917bd68fce/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/us/app/tocobi/id6782831874?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "Tocobi 2.1.0\n\n• Optimized the startup screen for iPhone Duo when folded and unfolded.\n• Improved the startup layout across different screen sizes.\n• Kept the loading indicator visible without clipping at the bottom of the screen.\n• Improved stability and usability when starting the app.",
+          "releaseDate": "2026-07-03T07:00:00Z",
+          "updatedAt": "2026-10-04T23:25:02Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "ja": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6782831874&country=jp&lang=ja_jp",
+          "fetchedAt": "2026-12-01T14:03:02.164Z",
+          "storefrontLocale": "ja",
+          "sourceLocale": "ja",
+          "title": "Tocobi",
+          "developer": "SAME STUDIO",
+          "description": "Tocobiは、一日の予定を時間の流れとともにひと目で確認できる個人向け時間管理アプリです。時間帯ごとに予定を立て、現在進行中の予定を確認し、あとから一日を記録して振り返れます。\n\n• 時間帯別の一日予定と、時計型のDaily Clock／Timeline表示\n• 予定開始の通知と毎日の振り返りリマインダー\n• 文章、写真、動画を使った一日の記録と振り返り\n• ホーム画面とロック画面のウィジェット\n• iCloudによるデータのバックアップと復元\n\nTocobi Premiumでは、予定テンプレート、別の日付への予定コピー、週間・月間インサイト、記録した日々を見返すMemoriesを利用できます。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/af/9f/85/af9f85ef-c8dc-9694-98fc-c6f3f1ce2d75/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f8/6a/7d/f86a7d55-46b2-faa2-0d27-0a9cfda76e66/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/75/d7/c1/75d7c120-0cf0-623a-d060-12bf1e4fe53c/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/76/01/2b/76012b39-d9d7-1338-ce21-1c32e332c91b/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/9e/19/84/9e198494-a981-88ef-034e-c15661ccbb4b/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/83/6c/f2/836cf213-8e20-f321-344f-3fd1117d02ae/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/3d/05/16/3d05160e-7a00-64c3-32f0-a733220258ea/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ee/af/d9/eeafd9aa-3745-45d3-42e7-e268ca86cefc/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e3/9d/7c/e39d7cb7-61b3-c637-a260-748f82b2703f/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/07/3c/9f/073c9fc6-597a-8b87-2b23-690d2c0843ae/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/dc/08/53/dc0853e6-f2bd-d76d-7a8a-764ffd4c3f33/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/jp/app/tocobi/id6782831874?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "Tocobi 2.1.0\n\n• iPhone Duoの折りたたんだ画面と開いた画面に合わせて起動画面を最適化しました。\n• さまざまな画面サイズに合わせて、起動画面のレイアウトを改善しました。\n• 読み込み表示が画面下部に隠れたり、切れたりしないように改善しました。\n• アプリ起動時の安定性と使いやすさを改善しました。",
+          "releaseDate": "2026-07-03T07:00:00Z",
+          "updatedAt": "2026-10-04T23:25:02Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-CN": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6782831874&country=cn&lang=zh_cn",
+          "fetchedAt": "2026-12-01T14:03:08.801Z",
+          "storefrontLocale": "zh-CN",
+          "sourceLocale": null,
+          "title": "Tocobi",
+          "developer": "SAME STUDIO",
+          "description": "Tocobi 是一款个人时间管理应用，让你沿着时间流动查看每天的计划。按时间段安排事项，确认当前计划，并在一天结束后记录与回顾。\n\n• 按时间段创建每日计划，提供时钟式 Daily Clock 与 Timeline\n• 计划开始提醒和每日回顾提醒\n• 用文字、照片或视频记录并回顾一天\n• 主屏幕小组件与锁定屏幕小组件\n• 通过 iCloud 备份与恢复数据\n\nTocobi Premium 提供计划模板、按日期复制计划、周度与月度洞察，以及用于重温每日记录的 Memories。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/af/9f/85/af9f85ef-c8dc-9694-98fc-c6f3f1ce2d75/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/7e/1d/58/7e1d5845-54e0-e326-03e3-5d2e31bd9b6b/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/00/98/79/00987905-1a70-42cb-7026-7901c9f5e88f/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e3/d8/99/e3d89980-b3b9-12a8-87b7-9ba5c5a34235/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/58/d7/d5/58d7d5c5-7128-86c3-9322-0c494cacbbd8/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/63/69/46/636946f0-db44-308d-088e-3a70cd813963/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/35/8e/f4/358ef4cf-0b14-9f09-ba38-ac04128c2e42/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/20/b5/e5/20b5e5b8-6ff0-9ed8-7d7d-0c8e1df7a783/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e6/17/27/e6172772-4857-0f88-7658-09dc46a12422/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/26/53/91/26539197-cb3f-34ff-d223-b269a1564bb4/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c0/9b/53/c09b537b-eb4c-68bd-99c2-0857a6fe2d19/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/cn/app/tocobi/id6782831874?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "Tocobi 2.1.0\n\n• 优化了 iPhone Duo 折叠和展开状态下的启动画面。\n• 改进了启动画面的布局，以适应不同屏幕尺寸。\n• 改进了加载指示的显示，避免在屏幕底部被遮挡或裁切。\n• 提升了应用启动时的稳定性和易用性。",
+          "releaseDate": "2026-07-03T07:00:00Z",
+          "updatedAt": "2026-10-04T23:25:02Z",
+          "rating": 0,
+          "ratingCount": 0
+        },
+        "zh-TW": {
+          "status": "published",
+          "source": "apple-lookup",
+          "sourceUrl": "https://itunes.apple.com/lookup?id=6782831874&country=tw&lang=zh_tw",
+          "fetchedAt": "2026-12-01T14:03:16.030Z",
+          "storefrontLocale": "zh-TW",
+          "sourceLocale": null,
+          "title": "Tocobi",
+          "developer": "SAME STUDIO",
+          "description": "Tocobi 是一款個人時間管理 App，讓你沿著時間流動查看每天的計畫。依時段安排行程、確認目前計畫，並在一天結束後留下記錄與回顧。\n\n• 依時段建立每日計畫，提供時鐘式 Daily Clock 與 Timeline\n• 計畫開始通知與每日回顧提醒\n• 用文字、照片或影片記錄並回顧一天\n• 主畫面小工具與鎖定畫面小工具\n• 透過 iCloud 備份與復原資料\n\nTocobi Premium 提供計畫範本、依日期複製計畫、每週與每月洞察，以及用來重溫每日記錄的 Memories。",
+          "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/af/9f/85/af9f85ef-c8dc-9694-98fc-c6f3f1ce2d75/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+          "screenshots": [
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/65/07/bd/6507bd68-a677-8224-bcd7-5acbc0aed3a1/1.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/bd/7f/9d/bd7f9da0-47a8-296b-86d7-c32ceb935156/2.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/89/07/4f/89074f1d-3da9-792b-aa12-93740281f3bb/3.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/7f/8c/10/7f8c10f2-5a32-2c6e-d376-b6ea60a1ff26/4.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/80/a6/63/80a66351-4e25-f299-920f-63ba9f057a12/5.png/320x480bb.jpg",
+              "width": 222,
+              "height": 480,
+              "device": "phone"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ea/b6/13/eab613d1-9824-b888-1cdb-ff5164b69d05/1.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ef/19/2c/ef192cdd-aafd-6eae-06a3-079427a4ec61/2.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a6/87/e0/a687e06c-6c4f-c08f-d936-03d97fde9645/3.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/92/52/3e/92523e8d-1434-d109-12d2-b74bd4f8224d/4.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            },
+            {
+              "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/21/2f/d8/212fd86b-6519-8886-c886-3da195dd9cf0/5.png/360x480bb.jpg",
+              "width": 360,
+              "height": 480,
+              "device": "ipad"
+            }
+          ],
+          "url": "https://apps.apple.com/tw/app/tocobi/id6782831874?uo=4",
+          "version": "2.1.0",
+          "releaseNotes": "Tocobi 2.1.0\n\n• 針對 iPhone Duo 摺疊與展開狀態，最佳化了啟動畫面。\n• 改善啟動畫面配置，讓不同螢幕尺寸都能自然呈現。\n• 改善載入指示的顯示，避免在螢幕底部被遮住或裁切。\n• 提升應用程式啟動時的穩定性與使用便利性。",
+          "releaseDate": "2026-07-03T07:00:00Z",
+          "updatedAt": "2026-10-04T23:25:02Z",
+          "rating": 0,
+          "ratingCount": 0
+        }
+      }
+    },
+    "waesseum": {
+      "google": {
+        "ko": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=ko&gl=KR",
+          "fetchedAt": "2026-12-01T14:06:13.753Z",
+          "storefrontLocale": "ko",
+          "sourceLocale": "ko",
+          "title": "Waesseum",
+          "developer": "SAME STUDIO",
+          "description": "Waesseum은 하루 한 번 출석을 기록하며 작은 일상을 이어가는 출석 기록 앱입니다.\n매일 앱을 열어 오늘의 출석을 남겨보세요.\n연속 출석 일수와 누적 출석 기록을 확인하고, 월간 달력에서 지금까지의 기록을 한눈에 돌아볼 수 있습니다.\n출석을 계속하다 보면 다양한 조건을 달성하며 100개의 도장을 하나씩 모을 수 있습니다. 평범한 하루의 출석도 쌓이다 보면 나만의 기록이 됩니다.\n주요 기능\n• 하루 한 번 간단한 출석 기록\n• 연속 출석과 누적 출석 확인\n• 월간 달력으로 지난 기록 확인\n• 다양한 조건으로 획득하는 100개의 도장\n• 출석을 잊지 않도록 도와주는 알림\n• 데이터를 파일로 내보내고 다시 가져오기\n• 라이트 모드와 다크 모드\n놓친 과거 출석이 있다면 크레딧 1개를 사용해 미출석 날짜 1일을 복구할 수 있습니다. 크레딧은 앱 내 일회성 제품으로 구매할 수 있으며, 이미 출석한 날짜와 오늘 또는 미래 날짜에는 사용할 수 없습니다.\n매일 거창한 기록을 남기지 않아도 괜찮습니다.\n오늘도 왔다는 작은 흔적을 Waesseum에 하나씩 남겨보세요.\n----\n개발자 연락처 :\n세임스튜디오 대한민국 대전광역시 서구\n서구 문정로90번길 65, 1동, 6층 602 - S91호(탄방동)\n35263 272-08-03608 026-대전서구-0768 대전광역시 서구청",
+          "shortDescription": "하루 한 번 출석하고, 연속 기록과 100개의 도장을 모아보세요.",
+          "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/JYyj08FrmKzt9FiWAbFIFH8ngn95aOF8303VyCh3at_dsdUex0XPcIvZtcyP096Ep0JHNrI1SD6fyG_gk-m9=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/ZP06oSqqgV8vgWayjSeVrmgW8JAbb5OHq88IC9kCiwZ1AFqikuGscyAc2_upO5DrHt064NyzZ89h7H3-Wfxe_w=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/4l-CtjF6gM5zdeysW0DUvIJ26EMxlUxPmDU962fDYx9TbK5B9e2F8rvyJA5PDfrEWEAgHEuYo2L8lrAhh35gtg=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/3ljYTz-OsDFsdRxFvL9YRBF9KdT9xKpUYRTv7si-9ytwEuwmE1CnNE-PWMR7MVHMeWRbQp9L5fV5sQUxT_3sfg=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=ko&gl=KR"
+        },
+        "en": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=en&gl=US",
+          "fetchedAt": "2026-12-01T14:06:15.811Z",
+          "storefrontLocale": "en",
+          "sourceLocale": "en",
+          "title": "Waesseum",
+          "developer": "SAME STUDIO",
+          "description": "Waesseum is a simple daily check-in app for keeping track of the days you showed up.\nCheck in once a day, build your streak, track your total attendance, and look back on your history in the monthly calendar.\nAs you keep checking in, you can unlock and collect 100 different stamps by reaching various milestones. Each daily check-in becomes a small part of your own collection.\nKey features\n• One simple check-in each day\n• Track your current streak and total attendance\n• Review past check-ins in a monthly calendar\n• Unlock and collect 100 stamps\n• Optional reminders so you do not forget to check in\n• Export and import your data\n• Light and dark themes\nMissed a past day? You can use 1 credit to restore one missed attendance day. Credits are available as one-time in-app purchases. Credits cannot be used on days already checked in, today, or future dates.\nYou do not need to write a journal or complete a long routine.\nJust leave one small mark that says: I was here today.",
+          "shortDescription": "Check in once a day, build your streak, and collect 100 stamps.",
+          "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/SfRFipLRZnlDVZY0QgGsvcFfHLavQZsmWMR_nhYig652W7X9L-iO_nN_tDElbm7gA2TCME0WY_piDLSuWpfM=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/fWKzo7Y5h5pRnT4C71EOjgeG45GQhfbFYSeu3kYR900ZntNIjtr7128MnhGHLc2y1mhdGvVgpBPD1W3kwJog=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/KyGX3ZLgWAJnXKCpQF6POKkeboob2PyTEmjx703kPEguRO3rni8OiHDSB7kzhcXNe7CAH66vdbvsAH0HWELt=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/EhyVXvIsehgw8ADQm0UtCmIA2H_V0AXuiExn88bTC0Zp7nHWolzP8R8AMYpwzyzg76aD-uBtbNKW0eTJNahHeQ=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=en&gl=US"
+        },
+        "ja": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=ja&gl=JP",
+          "fetchedAt": "2026-12-01T14:06:18.037Z",
+          "storefrontLocale": "ja",
+          "sourceLocale": "ja",
+          "title": "Waesseum",
+          "developer": "SAME STUDIO",
+          "description": "Waesseumは、来られた日を記録するシンプルな毎日のチェックインアプリです。\n1日1回チェックインし、連続記録を伸ばし、累計の記録を確認して、月間カレンダーでこれまでの履歴を振り返れます。\n続けてチェックインすると、さまざまな達成条件を満たして100種類のスタンプを解放し、集められます。毎日のチェックインが、自分だけのコレクションの小さな一部になります。\n主な機能\n• 毎日1回のシンプルなチェックイン\n• 現在の連続記録と累計記録の確認\n• 月間カレンダーで過去のチェックインを確認\n• 100種類のスタンプを解放して収集\n• チェックインを忘れないための任意のリマインダー\n• データのエクスポートとインポート\n• ライトテーマとダークテーマ\n過去の日を記録し忘れましたか？ クレジット1個を使って、記録できなかった過去の日を1日復元できます。クレジットはアプリ内の買い切り商品として利用できます。すでに記録した日、今日、未来の日付には使用できません。\n日記を書いたり、長い習慣をこなしたりする必要はありません。\n今日ここに来たという小さな印を、ひとつ残してみましょう。",
+          "shortDescription": "1日1回チェックインして、連続記録をつなぎ、100個のスタンプを集めよう。",
+          "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/d6cNDOzMfJVwIZpmq3tf0E_MLmUZNx5BHlpdStrgxcwaitQ8HLZP69yHk40ENt14n8KpVWoJyZu5TI5pgRd8Rg=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/sa1MJ7cexH0I3ptXY7lRct4O1OzaczEFHG6vC6OmGiN-XR8F4Znv2MphvNXHWfdPhmI8IFn7QlyyVKLWrLdvhw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/4M0ZVnwJ2aieZBcYlTmVHve-dJ2_-S1ks1TLIOeTJdMSuRqPG-vaZJ5lkXiG8l4LAGsplxmBCeJlHx1R5KUStg=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/k5iVBfRYua0FGgHm5MEZFbZwr3s5-l9Slf9KLfe8YPlBk4zEx6XtdKekqwBdA_HjJvbSEy3i99JYvfEWo3rwTA=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=ja&gl=JP"
+        },
+        "zh-CN": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=zh_CN&gl=CN",
+          "fetchedAt": "2026-12-01T14:06:20.737Z",
+          "storefrontLocale": "zh-CN",
+          "sourceLocale": null,
+          "title": "Waesseum",
+          "developer": "SAME STUDIO",
+          "description": "Waesseum是一款简单的每日签到应用，用来记录你出现过的日子。\n每天签到一次，保持连续记录，查看累计记录，并在月历中回顾过往历史。\n坚持签到后，你可以通过达到不同里程碑来解锁并收集100种不同的印章。每一次每日签到，都会成为你个人收藏的一小部分。\n主要功能\n• 每天一次的简单签到\n• 查看当前连续记录和累计记录\n• 在月历中查看过去的签到\n• 解锁并收集100个印章\n• 可选提醒，帮助你不要忘记签到\n• 导出和导入数据\n• 浅色和深色主题\n错过了过去的某一天？你可以使用1个积分来恢复一个漏记的过去日期。积分以应用内一次性商品的形式提供。已签到的日期、今天和未来日期都不能使用积分。\n你不需要写日记，也不必完成很长的日常流程。\n只需留下一个小小的痕迹，告诉自己：今天我来过。",
+          "shortDescription": "每天签到一次，保持连续记录，收集100个印章。",
+          "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/1qrbUa12Sau0jcFs_jtVHGk-4w5yFLD2VhFszrXOOWUvMhRWzJq9xXOuk3pCjrqkVjh7fPcHipNFAwwNsj3F=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/z1CsaTnaxRTfmgv7LcbUfgDCAgg5bMh3Yr5mygkP7SxkY3y2vDKZckp8298Yi1mJiIamCekA2cUI54E5fK2c_w=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/3NkyruShIuE71Tk-CiNghfOusMJbbbMcJkFGxBb7lh_Zi3tqEFq6FGoBIB9V5qqtDdDl2CrpXcoMWarvcWu8nPw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/qt5P9SpgdpFZDnFEhY5Zd80jP1HVSKuO7Nbp91nr0rKxcLeo9ihBdaMoO3Ug3Gprd7sU_tiEumYYi0uPgfky=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=zh_CN&gl=CN"
+        },
+        "zh-TW": {
+          "status": "published",
+          "source": "google-public",
+          "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=zh_TW&gl=TW",
+          "fetchedAt": "2026-12-01T14:06:23.092Z",
+          "storefrontLocale": "zh-TW",
+          "sourceLocale": null,
+          "title": "Waesseum",
+          "developer": "SAME STUDIO",
+          "description": "Waesseum 是一款簡單的每日簽到 App，用來記錄你曾經到來的日子。\n每天簽到一次，維持連續紀錄，查看累計紀錄，並在月曆中回顧過去的歷史。\n持續簽到後，你可以透過達成不同里程碑來解鎖並收集100種不同的印章。每一次每日簽到，都會成為你個人收藏的一小部分。\n主要功能\n• 每天一次的簡單簽到\n• 查看目前的連續紀錄與累計紀錄\n• 在月曆中查看過去的簽到\n• 解鎖並收集100個印章\n• 可選提醒，幫助你不要忘記簽到\n• 匯出與匯入資料\n• 淺色與深色主題\n錯過了過去的某一天嗎？你可以使用1個積分來恢復一個漏記的過去日期。積分以 App 內一次性商品的形式提供。已簽到的日期、今天和未來日期都不能使用積分。\n你不需要寫日記，也不必完成很長的日常流程。\n只要留下一個小小的痕跡，告訴自己：今天我來過。",
+          "shortDescription": "每天簽到一次，維持連續紀錄，收集100個印章。",
+          "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
+          "screenshots": [
+            {
+              "src": "https://play-lh.googleusercontent.com/NdwZ1FZMfX2dXWLTWB0yzOOYFK2u9ub_iUAQhTwWFi_KUAudhyzRWNDbhPo8xHge3lGbk0lPyacwJdBIjlhk8bc=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/5iDDi8fO9VkPLhwGy12ji6-OeXAyWI_BpD5tq3jbf4TVe-iFx3hsCKdhYnShj-bdGVm6cYdx_ZV_UywunAhX-Q=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/SAv7EPeP30xhD0X48I-KX_NgkjxN1pfuZ7ZUeQNUMxgfVdxJtewC8B8R2hmMN795CaZTRdc97BfXUOvrP33uUw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            },
+            {
+              "src": "https://play-lh.googleusercontent.com/jCg2-Xfv-FKBgRLGyqGItaLZXFdVFuRid3uAF32ar7DzJ7HrECZ1hQKIQONlYU5hM-H14ebJlcd7pn60UkXOuw=w526-h296",
+              "width": 137,
+              "height": 296,
+              "device": "phone"
+            }
+          ],
+          "url": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=zh_TW&gl=TW"
+        }
+      }
+    }
+  }
+}
