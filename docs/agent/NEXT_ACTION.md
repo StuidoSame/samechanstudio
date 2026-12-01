@@ -1,5 +1,11 @@
 # 다음 작업
 
+## Contact Form 후속 확인
+
+1. 실제 macOS/Windows와 iOS/Android 기기에서 Contact를 열고 기본 메일 앱 작성 화면, 받는 사람·제목·회신 이메일·본문 전달을 확인한다. 실제 전송 또는 수신은 별도 확인 전까지 완료로 기록하지 않는다. IAB가 mailto 탐색을 보안 정책으로 막았으므로 완료 전 상태는 `WEBSITE_CONTACT_FORM_PARTIAL`이다.
+2. 실제 브라우저의 터치·키보드·안전 영역·회전/fold·줌과 엔진별 placeholder/Select 동작을 검증한다. 현재 IAB DPR 1의 21 CSS viewport 표본은 통과했지만 네이티브 환경은 UNKNOWN이다.
+3. 로컬 구현·232 unit·24 HTML·빌드와 모델/도구/토큰 기록은 [Contact Form 보고서](CONTACT_FORM_REPORT.md)에 완료했다. 소스 checkpoint `26c3105`, 인수인계 포함 4개 로컬 커밋의 최종 HEAD는 Git에서 확인한다. 사용자 lockfile 변경을 보존하고 Push·배포는 명시적 요청 전 하지 않는다.
+
 ## Document Center 후속 검증
 
 1. [Document Center 보고서](DOCUMENT_CENTER_REPORT.md)의 완료된 로컬 검사(unit 227 / HTML 23 / local URL 18 / public URL 13 / IAB 14 viewport·5 locale·33 문서 조합)를 반복 구현하지 않는다. 실제 macOS Safari/Chrome, 별도 Windows browser, iOS/iPadOS/Android 및 touch·회전/fold·safe area·가상 키보드·실제 browser/OS zoom을 확인해 증거를 추가한다. 완료 전까지 cross-platform 상태는 PARTIAL이다.

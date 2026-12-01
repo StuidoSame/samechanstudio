@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_CONTACT_FORM_PARTIAL`
+
+- 데스크톱 Contact 폼에서 이름을 제거하고 문의 앱·제목·이메일·문의 내용, 10개 앱 선택지와 마지막 Etc., 5개 locale placeholder 및 오류 상태, Support 컨텍스트 자동 선택을 구현했다. [Contact Form 보고서](CONTACT_FORM_REPORT.md).
+- Contact helper 7/7, 영향 테스트 43/43, 전체 unit 232/232, 마지막 문구 후 locale/helper 9/9, 최신 HTML 24/24·production build·typecheck·관련 lint PASS; IAB 21개 CSS viewport 표본과 5 locale 검증 PASS, 최종 콘솔 오류/경고 0/0. IAB 보안 정책으로 실제 mailto 작성 화면 호출이 막혀 실제 메일 앱/필드 전달은 BLOCKED. 발송은 안 했고 수신은 UNKNOWN. 실제 macOS/Windows 및 모바일 네이티브·touch·키보드·safe area·zoom은 UNKNOWN이므로 PARTIAL.
+- 시작 HEAD `64185816d05d5f28365a3216e191587d36eae60b`, main fetch 성공 후 ahead 7 / behind 0. dirty user lockfile SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190` / 25 deletions 보존, pull 생략. 소스 커밋 `138cfd4`, `604d052`, `26c3105` 및 별도 네 번째 인수인계 커밋. 실제 관리자 Sol High / 설정 기본 Sol Medium 구분, 세션 토큰 스냅샷 합계 23,725,757(캐시 포함, 최종 청구 아님). Graft 구조 OK, RTK 1.3.0 실행·경로 14/14 보존. 최종 HEAD는 Git에서 확인한다. Push/deploy 0건.
+
 2026-12-01–02 KST · WEBSITE_DOCUMENT_CENTER_PARTIAL
 
 - Support / Privacy / Terms 3개 독립 문서 창과 공통 Finder 스타일 렌더러를 완성했다. 전체 등록 창 9개, 기존 Dock 6개, 첫 진입 창 모두 닫힘. Studio·현행 7개·ZESTOC·PINI·PEPESNAP 총 11개 항목과 실제 아이콘 8개를 사용한다. 앱별 정책은 확인된 공통 적용 관계만 연결하며 ZESTOC/legacy 미확인 문서는 missing이다. [구현·검증·실행 보고서](DOCUMENT_CENTER_REPORT.md).
