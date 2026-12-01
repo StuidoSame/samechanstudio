@@ -10,7 +10,7 @@ Inspect·Plan(1–5) → Implement → Verify·Repair(6) → [Commit](GIT_POLICY
 
 ## 2. Context
 
-[Git 동기화](GIT_POLICY.md)를 진행하며 저장소 루트·브랜치·시작 HEAD·사용자 변경을 확인한다. 작업과 관련된 OS·Node/npm과 서버·포트 상태를 확인한다. 이전 상태와 다음 작업을 먼저 읽고 변경 경계와 완료 조건을 정한다.
+[Git 동기화](GIT_POLICY.md)를 진행하며 저장소 루트·브랜치·시작 HEAD·사용자 변경을 확인한다. 작업과 관련된 OS·Node/npm과 서버·포트 상태를 확인한다. [현재 상태](CURRENT_STATE.md)와 [다음 작업](NEXT_ACTION.md)을 읽고 변경 경계와 완료 조건을 정한다.
 
 [Graft](GRAFT.md)의 설치·연결·대상 저장소를 확인한다. 사용할 수 있으면 map → 심볼 → API·참조 → 필요한 원본 → freshness 순서로 범위를 좁힌다. 그렇지 않으면 상태를 기록하고 대상 경로 안에서 `rg`, `git diff`, `git log`로 필요한 자료를 찾는다. 이미 확인한 구조는 재사용한다.
 
@@ -41,3 +41,5 @@ Inspect·Plan(1–5) → Implement → Verify·Repair(6) → [Commit](GIT_POLICY
 절감률은 측정 범위가 같은 기존 작업의 실측 기준으로만 계산한다. RTK·Graft의 도구 추정치와 제공자 토큰·비용 지표는 각각의 측정 범위를 함께 기록한다. 기존에 제공된 지표를 사용해 기록을 짧게 유지한다.
 
 완료 보고에는 결과, 검증 근거, 커밋과 HEAD, 사용한 모델, 미해결 문제·다음 작업과 실행한 서버 URL을 해당하는 범위에서 포함한다.
+
+종료 시 [현재 상태](CURRENT_STATE.md)에 마지막 완료 작업·관련 파일·검증·차단 원인·확인한 HEAD를 갱신하고, [다음 작업](NEXT_ACTION.md)에 남은 실행 항목을 기록한다. 상태 문서 자체를 커밋할 때는 기록 시점 HEAD를 남기고 최신 HEAD는 `git rev-parse HEAD`로 확인한다.
