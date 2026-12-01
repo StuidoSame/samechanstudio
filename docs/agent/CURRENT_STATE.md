@@ -7,7 +7,7 @@
 - 최종 Unit 206/206, store 대상 테스트 12/12, 빌드 후 HTML 20/20, typecheck·영향 lint·production build, 브라우저 8개 앱의 두 탭·검증된 URL, 다운로드 현재 탐색 문맥, 창 bounds 유지, Escape/ArrowRight 갤러리 및 포커스 복귀 PASS. 최종 로그는 `outputs/dual-store-build-final.log`다. 45건 전체 HTTP 503 주입 시 45건 유지·JSON 동일도 확인했다.
 - 삭제한 것은 사용이 끝난 `public/assets/desktop-previews/README.md`와 Mapary/Pulto locale WebP 10개뿐이다. 원본 스크린샷·아이콘을 보존했다. Android 전용 로컬 스크린샷 폴더는 없으며 Apple 이미지로 대체하지 않는다.
 - IAB 10개 viewport·5 locale의 양쪽 Mapary 스토어·창 컨트롤·실제 동일 탭 다운로드를 검증했다. Native OS/실기기·실제 touch·OS zoom은 남아 있으므로 `WEBSITE_DUAL_STORE_PARTIAL`이다. 공개 수집에 인증 자료나 비밀을 쓰지 않았고 push·배포하지 않았다.
-- 시작 HEAD `a642a871b358601d4df2ea4bcf13d46381b9e55d`; `main`, fetch 후 ahead 8 / behind 0. 사용자 `package-lock.json` 25 deletions 및 SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190` 보존·제외. 소스 커밋 `bba2eb2`, `b57249b`, 정리 및 기록 시점 HEAD `d6a21e496afa46f818c23d68aee23a9d278692b2`; 인수인계 문서는 별도 커밋이다. 현재 HEAD는 Git으로 확인한다. 실제 모델과 측정 시각이 있는 토큰 차이는 보고서에 기록했다.
+- 시작 HEAD `a642a871b358601d4df2ea4bcf13d46381b9e55d`; `main`, fetch 후 ahead 8 / behind 0. 사용자 `package-lock.json` 25 deletions 및 SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190` 보존·제외. 소스 커밋 `bba2eb2`, `b57249b`, 정리 `d6a21e4`, 인수인계 및 품질 보완 기록 시점 HEAD `6d237d6c2eb5824822fd3e854b1e2c1561950191`. Google의 15개 스냅샷을 공개 srcset의 실제 2배 이미지(592px 높이)로 보완했고 확대 decode·테스트 12/12·최종 build를 다시 확인했다. 현재 HEAD는 Git으로 확인한다. 실제 모델과 측정 시각이 있는 토큰 차이는 보고서에 기록했다.
 
 ### Previous ZESTOC icon
 

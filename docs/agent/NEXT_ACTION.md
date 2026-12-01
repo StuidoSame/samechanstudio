@@ -3,9 +3,9 @@
 ## Dual Store 후속 검증
 
 1. 로컬 구현·206 unit·20 built HTML·typecheck·영향 lint·production build·IAB 10 viewport와 5 locale 검증은 완료했다. [통합 보고서](DUAL_STORE_REPORT.md)를 기준으로 실제 macOS Safari/Chrome, 별도 Windows 브라우저, iOS/iPadOS/Android 및 touch·safe area·OS zoom·가상 키보드를 검증한다. 수행 전까지 `WEBSITE_DUAL_STORE_PARTIAL`을 유지한다.
-2. 스토어 등록 변경 시 `npm run stores:sync`를 명시 실행하고 스냅샷 diff와 조회 시각을 검토한다. Google의 버전·평점·업데이트 및 미확인 플랫폼 식별자는 공식 확인 자료가 있을 때만 추가한다. 기존 Google 이미지가 낮은 해상도이며 다음 갱신부터 실제 선언된 최고 srcset을 선택한다. 인증 키나 접근 제한 우회를 도입하지 않는다.
+2. 스토어 등록 변경 시 `npm run stores:sync`를 명시 실행하고 스냅샷 diff와 조회 시각을 검토한다. Google의 버전·평점·업데이트 및 미확인 플랫폼 식별자는 공식 확인 자료가 있을 때만 추가한다. Google 이미지는 실제 선언된 최고 srcset의 592px 높이로 갱신했고 이후 동기화에도 같은 선택 규칙을 유지한다. 인증 키나 접근 제한 우회를 도입하지 않는다.
 3. Apple HTTP 429의 iframe 헤더는 UNKNOWN이다. 정상 응답 확인은 후속 읽기 검증이며 현재 내부 데이터 렌더링은 iframe에 의존하지 않는다. ZESTOC은 공통 Store Window에서 두 플랫폼 출시 예정·다운로드 없음으로 표시한다. 이전 빈 창 요구는 이번 통합 요청으로 대체됐다.
-4. 사용자 `package-lock.json` 변경을 계속 보존한다. 기록 시점 소스 HEAD는 `d6a21e496afa46f818c23d68aee23a9d278692b2`, 최종 인수인계 커밋 이후 HEAD는 Git으로 확인한다. Push·배포는 명시 요청 전 금지한다.
+4. 사용자 `package-lock.json` 변경을 계속 보존한다. 품질 보완 기록 시점 HEAD는 `6d237d6c2eb5824822fd3e854b1e2c1561950191`이며 후속 품질 커밋 이후 HEAD는 Git으로 확인한다. Push·배포는 명시 요청 전 금지한다.
 
 ### Previous Typography
 

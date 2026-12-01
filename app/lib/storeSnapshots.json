@@ -883,7 +883,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=ko&gl=KR",
-          "fetchedAt": "2026-12-01T14:05:48.905Z",
+          "fetchedAt": "2026-12-01T14:22:17.385Z",
           "storefrontLocale": "ko",
           "sourceLocale": "ko",
           "title": "Mapary",
@@ -893,27 +893,27 @@
           "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/CQx3Isr1Edirl4msOSsZ6QbmyjfZ01lVkG3QI-t5TwLAA1sL2BmlE1yNCAgdv9btPFhgK6sdA7CdvIoWyOUWVA=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/CQx3Isr1Edirl4msOSsZ6QbmyjfZ01lVkG3QI-t5TwLAA1sL2BmlE1yNCAgdv9btPFhgK6sdA7CdvIoWyOUWVA=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/c2_bDeAXKXOezB0LkntDsNgw_Vrd60IaBHa5TPFwmCMxfrgNNwrzmjcAAdHH5gWWqK0wLvz26puxoCIgDrZJuA=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/c2_bDeAXKXOezB0LkntDsNgw_Vrd60IaBHa5TPFwmCMxfrgNNwrzmjcAAdHH5gWWqK0wLvz26puxoCIgDrZJuA=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/KD_lApiXJVgn16w7q8Jf9tymNEw7QJToN_0Dah65O-Pe7kfhQNlhDTFKtKeGB1N6xH7PJ0YGlIbrpFyBDpdxrw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/KD_lApiXJVgn16w7q8Jf9tymNEw7QJToN_0Dah65O-Pe7kfhQNlhDTFKtKeGB1N6xH7PJ0YGlIbrpFyBDpdxrw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/VFSUTeWVPioafQarEmW1nZphVNsCYZ-dnNRECKLKf78rUupzMFbog6AMOHir5Bz_xsN5tJFEnPm_A3FwNJosWw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/VFSUTeWVPioafQarEmW1nZphVNsCYZ-dnNRECKLKf78rUupzMFbog6AMOHir5Bz_xsN5tJFEnPm_A3FwNJosWw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -923,7 +923,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=en&gl=US",
-          "fetchedAt": "2026-12-01T14:05:51.356Z",
+          "fetchedAt": "2026-12-01T14:22:19.295Z",
           "storefrontLocale": "en",
           "sourceLocale": "en",
           "title": "Mapary",
@@ -933,27 +933,27 @@
           "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/Eoogghx7nnZp0by558Tmx6mFKEYFqZaSwFtcZGxKvKm-GjwYMg5e3pyiHvXWdTTp5Kuo5OIToJwbuCnYZZc1qj8=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/Eoogghx7nnZp0by558Tmx6mFKEYFqZaSwFtcZGxKvKm-GjwYMg5e3pyiHvXWdTTp5Kuo5OIToJwbuCnYZZc1qj8=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/bwoZDl_TYvdGikQlVY_UvIPmbodPjAftcdxMRS1L-dbr-y-ofsA3ATTRIxkngwEMrwQlEghq5n5s_XYakzF_hA=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/bwoZDl_TYvdGikQlVY_UvIPmbodPjAftcdxMRS1L-dbr-y-ofsA3ATTRIxkngwEMrwQlEghq5n5s_XYakzF_hA=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/g_J9_7K_Vah2r0JwRo-q-RYsJsH62x1Ub6vuP-cJbAN3WNnNDWIzYwJ8UFYpy3VP00o0sMt1Cm6MuTWBr_p90g=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/g_J9_7K_Vah2r0JwRo-q-RYsJsH62x1Ub6vuP-cJbAN3WNnNDWIzYwJ8UFYpy3VP00o0sMt1Cm6MuTWBr_p90g=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/BEPGPcCNneqV_vOMMr2t4_HGJZ90mwCOUkX5xmED8zIfJwgs-Em5aUH01FzNIC029n7x1E02hWnhxu4VS5gcHNY=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/BEPGPcCNneqV_vOMMr2t4_HGJZ90mwCOUkX5xmED8zIfJwgs-Em5aUH01FzNIC029n7x1E02hWnhxu4VS5gcHNY=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -963,7 +963,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=ja&gl=JP",
-          "fetchedAt": "2026-12-01T14:05:53.729Z",
+          "fetchedAt": "2026-12-01T14:22:20.683Z",
           "storefrontLocale": "ja",
           "sourceLocale": "ja",
           "title": "Mapary",
@@ -973,27 +973,27 @@
           "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/mQ5paFw7vSncnIxYezeJCBxEcnijg5FUDBaZiESZvcLsSwQvzVJi3QhOv8fxFK80Br4Ba00YE8TnLcWGZ-uqtg=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/mQ5paFw7vSncnIxYezeJCBxEcnijg5FUDBaZiESZvcLsSwQvzVJi3QhOv8fxFK80Br4Ba00YE8TnLcWGZ-uqtg=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/0q1zHpT-zFtnbChJbp_siCaN4R71KZ7t8RzU6bvmyY5e4l9cujs0s5Puzetg9My6bO81gji2sqBMs3UM1N8-EA=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/0q1zHpT-zFtnbChJbp_siCaN4R71KZ7t8RzU6bvmyY5e4l9cujs0s5Puzetg9My6bO81gji2sqBMs3UM1N8-EA=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/Ot-2q2q2TTQgh_2Q2CYXOhEQAIaX8RnRJRUA9OYBBrto47IXsh_rxR6b3knQv8n1ZZOx0m9dCi1YKHVdT-v9tw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/Ot-2q2q2TTQgh_2Q2CYXOhEQAIaX8RnRJRUA9OYBBrto47IXsh_rxR6b3knQv8n1ZZOx0m9dCi1YKHVdT-v9tw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/2AF4O-SAAq26xHKUfSJC5H5EQHGMbPWjbKrT-HzlVHApfz8Wcwd08kfxwVOPKkGUvz7paiGmNilGFzucM8ul=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/2AF4O-SAAq26xHKUfSJC5H5EQHGMbPWjbKrT-HzlVHApfz8Wcwd08kfxwVOPKkGUvz7paiGmNilGFzucM8ul=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -1003,7 +1003,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=zh_CN&gl=CN",
-          "fetchedAt": "2026-12-01T14:05:56.280Z",
+          "fetchedAt": "2026-12-01T14:22:22.444Z",
           "storefrontLocale": "zh-CN",
           "sourceLocale": null,
           "title": "Mapary",
@@ -1013,27 +1013,27 @@
           "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/0oE3nYmOXEK3ah-ZtZyZZ5-56CokVwTqCWzhiesmVkPLoyf8pMh4Hft294RR0Xq5zpmRFX1Ymjh7dCJZgovjwQ=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/0oE3nYmOXEK3ah-ZtZyZZ5-56CokVwTqCWzhiesmVkPLoyf8pMh4Hft294RR0Xq5zpmRFX1Ymjh7dCJZgovjwQ=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/FnMBhfk083RelLiIrJOR7AsQV-0ugp49JpkdOVZtvs9sVmLE2Fi1x90cj9T9oMFfYdkMSyGl6csRfctm6XO6zw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/FnMBhfk083RelLiIrJOR7AsQV-0ugp49JpkdOVZtvs9sVmLE2Fi1x90cj9T9oMFfYdkMSyGl6csRfctm6XO6zw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/UZcbJxd6c2DUD_tLJ4W_nBJLi9e9iS2kAHVNvGZSRw2_CgrZC0vScqfoJxkoBme3rNwz0zhebY76b6GZpKVZQMw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/UZcbJxd6c2DUD_tLJ4W_nBJLi9e9iS2kAHVNvGZSRw2_CgrZC0vScqfoJxkoBme3rNwz0zhebY76b6GZpKVZQMw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/TMrB3asVN-6_rQs-2_W-i9DEwTSFMabrGnrQvHt-ZM7kxXOTw9OKn0CPNThOti6hqTl_ycXgxyW0D17lol8R5kA=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/TMrB3asVN-6_rQs-2_W-i9DEwTSFMabrGnrQvHt-ZM7kxXOTw9OKn0CPNThOti6hqTl_ycXgxyW0D17lol8R5kA=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -1043,7 +1043,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samechan.Locary&hl=zh_TW&gl=TW",
-          "fetchedAt": "2026-12-01T14:05:58.645Z",
+          "fetchedAt": "2026-12-01T14:22:24.088Z",
           "storefrontLocale": "zh-TW",
           "sourceLocale": null,
           "title": "Mapary",
@@ -1053,27 +1053,27 @@
           "icon": "https://play-lh.googleusercontent.com/zKp7287RQ12i7fUROMb0iZhKyZinrIaGvkYpH-2jZXZZqYwl7Rd5jkLCtkd8RMDbdPUGtwGsHV6YWV9x4Up9UQI",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/E3CaWAStRDNOhVcvte3wTDH-jwEmMVoiFKoJcFs0m8F_UIizEwG4QKimV9IdHheh5Z8o-DA78lfQNFml6w17ZA=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/E3CaWAStRDNOhVcvte3wTDH-jwEmMVoiFKoJcFs0m8F_UIizEwG4QKimV9IdHheh5Z8o-DA78lfQNFml6w17ZA=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/5PCEdY_vPASPZvUrhzd35nTFGGWthL0kMRo9f4TM_G8z_dtWDbjvv0LufGWEV-XqFkTceeIRPPvRW8bSakgi=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/5PCEdY_vPASPZvUrhzd35nTFGGWthL0kMRo9f4TM_G8z_dtWDbjvv0LufGWEV-XqFkTceeIRPPvRW8bSakgi=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/MexPWwf61gDL-xtkQVRMqOzX7RsJMP0wUW21J9C7D_1LSEe4t-3ueeJZUVBE53Y_E6ahX6bq2YxW29de4wdX=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/MexPWwf61gDL-xtkQVRMqOzX7RsJMP0wUW21J9C7D_1LSEe4t-3ueeJZUVBE53Y_E6ahX6bq2YxW29de4wdX=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/qYCI5JMrK1JPeJRS7C4d4qZEZ795mI0LDN9PX8rO4czh_G1PEwd0W1Ne7vBRdAdlQriHr1DO_VfNNn3FqXvSZg=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/qYCI5JMrK1JPeJRS7C4d4qZEZ795mI0LDN9PX8rO4czh_G1PEwd0W1Ne7vBRdAdlQriHr1DO_VfNNn3FqXvSZg=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -1374,7 +1374,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=ko&gl=KR",
-          "fetchedAt": "2026-12-01T14:06:01.146Z",
+          "fetchedAt": "2026-12-01T14:22:25.865Z",
           "storefrontLocale": "ko",
           "sourceLocale": "ko",
           "title": "Pulto",
@@ -1384,27 +1384,27 @@
           "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/97MP_CPKT9rdktUtdbQSpW7POAxiEgKXGNO05La7A5nLsK1FR95J3TmRM8k26BTofd2osgmxFRqTgCI_XdYWI84=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/97MP_CPKT9rdktUtdbQSpW7POAxiEgKXGNO05La7A5nLsK1FR95J3TmRM8k26BTofd2osgmxFRqTgCI_XdYWI84=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/-zIpkp-28oc7SeBM8iJEa2Ib4hLsfcU8TguBwCpk1B_x3ssGWRbVSBcFZJ3_ZHenrJ0SVVRAhbesjXCcv1g-iQ=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/-zIpkp-28oc7SeBM8iJEa2Ib4hLsfcU8TguBwCpk1B_x3ssGWRbVSBcFZJ3_ZHenrJ0SVVRAhbesjXCcv1g-iQ=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/ExtX0ofJ-VvnF3YmpbrPih7131WGJsaEfAfCwqycNl8YSSB5GZUBrmOCKXiKjKAecgeb1S1yB7pmKzwWqGK6fU4=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/ExtX0ofJ-VvnF3YmpbrPih7131WGJsaEfAfCwqycNl8YSSB5GZUBrmOCKXiKjKAecgeb1S1yB7pmKzwWqGK6fU4=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/vAk4WjFffYg8tqigKye1w9zWwU8wrnn8TNzhS18iV5AssA-2bkfuP075iL18P4s0Ce9Yv3sG2nxOwvhs_VV5rA=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/vAk4WjFffYg8tqigKye1w9zWwU8wrnn8TNzhS18iV5AssA-2bkfuP075iL18P4s0Ce9Yv3sG2nxOwvhs_VV5rA=w1052-h592",
+              "width": 274,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -1414,7 +1414,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=en&gl=US",
-          "fetchedAt": "2026-12-01T14:06:03.770Z",
+          "fetchedAt": "2026-12-01T14:22:27.498Z",
           "storefrontLocale": "en",
           "sourceLocale": "en",
           "title": "Pulto",
@@ -1424,27 +1424,27 @@
           "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/P9uaXADklsLrRaXLf0pBcUqx0k9n7J9zhTJBpzghuqxIti6wN0o0HVnRH4qr5Dz04aWhlilNNSGYgO9RxPc3=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/P9uaXADklsLrRaXLf0pBcUqx0k9n7J9zhTJBpzghuqxIti6wN0o0HVnRH4qr5Dz04aWhlilNNSGYgO9RxPc3=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/uUFLFZ7WH350VmzzI8aDTlbFYUzNONBydDnKxYti_bejsGuDO3-ktLB-kQjD_5knSntbW0c9stBUhCW5rx2m=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/uUFLFZ7WH350VmzzI8aDTlbFYUzNONBydDnKxYti_bejsGuDO3-ktLB-kQjD_5knSntbW0c9stBUhCW5rx2m=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/ePDKIGGwMB8ytPzpGS5eSiY80HIbFqShaezJsmh4qx8og6jhYN4kkGY6j1vLd1tt3J7etg_HCH2NX4Hpwxqw6g=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/ePDKIGGwMB8ytPzpGS5eSiY80HIbFqShaezJsmh4qx8og6jhYN4kkGY6j1vLd1tt3J7etg_HCH2NX4Hpwxqw6g=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/av9AqkezOXXczOcnjAN3cR1R14pY-SCyf9OeA2G9DikPZcdwm19B6Crs-b-_drTVVNiZF-IZ27h4le2EK5s1dw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/av9AqkezOXXczOcnjAN3cR1R14pY-SCyf9OeA2G9DikPZcdwm19B6Crs-b-_drTVVNiZF-IZ27h4le2EK5s1dw=w1052-h592",
+              "width": 274,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -1454,7 +1454,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=ja&gl=JP",
-          "fetchedAt": "2026-12-01T14:06:06.494Z",
+          "fetchedAt": "2026-12-01T14:22:29.569Z",
           "storefrontLocale": "ja",
           "sourceLocale": "ja",
           "title": "Pulto",
@@ -1464,27 +1464,27 @@
           "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/spJ7TyUGxZ3tjzlh8OlDU_VroAQ4wWdu2Y7__dOH7nEFKb-9KK-38IzUVeNEwUX5EiD8xZSmZgBrOHhEdvOT=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/spJ7TyUGxZ3tjzlh8OlDU_VroAQ4wWdu2Y7__dOH7nEFKb-9KK-38IzUVeNEwUX5EiD8xZSmZgBrOHhEdvOT=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/FOV8WqFVzmF7EeGiWcKiTG_xAx-eS1Q8KdiidfjSJ3afL7hI5d6U6giCk82gd_q9d-zByuf38n9p1CQplIg-khw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/FOV8WqFVzmF7EeGiWcKiTG_xAx-eS1Q8KdiidfjSJ3afL7hI5d6U6giCk82gd_q9d-zByuf38n9p1CQplIg-khw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/rRY4MxgWI70YLqcrUeddEqDBywTmP2bdAod89PzJd8OXvYQP98D1WF3DVur1dzooFTBxBSVqBjav36167F1d=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/rRY4MxgWI70YLqcrUeddEqDBywTmP2bdAod89PzJd8OXvYQP98D1WF3DVur1dzooFTBxBSVqBjav36167F1d=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/isAgECIHGfaRtJxI7gMMWW4Qmd9x_HSNq1PAOJqbOIFXVbDnsXX8MGp93mL7noYz1oT1oWoJ6-tqumFgsEvN=w526-h296",
-              "width": 166,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/isAgECIHGfaRtJxI7gMMWW4Qmd9x_HSNq1PAOJqbOIFXVbDnsXX8MGp93mL7noYz1oT1oWoJ6-tqumFgsEvN=w1052-h592",
+              "width": 333,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -1494,7 +1494,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=zh_CN&gl=CN",
-          "fetchedAt": "2026-12-01T14:06:08.470Z",
+          "fetchedAt": "2026-12-01T14:22:30.928Z",
           "storefrontLocale": "zh-CN",
           "sourceLocale": null,
           "title": "Pulto",
@@ -1504,27 +1504,27 @@
           "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/fYdl09_p6K0z_a32z8cU0i_SKxhQdQaud6KsmuVutITriuo47Ak64wk9bV3RYDDCP5O2uWwW5Qpsqz3l10z5IX8=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/fYdl09_p6K0z_a32z8cU0i_SKxhQdQaud6KsmuVutITriuo47Ak64wk9bV3RYDDCP5O2uWwW5Qpsqz3l10z5IX8=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/J7NqvazCTyaEBkyCmGfE9NDTkWr9IfkGoq6Jvw4qNTzf_CsohLVleJ0b7xxpIzRo_qZ2Gwsb4TVh2bkW3GGy=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/J7NqvazCTyaEBkyCmGfE9NDTkWr9IfkGoq6Jvw4qNTzf_CsohLVleJ0b7xxpIzRo_qZ2Gwsb4TVh2bkW3GGy=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/pmHi7zviPOkX2mxkEBlG9L2XOg8B1M3lytY-tK9Zx4tqfD_nemB3yM2J-iVhDaiFlWGuw26_fPmD5v0YzzJV=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/pmHi7zviPOkX2mxkEBlG9L2XOg8B1M3lytY-tK9Zx4tqfD_nemB3yM2J-iVhDaiFlWGuw26_fPmD5v0YzzJV=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/7EBXyYfrdAXMlu9RvY-y_byca95Kit-xAL7nwl2ZYkLLOOCewDCetuPn2-YVHKIVoMPs4vyqrTH76z7X6BiU3Q=w526-h296",
-              "width": 166,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/7EBXyYfrdAXMlu9RvY-y_byca95Kit-xAL7nwl2ZYkLLOOCewDCetuPn2-YVHKIVoMPs4vyqrTH76z7X6BiU3Q=w1052-h592",
+              "width": 333,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -1534,7 +1534,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.Runtronome&hl=zh_TW&gl=TW",
-          "fetchedAt": "2026-12-01T14:06:11.304Z",
+          "fetchedAt": "2026-12-01T14:22:32.451Z",
           "storefrontLocale": "zh-TW",
           "sourceLocale": null,
           "title": "Pulto",
@@ -1544,27 +1544,27 @@
           "icon": "https://play-lh.googleusercontent.com/Mp4--WNPB1UyGO7LVFh3AKiIc38KnxRBjArGzz92jJyDP2x5qNZOPgx0_p8RvaKOBfmMrRwYVw0HsNlTF-HdSA",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/ZVIrBJ9HZXTO_0l8qr_gWHir5Ei5stYrR7SvSBF6QIo7f3jgS7bIj8VzADi54sxFB16yn1liCe0pAeSYJ5K1fg=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/ZVIrBJ9HZXTO_0l8qr_gWHir5Ei5stYrR7SvSBF6QIo7f3jgS7bIj8VzADi54sxFB16yn1liCe0pAeSYJ5K1fg=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/zkE2bzOGHWIGXtwp4H7WCb8MSi48p-Ey-5uoiYX6T0s92WYegMPA68yQJHfIwIR6DO_d2v6fFlbhcOOycL6fPQ=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/zkE2bzOGHWIGXtwp4H7WCb8MSi48p-Ey-5uoiYX6T0s92WYegMPA68yQJHfIwIR6DO_d2v6fFlbhcOOycL6fPQ=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/MofFfMAeyzhfu6n3iTdldxy_o1ciMUSKoKTjRa5jxjKrkvx_tO44IKnDV4AEVhnhVTpoSXb88XryfEw6bsSfHv8=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/MofFfMAeyzhfu6n3iTdldxy_o1ciMUSKoKTjRa5jxjKrkvx_tO44IKnDV4AEVhnhVTpoSXb88XryfEw6bsSfHv8=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/MJZe0QIZe2r-NlQ1mIDX8pvFjOEoMtnoDu-huBR8O69KyeyEz-ysE4w5qKfZ9bJOBcTPjYLCi63Pc4ZKFCkA=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/MJZe0QIZe2r-NlQ1mIDX8pvFjOEoMtnoDu-huBR8O69KyeyEz-ysE4w5qKfZ9bJOBcTPjYLCi63Pc4ZKFCkA=w1052-h592",
+              "width": 274,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -2985,7 +2985,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=ko&gl=KR",
-          "fetchedAt": "2026-12-01T14:06:13.753Z",
+          "fetchedAt": "2026-12-01T14:22:34.076Z",
           "storefrontLocale": "ko",
           "sourceLocale": "ko",
           "title": "Waesseum",
@@ -2995,27 +2995,27 @@
           "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/JYyj08FrmKzt9FiWAbFIFH8ngn95aOF8303VyCh3at_dsdUex0XPcIvZtcyP096Ep0JHNrI1SD6fyG_gk-m9=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/JYyj08FrmKzt9FiWAbFIFH8ngn95aOF8303VyCh3at_dsdUex0XPcIvZtcyP096Ep0JHNrI1SD6fyG_gk-m9=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/ZP06oSqqgV8vgWayjSeVrmgW8JAbb5OHq88IC9kCiwZ1AFqikuGscyAc2_upO5DrHt064NyzZ89h7H3-Wfxe_w=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/ZP06oSqqgV8vgWayjSeVrmgW8JAbb5OHq88IC9kCiwZ1AFqikuGscyAc2_upO5DrHt064NyzZ89h7H3-Wfxe_w=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/4l-CtjF6gM5zdeysW0DUvIJ26EMxlUxPmDU962fDYx9TbK5B9e2F8rvyJA5PDfrEWEAgHEuYo2L8lrAhh35gtg=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/4l-CtjF6gM5zdeysW0DUvIJ26EMxlUxPmDU962fDYx9TbK5B9e2F8rvyJA5PDfrEWEAgHEuYo2L8lrAhh35gtg=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/3ljYTz-OsDFsdRxFvL9YRBF9KdT9xKpUYRTv7si-9ytwEuwmE1CnNE-PWMR7MVHMeWRbQp9L5fV5sQUxT_3sfg=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/3ljYTz-OsDFsdRxFvL9YRBF9KdT9xKpUYRTv7si-9ytwEuwmE1CnNE-PWMR7MVHMeWRbQp9L5fV5sQUxT_3sfg=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -3025,7 +3025,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=en&gl=US",
-          "fetchedAt": "2026-12-01T14:06:15.811Z",
+          "fetchedAt": "2026-12-01T14:22:35.502Z",
           "storefrontLocale": "en",
           "sourceLocale": "en",
           "title": "Waesseum",
@@ -3035,27 +3035,27 @@
           "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/SfRFipLRZnlDVZY0QgGsvcFfHLavQZsmWMR_nhYig652W7X9L-iO_nN_tDElbm7gA2TCME0WY_piDLSuWpfM=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/SfRFipLRZnlDVZY0QgGsvcFfHLavQZsmWMR_nhYig652W7X9L-iO_nN_tDElbm7gA2TCME0WY_piDLSuWpfM=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/fWKzo7Y5h5pRnT4C71EOjgeG45GQhfbFYSeu3kYR900ZntNIjtr7128MnhGHLc2y1mhdGvVgpBPD1W3kwJog=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/fWKzo7Y5h5pRnT4C71EOjgeG45GQhfbFYSeu3kYR900ZntNIjtr7128MnhGHLc2y1mhdGvVgpBPD1W3kwJog=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/KyGX3ZLgWAJnXKCpQF6POKkeboob2PyTEmjx703kPEguRO3rni8OiHDSB7kzhcXNe7CAH66vdbvsAH0HWELt=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/KyGX3ZLgWAJnXKCpQF6POKkeboob2PyTEmjx703kPEguRO3rni8OiHDSB7kzhcXNe7CAH66vdbvsAH0HWELt=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/EhyVXvIsehgw8ADQm0UtCmIA2H_V0AXuiExn88bTC0Zp7nHWolzP8R8AMYpwzyzg76aD-uBtbNKW0eTJNahHeQ=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/EhyVXvIsehgw8ADQm0UtCmIA2H_V0AXuiExn88bTC0Zp7nHWolzP8R8AMYpwzyzg76aD-uBtbNKW0eTJNahHeQ=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -3065,7 +3065,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=ja&gl=JP",
-          "fetchedAt": "2026-12-01T14:06:18.037Z",
+          "fetchedAt": "2026-12-01T14:22:36.722Z",
           "storefrontLocale": "ja",
           "sourceLocale": "ja",
           "title": "Waesseum",
@@ -3075,27 +3075,27 @@
           "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/d6cNDOzMfJVwIZpmq3tf0E_MLmUZNx5BHlpdStrgxcwaitQ8HLZP69yHk40ENt14n8KpVWoJyZu5TI5pgRd8Rg=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/d6cNDOzMfJVwIZpmq3tf0E_MLmUZNx5BHlpdStrgxcwaitQ8HLZP69yHk40ENt14n8KpVWoJyZu5TI5pgRd8Rg=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/sa1MJ7cexH0I3ptXY7lRct4O1OzaczEFHG6vC6OmGiN-XR8F4Znv2MphvNXHWfdPhmI8IFn7QlyyVKLWrLdvhw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/sa1MJ7cexH0I3ptXY7lRct4O1OzaczEFHG6vC6OmGiN-XR8F4Znv2MphvNXHWfdPhmI8IFn7QlyyVKLWrLdvhw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/4M0ZVnwJ2aieZBcYlTmVHve-dJ2_-S1ks1TLIOeTJdMSuRqPG-vaZJ5lkXiG8l4LAGsplxmBCeJlHx1R5KUStg=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/4M0ZVnwJ2aieZBcYlTmVHve-dJ2_-S1ks1TLIOeTJdMSuRqPG-vaZJ5lkXiG8l4LAGsplxmBCeJlHx1R5KUStg=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/k5iVBfRYua0FGgHm5MEZFbZwr3s5-l9Slf9KLfe8YPlBk4zEx6XtdKekqwBdA_HjJvbSEy3i99JYvfEWo3rwTA=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/k5iVBfRYua0FGgHm5MEZFbZwr3s5-l9Slf9KLfe8YPlBk4zEx6XtdKekqwBdA_HjJvbSEy3i99JYvfEWo3rwTA=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -3105,7 +3105,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=zh_CN&gl=CN",
-          "fetchedAt": "2026-12-01T14:06:20.737Z",
+          "fetchedAt": "2026-12-01T14:22:38.335Z",
           "storefrontLocale": "zh-CN",
           "sourceLocale": null,
           "title": "Waesseum",
@@ -3115,27 +3115,27 @@
           "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/1qrbUa12Sau0jcFs_jtVHGk-4w5yFLD2VhFszrXOOWUvMhRWzJq9xXOuk3pCjrqkVjh7fPcHipNFAwwNsj3F=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/1qrbUa12Sau0jcFs_jtVHGk-4w5yFLD2VhFszrXOOWUvMhRWzJq9xXOuk3pCjrqkVjh7fPcHipNFAwwNsj3F=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/z1CsaTnaxRTfmgv7LcbUfgDCAgg5bMh3Yr5mygkP7SxkY3y2vDKZckp8298Yi1mJiIamCekA2cUI54E5fK2c_w=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/z1CsaTnaxRTfmgv7LcbUfgDCAgg5bMh3Yr5mygkP7SxkY3y2vDKZckp8298Yi1mJiIamCekA2cUI54E5fK2c_w=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/3NkyruShIuE71Tk-CiNghfOusMJbbbMcJkFGxBb7lh_Zi3tqEFq6FGoBIB9V5qqtDdDl2CrpXcoMWarvcWu8nPw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/3NkyruShIuE71Tk-CiNghfOusMJbbbMcJkFGxBb7lh_Zi3tqEFq6FGoBIB9V5qqtDdDl2CrpXcoMWarvcWu8nPw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/qt5P9SpgdpFZDnFEhY5Zd80jP1HVSKuO7Nbp91nr0rKxcLeo9ihBdaMoO3Ug3Gprd7sU_tiEumYYi0uPgfky=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/qt5P9SpgdpFZDnFEhY5Zd80jP1HVSKuO7Nbp91nr0rKxcLeo9ihBdaMoO3Ug3Gprd7sU_tiEumYYi0uPgfky=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],
@@ -3145,7 +3145,7 @@
           "status": "published",
           "source": "google-public",
           "sourceUrl": "https://play.google.com/store/apps/details?id=com.samestudio.waesseum&hl=zh_TW&gl=TW",
-          "fetchedAt": "2026-12-01T14:06:23.092Z",
+          "fetchedAt": "2026-12-01T14:22:39.924Z",
           "storefrontLocale": "zh-TW",
           "sourceLocale": null,
           "title": "Waesseum",
@@ -3155,27 +3155,27 @@
           "icon": "https://play-lh.googleusercontent.com/zdNA53biG4D5eFcrEMDfK5v3beBRq4xdgg8SkpxSx1kLrwy3zgFdnCHkEvWizj2oWmVogcYzYNi386-sTdx8",
           "screenshots": [
             {
-              "src": "https://play-lh.googleusercontent.com/NdwZ1FZMfX2dXWLTWB0yzOOYFK2u9ub_iUAQhTwWFi_KUAudhyzRWNDbhPo8xHge3lGbk0lPyacwJdBIjlhk8bc=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/NdwZ1FZMfX2dXWLTWB0yzOOYFK2u9ub_iUAQhTwWFi_KUAudhyzRWNDbhPo8xHge3lGbk0lPyacwJdBIjlhk8bc=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/5iDDi8fO9VkPLhwGy12ji6-OeXAyWI_BpD5tq3jbf4TVe-iFx3hsCKdhYnShj-bdGVm6cYdx_ZV_UywunAhX-Q=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/5iDDi8fO9VkPLhwGy12ji6-OeXAyWI_BpD5tq3jbf4TVe-iFx3hsCKdhYnShj-bdGVm6cYdx_ZV_UywunAhX-Q=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/SAv7EPeP30xhD0X48I-KX_NgkjxN1pfuZ7ZUeQNUMxgfVdxJtewC8B8R2hmMN795CaZTRdc97BfXUOvrP33uUw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/SAv7EPeP30xhD0X48I-KX_NgkjxN1pfuZ7ZUeQNUMxgfVdxJtewC8B8R2hmMN795CaZTRdc97BfXUOvrP33uUw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             },
             {
-              "src": "https://play-lh.googleusercontent.com/jCg2-Xfv-FKBgRLGyqGItaLZXFdVFuRid3uAF32ar7DzJ7HrECZ1hQKIQONlYU5hM-H14ebJlcd7pn60UkXOuw=w526-h296",
-              "width": 137,
-              "height": 296,
+              "src": "https://play-lh.googleusercontent.com/jCg2-Xfv-FKBgRLGyqGItaLZXFdVFuRid3uAF32ar7DzJ7HrECZ1hQKIQONlYU5hM-H14ebJlcd7pn60UkXOuw=w1052-h592",
+              "width": 273,
+              "height": 592,
               "device": "phone"
             }
           ],

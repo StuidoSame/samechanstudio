@@ -6,7 +6,7 @@
 
 기존 6개 데스크톱 창 시스템을 유지하고 앱 상세용 공통 Store Window를 추가했다. Dock 앱과 Apps 목록에서 앱 상세를 열고 한 창 안에서 App Store와 Google Play를 전환한다. OS 종류에 따라 스토어 탭을 숨기지 않는다. 두 스토어 모두 실제 공개 등록 자료 또는 확인 상태를 표시하고, 검증된 출시에만 공식 다운로드 링크를 노출한다. 미확인 데이터는 추정하지 않는다. ZESTOC은 두 플랫폼 모두 출시 예정이며 다운로드 링크가 없다. 기존 디자인과 앱 목록은 유지했다.
 
-저장소 시작 상태는 `main`, 시작 HEAD `a642a871b358601d4df2ea4bcf13d46381b9e55d`, origin fetch 기준 ahead 8 / behind 0이었다. `package-lock.json`에 있던 사용자 변경 25 deletions, SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190`을 보존했다. Push와 배포는 하지 않았다. 소스·정리 커밋은 `bba2eb2266340bade950e0880aa525ee805ebabf`, `b57249b44cceb51b56835ccb66505d8437359a47`, `d6a21e496afa46f818c23d68aee23a9d278692b2`이다. 기록 시점 HEAD는 마지막 정리 커밋이며 이 보고서의 인수인계 커밋은 별도로 남긴다. 최신 HEAD는 `git rev-parse HEAD`로 확인한다.
+저장소 시작 상태는 `main`, 시작 HEAD `a642a871b358601d4df2ea4bcf13d46381b9e55d`, origin fetch 기준 ahead 8 / behind 0이었다. 기존 lockfile 미커밋 변경 때문에 pull은 생략하고 자동 stash/reset 없이 안전한 로컬 작업을 진행했다. `package-lock.json`에 있던 사용자 변경 25 deletions, SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190`을 보존했다. Push와 배포는 하지 않았다. 소스·정리 커밋은 `bba2eb2266340bade950e0880aa525ee805ebabf`, `b57249b44cceb51b56835ccb66505d8437359a47`, `d6a21e496afa46f818c23d68aee23a9d278692b2`이다. 기록 시점 HEAD는 마지막 정리 커밋이며 이 보고서의 인수인계 커밋은 별도로 남긴다. 이후 `6d237d6c2eb5824822fd3e854b1e2c1561950191`에 인수인계를 남겼다. 최종 이미지 품질 보완은 `fix(store): refresh declared high-resolution Play screenshots`로 별도 기록하며 이 보완 기록 시점 HEAD는 `6d237d6c2eb5824822fd3e854b1e2c1561950191`이다. 최신 HEAD는 `git rev-parse HEAD`로 확인한다.
 
 ## 앱별 등록 상태
 
@@ -28,7 +28,7 @@
 ## 실제 데이터와 동기화 한계
 
 - Apple은 공개 Lookup API로 확인한 실제 등록정보를 사용한다. 앱 이름, 개발자, 설명, 아이콘, 버전, 업데이트 정보, 제공되는 평점·평가 수, 국가별 스크린샷 URL을 저장한다. 등록 자료에 없는 필드는 생략한다.
-- Google은 각 공식 공개 Play 페이지의 확인된 공개 JSON-LD와 지정된 description/screenshot 마크업을 읽는다. 실제 앱 제목·개발자·설명·아이콘, 페이지가 제공한 평점 정보, 스크린샷만 보관한다. 현재 저장된 스크린샷은 공개 페이지의 저해상도 src 이미지다. 갱신 추출기는 다음 실행부터 명시된 src/srcset의 가장 큰 선언 크기를 선택하며 URL을 임의로 만들지 않는다. 세 앱 각각 실제 Android 스크린샷 4개를 확보했다.
+- Google은 각 공식 공개 Play 페이지의 확인된 공개 JSON-LD와 지정된 description/screenshot 마크업을 읽는다. 실제 앱 제목·개발자·설명·아이콘, 페이지가 제공한 평점 정보, 스크린샷만 보관한다. 최종 품질 보완에서 Google 15개 스냅샷을 오류 없이 재확인하여 공개 srcset의 실제 2배 이미지로 갱신했다. 대부분 273×592, Pulto 마지막 이미지는 274×592이며 처음 296px 높이에서 개선됐다. 명시된 가장 큰 선언 크기만 선택하며 URL을 임의로 만들지 않는다. 세 앱 각각 실제 Android 스크린샷 4개를 확보했다.
 - Google 데이터에는 이번 수집에서 평점, 평가 수, 버전, 업데이트 날짜와 업데이트 내용이 제공되지 않아 넣지 않았다. 다운로드 수도 내부에 생성하지 않는다. 공개 HTML 구조가 바뀌면 갱신을 실패 처리하고 이전 정상 스냅샷을 유지한다.
 - Google Play Developer API는 개발자 계정에 연결된 인증 API다. 공개 사용자용 전체 스토어 목록 API라고 가정하지 않으며 키·서비스 계정·브라우저 인증자료를 사용하지 않는다. 리뷰 API도 공개 평점 합계 대체 수단으로 사용하지 않는다. Google 공개 페이지 파싱은 공식 API 계약이 아니므로 스키마 변경 가능성이 있다.
 - 정상 페이지를 내부 iframe에 넣지 않는다. 확인한 Google Play 응답은 `X-Frame-Options: SAMEORIGIN`이었다. Apple 앱 URL 요청은 HTTP 429라 CSP/X-Frame-Options의 정상 응답을 확인하지 못했다. 차단을 우회하지 않고 정적 스냅샷을 내부 창에 렌더링한다.
@@ -47,17 +47,17 @@ Apple 공식 스크린샷 원격 세트는 locale마다 Mapary 12장, Pulto 6장
 | 구분 | 결과 |
 | --- | --- |
 | Unit suite | 최종 `outputs/dual-store-unit-final.log`: 206/206 PASS (기존 194 + 데이터 7 + UI 5) |
-| Store 대상 suite | `outputs/dual-store-target-tests.log`: 12/12 PASS. 두 탭 접근성, 공식 링크, 미확인/출시 예정 링크 부재, 5개 locale 및 reduced motion 검사 포함 |
+| Store 대상 suite | `outputs/dual-store-target-tests-quality.log`: 품질 보완 후 12/12 PASS. 두 탭 접근성, 공식 링크, 미확인/출시 예정 링크 부재, 5개 locale 및 reduced motion 검사 포함 |
 | 정적 데이터 | Apple 6×5 + Google 3×5 = 45개 스냅샷, 식별자·공식 호스트·수집 시각·이미지 치수 검사 PASS (`docs/store-data.md`) |
 | 실제 브라우저 | IAB에서 reload 후 모든 창 닫힘, Dock 6항목 확인. 세 Dock 앱과 Apps의 나머지 다섯 앱을 각각 실행해 두 탭 및 검증된 스토어 URL 확인. 외부 새 탭 없음. Escape/ArrowRight 갤러리 키 동작과 포커스 복귀 PASS. 1280px 창에서 탭 전환 뒤 위치·크기 보존 PASS. |
 | Type/Lint/Production build | TypeScript·영향 파일 ESLint·최종 `outputs/dual-store-build-final.log` PASS. Vinext route 정적 분류 Unknown 안내는 남지만 빌드 종료 0 |
 | Built HTML | 최종 빌드 후 `outputs/dual-store-ssr-final.log`: 20/20 PASS |
 | API 장애 | 실제 저장된 45건을 모든 HTTP 503 응답으로 재검증: updated 0, failures 45, retained 45, JSON 값 동일. 타임아웃·원자적 쓰기·실행 시간 제한은 데이터 단위 테스트 PASS |
-| Native/실기기 | Windows 호스트 IAB의 CSS viewport 검증이다. 실제 macOS Safari/Chrome, iOS/iPadOS/Android 및 별도 Windows 브라우저, 실제 touch·OS zoom·safe area·가상 키보드 검증은 미실행 |
+| Native/실기기 | Windows 호스트 IAB의 CSS viewport 검증이며 관측 DPR은 1이다. Browser engine/version 및 실제 기기의 DPR은 UNKNOWN이다. 실제 macOS Safari/Chrome, iOS/iPadOS/Android 및 별도 Windows 브라우저, 실제 touch·OS zoom·safe area·가상 키보드 검증은 미실행 |
 
 실제 브라우저 측정에서 1280×800의 Mapary 창 bounds는 탭 전환 전후 `x=67.3684, y=127.9208, width=400, height=290.3594`로 같았다. 최소화→Dock 복원, 최대화→원래 bounds 복원, 닫기→재열기를 수행했다. 320×568 확대 dialog는 x=12.7969, y=28.4063, width=294.3906, height=511.1875로 화면 안에 있었고 이미지 decode 및 object-fit contain을 확인했다. Escape는 기존 데스크톱 키 처리와의 충돌을 고친 후 닫힘·원래 갤러리 버튼으로 포커스 복원을 재검증했다. 방향키로 다음 사진으로 이동했다.
 
-반응형 표본은 320×568, 390×844, 767×900, 768×900, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080, 3440×1440이다. 실제 innerWidth/Height와 clientWidth가 요청과 일치했고 본문 overflow 없음, 두 탭과 창 컨트롤 containment를 확인했다. 1280px 최대화 Store 콘텐츠는 1100px 상한, 기본 347×893로 viewport override를 복원했다. 1280·320 화면을 실제 캡처로 확인했으나 3440 전체 시각과 실제 기기 검증은 별도다. coarse pointer의 새 버튼 44px 규칙은 CSS에 포함했으며 실제 touch로 확인했다고 주장하지 않는다.
+반응형 표본은 320×568, 390×844, 767×900, 768×900, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080, 3440×1440이다. 실제 innerWidth/Height와 clientWidth가 요청과 일치했고 본문 overflow 없음, 두 탭과 창 컨트롤 containment를 확인했다. 1280px 최대화 Store 콘텐츠는 1100px 상한, 기본 347×893로 viewport override를 복원했다. 최종 Google 확대 이미지의 273×592 decode와 화면 안 dialog, Escape 복원을 다시 확인했다. 1280·320 화면을 실제 캡처로 확인했으나 3440 전체 시각과 실제 기기 검증은 별도다. coarse pointer의 새 버튼 44px 규칙은 CSS에 포함했으며 실제 touch로 확인했다고 주장하지 않는다.
 
 Mapary의 두 스토어를 다섯 locale에서 전환해 실제 지역별 설명·제목·다운로드 레이블·활성 폰트 locale과 overflow 없음을 확인했다. Chinese sourceLocale 자동 판별은 간체/번체를 추정하지 않아 미확인 안내를 표시한다. 전체 앱×locale 모든 화면 조합의 시각 검증은 아니다.
 
@@ -77,16 +77,16 @@ Mapary의 두 스토어를 다섯 locale에서 전환해 실제 지역별 설명
 
 ### 실행 로그 토큰 스냅샷
 
-2026-12-01 22:54:54.625 KST 사용자 요청 이후 세션별 `total_token_usage` 누적 차이이다. 관리자는 23:14:16.105 KST 시점, 하위 세션은 각각 마지막 완료 이벤트 시점이다. 이후 최종 정리 호출은 포함하지 않는 중간 스냅샷이며 유일 텍스트 길이나 청구액이 아니다. Cache input은 input의 부분집합, reasoning output은 output의 부분집합이다.
+2026-12-01 22:54:54.625 KST 사용자 요청 이후 세션별 `total_token_usage` 누적 차이이다. 관리자는 23:23:58.344 KST 시점, 하위 세션은 각각 마지막 완료 이벤트 시점이다. 이후 최종 정리 호출은 포함하지 않는 중간 스냅샷이며 유일 텍스트 길이나 청구액이 아니다. Cache input은 input의 부분집합, reasoning output은 output의 부분집합이다.
 
 | 실행 세션 | 실제 모델/추론 | total_tokens 차이 |
 | --- | --- | ---: |
-| 관리 | gpt-6.1-sol/high | 13,803,345 |
+| 관리 | gpt-6.1-sol/high | 18,228,303 |
 | 정보·보고 | gpt-6-luna/medium | 1,679,994 |
 | 번역 | gpt-6-luna/high | 529,607 |
 | UI | gpt-6.1-terra/medium | 587,131 |
 | 데이터·동기화 | gpt-6.1-sol/high | 2,553,303 |
 | 테스트 | gpt-6-luna/max | 852,270 |
-| 단순 합계 | 세션별 로그 합산 | 20,005,650 |
+| 단순 합계 | 세션별 로그 합산 | 24,430,608 |
 
-합산 input 19,904,830 (그중 cached input 19,256,192), output 100,820 (그중 reasoning 37,426), cache write 0. 세션별 카운터를 단순 합산한 측정이며 제공자 계정 집계와의 중복·청구 규칙·실제 비용은 UNKNOWN이다. 이후 호출까지 포함한 최종 청구 사용량을 뜻하지 않는다. 원본 세션 로그나 기기별 경로는 커밋하지 않았다.
+합산 input 24,306,419 (그중 cached input 23,641,728), output 124,189 (그중 reasoning 51,296), cache write 0. 세션별 카운터를 단순 합산한 측정이며 제공자 계정 집계와의 중복·청구 규칙·실제 비용은 UNKNOWN이다. 이후 호출까지 포함한 최종 청구 사용량을 뜻하지 않는다. 원본 세션 로그나 기기별 경로는 커밋하지 않았다.
