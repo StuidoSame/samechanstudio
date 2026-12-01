@@ -12,7 +12,28 @@
 | 개인정보·보안 | 관련 안전성·회귀·영향 분석과 [MODEL_ROUTING](MODEL_ROUTING.md) 검토 |
 | 배포 | 프로덕션 빌드, 통합 QA, 배포 전 검증 |
 
-홈페이지 UI는 변경 영향에 맞춰 Desktop·Tablet·Mobile, Safari·Chrome·Firefox·Edge와 접근성을 선택한다. 공통 레이아웃·전역 CSS·공통 컴포넌트·라우팅·주요 의존성·보안·인증 변경과 프로덕션 출시 직전에는 통합 검증을 수행한다. 필수 안전 검증을 유지한다.
+홈페이지 UI는 [CROSS_PLATFORM_ADAPTIVE_FIRST = REQUIRED](CROSS_PLATFORM.md)에 따라 변경 시점부터 적응형으로 설계한다. 변경 영향에 맞춰 CROSS_PLATFORM의 19개 viewport 표본 중 대표 화면과 breakpoint 전후를 선택하고, 실제 OS/브라우저 확인과 엔진 에뮬레이션을 구분한다. 공통 레이아웃·전역 CSS·공통 컴포넌트·라우팅·주요 의존성·보안·인증 변경과 프로덕션 출시 직전에는 중요 플랫폼을 포함한 통합 검증을 수행한다. 모든 조합을 매번 반복하지 않되 필요한 안전 검증을 생략하지 않는다.
+
+### Adaptive UI 검증
+
+변경 영향에 따라 자동 검사와 실제 브라우저 검사를 조합한다. 브라우저 automation 또는 현재 사용 가능한 도구가 있으면 재사용한다. Node geometry/SSR 검사는 브라우저 동작을 대신하지 않는다.
+
+- 선택한 크기 및 breakpoint 양쪽에서 `window.innerWidth/innerHeight`, `documentElement.clientWidth`, 실제 container bounds를 기록한다. 본문 가로 overflow, 가려진/화면 밖 control, 이미지 aspect ratio와 레이아웃 shift를 확인한다.
+- 좁은 폭에서 본문과 패널의 한 열 전환, 내부 스크롤, 메뉴 및 여섯 Dock 항목 전체 접근·실행을 확인한다. body overflow를 숨겨 콘텐츠를 잘라내지 않는지 확인한다.
+- 확대 100%, 125%, 150%, 175%, 200%, 400%에서 콘텐츠와 텍스트가 겹치거나 잘리지 않는지 본다. 실제 브라우저 zoom, OS 글꼴 확대, CSS viewport proxy의 결과를 각각 구분해 기록한다.
+- 방향 회전과 fold/viewport 크기 변경 후 창·패널 bounds, focus, active state가 접근 가능한 위치로 회복되는지 확인한다. 실제 회전 기기와 같은 CSS viewport를 에뮬레이션한 검사를 구분한다.
+- 터치로 열기·닫기·drag·resize가 필요한 경우 실제 touch/pointer 입력을 확인한다. 동시에 키보드 Tab 및 조작 키, Escape, focus restoration과 mouse를 점검한다. hover 없는 입력에서도 기능이 남아 있어야 한다. Pointer cancel, 캡처 해제, unmount cleanup 후 stuck state가 없어야 한다.
+- 실제 가상 키보드와 주소창 변화를 확인할 수 있으면 `VisualViewport`, safe area, 동적 viewport 처리 및 페이지 내부 스크롤을 점검한다. pinch zoom이나 키보드 동작을 흉내 낸 엔진 검사만으로 실제 OS 동작을 완료 처리하지 않는다.
+- reduced motion, 취소/오류 복구, 직접 route 접근, 콘솔 오류, 기존 운영·정책 페이지 및 이미지 비율을 변경 영향에 맞게 회귀 확인한다.
+- 실제 macOS Safari/Chrome과 실제 iOS/iPadOS/Android 기기에서 최소 한 번씩 대표 화면을 수동 확인한다. 접근할 수 없는 플랫폼은 `UNKNOWN`/`PARTIAL`로 남기고 필수 플랫폼 검증이 비어 있으면 Adaptive Ready를 선언하지 않는다.
+
+수동 검증 절차:
+
+1. macOS에서 공통 Node/npm 버전으로 저장소 개발 서버를 실행한다. Safari와 Chrome에서 대표 desktop·tablet·mobile viewport, 지원/정책 route 직접 접근, 메뉴/Dock 또는 해당 화면 실행, keyboard·focus, 콘솔과 overflow를 확인한다.
+2. 실제 iPhone/iPad Safari와 Android 휴대폰/태블릿 브라우저에서 동일한 빌드/서버에 접속한다. 터치로 핵심 기능을 열고 닫고, 스크롤·가상 키보드·확대·portrait/landscape를 확인한다. 지원하는 foldable은 cover↔inner 전환과 상태 복구를 확인한다.
+3. 지원되지 않는 OS·브라우저·폼팩터는 에뮬레이션 결과로 대체 완료 처리하지 않는다. 미실행 사유와 대기 플랫폼을 남긴다.
+
+각 실행 기록에는 OS·브라우저·버전, 실제 기기 또는 automation/에뮬레이션 종류, 실제 CSS viewport와 DPR, 입력 방식, 확인한 항목과 상태를 남긴다. `PASS`는 수행한 범위만 의미한다. 필수 환경이 남아 있으면 `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`, 선행 조건 때문에 수행할 수 없으면 `WEBSITE_CROSS_PLATFORM_ADAPTIVE_BLOCKED`로 보고한다.
 
 | 상태 | 기록 기준 |
 | --- | --- |
@@ -34,7 +55,7 @@ node --test tests/rendered-html.test.mjs
 node scripts/verify-graft.mjs
 ```
 
-`test:unit`은 app-data·carousel-timing·cosmic-intro·support-inquiries·space-flight·cosmic-navigation 6개 파일을 실행한다. 공간 비행 검사는 카메라 연속성·투영·near clipping·개별 통과·별 재배치·resize 시 세계 좌표 보존·rAF 정리를 포함한다. 페이지 전환 검사는 즉시 이동 요청·최신 탐색 우선·지연/오류/취소·타이머 정리·인트로 연결·history 좌표 보존을 포함한다. `npm test`는 **빌드를 다시 수행한 후 rendered-html만** 실행한다. 이미 최신 빌드가 있으면 `node --test tests/rendered-html.test.mjs`로 불필요한 재빌드를 피한다. HTML 검사는 브라우저 hydration·WebGL·모바일 장치를 대신하지 않는다. 인트로의 개발 전용 재생과 시각 검증은 [COSMIC_INTRO](COSMIC_INTRO.md)를 따른다.
+`test:unit`은 package script에 등록된 app-data, carousel timing, cosmic intro/navigation, support inquiries, space flight, intro geometry/policy/motion/runtime, desktop state/viewport/runtime/contact 테스트 파일을 실행한다. 테스트는 `.ts` 직접 import를 사용한다. npm 명령은 manifest 최소 Node 22.13과의 호환성을 위해 `--experimental-strip-types`를 명시한다. package manifest의 Node 최소 요구는 `>=22.13.0`이며 공통 검증 핀은 Node 24.14.1/npm 11.11.0이다. 현재 지침에서 실제 실행된 런타임은 Node 24.14.1뿐이다. Node 22.13 및 macOS에서 실행했다고 주장하지 않는다. 공간 비행 검사는 카메라 연속성·투영·near clipping·개별 통과·별 재배치·resize 시 세계 좌표 보존·rAF 정리를 포함한다. 페이지 전환 검사는 즉시 이동 요청·최신 탐색 우선·지연/오류/취소·타이머 정리·인트로 연결·history 좌표 보존을 포함한다. `npm test`는 **빌드를 다시 수행한 후 rendered-html만** 실행한다. 이미 최신 빌드가 있으면 `node --test tests/rendered-html.test.mjs`로 불필요한 재빌드를 피한다. HTML 검사는 브라우저 hydration·WebGL·모바일 장치를 대신하지 않는다. 인트로의 개발 전용 재생과 시각 검증은 [COSMIC_INTRO](COSMIC_INTRO.md)를 따른다.
 
 현재 린트는 ESLint flat config이며 build 소스는 기존 ignore 정책으로 제외되어 있다. 새 스크립트는 Node `--check`도 적용한다. 새 테스트는 동작의 의미 있는 실패를 잡을 때만 추가하고 사소한 문구 변경에 구현을 복제하는 테스트를 만들지 않는다.
 
@@ -42,4 +63,4 @@ node scripts/verify-graft.mjs
 
 기존 서버·포트 확인 → `npm run dev`의 준비 로그 → 프로세스와 listener → 실제 URL HTTP → 주요 route·자산 → 브라우저 콘솔과 상호작용 순서로 확인한다. 메인과 `/support/`, `/terms/`, `/privacy/`, `/delete-account/` 및 대표 icon/font를 검사한다. mailto·계정 삭제 요청의 실제 발송은 하지 않는다.
 
-Windows/macOS 실행 여부를 각각 기록하고, 경고는 종료 코드 및 검사 결과와 함께 남긴다. 이전 실행 증거는 [BOOTSTRAP_REPORT](BOOTSTRAP_REPORT.md)에 있다.
+Windows/macOS 실행 여부를 각각 기록하고, 경고는 종료 코드 및 검사 결과와 함께 남긴다. 이전 실행 증거는 [BOOTSTRAP_REPORT](BOOTSTRAP_REPORT.md)에 있다. 변경이 요구하는 플랫폼 및 뷰포트 검증이 완료되지 않았으면 전체 변경을 `PASS` 또는 Adaptive Ready로 표기하지 말고 남은 환경과 영향 범위를 함께 적는다.

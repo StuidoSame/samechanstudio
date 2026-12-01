@@ -6,6 +6,7 @@
 
 - [WORKFLOW](docs/agent/WORKFLOW.md), [GIT_POLICY](docs/agent/GIT_POLICY.md), [SECURITY](docs/agent/SECURITY.md), [MODEL_ROUTING](docs/agent/MODEL_ROUTING.md)의 공통 규칙을 확인한다. 상세 지침과 Skill은 작업에 필요한 것만 읽는다.
 - 디자인, 앱 목록, 스토어 링크, 기존 기능과 사용자 변경을 보존한다. 작업 범위 안에서 수정하고, 되돌릴 수 있는 로컬 작업은 자율 진행한다.
+- 모든 신규·수정 UI는 설계 시점부터 [CROSS_PLATFORM_ADAPTIVE_FIRST = REQUIRED](docs/agent/CROSS_PLATFORM.md)를 적용한다. 실제 뷰포트와 입력 기능에 맞춘 적응형 레이아웃, 접근성, 영향 범위 검증을 포함하며 미검증 환경을 완료 처리하지 않는다.
 - 현재 코드 탐색에는 [이 저장소의 Graft](docs/agent/GRAFT.md)를 우선한다. [검증](docs/agent/TESTING.md)은 영향 범위와 위험도에 맞춰 실제 결과를 기록한다.
 - 변경은 독립적인 로컬 커밋으로 남긴다. **명시적인 요청 없이 push, 원격 브랜치·태그 생성, 배포를 하지 않는다.**
 - 데이터 손실·비밀 노출·권한 변경·예상 밖 대량 삭제·운영 변경이 필요하면 해당 작업을 멈추고 영향을 설명한다. `.env` 값과 인증 토큰은 출력하거나 커밋하지 않는다.
