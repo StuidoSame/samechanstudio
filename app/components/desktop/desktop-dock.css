@@ -1,0 +1,13 @@
+/* Only the artwork transforms; the bar and the buttons retain their layout boxes. */
+.studio-desktop__dock.studio-dock {
+  gap: 12px;
+}
+.studio-desktop__dock.studio-dock button .studio-desktop__dock-icon,
+.studio-desktop__dock.studio-dock button:focus-visible .studio-desktop__dock-icon,
+.studio-desktop__dock.studio-dock button:hover .studio-desktop__dock-icon {
+  transform: translateY(var(--dock-lift, 0px)) scale(var(--dock-scale, 1));
+  transition: none;
+}
+[data-desktop-layout="single"] .studio-desktop__dock.studio-dock {
+  gap: 0;
+}
