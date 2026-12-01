@@ -6,6 +6,7 @@ html[data-cinematic-intro="true"], html[data-cinematic-intro="true"] body {
   overscroll-behavior: none;
 }
 html[data-cinematic-intro="true"] .cinematic-desktop { display: none; }
+.cinematic-desktop[aria-hidden="true"] { pointer-events: none; }
 html[data-cinematic-intro="true"] body::before {
   content: "";
   position: fixed;

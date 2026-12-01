@@ -10,6 +10,7 @@ export function HomeEntry({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(false);
   const [departing, setDeparting] = useState(false);
   const layer = useRef<HTMLDivElement>(null);
+  const desktop = useRef<HTMLDivElement>(null);
   const fade = useRef<Animation | null>(null);
   const departureTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const departureStarted = useRef(false);
@@ -17,6 +18,19 @@ export function HomeEntry({ children }: { children: ReactNode }) {
   const fadeCompleted = useRef(false);
   const decision = useRef<boolean | null>(null);
   const pathname = usePathname();
+
+  useLayoutEffect(() => {
+    if (!active || !desktop.current || "inert" in HTMLElement.prototype) return;
+    const focusable = desktop.current.querySelectorAll<HTMLElement>("a[href], button, input, textarea, select, [tabindex], [contenteditable]");
+    const previous = Array.from(focusable, element => [element, element.getAttribute("tabindex")] as const);
+    for (const [element] of previous) element.setAttribute("tabindex", "-1");
+    return () => {
+      for (const [element, tabIndex] of previous) {
+        if (tabIndex === null) element.removeAttribute("tabindex");
+        else element.setAttribute("tabindex", tabIndex);
+      }
+    };
+  }, [active]);
 
   const release = useCallback(() => {
     decision.current = false;
@@ -128,7 +142,7 @@ export function HomeEntry({ children }: { children: ReactNode }) {
   return (
     <>
       {active && <div ref={layer} className="cinematic-layer" data-departing={departing} aria-hidden={departing || undefined} inert={departing}><CinematicIntro onSkip={release} onDesktopReady={desktopReady} onComplete={complete} /></div>}
-      <div className="cinematic-desktop" inert={active} aria-hidden={active || undefined}>
+      <div ref={desktop} className="cinematic-desktop" inert={active} aria-hidden={active || undefined}>
         {children}
       </div>
     </>
