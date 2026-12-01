@@ -1,5 +1,5 @@
 "use client";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { DESKTOP_WINDOWS, type DesktopWindowId } from "./desktopRegistry";
 import { DesktopWindowContent } from "./DesktopWindowContent";
 import { createDesktopState, desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN_BOUNDS } from "./desktopState";
@@ -11,6 +11,7 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { getDesktopMessages } from "../../i18n/desktopMessages";
 import { DEFAULT_DOCUMENT_READING, getDocumentApp, isDocumentWindowType, type DocumentWindowType } from "../../lib/documentRegistry";
 import { DesktopDocumentContext } from "../documents/DesktopDocumentContext";
+import { normalizeContactApp, type ContactRequest } from "./contactMailto";
 
 const DocumentWindow = lazy(() => import("../documents/DocumentWindow").then(module => ({ default: module.DocumentWindow })));
 type Bounds = {
@@ -35,6 +36,7 @@ export function DesktopExperience() {
     const { locale, format } = useI18n();
     const copy = getDesktopMessages(locale);
     const [state, dispatch] = useReducer(desktopReducer, undefined, () => createDesktopState(1440, 900));
+    const [contactRequest, setContactRequest] = useState<ContactRequest | null>(null);
     const gesture = useRef<Gesture | null>(null);
     const root = useRef<HTMLElement>(null);
     const workspace = useRef<HTMLDivElement>(null);
@@ -101,7 +103,11 @@ export function DesktopExperience() {
             titles.current[type]?.focus({ preventScroll: true });
         });
     }, [cancelGesture]);
-    const openContact = useCallback(() => open("contact"), [open]);
+    const openContact = useCallback((appId?: string) => {
+        const selected = appId === undefined ? "" : normalizeContactApp(appId);
+        if (selected) setContactRequest(current => ({ appId: selected, sequence: (current?.sequence ?? 0) + 1 }));
+        open("contact");
+    }, [open]);
     const documentNavigation = useMemo(() => ({ openDocument, openContact }), [openDocument, openContact]);
     const focusLauncher = (id: DesktopWindowId) => {
         const launcher = isDocumentWindowType(id)
@@ -265,7 +271,7 @@ export function DesktopExperience() {
                   onReadingStateChange={reading => dispatch({ type: "document-reading", id: item.id as DocumentWindowType, appId: state.documents[item.id as DocumentWindowType].appId, reading })}
                   onOpenDocument={openDocument}
                   onOpenContact={openContact}
-                /></Suspense> : <DesktopWindowContent id={item.id} onOpen={open} />}</div>
+                /></Suspense> : <DesktopWindowContent id={item.id} onOpen={open} contactRequest={contactRequest} />}</div>
                 <button
                   type="button"
                   hidden={mobile || win.maximized}
