@@ -1,5 +1,13 @@
 # 현재 작업 상태
 
+2026-12-01 KST · ZESTOC 아이콘 적용
+
+- 사용자 제공 `icon.png`를 변형 없이 `public/assets/icons/zestoc_icon.png`로 보존하고 Dock·Apps 목록에서 공통으로 사용한다. 원본 1024×1024 / 1,159,024 B, SHA-256 `E171A1F69B37C8663D0F5F844072606DEDBFCCBC1707B93E251AB6D061B7C91C` 일치. 출시 예정 표시와 빈 소개창을 유지했다.
+- Typecheck·대상 lint·diff 검사, dev SSR 이미지 2개 및 HTTP 200/원본 bytes 일치 확인. IAB 347px 화면과 320×568·1280×800에서 두 이미지 decode·정사각 비율·overflow 없음, 목록 클릭과 빈 소개창(이미지·링크 0개)을 확인했다. 단순 아이콘 교체라 전체 빌드는 생략했다. Graft 구조 freshness와 RTK 1.3.0 실행 확인.
+- 시작 HEAD `80e9724fa93261720aa65b9e1e0b5f988a6f8981`, 소스 및 기록 시점 HEAD `e185b82638da37846f846a099e4fe13556e75f13`. 기존 사용자 lockfile 변경을 보존·제외했으며 push·배포는 0건이다. 인수인계는 별도 로컬 커밋이다.
+
+### Previous Global Typography
+
 2026-12-01 KST · `WEBSITE_LINE_SEED_TYPOGRAPHY_PARTIAL`
 
 - LINE Seed KR/EN/JP/TW와 Noto Sans SC를 기존 locale에 연결하고 400/700, prepaint font locale, bounded intro wait, active CJK subsets를 적용했다. 자산은 109 WOFF2 / 16,808,120 B와 4 licenses / 17,610 B. 출처/hash는 [FONT_SOURCES](FONT_SOURCES.md), 상세 검증은 [Typography report](LINE_SEED_TYPOGRAPHY_REPORT.md).

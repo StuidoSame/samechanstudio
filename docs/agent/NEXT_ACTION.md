@@ -1,5 +1,7 @@
 # 다음 작업
 
+ZESTOC은 제공 아이콘을 Dock과 Apps 목록에 적용했다. 출시 정보·다운로드 링크·소개 본문은 추가 요청 전까지 기존 빈 상태로 유지한다.
+
 1. Actual browser zoom, cold-load CLS/FPS, native OS glyph fallback/지역 한자 형태, 와이드 전체 시각과 macOS·실제 모바일/태블릿/데스크톱 브라우저 검증은 남아 있다. 미실행 항목 때문에 `WEBSITE_LINE_SEED_TYPOGRAPHY_PARTIAL`을 유지한다.
 2. 로컬 구현과 보고서의 검사는 완료했다. 후속 타이포그래피 검증은 [Typography report](LINE_SEED_TYPOGRAPHY_REPORT.md)와 [FONT_SOURCES.md](FONT_SOURCES.md)에 이어 기록한다. user lockfile 보존, push/deploy 금지.
 
