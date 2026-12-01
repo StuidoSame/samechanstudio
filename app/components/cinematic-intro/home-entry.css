@@ -5,7 +5,7 @@ html[data-cinematic-intro="true"], html[data-cinematic-intro="true"] body {
   overflow: hidden;
   overscroll-behavior: none;
 }
-html[data-cinematic-intro] .cinematic-legacy { display: none; }
+html[data-cinematic-intro="true"] .cinematic-desktop { display: none; }
 html[data-cinematic-intro="true"] body::before {
   content: "";
   position: fixed;
@@ -14,3 +14,15 @@ html[data-cinematic-intro="true"] body::before {
   background: #f5effd;
 }
 html[data-cinematic-intro="arrived"] body { overflow: auto; }
+
+.cinematic-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  opacity: 1;
+  transition: opacity 360ms ease;
+}
+.cinematic-layer[data-departing="true"] { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-layer { transition-duration: 80ms; }
+}

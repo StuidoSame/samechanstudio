@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeExperience } from "./components/HomeExperience";
+import { DesktopExperience } from "./components/desktop/DesktopExperience";
 import { HomeStructuredData } from "./components/HomeStructuredData";
 import { createPageMetadata } from "./lib/seo";
 import { HomeEntry } from "./components/cinematic-intro/HomeEntry";
@@ -11,7 +11,7 @@ export default function Home() {
     <>
       <link rel="preload" as="image" href="/assets/cinematic-intro/lavender-desktop.webp?v=1" />
       <HomeStructuredData />
-      <HomeEntry><HomeExperience /></HomeEntry>
+      <HomeEntry><DesktopExperience /></HomeEntry>
     </>
   );
 }

@@ -8,13 +8,17 @@ import "./home-entry.css";
 
 export function HomeEntry({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(false);
+  const [departing, setDeparting] = useState(false);
+  const departureTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const decision = useRef<boolean | null>(null);
   const pathname = usePathname();
 
   const release = useCallback(() => {
     decision.current = false;
+    if (departureTimer.current !== null) clearTimeout(departureTimer.current);
     delete document.documentElement.dataset.cinematicIntro;
     setActive(false);
+    setDeparting(false);
   }, []);
 
   useLayoutEffect(() => {
@@ -34,6 +38,7 @@ export function HomeEntry({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener("pagehide", onPageHide);
       window.removeEventListener("pageshow", onPageShow);
+      if (departureTimer.current !== null) clearTimeout(departureTimer.current);
       delete root.dataset.cinematicIntro;
     };
   }, [pathname, release]);
@@ -41,14 +46,17 @@ export function HomeEntry({ children }: { children: ReactNode }) {
   const complete = useCallback(() => {
     decision.current = false;
     try { window.sessionStorage.setItem(CINEMATIC_INTRO_SESSION_KEY, "complete"); } catch {}
-    // The arrival holds for Phase 1. A future main can subscribe to the completion event.
-    document.documentElement.dataset.cinematicIntro = "arrived";
-  }, []);
+    document.documentElement.dataset.cinematicIntro = "desktop";
+    setDeparting(true);
+    departureTimer.current = setTimeout(release, 600);
+  }, [release]);
 
   return (
     <>
-      {active && <CinematicIntro onSkip={release} onComplete={complete} />}
-      <div className="cinematic-legacy" inert={active} aria-hidden={active || undefined}>
+      {active && <div className="cinematic-layer" data-departing={departing} aria-hidden={departing || undefined} inert={departing} onTransitionEnd={(event) => {
+        if (departing && event.target === event.currentTarget && event.propertyName === "opacity") release();
+      }}><CinematicIntro onSkip={release} onComplete={complete} /></div>}
+      <div className="cinematic-desktop" inert={active && !departing} aria-hidden={(active && !departing) || undefined}>
         {children}
       </div>
     </>

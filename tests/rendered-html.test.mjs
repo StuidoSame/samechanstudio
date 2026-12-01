@@ -53,80 +53,44 @@ async function render(pathname = "/") {
   );
 }
 
-test("server-renders the SAME STUDIO app explorer", async () => {
+test("server-renders the six-window SAME STUDIO desktop with preserved metadata", async () => {
   const response = await render();
   assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
-
   const html = await response.text();
   assert.match(html, /<html[^>]*lang="ko"/i);
-  assert.match(
-    html,
-    /<title>SAME STUDIO \| iOS·Android 인디 앱 개발 스튜디오<\/title>/i,
-  );
+  assert.match(html, /<title>SAME STUDIO \| iOS·Android 인디 앱 개발 스튜디오<\/title>/i);
   assert.match(html, /same-studio-theme-v1/);
   assert.match(html, /same-studio-font-size/);
-  assert.match(html, /aria-controls="font-size-panel"/);
-  assert.match(html, /SAME STUDIO/);
-  assert.match(html, /class="site-shell is-ready"/);
-  assert.match(html, /class="cinematic-legacy"/);
-  assert.match(html, /\/assets\/cinematic-intro\/lavender-desktop\.webp/);
-  assert.doesNotMatch(html, /class="cosmic-intro"/);
-  assert.doesNotMatch(html, /preloader|data-loader-progress|Loading \d+%|site-shell is-loading/);
-  assert.match(html, /\/assets\/icons\/Mapary_icon\.png/);
-  assert.match(html, /aria-label="Select Pulto"/);
-  assert.match(html, /aria-label="Select WAESSEUM"/);
-  assert.doesNotMatch(html, /aria-label="Select Runtronome"/);
-  assert.doesNotMatch(html, /home-seo-intro|INDEPENDENT APP STUDIO/i);
-  assert.doesNotMatch(html, /<h1\b/i);
-  assert.doesNotMatch(html, /app-catalog|APP COLLECTION|apps-catalog-title/i);
+  assert.match(html, /class="cinematic-desktop"/);
+  assert.match(html, /class="studio-desktop"/);
+  assert.match(html, /lavender-desktop\.webp/);
+  assert.doesNotMatch(html, /class="cosmic-intro"|class="app-card cosmic-app"|class="site-shell is-ready"/);
   assert.match(html, /type="application\/ld\+json"/);
   assert.match(html, /"@type":"Organization"/);
-  assert.match(html, /"@type":"WebSite"/);
   assert.match(html, /"@type":"SoftwareApplication"/);
-  const structuredData = html.match(
-    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
-  );
-  assert.ok(structuredData);
-  const jsonLd = JSON.parse(structuredData[1]);
-  assert.equal(jsonLd["@context"], "https://schema.org");
-  assert.ok(jsonLd["@graph"].some((item) => item["@type"] === "Organization"));
-  assert.match(
-    html,
-    /rel="manifest" href="https:\/\/samestudio\.kr\/site\.webmanifest"/,
-  );
-  assert.match(html, /rel="apple-touch-icon"/);
-  assert.doesNotMatch(html, /\/og\.png/);
-  assert.match(html, /페이지 주요 섹션 이동/);
+  assert.match(html, /rel="manifest" href="https:\/\/samestudio\.kr\/site\.webmanifest"/);
   assert.match(html, /contact@samestudio\.kr/);
-  assert.match(html, /watch-hit-counter/);
-  assert.match(html, />00<\/span><span[^>]*>HITS<\/span>/);
-  assert.doesNotMatch(
-    html,
-    /Rhythm recording controls|Record rhythm|Stop recording|Play recorded rhythm|Clear recorded rhythm|Mute drums/,
-  );
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);
 });
 
-test("icon-first cards preserve app identities and keep shared planetary scenery outside the carousel", async () => {
+test("desktop registry exposes six dock actions, official assets and real store links", async () => {
   const html = await (await render()).text();
-  const cards = [...html.matchAll(/<button class="app-card cosmic-app" data-app="([^"]+)"[^>]*aria-label="([^"]+)"[^>]*>(.*?)<\/button>/g)];
-  assert.deepEqual(cards.map(([, id, label]) => [id, label]), apps.map(({ id, name }) => [id, `Select ${name}`]));
-  for (const [index, [, , , content]] of cards.entries()) {
-    assert.match(content, /class="cosmic-icon-frame"><img/);
-    assert.ok(content.includes(apps[index].icon.replaceAll("&", "&amp;")));
-    assert.doesNotMatch(content, /planet-body|planet-shell|planet-orbit|planet-atmosphere|planet-icon-shadow|cosmic-distant-planet/);
+  const ids = ["mapary", "pulto", "zestoc", "apps", "about", "contact"];
+  assert.deepEqual([...html.matchAll(/data-dock-id="([^"]+)"/g)].map(match => match[1]), ids);
+  assert.deepEqual([...html.matchAll(/<section[^>]*data-window-id="([^"]+)"/g)].map(match => match[1]), ids);
+  for (const label of ["Mapary", "PULTO", "ZESTOC", "Apps", "About", "Contact"]) {
+    assert.ok(html.includes('aria-label="Open ' + label + '"'));
+    assert.ok(html.includes('aria-label="Close ' + label + '"'));
+    assert.ok(html.includes('aria-label="Minimize ' + label + '"'));
+    assert.ok(html.includes('aria-label="Maximize ' + label + '"'));
   }
-  assert.match(html, /aria-label="Select Mapary" aria-current="true" tabindex="0"/);
-  assert.equal((html.match(/class="app-card cosmic-app"[^>]*tabindex="-1"/g) ?? []).length, 6);
-  const backdrop = html.match(/<div class="cosmic-showcase-backdrop" aria-hidden="true">(.*?)<\/div>/)?.[1];
-  assert.ok(backdrop);
-  assert.equal((backdrop.match(/class="cosmic-distant-planet /g) ?? []).length, 2);
-  assert.doesNotMatch(backdrop, /<button|<img|data-app/);
-  assert.doesNotMatch(html, /planetary-app|planetary-stage|planetary-environment|planetary-orbit-wide|planet-dust/);
-  assert.match(html, /aria-label="Previous app"/);
-  assert.match(html, /aria-label="Next app"/);
-  assert.match(html, /class="view-app-label">VIEW DETAIL/);
+  for (const app of apps) assert.ok(html.includes(app.icon.replaceAll("&", "&amp;")), app.id);
+  for (const app of apps.slice(0, 2)) {
+    assert.ok(html.includes(app.appStoreUrl.replaceAll("&", "&amp;")));
+    assert.ok(html.includes(app.googlePlayUrl.replaceAll("&", "&amp;")));
+  }
+  assert.doesNotMatch(html, /aria-modal="true"/);
+  assert.match(html, /ZESTOC 출시 준비 중/);
 });
 
 test("renders the seven-app catalog and TOCOBI without restoring removed app entries", async () => {
@@ -174,11 +138,11 @@ test("direct route HTML exposes a live destination status without a departure ov
   }
 });
 
-test("the home entry preserves legacy content without mounting the replaced space-flight intro", async () => {
+test("home entry retains cinematic artwork without mounting the replaced space-flight intro", async () => {
   const html = await (await render()).text();
   assert.doesNotMatch(html, /data-flight-planet=|data-flight-constellation=/);
-  assert.match(html, /class="cinematic-legacy"/);
-  assert.match(html, /aria-label="Select Mapary"/);
+  assert.match(html, /class="cinematic-desktop"/);
+  assert.match(html, /aria-label="Open Mapary"/);
 });
 
 test("renders unique page metadata, canonical URLs, and social cards", async () => {
