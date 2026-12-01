@@ -89,14 +89,18 @@ export function DesktopMenu({ onOpenApps, onOpenDocument, documentButtonsRef, me
       <div ref={containerRef} className="desktop-menu__container" onBlur={event => {
         if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) closeMenus();
       }}>
-        <button ref={toggleRef} className="desktop-menu__toggle" type="button" aria-label={expanded ? copy.menu.closeMenu : copy.menu.openMenu} aria-expanded={expanded} aria-controls={navigationId} onClick={() => { setExpanded(value => !value); setLanguageOpen(false); }}>
+        <button ref={toggleRef} className="desktop-menu__toggle" type="button" aria-label={expanded ? copy.menu.closeMenu : copy.menu.openMenu} aria-expanded={expanded} aria-controls={navigationId} onClick={() => {
+          if (navigationRef.current?.contains(document.activeElement)) toggleRef.current?.focus();
+          setExpanded(value => !value);
+          setLanguageOpen(false);
+        }}>
           <span aria-hidden="true">☰</span>
         </button>
         <nav ref={navigationRef} id={navigationId} className="desktop-menu__items" data-expanded={expanded} aria-label={copy.menu.navigationLabel}>
           <button type="button" onClick={() => { closeMenus(); onOpenApps(); }}>{copy.menu.apps}</button>
           {(["support", "privacy", "terms"] as const).map(type => <button key={type} ref={node => { documentButtonsRef.current[type] = node; }} type="button" onClick={() => { closeMenus(); onOpenDocument(type); }}>{copy.menu[type]}</button>)}
           <div className="desktop-menu__language">
-            <button ref={languageRef} type="button" aria-haspopup="menu" aria-expanded={languageOpen} aria-controls={languageId} onClick={() => { if (languageOpen) setLanguageOpen(false); else openLanguage(); }} onKeyDown={event => {
+            <button ref={languageRef} type="button" aria-haspopup="menu" aria-expanded={languageOpen} aria-controls={languageId} onClick={() => { if (languageOpen) { setLanguageOpen(false); languageRef.current?.focus(); } else openLanguage(); }} onKeyDown={event => {
               if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); openLanguage(); }
             }}><svg className="desktop-menu__globe" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.2" /><path d="M1.8 8h12.4M8 1.8c1.8 1.7 2.6 3.8 2.6 6.2S9.8 12.5 8 14.2C6.2 12.5 5.4 10.4 5.4 8S6.2 3.5 8 1.8Z" /></svg>{copy.menu.language}<svg className="desktop-menu__chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" focusable="false"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" /></svg></button>
             {languagePresent && <div id={languageId} className="desktop-menu__languages" data-open={languageOpen} role="menu" aria-label={copy.menu.languageOptions} aria-hidden={!languageOpen} inert={!languageOpen} onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === "desktop-language-close" && !languageOpen) setLanguagePresent(false); }} onKeyDown={languageKeys}>
