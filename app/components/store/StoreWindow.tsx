@@ -4,6 +4,9 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getStoreMessages } from "../../i18n/storeMessages";
 import { getStoreListing, type StorePlatform } from "../../lib/storeCatalog";
+import { getDocumentAvailability } from "../../lib/documentRegistry";
+import { getDocumentMessages } from "../../i18n/documentMessages";
+import { DocumentLink } from "../documents/DocumentLink";
 import "./store-window.css";
 
 const PLATFORMS: StorePlatform[] = ["apple", "google"];
@@ -21,6 +24,7 @@ function StoreImage({ src, alt, className, width, height, errorLabel, eager = fa
 export function StoreWindow({ appId }: { appId: string }) {
   const { locale } = useI18n();
   const copy = getStoreMessages(locale);
+  const documentCopy = getDocumentMessages(locale);
   const [platform, setPlatform] = useState<StorePlatform>("apple");
   const [selection, setSelection] = useState<{ index: number; locale: string; platform: StorePlatform } | null>(null);
   const tabRefs = useRef<Partial<Record<StorePlatform, HTMLButtonElement | null>>>({});
@@ -94,7 +98,12 @@ export function StoreWindow({ appId }: { appId: string }) {
         {listing.description && <section className="store-window__section"><h3>{copy.description}</h3><p className="store-window__text">{listing.description}</p></section>}
         {!listing.description && listing.shortDescription && <section className="store-window__section"><h3>{copy.description}</h3><p className="store-window__text">{listing.shortDescription}</p></section>}
         {listing.releaseNotes && <section className="store-window__section"><h3>{copy.whatsNew}</h3><p className="store-window__text">{listing.releaseNotes}</p></section>}
-        {(listing.supportUrl || listing.privacyUrl) && <nav className="store-window__links">{listing.supportUrl && <a href={listing.supportUrl}>{copy.support}</a>}{listing.privacyUrl && <a href={listing.privacyUrl}>{copy.privacy}</a>}</nav>}
+        <nav className="store-window__links">
+          {getDocumentAvailability("support", appId).available && <DocumentLink type="support" appId={appId}>{copy.support}</DocumentLink>}
+          {getDocumentAvailability("privacy", appId).available && <DocumentLink type="privacy" appId={appId}>{copy.privacy}</DocumentLink>}
+          {getDocumentAvailability("terms", appId).available && <DocumentLink type="terms" appId={appId}>{documentCopy.termsOfService}</DocumentLink>}
+          {appId === "evrune" && <a href="/delete-account/">{documentCopy.deleteAccount}</a>}
+        </nav>
         {(source || listing.fetchedAt || (listing.sourceLocale && listing.sourceLocale !== locale) || (listing.description && !listing.sourceLocale)) && <p className="store-window__provenance">{source}{listing.fetchedAt && ` · ${copy.snapshot}: ${formatDate(listing.fetchedAt)}`}{listing.sourceLocale && listing.sourceLocale !== locale && ` · ${copy.fallbackLanguage}: ${listing.sourceLocale}`}{listing.description && !listing.sourceLocale && ` · ${copy.unknownLanguage}`}</p>}
       </div>}
     </div>)}

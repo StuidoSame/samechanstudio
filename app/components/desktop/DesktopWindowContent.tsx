@@ -10,6 +10,7 @@ import { FEATURED_APPS, getDesktopAppLabel, getFeaturedWindowId, type DesktopWin
 import "./desktop-content.css";
 import { createContactMailto } from "./contactMailto";
 import { StoreWindow } from "../store/StoreWindow";
+import { DocumentLink } from "../documents/DocumentLink";
 
 function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
   const { locale } = useI18n();
@@ -74,7 +75,7 @@ function AboutStudio() {
         <p>{SEO_CONTENT[locale].home.introduction}</p>
         <a className="desktop-text-link" href="https://github.com/StuidoSame" target="_blank" rel="noopener noreferrer">GitHub</a>
         <nav className="desktop-policy-links" aria-label={copy.about.policies}>
-          <Link href="/support/">{copy.menu.support}</Link><Link href="/privacy/">{copy.menu.privacy}</Link><Link href="/terms/">{copy.menu.terms}</Link><Link href="/delete-account/">{copy.about.deleteAccount}</Link>
+          <DocumentLink type="support" appId="studio">{copy.menu.support}</DocumentLink><DocumentLink type="privacy" appId="studio">{copy.menu.privacy}</DocumentLink><DocumentLink type="terms" appId="studio">{copy.menu.terms}</DocumentLink><Link href="/delete-account/">{copy.about.deleteAccount}</Link>
         </nav>
         <details className="desktop-business"><summary>{copy.about.business}</summary><p>세임스튜디오 (SAME STUDIO)<br />사업자등록번호 272-08-03608<br />대표자 김동찬 KIM DONGCHAN<br /><a href="mailto:contact@samestudio.kr">contact@samestudio.kr</a></p></details>
       </div>
@@ -106,7 +107,7 @@ function ContactStudio() {
         <button className="desktop-contact__send" type="submit">{copy.contact.compose}</button>
         <p className="desktop-contact__notice" role="status">{prepared ? copy.contact.prepared : copy.contact.notice}</p>
       </form>
-      <Link className="desktop-text-link" href="/support/">{copy.contact.support}</Link>
+      <DocumentLink className="desktop-text-link" type="support" appId="studio">{copy.contact.support}</DocumentLink>
     </div>
   );
 }
