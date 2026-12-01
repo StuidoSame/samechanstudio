@@ -1,7 +1,7 @@
 # 다음 작업
 
-1. [인트로 로컬 미리보기](http://localhost:3001/?intro=full)의 구도·타이핑·확대·도착 상태에 대한 사용자 디자인 승인을 기다린다. [Phase 1 검증 기록](CINEMATIC_INTRO_PHASE1.md)을 참고한다. 승인 전 다음 메인 화면을 구현하지 않는다.
-2. Safari·Firefox·모바일 실기기 및 FPS·장시간 메모리 계측은 실행 환경이 있을 때 확인한다. 기존 `package-lock.json` 미커밋 변경은 사용자 변경으로 보존한다.
+1. [인트로부터 데스크톱까지](http://localhost:3001/?intro=full) 또는 [데스크톱 바로 보기](http://localhost:3001/?intro=skip)에서 사용자 디자인 확인을 진행한다. [Phase 2 검증 기록](DESKTOP_EXPERIENCE_PHASE2.md)을 참고한다. ZESTOC은 출시 준비 중이므로 사용자가 자료를 제공할 때까지 빈 상태를 유지한다.
+2. Safari·Firefox·모바일 실기기·실제 브라우저 확대·일반 모션 FPS·장시간 메모리는 환경이 있을 때 확인한다. 기존 `package-lock.json` 미커밋 변경은 보존한다. Push·배포는 별도 요청 전 수행하지 않는다.
 
 ## 환경 유지
 
