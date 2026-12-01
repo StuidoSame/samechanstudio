@@ -210,6 +210,15 @@ test("desktop registry exposes six dock actions, official assets and real store 
     .map(([, , contents]) => contents.replace(/<[^>]*>/g, "").replaceAll("⌄", "").trim());
   assert.deepEqual(menuLabels, [copy.menu.apps, copy.menu.support, copy.menu.privacy, copy.menu.terms, copy.menu.language]);
   assert.match(html, /<a class="studio-desktop__wordmark desktop-menu__brand" href="\/"><img src="\/assets\/favicon\/orbit-v1\/favicon-512x512\.png" width="24" height="24" alt=""\/>SAME STUDIO<\/a>/);
+  assert.match(html, new RegExp(`<nav\\b[^>]*class="desktop-menu__items"[^>]*aria-label="${escapeSSRText(copy.menu.navigationLabel)}"`));
+  assert.match(html, /<button[^>]*class="desktop-menu__toggle"[^>]*aria-label="[^"]+"[^>]*aria-expanded="false"/);
+  for (const icon of ["globe", "chevron"]) {
+    const svg = menu.match(new RegExp(`<svg\\b[^>]*class="desktop-menu__${icon}"[^>]*>`))?.[0] ?? "";
+    assert.ok(svg, `the language ${icon} should be an SVG`);
+    assert.match(svg, /aria-hidden="true"/);
+    assert.match(svg, /focusable="false"/);
+  }
+  assert.doesNotMatch(menu, />⌄</, "the language chevron stays decorative artwork");
   assert.ok(html.includes(`<strong>ZESTOC</strong><small>${copy.apps.comingSoon}</small>`));
   assert.doesNotMatch(html, /aria-modal="true"/);
 });

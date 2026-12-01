@@ -27,17 +27,39 @@
 .desktop-menu__language > button:focus-visible { outline: 2px solid #6043cb; outline-offset: 2px; }
 @media (hover: hover) { .desktop-menu__items > a:hover, .desktop-menu__items button:hover { color: #714ed9; } }
 .desktop-menu__language { position: relative; }
-.desktop-menu__chevron { font-size: 15px; }
+.desktop-menu__globe, .desktop-menu__chevron { flex: none; }
+.desktop-menu__chevron { transition: transform 180ms ease; }
+.desktop-menu__language > button[aria-expanded="true"] .desktop-menu__chevron { transform: rotate(180deg); }
+.desktop-menu__language > button[aria-expanded="false"] .desktop-menu__chevron { transition-duration: 140ms; }
 .desktop-menu__languages {
   position: absolute;
-  top: calc(100% + 5px);
+  top: calc(100% + 7px);
   right: 0;
-  width: 190px;
+  width: min(190px, calc(100vw - 28px));
+  max-height: max(44px, calc(var(--studio-viewport-height, 100vh) - var(--studio-workspace-top, 38px) - 16px));
+  overflow-y: auto;
   padding: 6px;
-  border: 1px solid #ffffffb3;
-  border-radius: 13px;
-  background: #f5effc;
-  box-shadow: 0 10px 25px #45326930;
+  border: 1px solid #ded4ef;
+  border-radius: 14px;
+  background: #f9f6fe;
+  box-shadow: 0 10px 25px #45326926;
+  transform-origin: top right;
+  animation: desktop-language-open 180ms ease both;
+}
+@supports (backdrop-filter: blur(12px)) {
+  .desktop-menu__languages { background: rgba(250, 247, 255, .88); backdrop-filter: blur(12px); }
+}
+.desktop-menu__languages[data-open="false"] {
+  pointer-events: none;
+  animation: desktop-language-close 140ms ease both;
+}
+@keyframes desktop-language-open {
+  from { opacity: 0; transform: translateY(-4px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes desktop-language-close {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-4px) scale(.97); }
 }
 .desktop-menu__languages button {
   display: flex;
@@ -98,4 +120,11 @@
   .desktop-menu__items > button,
   .desktop-menu__language > button { min-height: 44px; }
   .desktop-menu__toggle { min-height: 44px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-menu__chevron { transition: none; }
+  .desktop-menu__languages, .desktop-menu__languages[data-open="false"] { animation-duration: 1ms; }
+  @keyframes desktop-language-open { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes desktop-language-close { from { opacity: 1; } to { opacity: 0; } }
 }
