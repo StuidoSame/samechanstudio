@@ -1,7 +1,8 @@
 # 다음 작업
 
-1. [개선된 인트로 전체 재생](http://localhost:3001/?intro=full)에서 사용자 시각 확인을 진행한다. [모션 개선 기록](CINEMATIC_MOTION_REFINEMENT.md)의 개선 전후 샘플 클립·느린 프레임 재생 자료를 참고한다. OS 모션 감소는 `?intro=replay`로 확인한다. ZESTOC은 자료 제공 전까지 빈 상태를 유지한다.
-2. 실제 hidden 탭에서 전체 전환의 정지·재개, Safari·Firefox·모바일 실기기·브라우저 확대·실제 표시 FPS·장시간 메모리는 환경이 있을 때 확인한다. visible-time 정지·정리 회귀 검사는 실제 effect 실행으로 통과했으며 브라우저 실측과 구분한다. 기존 `package-lock.json` 변경은 보존하고 Push·배포는 별도 요청 전 수행하지 않는다.
+1. 다음 허용된 브라우저 세션에서 기존 IAB의 320×568 viewport override부터 원복하고 [데스크톱](http://localhost:3001/?intro=skip)을 확인한다. Windows Firefox는 현재 CUA URL 정책 지원 제한으로 창 선택에서 중단되므로 다른 자동화 도구로 우회하지 않는다. [Adaptive 검증 기록](CROSS_PLATFORM_ADAPTIVE_REPORT.md)의 미실행 범위를 재개한다.
+2. 수정 후 320px Dock 여섯 항목·앱 한 열·768px About, 창 제어, Contact 초안/키보드, fold·회전·resize 후 사용자 배치, safe area·글꼴 확대·실제 zoom·console·이미지 비율을 확인한다. 요청한 19개 viewport와 경계 값은 Node 회귀를 통과했으며 실제 브라우저 결과로 대신하지 않는다.
+3. macOS Safari/Chrome 및 실제 iOS/iPadOS/Android/Samsung Internet·태블릿·폴더블 환경의 중요 검증 전까지 `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`을 유지한다. 인트로 일반·모션 감소, 실제 hidden 탭, FPS·장시간 메모리도 필요 범위에서 확인한다. 기존 사용자 `package-lock.json` 변경과 ZESTOC 빈 상태를 보존한다. Push·배포는 별도 요청 전 수행하지 않는다. 로컬 서버는 `localhost:3001`의 IPv6 loopback이며 LAN·방화벽 설정은 변경하지 않았다.
 
 ## 환경 유지
 

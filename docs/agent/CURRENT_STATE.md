@@ -1,9 +1,10 @@
 # 현재 작업 상태
 
-2026-12-01 KST · `WEBSITE_CINEMATIC_MOTION_LOCAL_READY`
+2026-12-01 KST · `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`
 
-- 제품 이미지·배치·조명·색상과 기존 여섯 창의 디자인을 유지한 채 인트로를 개선했다. 문자 입력·0.86초 브랜드 정지·2.6초 공통 카메라·동일 배경 인계·데스크톱 등장을 가시 시간 기준으로 연결했다. 일반 재생 실측 6.9003초, 모션 감소 0.4251초다. ZESTOC은 기존 사용자 지시에 따라 빈 상태를 유지한다.
-- [일반 모션 미리보기](http://localhost:3001/?intro=full), [OS 모션 설정 재생](http://localhost:3001/?intro=replay), [데스크톱 바로 보기](http://localhost:3001/?intro=skip)의 기존 로컬 서버를 유지한다. 개발용 전체 재생은 인트로·데스크톱 등장에 일관적으로 적용하며 운영의 모션 감소 정책을 보존했다.
-- 타입·영향 파일 lint·단위 112개·운영 HTML 16개·최종 빌드·diff 검사를 통과했다. 실제 전체 재생과 화면 크기 변경·입력 복구·기존 문의 초안/지원 경로를 확인했다. rAF 간격은 개발용 실측이며 실제 표시 FPS와 다르다. 실제 hidden 탭·Safari·Firefox·실기기·브라우저 확대·장시간 메모리는 미검증이다. [수정 원인·검증·모델·클립 기록](CINEMATIC_MOTION_REFINEMENT.md)
-- 실제 관리 채팅은 목표 Sol Medium과 다른 Sol High다. 카메라·수명주기 Sol High, 전환 연결 Terra Medium, 수학 회귀 검사 Luna Max, 보고 초안 Luna Medium의 결과를 통합했다. Graft 탐색·구조 freshness와 로컬 RTK 1.3.0을 사용했다. deep 의미 그래프는 미생성이다.
-- 기록 시점 HEAD는 `88ab2fa7e8c87b7db08d42956f255a36dee40701`다. 모션 구현 커밋은 `f2e2184`, `88ab2fa`이며 인수인계는 별도 문서 커밋이다. 기존 사용자 `package-lock.json`의 내용·해시를 보존하고 커밋에서 제외했다. fetch 후 pull은 미커밋 변경 때문에 생략했다. Push·배포는 0건이며 최신 HEAD는 `git rev-parse HEAD`로 확인한다.
+- 기존 [CROSS_PLATFORM](CROSS_PLATFORM.md)에 `CROSS_PLATFORM_ADAPTIVE_FIRST = REQUIRED`를 추가하고 AGENTS·TESTING에 필수 연결했다. 인트로·브랜드·공식 앱 데이터·정책 문구와 ZESTOC 빈 상태를 보존했다.
+- 휴대폰·세로 태블릿의 단일 활성 창, 좁은 콘텐츠의 한 열 배치, 여섯 Dock 항목, 실제 workspace 측정과 사용자 preferred bounds 복원을 구현했다. VisualViewport 키보드·pinch 구분, safe area, 입력 취소·실패 fallback과 글자 배율을 보완했다. 수정 후 실제 브라우저 QA는 아직 완료하지 못했다.
+- 타입·영향 파일 lint·단위 147개·빌드 HTML 17개·최종 빌드·diff 검사를 통과했다. 요청한 19개 viewport는 Node 상태/기하 회귀로 확인했으며 실제 화면 검사와 다르다. 다섯 로컬 경로 HTTP 200과 중복 없는 viewport-fit=cover 태그를 확인했다. Vinext가 viewportFit 설정만으로 태그를 출력하지 않아 명시적 출력과 회귀 검사를 추가했다. [상세 결과·차단·모델·사용량](CROSS_PLATFORM_ADAPTIVE_REPORT.md)
+- 변경 전 IAB 320px Dock 잘림·768px About 잘림을 실측했다. 이후 Windows Firefox 창 선택에서 CUA의 URL 정책 지원 제한으로 UI 조작이 중단됐다. 다른 도구로 우회하지 않았다. 수정 후 UI·실제 macOS/모바일·touch·zoom·DPR·가상 키보드·회전·console·FPS는 미검증이다. IAB의 320×568 override도 중단으로 원복하지 못했다.
+- [전체 미리보기](http://localhost:3001/?intro=full)와 [데스크톱](http://localhost:3001/?intro=skip)의 기존 서버는 IPv6 loopback `::1:3001`로 유지한다. 실제 관리 모델은 목표 Medium과 다른 Sol High이며 상태 Sol High·UI Terra Medium·검사 Luna Max·문서 Luna Medium을 통합했다. Graft 구조 동기화와 RTK 실행을 확인했으며 deep 의미 그래프는 미생성이다.
+- 기록 시점 HEAD는 `23e72039770dbd486cec8358e63cb0085b785e6b`다. 이번 커밋은 `d132891`, `3fbd25b`, `6f8c7ef`, `4430e1c`, `23e7203`이며 인수인계는 별도 문서 커밋이다. 기존 사용자 `package-lock.json`의 내용·해시를 보존·제외했다. fetch 후 pull은 미커밋 변경 때문에 생략했다. Push·배포는 0건이며 최신 HEAD는 `git rev-parse HEAD`로 확인한다.
