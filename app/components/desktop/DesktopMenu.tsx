@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
-import Link from "next/link";
+import type { DocumentWindowType } from "../../lib/documentRegistry";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getDesktopMessages } from "../../i18n/desktopMessages";
 import { SUPPORTED_LOCALES, type Locale } from "../../i18n/types";
 import "./desktop-menu.css";
 
-export function DesktopMenu({ onOpenApps, menuRef }: { onOpenApps: () => void; menuRef: RefObject<HTMLElement | null> }) {
+export function DesktopMenu({ onOpenApps, onOpenDocument, documentButtonsRef, menuRef }: {
+  onOpenApps: () => void;
+  onOpenDocument: (type: DocumentWindowType) => void;
+  documentButtonsRef: RefObject<Partial<Record<DocumentWindowType, HTMLButtonElement | null>>>;
+  menuRef: RefObject<HTMLElement | null>;
+}) {
   const { locale, messages, setLocale } = useI18n();
   const copy = getDesktopMessages(locale);
   const [expanded, setExpanded] = useState(false);
@@ -66,9 +71,7 @@ export function DesktopMenu({ onOpenApps, menuRef }: { onOpenApps: () => void; m
         </button>
         <nav id={navigationId} className="desktop-menu__items" data-expanded={expanded} aria-label={copy.menu.navigationLabel}>
           <button type="button" onClick={() => { closeMenus(); onOpenApps(); }}>{copy.menu.apps}</button>
-          <Link href="/support/" onClick={closeMenus}>{copy.menu.support}</Link>
-          <Link href="/privacy/" onClick={closeMenus}>{copy.menu.privacy}</Link>
-          <Link href="/terms/" onClick={closeMenus}>{copy.menu.terms}</Link>
+          {(["support", "privacy", "terms"] as const).map(type => <button key={type} ref={node => { documentButtonsRef.current[type] = node; }} type="button" onClick={() => { closeMenus(); onOpenDocument(type); }}>{copy.menu[type]}</button>)}
           <div className="desktop-menu__language">
             <button ref={languageRef} type="button" aria-haspopup="menu" aria-expanded={languageOpen} aria-controls={languageId} onClick={() => setLanguageOpen(value => !value)} onKeyDown={event => {
               if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setLanguageOpen(true); }

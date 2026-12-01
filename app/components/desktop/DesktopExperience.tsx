@@ -1,6 +1,6 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { DESKTOP_ITEMS, type DesktopWindowId } from "./desktopRegistry";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { DESKTOP_WINDOWS, type DesktopWindowId } from "./desktopRegistry";
 import { DesktopWindowContent } from "./DesktopWindowContent";
 import { createDesktopState, desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN_BOUNDS } from "./desktopState";
 import { useDesktopViewport } from "./useDesktopViewport";
@@ -9,6 +9,10 @@ import { DesktopMenu } from "./DesktopMenu";
 import { DesktopDock } from "./DesktopDock";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getDesktopMessages } from "../../i18n/desktopMessages";
+import { DEFAULT_DOCUMENT_READING, getDocumentApp, isDocumentWindowType, type DocumentWindowType } from "../../lib/documentRegistry";
+import { DesktopDocumentContext } from "../documents/DesktopDocumentContext";
+
+const DocumentWindow = lazy(() => import("../documents/DocumentWindow").then(module => ({ default: module.DocumentWindow })));
 type Bounds = {
     x: number;
     y: number;
@@ -37,6 +41,7 @@ export function DesktopExperience() {
     const menu = useRef<HTMLElement>(null);
     const dock = useRef<HTMLElement>(null);
     const docks = useRef<Partial<Record<DesktopWindowId, HTMLButtonElement | null>>>({});
+    const documentButtons = useRef<Partial<Record<DocumentWindowType, HTMLButtonElement | null>>>({});
     const titles = useRef<Partial<Record<DesktopWindowId, HTMLDivElement | null>>>({});
     const windows = useRef<Partial<Record<DesktopWindowId, HTMLElement | null>>>({});
     const animations = useRef<Partial<Record<DesktopWindowId, Animation>>>({});
@@ -84,6 +89,26 @@ export function DesktopExperience() {
             titles.current[id]?.focus();
         });
     }, [cancelGesture]);
+    const openDocument = useCallback((type: DocumentWindowType, appId?: string) => {
+        const selectedApp = appId === undefined ? undefined : getDocumentApp(appId)?.id;
+        cancelGesture();
+        animations.current[type]?.cancel();
+        delete animations.current[type];
+        dispatch({ type: "open-document", id: type, appId: selectedApp });
+        if (focusFrame.current !== null) cancelAnimationFrame(focusFrame.current);
+        focusFrame.current = requestAnimationFrame(() => {
+            focusFrame.current = null;
+            titles.current[type]?.focus({ preventScroll: true });
+        });
+    }, [cancelGesture]);
+    const openContact = useCallback(() => open("contact"), [open]);
+    const documentNavigation = useMemo(() => ({ openDocument, openContact }), [openDocument, openContact]);
+    const focusLauncher = (id: DesktopWindowId) => {
+        const launcher = isDocumentWindowType(id)
+          ? mobile ? menu.current?.querySelector<HTMLButtonElement>(".desktop-menu__toggle") : documentButtons.current[id]
+          : docks.current[id];
+        launcher?.focus({ preventScroll: true });
+    };
     const hide = (id: DesktopWindowId, type: "close" | "minimize") => {
         cancelGesture();
         animations.current[id]?.cancel();
@@ -91,7 +116,7 @@ export function DesktopExperience() {
         if (focusFrame.current !== null)
             cancelAnimationFrame(focusFrame.current);
         focusFrame.current = null;
-        docks.current[id]?.focus();
+        focusLauncher(id);
         const element = windows.current[id];
         if (!element || typeof element.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             dispatch({ type, id });
@@ -174,19 +199,20 @@ export function DesktopExperience() {
             dispatch({ type: "resize", id, width: b.width + d[0] * step, height: b.height + d[1] * step });
     };
     return (
-      <main ref={root} className="studio-desktop" data-desktop-layout={mobile ? "single" : "floating"} aria-label="SAME STUDIO desktop" onKeyDown={event => {
+      <DesktopDocumentContext.Provider value={documentNavigation}><main ref={root} className="studio-desktop" data-desktop-layout={mobile ? "single" : "floating"} aria-label="SAME STUDIO desktop" onKeyDown={event => {
         if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
         event.preventDefault();
         if (gesture.current) {
           const id = gesture.current.id;
           cancelGesture();
           titles.current[id]?.focus({ preventScroll: true });
-        } else if (active && (event.target as HTMLElement).closest("[data-window-id]")) docks.current[active]?.focus({ preventScroll: true });
+        } else if (active && (event.target as HTMLElement).closest("[data-window-id]")) focusLauncher(active);
       }}>
         <div className="studio-desktop__wallpaper" aria-hidden="true" />
-        <DesktopMenu menuRef={menu} onOpenApps={() => open("apps")} />
+        <DesktopMenu menuRef={menu} onOpenApps={() => open("apps")} onOpenDocument={openDocument} documentButtonsRef={documentButtons} />
         <div ref={workspace} className="studio-desktop__workspace">
-          {DESKTOP_ITEMS.map((item) => {
+          {DESKTOP_WINDOWS.map((registration) => {
+            const item = { ...registration, label: isDocumentWindowType(registration.id) ? copy.menu[registration.id] : registration.label };
             const win = state.windows[item.id];
             // Full presentation does not change floating maximize/restore state.
             const b = mobile ? { x: 0, y: 0, ...state.workspace } : win.bounds;
@@ -231,7 +257,15 @@ export function DesktopExperience() {
                   </div>
                   <span className="studio-window__title">{item.label}</span>
                 </div>
-                <div className="studio-window__content"><DesktopWindowContent id={item.id} onOpen={open} /></div>
+                <div className={"studio-window__content" + (isDocumentWindowType(item.id) ? " studio-window__content--document" : "")}>{isDocumentWindowType(item.id) ? win.open && <Suspense fallback={null}><DocumentWindow
+                  type={item.id}
+                  appId={state.documents[item.id].appId}
+                  readingState={state.documents[item.id].reading[state.documents[item.id].appId] ?? DEFAULT_DOCUMENT_READING}
+                  onSelectApp={appId => dispatch({ type: "document-select", id: item.id as DocumentWindowType, appId: getDocumentApp(appId)?.id ?? "studio" })}
+                  onReadingStateChange={reading => dispatch({ type: "document-reading", id: item.id as DocumentWindowType, appId: state.documents[item.id as DocumentWindowType].appId, reading })}
+                  onOpenDocument={openDocument}
+                  onOpenContact={openContact}
+                /></Suspense> : <DesktopWindowContent id={item.id} onOpen={open} />}</div>
                 <button
                   type="button"
                   hidden={mobile || win.maximized}
@@ -249,7 +283,7 @@ export function DesktopExperience() {
           })}
         </div>
         <DesktopDock windows={state.windows} onOpen={open} dockRef={dock} buttonsRef={docks} label={copy.dock.label} openLabel={name => format(copy.dock.openWindow, { name })} />
-      </main>
+      </main></DesktopDocumentContext.Provider>
     );
 }
 export default DesktopExperience;

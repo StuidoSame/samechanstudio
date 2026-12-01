@@ -23,6 +23,14 @@ export const DESKTOP_ITEMS: readonly { id: DesktopWindowId; label: string; icon?
   { id: "contact", label: "Contact", arrivalOrder: 4 },
 ];
 
+/** Window registration is independent from the six preserved Dock launchers. */
+export const DESKTOP_WINDOWS: readonly { id: DesktopWindowId; label: string; icon?: string; arrivalOrder: number }[] = [
+  ...DESKTOP_ITEMS,
+  { id: "support", label: "Support", arrivalOrder: 6 },
+  { id: "privacy", label: "Privacy", arrivalOrder: 7 },
+  { id: "terms", label: "Terms", arrivalOrder: 8 },
+];
+
 export function getFeaturedWindowId(appId: string): DesktopWindowId | null {
   if (appId === FEATURED_APPS.mapary.id) return "mapary";
   if (appId === FEATURED_APPS.pulto.id) return "pulto";

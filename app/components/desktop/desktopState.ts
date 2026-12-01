@@ -1,4 +1,7 @@
-export const DESKTOP_WINDOW_IDS = ["mapary", "pulto", "zestoc", "apps", "about", "contact"] as const;
+import { isDocumentWindowType, type DocumentReadingState, type DocumentWindowType } from "../../lib/documentRegistry.ts";
+
+export const DESKTOP_DOCK_IDS = ["mapary", "pulto", "zestoc", "apps", "about", "contact"] as const;
+export const DESKTOP_WINDOW_IDS = [...DESKTOP_DOCK_IDS, "support", "privacy", "terms"] as const;
 
 export type DesktopWindowId = (typeof DESKTOP_WINDOW_IDS)[number];
 export type DesktopBounds = { x: number; y: number; width: number; height: number };
@@ -20,13 +23,17 @@ export type DesktopState = {
   windows: Record<DesktopWindowId, DesktopWindowState>;
   /** Back to front; every fixed window appears exactly once. */
   zOrder: DesktopWindowId[];
+  documents: Record<DocumentWindowType, { appId: string; reading: Record<string, DocumentReadingState> }>;
 };
 export type DesktopAction =
   | { type: "focus" | "open" | "close" | "minimize" | "toggle-maximize"; id: DesktopWindowId }
   | { type: "move"; id: DesktopWindowId; x: number; y: number }
   | { type: "resize"; id: DesktopWindowId; width: number; height: number }
   | { type: "viewport"; width: number; height: number; workspace?: DesktopSize }
-  | { type: "initialize"; width: number; height: number; workspace?: DesktopSize };
+  | { type: "initialize"; width: number; height: number; workspace?: DesktopSize }
+  | { type: "open-document"; id: DocumentWindowType; appId?: string }
+  | { type: "document-select"; id: DocumentWindowType; appId: string }
+  | { type: "document-reading"; id: DocumentWindowType; appId: string; reading: Partial<DocumentReadingState> };
 
 export const DESKTOP_TOP_BAR_HEIGHT = 38;
 export const DESKTOP_DOCK_RESERVE = 145;
@@ -36,6 +43,7 @@ export const DESKTOP_WINDOW_MIN_BOUNDS: Record<DesktopWindowId, DesktopSize> = {
   mapary: { width: 400, height: 280 }, pulto: { width: 400, height: 280 },
   zestoc: { width: 300, height: 220 }, apps: { width: 340, height: 260 },
   about: { width: 500, height: 300 }, contact: { width: 340, height: 280 },
+  support: { width: 560, height: 380 }, privacy: { width: 560, height: 380 }, terms: { width: 560, height: 380 },
 };
 
 export function isCompactDesktop(width: number, height: number) {
@@ -49,6 +57,9 @@ const INITIAL_LAYOUT: Record<DesktopWindowId, DesktopBounds> = {
   apps: { x: 147, y: 420, width: 400, height: 300 },
   about: { x: 498, y: 360, width: 666, height: 378 },
   contact: { x: 1164, y: 420, width: 363, height: 306 },
+  support: { x: 366, y: 54, width: 940, height: 650 },
+  privacy: { x: 366, y: 54, width: 940, height: 650 },
+  terms: { x: 366, y: 54, width: 940, height: 650 },
 };
 
 function finite(value: number, fallback: number): number {
@@ -107,7 +118,15 @@ export function createDesktopState(width: number, height: number, measuredWorksp
   const windows = Object.fromEntries(DESKTOP_WINDOW_IDS.map((id) => {
     const layout = INITIAL_LAYOUT[id];
     const minimum = DESKTOP_WINDOW_MIN_BOUNDS[id];
-    const preferredBounds = {
+    const documentSize = {
+      width: Math.max(minimum.width, Math.min(980, workspace.width - 32)),
+      height: Math.max(minimum.height, Math.min(680, workspace.height - 32)),
+    };
+    const preferredBounds = isDocumentWindowType(id) ? {
+      x: Math.max(0, (workspace.width - documentSize.width) / 2),
+      y: Math.max(0, (workspace.height - documentSize.height) / 2),
+      ...documentSize,
+    } : {
       x: offset.x + layout.x * canvas.width / 1672,
       y: offset.y + layout.y * canvas.height / 758,
       width: Math.max(minimum.width, layout.width * canvas.width / 1672),
@@ -116,10 +135,36 @@ export function createDesktopState(width: number, height: number, measuredWorksp
     const bounds = clampBounds(preferredBounds, workspace, id);
     return [id, { open: false, minimized: false, maximized: false, bounds, preferredBounds, previousBounds: null }];
   })) as Record<DesktopWindowId, DesktopWindowState>;
-  return { viewport, viewportInitialized: false, workspace, windows, zOrder: ["mapary", "pulto", "zestoc", "apps", "contact", "about"] };
+  return {
+    viewport, viewportInitialized: false, workspace, windows,
+    zOrder: ["support", "privacy", "terms", "mapary", "pulto", "zestoc", "apps", "contact", "about"],
+    documents: {
+      support: { appId: "studio", reading: {} },
+      privacy: { appId: "studio", reading: {} },
+      terms: { appId: "studio", reading: {} },
+    },
+  };
 }
 
 export function desktopReducer(state: DesktopState, action: DesktopAction): DesktopState {
+  if (action.type === "open-document") {
+    if (!["support", "privacy", "terms"].includes(action.id)) return state;
+    const opened = desktopReducer(state, { type: "open", id: action.id });
+    if (action.appId === undefined) return opened;
+    return desktopReducer(opened, { type: "document-select", id: action.id, appId: action.appId });
+  }
+  if (action.type === "document-select" || action.type === "document-reading") {
+    if (!["support", "privacy", "terms"].includes(action.id) || !action.appId || action.appId.length > 100) return state;
+    const document = state.documents[action.id];
+    if (action.type === "document-select") {
+      const selected = document.appId === action.appId ? state : { ...state, documents: { ...state.documents, [action.id]: { ...document, appId: action.appId } } };
+      return desktopReducer(selected, { type: "document-reading", id: action.id, appId: action.appId, reading: { mobileList: false } });
+    }
+    const current = document.reading[action.appId] ?? { scrollTop: 0, mobileList: true };
+    const reading = { ...current, ...action.reading, scrollTop: Math.max(0, finite(action.reading.scrollTop ?? current.scrollTop, current.scrollTop)) };
+    if (Object.keys(reading).every((key) => reading[key as keyof DocumentReadingState] === current[key as keyof DocumentReadingState])) return state;
+    return { ...state, documents: { ...state.documents, [action.id]: { ...document, reading: { ...document.reading, [action.appId]: reading } } } };
+  }
   if (action.type === "initialize") {
     if (state.viewportInitialized) return state;
     return { ...createDesktopState(action.width, action.height, action.workspace), viewportInitialized: true };
