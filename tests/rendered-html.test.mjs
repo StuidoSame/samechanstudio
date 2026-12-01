@@ -8,6 +8,7 @@ import { getDocumentMessages } from "../app/i18n/documentMessages.ts";
 import { ko } from "../app/i18n/locales/ko.ts";
 import { apps } from "../app/lib/apps.ts";
 import { DOCUMENT_APPS, getDocumentUrl } from "../app/lib/documentRegistry.ts";
+import { CONTACT_APPS } from "../app/components/desktop/contactMailto.ts";
 import { PRIVACY_MESSAGES } from "../app/privacy/privacyMessages.ts";
 import { PULTO_PRIVACY_MESSAGES } from "../app/privacy/pultoPrivacyMessages.ts";
 import { TERMS_MESSAGES } from "../app/terms/termsMessages.ts";
@@ -60,6 +61,11 @@ async function render(pathname = "/", requestHeaders = {}) {
 function escapeSSRText(value) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;").replaceAll("'", "&#x27;");
+}
+
+function decodeSSRText(value) {
+  return value.replaceAll("&#x27;", "'").replaceAll("&quot;", '"').replaceAll("&gt;", ">")
+    .replaceAll("&lt;", "<").replaceAll("&amp;", "&");
 }
 
 function assertSourceTextSurvives(html, values, label) {
@@ -208,6 +214,70 @@ test("desktop registry exposes six dock actions, official assets and real store 
   assert.doesNotMatch(html, /aria-modal="true"/);
 });
 
+test("server-renders the contact form with registry choices, native fields, and copy fallbacks", async () => {
+  const html = await (await render()).text();
+  const copy = getDesktopMessages("ko").contact;
+  const contactStart = html.indexOf('<div class="desktop-contact">');
+  assert.notEqual(contactStart, -1, "Contact window content should be in the built HTML");
+  const formStart = html.indexOf("<form", contactStart);
+  const formEnd = html.indexOf("</form>", formStart);
+  assert.ok(formStart > contactStart && formEnd > formStart, "Contact form should be server rendered");
+  const formHtml = html.slice(formStart, formEnd + "</form>".length);
+
+  const controlIds = ["contact-appId", "contact-subject", "contact-email", "contact-message"];
+  const positions = controlIds.map((id) => formHtml.indexOf(`id="${id}"`));
+  assert.ok(positions.every((position) => position >= 0));
+  assert.deepEqual(positions, [...positions].sort((left, right) => left - right), "application, subject, email, and message stay in order");
+  assert.doesNotMatch(formHtml, /\bname="(?:name|fullName)"|id="contact-name"/i, "the obsolete name field is absent");
+
+  const select = formHtml.match(/<select\b[^>]*id="contact-appId"[^>]*>[\s\S]*?<\/select>/)?.[0] ?? "";
+  assert.ok(select, "application select should be rendered");
+  const options = [...select.matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/g)].map(([, attrs, text]) => ({
+    value: attrs.match(/\bvalue="([^"]*)"/)?.[1] ?? "",
+    selected: /\bselected(?:="")?(?=\s|$)/.test(attrs),
+    text: decodeSSRText(text.replace(/<[^>]*>/g, "").trim()),
+    attrs,
+  }));
+  assert.deepEqual(options.map(({ value }) => value), ["", ...CONTACT_APPS.map((app) => app.id), "etc"]);
+  assert.equal(options[0].text, copy.chooseApplication);
+  assert.deepEqual(options.slice(1, -1).map(({ text }) => text), CONTACT_APPS.map((app) => app.name));
+  assert.equal(options[0].selected, true, "the empty placeholder is selected initially");
+  assert.match(options[0].attrs, /\bdisabled(?:="")?(?=\s|$)/);
+  assert.equal(options.at(-1).text, copy.etc);
+  assert.ok(options.slice(1, -1).every(({ selected }) => !selected), "no application is preselected");
+
+  const fieldSpecs = [
+    ["appId", copy.application, copy.chooseApplication],
+    ["subject", copy.subject, copy.subjectPlaceholder],
+    ["email", copy.email, copy.emailPlaceholder],
+    ["message", copy.message, copy.messagePlaceholder],
+  ];
+  for (const [field, label, placeholder] of fieldSpecs) {
+    const id = `contact-${field}`;
+    assert.ok(formHtml.includes(`<label for="${id}">${escapeSSRText(label)}</label>`), `${field} has a real label`);
+    const tag = formHtml.match(new RegExp(`<(?:select|input|textarea)\\b[^>]*id="${id}"[^>]*>`))?.[0] ?? "";
+    assert.ok(tag, `${field} control should render`);
+    if (field !== "appId") assert.ok(tag.includes(`placeholder="${escapeSSRText(placeholder)}"`), `${field} uses its localized placeholder`);
+    const value = tag.match(/\bvalue="([^"]*)"/)?.[1];
+    assert.ok(value === undefined || value === "", `${field} does not use placeholder text as a default value`);
+  }
+
+  const emailTag = formHtml.match(/<input\b[^>]*id="contact-email"[^>]*>/)?.[0] ?? "";
+  assert.match(emailTag, /\btype="email"/i);
+  assert.match(emailTag, /\bautocomplete="email"/i);
+  assert.match(emailTag, /\binputmode="email"/i);
+  assert.match(emailTag, /\brequired(?:="")?(?=\s|>)/i);
+  assert.match(emailTag, /\bmaxlength="254"/i);
+  assert.match(formHtml.match(/<input\b[^>]*id="contact-subject"[^>]*>/)?.[0] ?? "", /\bmaxlength="160"/i);
+  assert.match(formHtml.match(/<textarea\b[^>]*id="contact-message"[^>]*>/)?.[0] ?? "", /\bmaxlength="5000"/i);
+  assert.match(formHtml, /<textarea\b[^>]*id="contact-message"[^>]*><\/textarea>/);
+
+  for (const action of [copy.compose, copy.copyAddress, copy.copyDraft]) {
+    assert.ok(formHtml.includes(`>${escapeSSRText(action)}</button>`), `visible form action: ${action}`);
+  }
+  assert.ok(formHtml.includes(`>${escapeSSRText(copy.notice)}</p>`), "mail draft notice is present");
+});
+
 test("renders the seven-app catalog and TOCOBI without restoring removed app entries", async () => {
   const home = await (await render()).text();
   const jsonLd = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
@@ -229,7 +299,10 @@ test("renders the seven-app catalog and TOCOBI without restoring removed app ent
     const retiredNames = path === "/"
       ? /PINI|PEPESNAP|Feeloo|FEELOO|Tocklist|TOCKLIST/
       : /Feeloo|FEELOO|Tocklist|TOCKLIST/;
-    assert.doesNotMatch(html, retiredNames, path);
+    const catalogHtml = path === "/"
+      ? html.replace(/<select\b[^>]*id="contact-appId"[^>]*>[\s\S]*?<\/select>/, "")
+      : html;
+    assert.doesNotMatch(catalogHtml, retiredNames, path);
     if (path === "/" || path === "/support/") assert.match(html, /TOCOBI/);
   }
 });

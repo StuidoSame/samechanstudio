@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getDesktopMessages } from "../../i18n/desktopMessages";
@@ -8,7 +8,8 @@ import { apps, type AppItem } from "../../lib/apps";
 import { SEO_CONTENT } from "../../lib/seo";
 import { FEATURED_APPS, getDesktopAppLabel, getFeaturedWindowId, type DesktopWindowId, ZESTOC_ICON } from "./desktopRegistry";
 import "./desktop-content.css";
-import { createContactMailto } from "./contactMailto";
+import { ContactForm } from "./ContactForm";
+import type { ContactRequest } from "./contactMailto";
 import { StoreWindow } from "../store/StoreWindow";
 import { DocumentLink } from "../documents/DocumentLink";
 
@@ -83,39 +84,10 @@ function AboutStudio() {
   );
 }
 
-function ContactStudio() {
-  const { locale } = useI18n();
-  const copy = getDesktopMessages(locale);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [prepared, setPrepared] = useState(false);
-  const openEmail = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    window.location.href = createContactMailto(name, email, message);
-    setPrepared(true);
-  };
-  return (
-    <div className="desktop-contact">
-      <h2>Contact</h2>
-      <p>{copy.contact.intro}</p>
-      <a className="desktop-text-link" href="mailto:contact@samestudio.kr">contact@samestudio.kr</a>
-      <form onSubmit={openEmail}>
-        <label>{copy.contact.name}<input autoComplete="name" name="name" required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} /></label>
-        <label>{copy.contact.email}<input autoComplete="email" type="email" name="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-        <label>{copy.contact.message}<textarea name="message" required maxLength={5000} value={message} onChange={(event) => setMessage(event.target.value)} /></label>
-        <button className="desktop-contact__send" type="submit">{copy.contact.compose}</button>
-        <p className="desktop-contact__notice" role="status">{prepared ? copy.contact.prepared : copy.contact.notice}</p>
-      </form>
-      <DocumentLink className="desktop-text-link" type="support" appId="studio">{copy.contact.support}</DocumentLink>
-    </div>
-  );
-}
-
-export function DesktopWindowContent({ id, onOpen }: { id: DesktopWindowId; onOpen: (id: DesktopWindowId) => void }) {
+export function DesktopWindowContent({ id, onOpen, contactRequest }: { id: DesktopWindowId; onOpen: (id: DesktopWindowId) => void; contactRequest?: ContactRequest | null }) {
   if (id === "mapary" || id === "pulto") return <StoreWindow appId={FEATURED_APPS[id].id} />;
   if (id === "apps") return <AppsPortfolio onOpen={onOpen} />;
   if (id === "about") return <AboutStudio />;
-  if (id === "contact") return <ContactStudio />;
+  if (id === "contact") return <ContactForm contactRequest={contactRequest} />;
   return <StoreWindow appId="zestoc" />;
 }
