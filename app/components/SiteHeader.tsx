@@ -451,7 +451,7 @@ export function SiteHeader({
       >
         {LANGUAGE_OPTIONS.map((language) => (
           <button key={language.code} type="button" className="language-option" role="menuitemradio" aria-checked={locale === language.code} onClick={() => { setLocale(language.code); setLanguageOpen(false); }}>
-            <span className="language-label">{messages.header.languageNames[language.code]}</span>
+            <span className="language-label" lang={language.code}>{messages.header.languageNames[language.code]}</span>
             <span className="language-selected-indicator" aria-hidden="true" />
           </button>
         ))}

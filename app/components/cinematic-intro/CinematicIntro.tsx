@@ -6,6 +6,7 @@ import { getIntroGeometry, getIntroDisplayProjection, getIntroTextureProjection,
 import { INTRO_TIMELINE, INTRO_WORDMARK, getIntroMotion, getIntroWordmarkOpacity, interpolateLogIntroCamera, introSmootherstep, type IntroMotionStage } from "./introMotion";
 import { getIntroDiagnosticTime } from "./introDiagnostics";
 import { getDesktopViewportMetrics } from "../desktop/desktopViewport";
+import { prepareIntroBrandFont } from "../../typography/introFont";
 
 type CinematicIntroProps = { onSkip: () => void; onDesktopReady?: () => void; onComplete?: () => void };
 type CameraCorrection = { start: number; end: number; delta: IntroCamera; velocity: IntroCamera };
@@ -29,6 +30,7 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
     let active = true, decoded = false, completed = false;
     let elapsed = 0, renderedElapsed = 0, lastFrame: number | null = null;
     let frame = 0, deadline = 0, handoffElapsed = 0, readyAt: number | null = null;
+    let cancelFontLoad = () => {};
     let currentStage: IntroMotionStage | "idle" = "idle", currentCharacters = 0;
     const visual = window.visualViewport;
     let viewportMetrics = getDesktopViewportMetrics({ width: window.innerWidth, height: window.innerHeight }, visual);
@@ -151,14 +153,17 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
       // Match the camera's rebase so the initial mobile minimum font does not
       // cause the projected text size to jump during an orientation change.
       wordFontSize = preservePose ? wordFontSize * layout.fit / previous.fit : Math.max(12, 38 * layout.fit);
-      wordmark.style.fontSize = wordFontSize + "px";
-      wordWidth = wordmark.offsetWidth;
-      if (decoded) render();
+      if (decoded) {
+        wordmark.style.fontSize = wordFontSize + "px";
+        wordWidth = wordmark.offsetWidth;
+        render();
+      }
     };
     const stop = () => {
       active = false;
       window.cancelAnimationFrame(frame);
       window.clearTimeout(deadline);
+      cancelFontLoad();
       frame = 0;
       lastFrame = null;
     };
@@ -208,9 +213,16 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
     image.src = "/assets/cinematic-intro/lavender-desktop.webp?v=1";
     displayImage.src = "/assets/cinematic-intro/lavender-display.svg";
     handoffImage.src = "/assets/cinematic-intro/lavender-display.svg#safe";
-    Promise.all([image.decode(), displayImage.decode(), handoffImage.decode()]).then(() => {
+    const brandFont = prepareIntroBrandFont(document.fonts, window);
+    cancelFontLoad = brandFont.cancel;
+    Promise.all([image.decode(), displayImage.decode(), handoffImage.decode(), brandFont.ready]).then(([, , , fontState]) => {
       window.clearTimeout(deadline);
-      if (!active) return;
+      if (!active || fontState === "cancelled") return;
+      // Keep the fallback fixed for this playback if the soft font deadline won.
+      // A late webfont must not change the width of a running typewriter.
+      wordmark.style.fontFamily = fontState === "loaded" ? '"LINE Seed Sans", system-ui, sans-serif' : "system-ui, sans-serif";
+      wordmark.style.fontWeight = "700";
+      if (development) intro.dataset.fontState = fontState;
       decoded = true;
       updateLayout(false);
       if (!document.hidden && diagnosticTime === null) frame = window.requestAnimationFrame(tick);

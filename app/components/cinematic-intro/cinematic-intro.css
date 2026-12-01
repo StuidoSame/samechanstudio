@@ -23,7 +23,7 @@
   position: absolute;
   transform: translate(-50%, -50%);
   color: #17151d;
-  font: 600 38px / 1 system-ui, sans-serif;
+  font: 700 38px / 1 var(--font-brand);
   white-space: pre;
   opacity: 0;
   pointer-events: none;

@@ -1,5 +1,9 @@
 @import url("/assets/archive/archive.css");
 
+.policy-page-layout .policy-page-content :is(h1, h2, h3) {
+  font-weight: var(--font-weight-bold);
+}
+
 /* Edge-to-edge viewport metadata also applies to directly opened policy pages. */
 .policy-page-layout {
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);

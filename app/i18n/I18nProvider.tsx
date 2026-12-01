@@ -11,7 +11,8 @@ import {
   type ReactNode,
 } from "react";
 import type { ViteHotContext } from "vite/types/hot.d.ts";
-import { resolveInitialLocale } from "./locale";
+import { applyFontLocale, resolveFontLocale } from "../typography/fontLocale";
+import { installFontDiagnostics } from "../typography/fontDiagnostics";
 import { formatMessage, getMessages } from "./messages";
 import {
   LOCALE_STORAGE_KEY,
@@ -37,9 +38,13 @@ if (hot) hot.data.sameStudioI18nContext = I18nContext;
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("ko");
 
+  useEffect(() => {
+    if (process.env.NODE_ENV === "development") return installFontDiagnostics(window, document);
+  }, [locale]);
+
   const applyLocale = useCallback((nextLocale: Locale, persist: boolean) => {
     setLocaleState(nextLocale);
-    document.documentElement.lang = nextLocale;
+    applyFontLocale(document.documentElement, nextLocale);
 
     if (!persist) return;
 
@@ -69,7 +74,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         navigator.languages.length > 0
           ? navigator.languages
           : [navigator.language];
-      applyLocale(resolveInitialLocale(storedLocale, browserLanguages), false);
+      applyLocale(resolveFontLocale(storedLocale, browserLanguages), false);
     }, 0);
 
     return () => window.clearTimeout(initializationTimer);

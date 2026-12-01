@@ -120,6 +120,20 @@ test("favicon server declarations stay identical across all five locale request 
   }
 });
 
+test("every route head preloads English Bold once without preloading any CJK font", async () => {
+  for (const path of ["/", "/support/", "/privacy/", "/terms/", "/delete-account/"]) {
+    const html = await (await render(path)).text();
+    const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+    const fonts = [...head.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => tag)
+      .filter(tag => /\brel="preload"/.test(tag) && /\bas="font"/.test(tag));
+    assert.equal(fonts.length, 1, `${path}: exactly one font preload`);
+    assert.match(fonts[0], /\bhref="\/fonts\/line-seed\/en\/LINESeedSans_W_Bd\.woff2\?v=5f11153e44c4"/);
+    assert.match(fonts[0], /\btype="font\/woff2"/);
+    assert.match(fonts[0], /\bcrossorigin="(?:anonymous)?"/);
+    assert.doesNotMatch(fonts.join(""), /\/ko\/|\/ja\/|\/zh-hant\/|noto-sans-sc/);
+  }
+});
+
 test("every direct route emits one edge-to-edge viewport without restricting zoom", async () => {
   for (const path of ["/", "/support/", "/terms/", "/privacy/", "/delete-account/"]) {
     const html = await (await render(path)).text();
@@ -475,9 +489,8 @@ test("localizes every account-deletion validation and status message", () => {
 test("initializes the pre-hydration theme from saved choice or dark", async () => {
   const response = await render();
   const html = await response.text();
-  const scriptMatch = html.match(
-    /<script>([\s\S]*?same-studio-theme-v1[\s\S]*?)<\/script>/,
-  );
+  const scriptMatch = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+    .find(match => match[1].includes("same-studio-theme-v1"));
 
   assert.ok(scriptMatch, "theme initialization script should be rendered");
   assert.ok(

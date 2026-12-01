@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { setImmediate as flushPromises } from "node:timers/promises";
 import test from "node:test";
+import vm from "node:vm";
 import ts from "typescript";
 import * as geometry from "../app/components/cinematic-intro/introGeometry.ts";
 import * as diagnostics from "../app/components/cinematic-intro/introDiagnostics.ts";
 import * as motion from "../app/components/cinematic-intro/introMotion.ts";
 import { getDesktopViewportMetrics } from "../app/components/desktop/desktopViewport.ts";
+import * as introFont from "../app/typography/introFont.ts";
+import { applyFontLocale, createFontLocaleInitializationScript, resolveFontLocale } from "../app/typography/fontLocale.ts";
+import { installFontDiagnostics } from "../app/typography/fontDiagnostics.ts";
 
 // Execute the production lifecycle, rather than a second implementation of its
 // clock. The AST selection tolerates formatting changes and ignores JSX/hooks.
@@ -41,17 +45,28 @@ function eventTarget() {
   };
 }
 
-async function mountIntro({ decode = "resolve", onComplete, search = "?intro=full", reducedMotion = false, width = 1440, height = 900 } = {}) {
+async function mountIntro({ decode = "resolve", font = "resolve", onComplete, search = "?intro=full", reducedMotion = false, width = 1440, height = 900 } = {}) {
   let now = 0, nextId = 0, stage, characters;
   const frames = new Map(), timers = new Map(), assetResolvers = [];
+  const fontRequests = [], fontResolvers = [];
+  let wordMeasurements = 0;
   const ready = [], complete = [], skip = [], events = [];
   const style = () => ({ setProperty(name, value) { this[name] = value; } });
   const scene = { style: style() }, display = { style: style() }, wallpaper = { style: style() };
   const displayClip = { style: style() };
-  const wordmark = { style: style(), offsetWidth: 244 };
+  const wordmark = { style: style(), get offsetWidth() { wordMeasurements += 1; return 244; } };
   const media = Object.assign(eventTarget(), { matches: reducedMotion });
   const visual = Object.assign(eventTarget(), { height, offsetTop: 0, scale: 1 });
   const document = Object.assign(eventTarget(), { hidden: false, documentElement: { dataset: {} } });
+  if (font !== "unsupported") document.fonts = {
+    load(description, sample) {
+      fontRequests.push({ description, sample });
+      if (font === "throw") throw new Error("fixture font API failure");
+      if (font === "reject") return Promise.reject(new Error("fixture font load failure"));
+      if (font === "pending") return new Promise(resolve => fontResolvers.push(resolve));
+      return Promise.resolve(font === "empty" ? [] : [{}]);
+    },
+  };
   const window = Object.assign(eventTarget(), {
     innerWidth: width, innerHeight: height, visualViewport: visual, location: { search },
     matchMedia: () => media,
@@ -67,7 +82,7 @@ async function mountIntro({ decode = "resolve", onComplete, search = "?intro=ful
     get clientHeight() { return visual.scale === 1 ? Math.min(window.innerHeight, visual.height) : window.innerHeight; },
   };
   const context = {
-    ...geometry, ...motion, ...diagnostics, getDesktopViewportMetrics, window, document, URLSearchParams,
+    ...geometry, ...motion, ...diagnostics, ...introFont, getDesktopViewportMetrics, window, document, URLSearchParams,
     process: { env: { NODE_ENV: "development" } },
     Image: class {
       decode() {
@@ -101,9 +116,11 @@ async function mountIntro({ decode = "resolve", onComplete, search = "?intro=ful
   return {
     window, document, media, visual, introElement, scene, displayClip, wallpaper, wordmark, ready, complete, skip, events, frames, timers, cleanup, advanceTo,
     get now() { return now; }, get stage() { return stage; }, get characters() { return characters; },
+    fontRequests, get wordMeasurements() { return wordMeasurements; },
     setHidden(hidden) { document.hidden = hidden; document.emit("visibilitychange"); },
     setVisualViewport(values, event = "resize") { Object.assign(visual, values); visual.emit(event); },
     async resolveAssets() { assetResolvers.forEach(resolve => resolve()); await flushPromises(); },
+    async resolveFont() { fontResolvers.forEach(resolve => resolve([{}])); await flushPromises(); },
     camera() {
       const [translateX, translateY, scale] = scene.style.transform.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi).map(Number);
       return { translateX, translateY, scale };
@@ -309,4 +326,113 @@ test("a completion callback that reenters resize and throws cannot complete twic
     assert.equal(intro.skip.length, 1, "a throwing consumer releases input through the fallback");
     assert.equal(intro.frames.size, 0);
   } finally { intro.assertClean(); }
+});
+
+test("typing and width measurement wait for the actual English brand font and decoded images", async () => {
+  const intro = await mountIntro({ font: "pending" });
+  try {
+    intro.advanceTo(1200);
+    assert.equal(intro.frames.size, 0);
+    assert.equal(intro.wordMeasurements, 0);
+    assert.equal(intro.characters, undefined);
+    assert.deepEqual(intro.fontRequests, [{ description: '700 38px "LINE Seed Sans"', sample: "SAME STUDIO" }]);
+    await intro.resolveFont();
+    assert.ok(intro.wordMeasurements > 0);
+    assert.equal(intro.introElement.dataset.fontState, "loaded");
+    assert.equal(intro.wordmark.style.fontWeight, "700");
+    assert.equal(intro.wordmark.style.fontFamily, '"LINE Seed Sans", system-ui, sans-serif');
+    intro.advanceTo(2300);
+    assert.ok(intro.characters > 0, "typing starts on its own clock after readiness");
+  } finally { intro.assertClean(); }
+});
+
+test("a font timeout uses a stable fallback and a late load cannot change running text", async () => {
+  const intro = await mountIntro({ font: "pending" });
+  try {
+    intro.advanceTo(2050);
+    await flushPromises();
+    assert.equal(intro.introElement.dataset.fontState, "fallback");
+    assert.equal(intro.wordmark.style.fontFamily, "system-ui, sans-serif");
+    assert.equal(intro.timers.size, 0);
+    const measured = intro.wordMeasurements;
+    await intro.resolveFont();
+    assert.equal(intro.wordmark.style.fontFamily, "system-ui, sans-serif");
+    assert.equal(intro.wordMeasurements, measured, "no late remeasurement or font jump");
+    intro.advanceTo(9300);
+    assert.equal(intro.complete.length, 1);
+  } finally { intro.assertClean(); }
+});
+
+test("unavailable, rejected, undeclared or broken font loading falls back without skipping the intro", async () => {
+  for (const font of ["unsupported", "reject", "empty", "throw"]) {
+    const intro = await mountIntro({ font });
+    try {
+      assert.equal(intro.introElement.dataset.fontState, "fallback", font);
+      intro.advanceTo(7400);
+      assert.equal(intro.complete.length, 1, font);
+      assert.equal(intro.skip.length, 0, font);
+    } finally { intro.assertClean(); }
+  }
+});
+
+test("unmount cancels a pending font deadline and late readiness cannot restart playback", async () => {
+  const intro = await mountIntro({ font: "pending" });
+  intro.assertClean();
+  await intro.resolveFont();
+  assert.equal(intro.frames.size, 0);
+  assert.equal(intro.wordMeasurements, 0);
+  assert.equal(intro.ready.length + intro.complete.length + intro.skip.length, 0);
+});
+
+test("pre-paint font locale and provider updates share all five locale mappings without font requests", () => {
+  const cases = [["ko", ["en"], "ko"], ["en", ["ko"], "en"], ["ja", ["ko"], "ja"],
+    ["zh-CN", ["en"], "zh-CN"], ["zh-TW", ["en"], "zh-TW"],
+    [null, ["zh-Hans-SG"], "zh-CN"], [null, ["zh-Hant-HK"], "zh-TW"],
+    ["invalid", ["ja-JP"], "ja"], [null, ["fr", "en-US"], "en"], [null, ["fr"], "ko"]];
+  const script = createFontLocaleInitializationScript("same-studio-locale-v1");
+  for (const [stored, languages, expected] of cases) {
+    const root = { lang: "ko", dataset: {} };
+    vm.runInNewContext(script, {
+      document: { documentElement: root }, navigator: { languages, language: languages[0] },
+      window: { localStorage: { getItem: () => stored } },
+    });
+    assert.equal(root.lang, expected);
+    assert.equal(root.dataset.fontLocale, expected);
+    assert.equal(resolveFontLocale(stored, languages), expected);
+    applyFontLocale(root, "en");
+    assert.equal(root.lang, root.dataset.fontLocale);
+  }
+  const root = { lang: "ko", dataset: {} };
+  vm.runInNewContext(script, {
+    document: { documentElement: root }, navigator: { language: "ja-JP" },
+    window: { localStorage: { getItem() { throw new Error("storage unavailable"); } } },
+  });
+  assert.equal(root.dataset.fontLocale, "ja");
+});
+
+test("development font diagnostics report existing faces and transfers and release all observers", async () => {
+  const face = { family: "LINE Seed Sans", weight: "700", status: "loaded" };
+  const fonts = Object.assign(new Set([face]), eventTarget(), { status: "loaded", ready: Promise.resolve() });
+  const resources = [{ name: "http://localhost/fonts/line-seed/en/LINESeedSans_W_Bd.woff2", transferSize: 14128, encodedBodySize: 13828, decodedBodySize: 13828 },
+    { name: "http://localhost/assets/scene.webp" }];
+  const window = Object.assign(eventTarget(), {
+    location: { href: "http://localhost/" }, performance: { getEntriesByType: () => resources },
+  });
+  const document = { documentElement: { lang: "ja", dataset: { fontLocale: "ja" } }, fonts };
+  const cleanup = installFontDiagnostics(window, document);
+  await flushPromises();
+  const report = JSON.parse(document.documentElement.dataset.typography);
+  assert.equal(report.locale, "ja");
+  assert.deepEqual(report.faces, [face]);
+  assert.deepEqual(report.resources, [{ pathname: "/fonts/line-seed/en/LINESeedSans_W_Bd.woff2", transferSize: 14128, encodedBodySize: 13828, decodedBodySize: 13828 }]);
+  face.status = "error";
+  fonts.emit("loadingerror");
+  assert.equal(JSON.parse(document.documentElement.dataset.typography).faces[0].status, "error");
+  cleanup();
+  assert.equal(fonts.listenerCount + window.listenerCount, 0);
+  const previous = document.documentElement.dataset.typography;
+  face.status = "loaded";
+  fonts.emit("loadingdone");
+  window.emit("resize");
+  assert.equal(document.documentElement.dataset.typography, previous);
 });

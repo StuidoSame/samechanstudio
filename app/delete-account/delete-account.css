@@ -158,7 +158,7 @@
 .deletion-consent input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 4px; accent-color: #a574ef; }
 .deletion-privacy-notice { margin: -8px 0 0; color: var(--deletion-muted); font-size: 0.78rem; line-height: 1.65; }
 .deletion-privacy-notice a { color: inherit; text-underline-offset: 3px; }
-.deletion-submit { min-height: 56px; border: 1px solid rgba(206, 180, 255, 0.48); border-radius: 15px; background: linear-gradient(110deg, rgba(135, 82, 222, 0.92), rgba(95, 55, 165, 0.92)); color: #fff; font: inherit; letter-spacing: 0.06em; cursor: pointer; box-shadow: 0 15px 35px rgba(77, 36, 145, 0.26); transition: transform 180ms ease, filter 180ms ease; }
+.deletion-submit { min-height: 56px; border: 1px solid rgba(206, 180, 255, 0.48); border-radius: 15px; background: linear-gradient(110deg, rgba(135, 82, 222, 0.92), rgba(95, 55, 165, 0.92)); color: #fff; font: inherit; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; box-shadow: 0 15px 35px rgba(77, 36, 145, 0.26); transition: transform 180ms ease, filter 180ms ease; }
 .deletion-submit:hover { transform: translateY(-2px); filter: brightness(1.1); }
 .deletion-submit:disabled { cursor: wait; opacity: 0.72; transform: none; filter: none; }
 .deletion-submit span { margin-left: 8px; }

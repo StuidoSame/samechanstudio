@@ -1,24 +1,10 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "BMJUA";
-  src: url("/assets/font/BMJUA.otf") format("opentype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  unicode-range:
-    U+0000-024F,
-    U+1100-11FF,
-    U+3130-318F,
-    U+AC00-D7A3;
-}
-
 :root {
   color-scheme: light;
   --font-scale: 1;
   --display-font-scale: 1;
   --site-header-height: 84px;
-  --brand-font: "BMJUA";
   --lavender-0: #faf7ff;
   --lavender-1: #f3eeff;
   --lavender-2: #e9deff;
@@ -115,14 +101,14 @@
 html {
   scroll-behavior: smooth;
   background: var(--lavender-1);
-  font-family: var(--brand-font), sans-serif;
+  font-family: var(--font-ui);
 }
 
 body {
   margin: 0;
   color: var(--ink);
   background: var(--lavender-1);
-  font-family: var(--brand-font), sans-serif;
+  font-family: var(--font-ui);
   font-synthesis: none;
   overflow-x: hidden;
 }
@@ -135,25 +121,7 @@ body {
 .device-showcase-copy h2,
 .contact-inner h2 {
   --font-scale: var(--display-font-scale);
-}
-
-html[lang="ja"],
-html[lang="ja"] body {
-  --localized-font-stack:
-    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic",
-    "Noto Sans JP", sans-serif;
-}
-
-html[lang="zh-CN"],
-html[lang="zh-CN"] body {
-  --localized-font-stack:
-    "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-}
-
-html[lang="zh-TW"],
-html[lang="zh-TW"] body {
-  --localized-font-stack:
-    "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  font-weight: 700;
 }
 
 html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"]) {
@@ -195,6 +163,8 @@ a {
 button {
   color: inherit;
 }
+
+b, strong { font-weight: 700; }
 
 ::selection {
   color: white;
@@ -274,9 +244,10 @@ button {
   align-items: center;
   justify-content: center;
   color: var(--theme-accent);
+  font-family: var(--font-brand);
   font-size: calc(clamp(22px, 1.7vw, 25px) * var(--font-scale));
   line-height: 1;
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: 0.15em;
   white-space: nowrap;
   transform: translate(-50%, -50%);
@@ -449,9 +420,9 @@ button {
 
 .header-utility-handle span {
   display: block;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-ui);
   font-size: calc(26px * var(--font-scale));
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   transform: translateX(-1px);
 }
@@ -571,8 +542,8 @@ button {
   align-items: baseline;
   justify-content: center;
   gap: 1px;
-  font-family: Arial, sans-serif;
-  font-weight: 500;
+  font-family: var(--font-ui);
+  font-weight: 400;
   line-height: 1;
   letter-spacing: -0.08em;
   pointer-events: none;
@@ -656,15 +627,9 @@ button {
   gap: 12px;
   background: transparent;
   color: #7557b8;
-  font-family:
-    "Apple SD Gothic Neo",
-    "Hiragino Sans",
-    "PingFang SC",
-    "PingFang TC",
-    system-ui,
-    sans-serif;
+  font-family: var(--font-ui);
   font-size: calc(14px * var(--font-scale));
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.4;
   text-align: left;
   cursor: pointer;
@@ -755,13 +720,7 @@ button {
 .font-size-panel-title {
   margin: 6px 10px 5px;
   color: var(--theme-text-muted);
-  font-family:
-    "Apple SD Gothic Neo",
-    "Hiragino Sans",
-    "PingFang SC",
-    "PingFang TC",
-    system-ui,
-    sans-serif;
+  font-family: var(--font-ui);
   font-size: calc(10px * var(--font-scale));
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -781,15 +740,9 @@ button {
   border-radius: 10px;
   background: transparent;
   color: #7557b8;
-  font-family:
-    "Apple SD Gothic Neo",
-    "Hiragino Sans",
-    "PingFang SC",
-    "PingFang TC",
-    system-ui,
-    sans-serif;
+  font-family: var(--font-ui);
   font-size: calc(14px * var(--font-scale));
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.4;
   text-align: left;
   cursor: pointer;
@@ -813,7 +766,7 @@ button {
   --font-scale: 1;
   justify-self: center;
   color: currentColor;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-ui);
   line-height: 1;
   opacity: 0.66;
 }
@@ -1613,7 +1566,7 @@ button {
   display: block;
   color: rgba(255, 255, 255, 0.46);
   font-size: calc(8px * var(--font-scale));
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.2em;
 }
 
@@ -2020,6 +1973,7 @@ button {
 }
 
 .app-info h2 {
+  font-weight: 700;
   min-height: 1em;
   max-width: 100%;
   margin: 18px 0 0;
@@ -2181,7 +2135,7 @@ button {
     0 12px 26px rgba(120, 66, 220, 0.2),
     0 0 24px rgba(var(--active-accent-rgb), 0.14);
   font-size: calc(9px * var(--font-scale));
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: 0.17em;
   pointer-events: auto;
@@ -2256,6 +2210,7 @@ button {
 }
 
 .app-detail-header h2 {
+  font-weight: 700;
   margin: 0;
   min-width: 0;
   display: flex;
@@ -2302,9 +2257,9 @@ button {
 
 .app-detail-close span {
   display: block;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-ui);
   font-size: calc(34px * var(--font-scale));
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   transform: translateY(-1px);
 }
@@ -2584,9 +2539,9 @@ a.app-detail-store-button:focus-visible {
 }
 
 .app-detail-gallery-button span {
-  font-family: Arial, sans-serif;
+  font-family: var(--font-ui);
   font-size: calc(27px * var(--font-scale));
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   transform: translateY(-1px);
 }
@@ -2617,7 +2572,7 @@ a.app-detail-store-button:focus-visible {
   color: rgba(86, 56, 138, 0.68);
   font-size: calc(11px * var(--font-scale));
   font-variant-numeric: tabular-nums;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-align: center;
 }
@@ -2756,9 +2711,9 @@ a.app-detail-store-button:focus-visible {
 }
 
 .screenshot-lightbox-close span {
-  font-family: Arial, sans-serif;
+  font-family: var(--font-ui);
   font-size: calc(32px * var(--font-scale));
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   transform: translateY(-1px);
 }
@@ -2781,9 +2736,9 @@ a.app-detail-store-button:focus-visible {
 }
 
 .screenshot-lightbox-arrow span {
-  font-family: Arial, sans-serif;
+  font-family: var(--font-ui);
   font-size: calc(30px * var(--font-scale));
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   transform: translateY(-1px);
 }
@@ -4595,7 +4550,7 @@ a.app-detail-store-button:focus-visible {
   overflow: visible;
   color: rgba(104, 72, 164, 0.62);
   font-size: calc(8.5px * var(--font-scale));
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.12em;
   line-height: 1;
   text-overflow: clip;
@@ -4853,7 +4808,7 @@ a.app-detail-store-button:focus-visible {
   margin-top: 32px;
   color: #75678e;
   font-size: calc(clamp(16px, 1.3vw, 20px) * var(--font-scale));
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.86;
   line-break: strict;
   overflow-wrap: break-word;
@@ -4877,7 +4832,7 @@ html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
   width: 100%;
   height: auto;
   max-height: none;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.22;
   letter-spacing: normal;
   overflow: visible;
@@ -4999,7 +4954,7 @@ html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
   gap: 17px;
   color: rgba(248, 242, 255, 0.92);
   font-size: calc(12px * var(--font-scale));
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: 0.18em;
   transition:
     opacity 0.75s ease,
@@ -5052,7 +5007,7 @@ html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
   display: block;
   color: #c4b7d0;
   font-size: calc(clamp(8.5px, 0.78vw, 10px) * var(--font-scale));
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.08em;
 }
 
@@ -5060,7 +5015,7 @@ html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
   margin: 14px 0 0;
   color: #fffaff;
   font-size: calc(clamp(17px, 1.9vw, 24px) * var(--font-scale));
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.36;
   letter-spacing: -0.04em;
   word-break: keep-all;
@@ -5073,7 +5028,7 @@ html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
 
 html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
   .phone-daily-header h3 {
-  font-weight: 600;
+  font-weight: 700;
   line-break: strict;
   line-height: 1.42;
   letter-spacing: normal;
@@ -5651,7 +5606,7 @@ html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
 .tablet-puzzle-completion strong,
 .tablet-puzzle-completion small {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .tablet-puzzle-completion strong {
@@ -6202,7 +6157,7 @@ html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
   top: 10%;
   color: rgba(234, 221, 248, 0.58);
   font-size: calc(6px * var(--font-scale));
-  font-weight: 650;
+  font-weight: 400;
   letter-spacing: 0.2em;
 }
 
@@ -6411,7 +6366,7 @@ html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
   z-index: 1;
   color: rgba(244, 237, 252, 0.86);
   font-size: calc(11px * var(--font-scale));
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: 0.13em;
 }
 
@@ -7591,7 +7546,7 @@ html[data-theme="dark"] footer {
   max-width: 100%;
   color: #6846b7;
   font-size: calc(clamp(40px, 4.15vw, 54px) * var(--font-scale));
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.012em;
   white-space: nowrap;
