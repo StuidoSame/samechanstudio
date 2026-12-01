@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "node scripts/with-wrangler.mjs vinext dev",
     "screenshots:manifest": "node scripts/screenshot-manifest.mjs",
+    "favicon:generate": "node scripts/generate-favicon-assets.mjs",
     "prebuild": "node scripts/screenshot-manifest.mjs --check",
     "build": "node scripts/with-wrangler.mjs vinext build",
     "start": "node scripts/with-wrangler.mjs vinext start",
@@ -17,10 +18,11 @@
     "deploy:preview": "node scripts/with-wrangler.mjs vinext deploy --preview",
     "deploy:dry-run": "npm run build && node scripts/with-wrangler.mjs wrangler deploy --dry-run",
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
+    "test:favicon-assets": "node --experimental-strip-types --test tests/favicon-assets.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --experimental-strip-types --test tests/app-data.test.mjs tests/app-carousel-timing.test.mjs tests/cosmic-intro.test.mjs tests/support-inquiries.test.mjs tests/space-flight.test.mjs tests/cosmic-navigation.test.mjs tests/cinematic-intro-geometry.test.mjs tests/cinematic-intro-policy.test.mjs tests/cinematic-intro-motion.test.mjs tests/cinematic-intro-runtime.test.mjs tests/desktop-state.test.mjs tests/desktop-viewport.test.mjs tests/desktop-viewport-runtime.test.mjs tests/desktop-dock.test.mjs tests/desktop-messages.test.mjs tests/desktop-contact.test.mjs"
+    "test:unit": "node --experimental-strip-types --test tests/app-data.test.mjs tests/app-carousel-timing.test.mjs tests/cosmic-intro.test.mjs tests/support-inquiries.test.mjs tests/space-flight.test.mjs tests/cosmic-navigation.test.mjs tests/cinematic-intro-geometry.test.mjs tests/cinematic-intro-policy.test.mjs tests/cinematic-intro-motion.test.mjs tests/cinematic-intro-runtime.test.mjs tests/desktop-state.test.mjs tests/desktop-viewport.test.mjs tests/desktop-viewport-runtime.test.mjs tests/desktop-dock.test.mjs tests/desktop-messages.test.mjs tests/desktop-contact.test.mjs tests/favicon-assets.test.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.6.1",

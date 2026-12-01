@@ -9,14 +9,14 @@ import { apps } from "../app/lib/apps.ts";
 import { PRIVACY_MESSAGES } from "../app/privacy/privacyMessages.ts";
 import { PULTO_PRIVACY_MESSAGES } from "../app/privacy/pultoPrivacyMessages.ts";
 
-async function render(pathname = "/") {
+async function render(pathname = "/", requestHeaders = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
     new Request(`http://localhost${pathname}`, {
-      headers: { accept: "text/html" },
+      headers: { accept: "text/html", ...requestHeaders },
     }),
     {
       ASSETS: {
@@ -69,9 +69,55 @@ test("server-renders the six-window SAME STUDIO desktop with preserved metadata"
   assert.match(html, /type="application\/ld\+json"/);
   assert.match(html, /"@type":"Organization"/);
   assert.match(html, /"@type":"SoftwareApplication"/);
-  assert.match(html, /rel="manifest" href="https:\/\/samestudio\.kr\/site\.webmanifest"/);
+  assert.match(html, /rel="manifest" href="\/site\.webmanifest\?v=orbit-v1"/);
   assert.match(html, /contact@samestudio\.kr/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);
+});
+
+function faviconHeadLinks(html) {
+  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+  return [...head.matchAll(/<link\b[^>]*>/gi)]
+    .map(([tag]) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])))
+    .filter(({ rel }) => ["icon", "shortcut icon", "apple-touch-icon", "manifest"].includes(rel));
+}
+
+test("all public route heads use one same-origin favicon set and the versioned existing manifest URL", async () => {
+  const expected = [
+    { rel: "icon", href: "/assets/favicon/orbit-v1/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+    { rel: "icon", href: "/assets/favicon/orbit-v1/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    { rel: "icon", href: "/assets/favicon/orbit-v1/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    { rel: "icon", href: "/assets/favicon/orbit-v1/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+    { rel: "icon", href: "/assets/favicon/orbit-v1/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+    { rel: "apple-touch-icon", href: "/assets/favicon/orbit-v1/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    { rel: "manifest", href: "/site.webmanifest?v=orbit-v1" },
+  ];
+  for (const path of ["/", "/support/", "/privacy/", "/terms/", "/delete-account/"]) {
+    const response = await render(path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    const links = faviconHeadLinks(html);
+    assert.deepEqual(links, expected, path);
+    assert.equal(new Set(links.map(({ href }) => href)).size, links.length, `${path}: no duplicate declarations`);
+    for (const { href } of links) {
+      const previewUrl = new URL(href, "http://localhost");
+      assert.equal(previewUrl.origin, "http://localhost", `${path}: ${href}`);
+    }
+    const canonical = `https://samestudio.kr${path}`;
+    assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`), path);
+    assert.ok(html.includes(`<meta property="og:url" content="${canonical}"`), path);
+    assert.ok(html.includes('content="https://samestudio.kr/assets/icons/Mapary_icon.png"'), `${path}: social image remains canonical`);
+  }
+});
+
+test("favicon server declarations stay identical across all five locale request preferences", async () => {
+  let baseline;
+  for (const locale of ["ko", "en", "ja", "zh-CN", "zh-TW"]) {
+    const html = await (await render("/", { "accept-language": locale })).text();
+    const links = faviconHeadLinks(html);
+    assert.equal(links.length, 7, locale);
+    baseline ??= links;
+    assert.deepEqual(links, baseline, locale);
+  }
 });
 
 test("every direct route emits one edge-to-edge viewport without restricting zoom", async () => {
@@ -266,7 +312,10 @@ test("builds crawlable robots, sitemap, and manifest assets", async () => {
   const manifest = JSON.parse(await readBuiltAsset("/site.webmanifest"));
   assert.equal(manifest.name, "SAME STUDIO");
   assert.equal(manifest.start_url, "/");
-  assert.ok(manifest.icons.some((icon) => icon.src === "/assets/favicon/favicon.ico"));
+  assert.deepEqual(manifest.icons.map(({ src, sizes, type }) => ({ src, sizes, type })), [
+    { src: "/assets/favicon/orbit-v1/favicon-192x192.png", sizes: "192x192", type: "image/png" },
+    { src: "/assets/favicon/orbit-v1/favicon-512x512.png", sizes: "512x512", type: "image/png" },
+  ]);
 });
 
 test("renders policy pages with the shared header, footer, and navigation", async () => {

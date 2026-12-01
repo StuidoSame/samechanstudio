@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "master": {
+    "path": "assets/branding/same-studio-orbit-master.png",
+    "sha256": "21acd935890aca18a193d99327ef262aa177932f1b66b970d1f54920e6978157",
+    "width": 1284,
+    "height": 1225,
+    "bytes": 912891,
+    "format": "png",
+    "channels": 4,
+    "hasAlpha": true
+  },
+  "cleanup": {
+    "rule": "remove detached 8-neighbor alpha>0 components only when maximum alpha<=2 and minimum Chebyshev distance to any alpha>=3 pixel is >8",
+    "removedComponents": 2359,
+    "removedPixels": 43488,
+    "maximumRemovedAlpha": 2,
+    "minimumRemovedChebyshevDistance": 9,
+    "retainedLowAlphaComponents": 54,
+    "preservedAlphaAtOrAboveCoreThreshold": true,
+    "retainedMainCoresAtAlpha16": 2,
+    "retainedMainCoreComponents": [
+      {
+        "pixels": 620890,
+        "left": 56,
+        "top": 170,
+        "right": 1177,
+        "bottom": 1110,
+        "width": 1122,
+        "height": 941
+      },
+      {
+        "pixels": 20643,
+        "left": 944,
+        "top": 240,
+        "right": 1167,
+        "bottom": 479,
+        "width": 224,
+        "height": 240
+      }
+    ],
+    "discardedOutsideCropPixels": 7332,
+    "maximumDiscardedOutsideCropAlpha": 1,
+    "minimumDiscardedOutsideCropDistance": 11
+  },
+  "crop": {
+    "sourceSafeMargin": 8,
+    "sourceBounds": {
+      "left": 46,
+      "top": 160,
+      "width": 1143,
+      "height": 959
+    },
+    "alphaAtOrAboveThreeBounds": {
+      "left": 54,
+      "top": 168,
+      "width": 1127,
+      "height": 943
+    }
+  },
+  "generation": {
+    "sharp": "0.34.5",
+    "libvips": "8.17.3",
+    "fit": "centered contain; source aspect ratio retained",
+    "resampling": "Lanczos3",
+    "transparentCanvas": true,
+    "paddingRule": "max(1px, round(size × 16 / 512)) per edge"
+  },
+  "outputs": [
+    {
+      "file": "public/assets/favicon/orbit-v1/favicon-16x16.png",
+      "width": 16,
+      "height": 16,
+      "bytes": 647,
+      "sha256": "eee15441f108e74a95fbe5226ad36655074a9ef1b0c935f637eb110a64d6e394",
+      "transparentPadding": 1
+    },
+    {
+      "file": "public/assets/favicon/orbit-v1/favicon-32x32.png",
+      "width": 32,
+      "height": 32,
+      "bytes": 1897,
+      "sha256": "4cae88a0b322a4b6c8e90807c7fd7cfef05d5b8fc83bd33797e54093041d81a9",
+      "transparentPadding": 1
+    },
+    {
+      "file": "public/assets/favicon/orbit-v1/favicon-48x48.png",
+      "width": 48,
+      "height": 48,
+      "bytes": 3305,
+      "sha256": "f1daa0f7263d160f56d61536af62cf49ee1139bc2b2902a653ef60215003585e",
+      "transparentPadding": 2
+    },
+    {
+      "file": "public/assets/favicon/orbit-v1/favicon-96x96.png",
+      "width": 96,
+      "height": 96,
+      "bytes": 10174,
+      "sha256": "0d3c5bce6d0a44efd9d274011188027e8fa69473be5e65cd70d2ecd2ac14a46e",
+      "transparentPadding": 3
+    },
+    {
+      "file": "public/assets/favicon/orbit-v1/favicon-192x192.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 31015,
+      "sha256": "53cef80552f6ff390a5e95b8e48d2d232a9fd00753c56239e98581b14d76a605",
+      "transparentPadding": 6
+    },
+    {
+      "file": "public/assets/favicon/orbit-v1/favicon-512x512.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 181237,
+      "sha256": "d6371f79ab162628a2a2fd0f862eab7065faf1a13896e6d338334ab977901b92",
+      "transparentPadding": 16
+    },
+    {
+      "file": "public/assets/favicon/orbit-v1/apple-touch-icon.png",
+      "width": 180,
+      "height": 180,
+      "bytes": 27852,
+      "sha256": "b86ae75f18276ccbdb55cb1ebf47794ed6ff152ac5b6b4f03aad0b2e04db3205",
+      "transparentPadding": 6
+    },
+    {
+      "file": "public/assets/favicon/orbit-v1/favicon.ico",
+      "width": "16,32,48 frames",
+      "format": "PNG-compressed ICO",
+      "bytes": 5903,
+      "sha256": "077bdce5bddb05f04dec8fe4be8eccb17a3494fdcd3889941569e94373059cad",
+      "frames": [
+        {
+          "width": 16,
+          "height": 16,
+          "bytes": 647,
+          "offset": 54
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "bytes": 1897,
+          "offset": 701
+        },
+        {
+          "width": 48,
+          "height": 48,
+          "bytes": 3305,
+          "offset": 2598
+        }
+      ]
+    },
+    {
+      "file": "public/favicon.ico",
+      "identicalTo": "public/assets/favicon/orbit-v1/favicon.ico",
+      "bytes": 5903,
+      "sha256": "077bdce5bddb05f04dec8fe4be8eccb17a3494fdcd3889941569e94373059cad"
+    }
+  ]
+}

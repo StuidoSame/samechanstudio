@@ -10,9 +10,16 @@
   "theme_color": "#191522",
   "icons": [
     {
-      "src": "/assets/favicon/favicon.ico",
-      "sizes": "256x256",
-      "type": "image/x-icon"
+      "src": "/assets/favicon/orbit-v1/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/favicon/orbit-v1/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

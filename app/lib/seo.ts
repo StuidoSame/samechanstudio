@@ -273,19 +273,19 @@ export const ROOT_METADATA: Metadata = {
   applicationName: SITE_NAME,
   creator: SITE_NAME,
   publisher: SITE_NAME,
-  manifest: "/site.webmanifest",
-  icons: {
-    icon: [{ url: "/assets/favicon/favicon.ico", type: "image/x-icon" }],
-    shortcut: "/assets/favicon/favicon.ico",
-    apple: [
-      {
-        url: "/assets/favicon/favicon.ico",
-        sizes: "256x256",
-        type: "image/x-icon",
-      },
-    ],
-  },
 };
+
+// Vinext 0.0.50 resolves metadata icons/manifest against the canonical metadataBase,
+// including file-based icons. Render these links in the server head to keep previews same-origin.
+export const FAVICON_LINKS = [
+  { rel: "icon", href: "/assets/favicon/orbit-v1/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+  { rel: "icon", href: "/assets/favicon/orbit-v1/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+  { rel: "icon", href: "/assets/favicon/orbit-v1/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+  { rel: "icon", href: "/assets/favicon/orbit-v1/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+  { rel: "icon", href: "/assets/favicon/orbit-v1/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+  { rel: "apple-touch-icon", href: "/assets/favicon/orbit-v1/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+  { rel: "manifest", href: "/site.webmanifest?v=orbit-v1" },
+] as const;
 
 export function absoluteUrl(pathname: string): string {
   return new URL(pathname, `${SITE_URL}/`).toString();
