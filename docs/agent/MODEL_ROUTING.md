@@ -14,6 +14,12 @@
 
 - 작업의 위험도와 복잡도를 충족하는 조합을 표에서 선택한다. Luna Max의 판단 범위는 설계가 확정된 저위험 작업이다. 고위험 변경의 품질 기준과 필요한 별도 운영 승인은 [SECURITY](SECURITY.md)와 [TESTING](TESTING.md)을 따른다.
 - **GPT-6.0 Luna Max는 허용한다. GPT-6.1 Sol Max는 직접 선택과 fallback 모두 금지한다.** 표에 없는 조합도 선택 대상에서 제외한다.
-- 반복 작업은 결정론적 도구를 먼저 활용한다. 모델을 전환하거나 위임할 때 추가 비용과 컨텍스트 인계 비용을 고려한다. 짧은 작업은 한 에이전트에서 처리한다.
+- 반복 작업은 결정론적 도구를 먼저 활용한다. 위임할 때 추가 비용과 컨텍스트 인계 비용을 고려한다. 실질 작업을 담당 역할에 한 번 위임하고 짧은 명령·조회마다 추가 에이전트를 생성하지 않는다.
 - 세션 또는 도구에서 모델 ID와 추론 수준의 지원 범위를 확인한다. 지정 조합을 사용할 수 없으면 필요한 위험도와 검토 요건을 충족하는 승인 조합을 확인한다. 그런 조합이 없으면 해당 작업을 `BLOCKED`로 기록하고 독립적으로 진행 가능한 작업은 이어간다.
 - 신뢰된 저장소의 프로젝트 설정은 새 실행에 기본 조합을 제공한다. 직접 선택과 fallback 금지는 이 문서의 운영 규칙으로 적용한다. 카탈로그에 표시된 조합과 세션에서 실제 사용한 조합을 각각 기록한다. 실제 선택을 확인할 수 없으면 `UNKNOWN`으로 기록한다. [Codex 설정 우선순위](https://learn.chatgpt.com/docs/config-file/config-basic)
+
+## 자동 실행
+
+[AGENTS.md](../../AGENTS.md)의 자동 위임 표와 [.codex/agents](../../.codex/agents/)의 7개 역할 파일을 사용한다. 각 TOML은 `name`, `description`, `developer_instructions`, `model`, `model_reasoning_effort`를 명시한다. 관리자는 역할 이름으로 호출하고 완료 결과를 통합한다. 동시 하위 작업 한도는 2개다. [Codex Custom Subagents 공식 규격](https://learn.chatgpt.com/docs/agent-configuration/subagents#custom-agents)
+
+모델 사용 제한은 지침과 고정된 역할 설정으로 적용한다. 역할 없는 임의 호출을 차단하는 OS 수준의 allowlist는 구성하지 않았다. 실제 호출 기록에서 승인 조합을 대조하고 위반이나 호출 실패는 성공으로 처리하지 않는다.
