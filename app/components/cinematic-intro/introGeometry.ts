@@ -1,4 +1,5 @@
 export const INTRO_ARTWORK_SIZE = { width: 1672, height: 941 } as const;
+export const INTRO_WALLPAPER_REGION = { left: 445, top: 168, width: 780, height: 402 } as const;
 
 // Normalized once so the clipping window and camera share the same artwork coordinates.
 export const INTRO_DISPLAY_REGION = {
@@ -44,12 +45,22 @@ export function getIntroGeometry(viewportWidth: number, viewportHeight: number, 
   const originY = artworkHeight * INTRO_DISPLAY_REGION.center.y;
   const displayCenterX = left + originX;
   const displayCenterY = top + originY;
+  const wallpaper = {
+    left: INTRO_WALLPAPER_REGION.left * fit,
+    top: INTRO_WALLPAPER_REGION.top * fit,
+    width: INTRO_WALLPAPER_REGION.width * fit,
+    height: INTRO_WALLPAPER_REGION.height * fit,
+    centerX: (INTRO_WALLPAPER_REGION.left + INTRO_WALLPAPER_REGION.width / 2) * fit,
+    centerY: (INTRO_WALLPAPER_REGION.top + INTRO_WALLPAPER_REGION.height / 2) * fit,
+  };
   const targetScale = Math.max(
     viewportWidth / (artworkWidth * INTRO_DISPLAY_REGION.innerSafeWidth),
     viewportHeight / (artworkHeight * INTRO_DISPLAY_REGION.innerHeight),
   ) * 1.02;
-  const targetTranslateX = viewportWidth / 2 - displayCenterX;
-  const targetTranslateY = viewportHeight / 2 - displayCenterY;
+  // Align the actual 780×402 wallpaper crop, including the 1.5px difference
+  // between its center and the measured trapezoidal display center.
+  const targetTranslateX = viewportWidth / 2 - displayCenterX - (wallpaper.centerX - originX) * targetScale;
+  const targetTranslateY = viewportHeight / 2 - displayCenterY - (wallpaper.centerY - originY) * targetScale;
   const camera = interpolateIntroCamera(
     { translateX: 0, translateY: 0, scale: 1 },
     { translateX: targetTranslateX, translateY: targetTranslateY, scale: targetScale },
@@ -58,7 +69,7 @@ export function getIntroGeometry(viewportWidth: number, viewportHeight: number, 
   return {
     artworkWidth, artworkHeight, left, top, fit,
     displayCenterX, displayCenterY, originX, originY,
-    targetScale, targetTranslateX, targetTranslateY,
+    targetScale, targetTranslateX, targetTranslateY, wallpaper,
     ...camera,
   };
 }
@@ -76,4 +87,27 @@ export function rebaseIntroCamera(
     translateY: previous.displayCenterY + camera.translateY - next.displayCenterY,
     scale: camera.scale * previous.fit / next.fit,
   };
+}
+
+export function getIntroWallpaperProjection(geometry: IntroGeometry, camera: IntroCamera) {
+  return {
+    left: geometry.displayCenterX + camera.translateX + (geometry.wallpaper.left - geometry.originX) * camera.scale,
+    top: geometry.displayCenterY + camera.translateY + (geometry.wallpaper.top - geometry.originY) * camera.scale,
+    width: geometry.wallpaper.width * camera.scale,
+    height: geometry.wallpaper.height * camera.scale,
+  };
+}
+
+/** Do not dissolve the product until the bezel is completely outside the viewport. */
+export function isIntroDisplayCoveringViewport(geometry: IntroGeometry, camera: IntroCamera, viewportWidth: number, viewportHeight: number) {
+  const polygon = INTRO_DISPLAY_REGION.corners.map(point => ({
+    x: geometry.displayCenterX + camera.translateX + (point.x * geometry.artworkWidth - geometry.originX) * camera.scale,
+    y: geometry.displayCenterY + camera.translateY + (point.y * geometry.artworkHeight - geometry.originY) * camera.scale,
+  }));
+  return [{ x: 0, y: 0 }, { x: viewportWidth, y: 0 }, { x: viewportWidth, y: viewportHeight }, { x: 0, y: viewportHeight }].every(point =>
+    polygon.every((a, index) => {
+      const b = polygon[(index + 1) % polygon.length];
+      return (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x) >= -1e-7;
+    }),
+  );
 }
