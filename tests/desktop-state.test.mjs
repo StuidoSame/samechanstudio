@@ -32,7 +32,7 @@ function freezeDeep(value) {
 
 test("the six fixed windows start open with About in front and dock space reserved", () => {
   const state = createDesktopState(1672, 941);
-  assert.deepEqual(state.workspace, { width: 1672, height: 778 });
+  assert.deepEqual(state.workspace, { width: 1672, height: 758 });
   assert.equal(getActiveWindowId(state), "about");
   for (const window of Object.values(state.windows)) {
     assert.equal(window.open, true);
@@ -132,7 +132,7 @@ test("viewport changes clamp current and saved bounds, including closed windows"
 });
 
 test("mobile starts with full workspace windows while preserving all six window states", () => {
-  for (const [width, height] of [[390, 844], [320, 568], [240, 300], [1, 1]]) {
+  for (const [width, height] of [[390, 844], [320, 568], [844, 390], [1280, 480], [240, 300], [1, 1]]) {
     let state = createDesktopState(width, height);
     for (const window of Object.values(state.windows)) assert.deepEqual(window.bounds, { x: 0, y: 0, ...state.workspace });
     state = desktopReducer(state, { type: "minimize", id: "about" });

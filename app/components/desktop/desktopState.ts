@@ -27,8 +27,12 @@ export type DesktopAction =
   | { type: "initialize"; width: number; height: number };
 
 export const DESKTOP_TOP_BAR_HEIGHT = 38;
-export const DESKTOP_DOCK_RESERVE = 125;
+export const DESKTOP_DOCK_RESERVE = 145;
 export const DESKTOP_MOBILE_BREAKPOINT = 700;
+
+export function isCompactDesktop(width: number, height: number) {
+  return width < DESKTOP_MOBILE_BREAKPOINT || height < 500;
+}
 
 const INITIAL_LAYOUT: Record<DesktopWindowId, DesktopBounds> = {
   mapary: { x: 110, y: 96, width: 468, height: 310 },
@@ -88,11 +92,11 @@ export function createDesktopState(width: number, height: number): DesktopState 
   const workspace = workspaceSize(viewport);
   const windows = Object.fromEntries(DESKTOP_WINDOW_IDS.map((id) => {
     const layout = INITIAL_LAYOUT[id];
-    const bounds = viewport.width < DESKTOP_MOBILE_BREAKPOINT ? fullBounds(workspace) : clampBounds({
+    const bounds = isCompactDesktop(viewport.width, viewport.height) ? fullBounds(workspace) : clampBounds({
       x: layout.x * workspace.width / 1672,
-      y: layout.y * workspace.height / 778,
+      y: layout.y * workspace.height / 758,
       width: layout.width * workspace.width / 1672,
-      height: layout.height * workspace.height / 778,
+      height: layout.height * workspace.height / 758,
     }, workspace);
     return [id, { open: true, minimized: false, maximized: false, bounds, previousBounds: null }];
   })) as Record<DesktopWindowId, DesktopWindowState>;
