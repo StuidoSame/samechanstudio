@@ -5,22 +5,20 @@
   overflow: hidden;
   background: #faf7ff;
 }
-
-.cinematic-scene {
-  position: absolute;
-}
-
-.cinematic-intro[data-stage="idle"] .cinematic-scene { opacity: 0; }
-.cinematic-intro[data-stage="completed"] .cinematic-scene { visibility: hidden; }
-.cinematic-intro[data-stage="zooming"] .cinematic-scene { will-change: transform; }
-
+.cinematic-scene { position: absolute; opacity: 0; }
+.cinematic-intro[data-stage="zooming"] .cinematic-scene,
+.cinematic-intro[data-stage="wallpaper-handoff"] .cinematic-scene { will-change: transform; }
 .cinematic-artwork {
   display: block;
   width: 100%;
   height: 100%;
   mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
 }
-
+.cinematic-display-clip { position: absolute; inset: 0; pointer-events: none; }
+.cinematic-display-wallpaper {
+  position: absolute;
+  background: url('/assets/cinematic-intro/lavender-display.webp') center / 100% 100% no-repeat;
+}
 .cinematic-wordmark {
   position: absolute;
   left: 50.03%;
@@ -30,32 +28,15 @@
   font: 600 max(12px, calc(38px * var(--cinematic-art-scale, 1))) / 1 system-ui, sans-serif;
   white-space: pre;
 }
-
 .cinematic-wordmark-reserve { visibility: hidden; }
 .cinematic-wordmark-visible { position: absolute; left: 0; top: 0; }
-
-.cinematic-arrival {
+.cinematic-wallpaper {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 180ms ease;
-  pointer-events: none;
-}
-.cinematic-arrival-visible { opacity: 1; }
-.cinematic-arrival-image {
-  position: absolute;
-  inset: 0;
   background: url('/assets/cinematic-intro/lavender-display.webp') center / cover no-repeat;
   transform: scale(1.02);
-}
-.cinematic-arrival-wordmark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  color: #17151d;
-  font: 600 var(--cinematic-final-font, 38px) / 1 system-ui, sans-serif;
-  white-space: pre;
+  pointer-events: none;
 }
 .cinematic-skip {
   position: absolute;
@@ -79,11 +60,6 @@
   border: 0;
   border-radius: .4rem;
 }
-@media (prefers-reduced-motion: reduce) {
-  .cinematic-arrival { transition-duration: 180ms; }
-}
-
-
 .cinematic-sr-only {
   position: absolute;
   width: 1px;

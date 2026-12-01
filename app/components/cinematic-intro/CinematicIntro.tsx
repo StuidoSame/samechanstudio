@@ -2,218 +2,210 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./cinematic-intro.css";
-import { getIntroGeometry, rebaseIntroCamera, INTRO_ARTWORK_SIZE } from "./introGeometry";
+import { getIntroGeometry, rebaseIntroCamera, isIntroDisplayCoveringViewport, INTRO_ARTWORK_SIZE, INTRO_DISPLAY_REGION, type IntroCamera } from "./introGeometry";
+import { INTRO_TIMELINE, INTRO_WORDMARK, getIntroMotion, getIntroWordmarkOpacity, interpolateLogIntroCamera, introSmootherstep, type IntroMotionStage } from "./introMotion";
 
-const WORDMARK = "SAME STUDIO";
-const ZOOM_DURATION = 1500;
+type CinematicIntroProps = { onSkip: () => void; onDesktopReady?: () => void; onComplete?: () => void };
+type CameraCorrection = { start: number; end: number; delta: IntroCamera; velocity: IntroCamera };
 
-type Stage = "idle" | "scene-ready" | "typing" | "brand-hold" | "zooming" | "arrived" | "completed";
-
-type CinematicIntroProps = {
-  onSkip: () => void;
-  onComplete?: () => void;
-};
-
-export default function CinematicIntro({ onSkip, onComplete }: CinematicIntroProps) {
+export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: CinematicIntroProps) {
+  const introRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
+  const displayRef = useRef<HTMLDivElement>(null);
+  const wallpaperRef = useRef<HTMLDivElement>(null);
   const wordmarkRef = useRef<HTMLSpanElement>(null);
-  const skipRef = useRef(onSkip);
-  const completeRef = useRef(onComplete);
-  const [stage, setStage] = useState<Stage>("idle");
+  const callbacks = useRef({ onSkip, onDesktopReady, onComplete });
+  const [stage, setStage] = useState<IntroMotionStage | "idle">("idle");
   const [characters, setCharacters] = useState(0);
-  useEffect(() => {
-    skipRef.current = onSkip;
-    completeRef.current = onComplete;
-  }, [onSkip, onComplete]);
+  useEffect(() => { callbacks.current = { onSkip, onDesktopReady, onComplete }; }, [onSkip, onDesktopReady, onComplete]);
 
   useEffect(() => {
-    let active = true;
-    let completed = false;
-    let decoded = false;
-    let animation: Animation | null = null;
-    let wordAnimation: Animation | null = null;
-    let currentStage: Stage = "idle";
-    let currentCharacters = 0;
-    let deadline = 0;
-    let frame = 0;
-    let safety = 0;
-    let arrivalTimer = 0;
-    let start = 0;
-    let zoomStart = 0;
-    let layout = getIntroGeometry(window.innerWidth, window.innerHeight);
-    const scene = sceneRef.current;
+    const scene = sceneRef.current, displayLayer = displayRef.current, wallpaper = wallpaperRef.current, wordmark = wordmarkRef.current;
+    if (!scene || !displayLayer || !wallpaper || !wordmark) return;
+    let active = true, decoded = false, completed = false;
+    let elapsed = 0, renderedElapsed = 0, lastFrame: number | null = null;
+    let frame = 0, deadline = 0, handoffElapsed = 0, readyAt: number | null = null;
+    let currentStage: IntroMotionStage | "idle" = "idle", currentCharacters = 0;
+    let viewport = { width: window.innerWidth, height: window.innerHeight };
+    let layout = getIntroGeometry(viewport.width, viewport.height);
+    let correction: CameraCorrection | null = null;
+    let wordWidth = 0;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const forceFullMotion = process.env.NODE_ENV === "development"
-      && new URLSearchParams(window.location.search).get("intro") === "full";
-    const image = new Image();
-    image.src = "/assets/cinematic-intro/lavender-desktop.webp?v=1";
-    const display = new Image();
-    display.src = "/assets/cinematic-intro/lavender-display.webp";
+    const development = process.env.NODE_ENV === "development";
+    const forceFullMotion = development && new URLSearchParams(window.location.search).get("intro") === "full";
+    let reducedMotion = media.matches && !forceFullMotion;
+    const intervals: number[] = [];
+    let frameCount = 0;
+    if (development) delete document.documentElement.dataset.cinematicMeasurement;
 
-    const changeStage = (next: Stage) => {
-      if (next !== currentStage) { currentStage = next; setStage(next); }
+    const cameraAt = (time: number): IntroCamera => {
+      const base = interpolateLogIntroCamera({ translateX: 0, translateY: 0, scale: 1 }, {
+        translateX: layout.targetTranslateX, translateY: layout.targetTranslateY, scale: layout.targetScale,
+      }, getIntroMotion(time).cameraProgress);
+      if (!correction || time >= correction.end) return base;
+      const duration = correction.end - correction.start;
+      const u = Math.max(0, Math.min(1, (time - correction.start) / duration));
+      const position = 2 * u ** 3 - 3 * u ** 2 + 1, velocity = u ** 3 - 2 * u ** 2 + u;
+      return {
+        translateX: base.translateX + position * correction.delta.translateX + velocity * duration * correction.velocity.translateX,
+        translateY: base.translateY + position * correction.delta.translateY + velocity * duration * correction.velocity.translateY,
+        scale: base.scale * Math.exp(position * correction.delta.scale + velocity * duration * correction.velocity.scale),
+      };
     };
-    const changeCharacters = (next: number) => {
-      if (next !== currentCharacters) { currentCharacters = next; setCharacters(next); }
-    };
-    const updateGeometry = () => {
-      if (!scene) return;
-      const g = getIntroGeometry(window.innerWidth, window.innerHeight);
-      const matrix = new DOMMatrix(getComputedStyle(scene).transform);
-      const currentCamera = rebaseIntroCamera(layout, g, {
-        translateX: matrix.e, translateY: matrix.f, scale: matrix.a,
+    const measure = () => {
+      if (!development) return;
+      const sorted = [...intervals].sort((a, b) => a - b);
+      const percentile = (p: number) => sorted.length ? sorted[Math.ceil((sorted.length - 1) * p)] : 0;
+      document.documentElement.dataset.cinematicMeasurement = JSON.stringify({
+        durationMs: elapsed, frameCount, medianIntervalMs: percentile(0.5), p95IntervalMs: percentile(0.95),
+        maxIntervalMs: sorted[sorted.length - 1] ?? 0, over33ms: intervals.filter(value => value > 33.3).length,
+        reducedMotion, viewport,
       });
-      scene.style.width = `${g.artworkWidth}px`;
-      scene.style.height = `${g.artworkHeight}px`;
-      scene.style.left = `${g.left}px`;
-      scene.style.top = `${g.top}px`;
-      scene.style.transformOrigin = `${g.originX}px ${g.originY}px`;
-      scene.style.setProperty("--cinematic-art-scale", String(g.fit));
-      if (animation && !completed) {
-        const remaining = Math.max(1, ZOOM_DURATION - (performance.now() - zoomStart));
-        animation.cancel();
-        animation = scene.animate([
-          { transform: `translate(${currentCamera.translateX}px, ${currentCamera.translateY}px) scale(${currentCamera.scale})` },
-          { transform: `translate(${g.targetTranslateX}px, ${g.targetTranslateY}px) scale(${g.targetScale})` },
-        ], { duration: remaining, easing: "cubic-bezier(0.65, 0, 0.25, 1)", fill: "forwards" });
-        animation.finished.then(finish).catch(() => {});
-      }
-      if (wordmarkRef.current) {
-        const cap = Math.min(1, window.innerWidth * 0.85 / (wordmarkRef.current.offsetWidth * g.targetScale));
-        const font = parseFloat(getComputedStyle(wordmarkRef.current).fontSize);
-        scene.parentElement?.style.setProperty("--cinematic-final-font", `${font * g.targetScale * cap}px`);
-        if (wordAnimation?.effect instanceof KeyframeEffect) {
-          wordAnimation.effect.setKeyframes([
-            { transform: "translate(-50%, -50%) scale(1)" },
-            { transform: `translate(-50%, -50%) scale(${cap})` },
-          ]);
-        }
-      }
-      layout = g;
     };
-    const finish = () => {
-      if (!active || completed) return;
-      completed = true;
-      window.clearTimeout(safety);
-      changeCharacters(WORDMARK.length);
-      changeStage("arrived");
-      arrivalTimer = window.setTimeout(() => {
-        if (!active) return;
-        changeStage("completed");
-        animation?.cancel();
-        wordAnimation?.cancel();
-        const durationMs = performance.now() - start;
-        scene?.parentElement?.setAttribute("data-duration-ms", durationMs.toFixed(1));
-        window.dispatchEvent(new CustomEvent("same-studio:intro-complete", {
-          detail: { durationMs, reducedMotion: media.matches && !forceFullMotion },
-        }));
-        completeRef.current?.();
-      }, 180);
-    };
-    const beginZoom = () => {
-      if (!scene || !active) return;
-      changeStage("zooming");
-      zoomStart = performance.now();
-      const g = getIntroGeometry(window.innerWidth, window.innerHeight);
-      try {
-        animation = scene.animate([
-          { transform: "translate(0px, 0px) scale(1)" },
-          { transform: `translate(${g.targetTranslateX}px, ${g.targetTranslateY}px) scale(${g.targetScale})` },
-        ], { duration: ZOOM_DURATION, easing: "cubic-bezier(0.65, 0, 0.25, 1)", fill: "forwards" });
-        const wordmark = wordmarkRef.current;
-        if (wordmark) {
-          const cap = Math.min(1, window.innerWidth * 0.85 / (wordmark.offsetWidth * g.targetScale));
-          wordAnimation = wordmark.animate([
-            { transform: "translate(-50%, -50%) scale(1)" },
-            { transform: `translate(-50%, -50%) scale(${cap})` },
-          ], { duration: ZOOM_DURATION, easing: "cubic-bezier(0.65, 0, 0.25, 1)", fill: "forwards" });
-        }
-        animation.finished.then(finish).catch(() => {});
-        safety = window.setTimeout(finish, ZOOM_DURATION + 200);
-      } catch {
-        // Unsupported or interrupted animation APIs still have a finite arrival.
-        finish();
+    const render = () => {
+      const motion = getIntroMotion(elapsed, reducedMotion);
+      const camera = reducedMotion ? { translateX: 0, translateY: 0, scale: 1 } : cameraAt(elapsed);
+      scene.style.transform = "translate(" + camera.translateX + "px, " + camera.translateY + "px) scale(" + camera.scale + ")";
+      scene.style.opacity = reducedMotion ? "0" : String(motion.sceneOpacity);
+      wordmark.style.opacity = String(getIntroWordmarkOpacity(wordWidth * camera.scale, viewport.width, motion.wordmarkOpacity));
+      const covers = isIntroDisplayCoveringViewport(layout, camera, viewport.width, viewport.height);
+      if (!reducedMotion && elapsed >= INTRO_TIMELINE.handoffStart && covers) {
+        handoffElapsed += Math.max(0, elapsed - Math.max(renderedElapsed, INTRO_TIMELINE.handoffStart));
+      }
+      const handoff = reducedMotion ? motion.handoffProgress : introSmootherstep(handoffElapsed / (INTRO_TIMELINE.desktopReady - INTRO_TIMELINE.handoffStart));
+      wallpaper.style.opacity = String(handoff);
+      renderedElapsed = elapsed;
+      const ready = reducedMotion ? motion.desktopReady : handoffElapsed >= INTRO_TIMELINE.desktopReady - INTRO_TIMELINE.handoffStart;
+      if (ready && readyAt === null) {
+        readyAt = elapsed;
+        callbacks.current.onDesktopReady?.();
+      }
+      const finish = readyAt !== null && elapsed - readyAt >= (reducedMotion ? 180 : 800);
+      const nextStage: IntroMotionStage = finish ? "completed" : readyAt !== null ? "desktop-arrival"
+        : handoffElapsed > 0 ? "wallpaper-handoff" : motion.stage === "completed" || motion.stage === "desktop-arrival" ? "zooming" : motion.stage;
+      if (nextStage !== currentStage) { currentStage = nextStage; setStage(nextStage); }
+      if (motion.characters !== currentCharacters) { currentCharacters = motion.characters; setCharacters(motion.characters); }
+      if (finish && !completed) {
+        completed = true;
+        introRef.current?.setAttribute("data-duration-ms", elapsed.toFixed(1));
+        measure();
+        window.dispatchEvent(new CustomEvent("same-studio:intro-complete", { detail: { durationMs: elapsed, reducedMotion } }));
+        callbacks.current.onComplete?.();
       }
     };
-    const tick = () => {
-      if (!active) return;
-      const elapsed = performance.now() - start;
-      if (elapsed < 500) changeStage("scene-ready");
-      else if (elapsed < 500 + WORDMARK.length * 110) {
-        changeStage("typing");
-        changeCharacters(Math.min(WORDMARK.length, Math.floor((elapsed - 500) / 110) + 1));
-      } else {
-        changeCharacters(WORDMARK.length);
-        changeStage("brand-hold");
+    const updateLayout = (preserveCamera: boolean) => {
+      const previous = layout;
+      const before = cameraAt(elapsed), after = cameraAt(elapsed + 1);
+      viewport = { width: window.innerWidth, height: window.innerHeight };
+      layout = getIntroGeometry(viewport.width, viewport.height);
+      scene.style.width = layout.artworkWidth + "px";
+      scene.style.height = layout.artworkHeight + "px";
+      scene.style.left = layout.left + "px";
+      scene.style.top = layout.top + "px";
+      scene.style.transformOrigin = layout.originX + "px " + layout.originY + "px";
+      scene.style.setProperty("--cinematic-art-scale", String(layout.fit));
+      displayLayer.style.left = layout.wallpaper.left + "px";
+      displayLayer.style.top = layout.wallpaper.top + "px";
+      displayLayer.style.width = layout.wallpaper.width + "px";
+      displayLayer.style.height = layout.wallpaper.height + "px";
+      correction = null;
+      if (preserveCamera && !reducedMotion && elapsed >= INTRO_TIMELINE.cameraStart && readyAt === null) {
+        const rebased = rebaseIntroCamera(previous, layout, before);
+        const base = cameraAt(elapsed), next = cameraAt(elapsed + 1);
+        // Preserve the displayed pose and velocity, then decay onto the same timeline.
+        correction = {
+          start: elapsed, end: Math.max(INTRO_TIMELINE.cameraEnd, elapsed + 240),
+          delta: { translateX: rebased.translateX - base.translateX, translateY: rebased.translateY - base.translateY, scale: Math.log(rebased.scale / base.scale) },
+          velocity: { translateX: after.translateX - before.translateX - (next.translateX - base.translateX), translateY: after.translateY - before.translateY - (next.translateY - base.translateY), scale: Math.log(after.scale / before.scale) - Math.log(next.scale / base.scale) },
+        };
       }
-      if (elapsed >= 2500) beginZoom();
-      else frame = window.requestAnimationFrame(tick);
-    };
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") skipRef.current();
-    };
-    const handleMotion = () => {
-      if (media.matches && !forceFullMotion && decoded && !completed) {
-        window.cancelAnimationFrame(frame);
-        animation?.cancel();
-        finish();
-      }
+      // The reserve span keeps this measurement stable throughout real typing.
+      wordWidth = wordmark.offsetWidth;
+      if (decoded) render();
     };
     const stop = () => {
       active = false;
       window.cancelAnimationFrame(frame);
-      window.clearTimeout(safety);
-      window.clearTimeout(arrivalTimer);
       window.clearTimeout(deadline);
-      animation?.cancel();
-      wordAnimation?.cancel();
+      frame = 0;
+      lastFrame = null;
     };
-    updateGeometry();
-    window.addEventListener("resize", updateGeometry);
-    window.addEventListener("keydown", handleKey);
+    const fail = () => { stop(); callbacks.current.onSkip(); };
+    const tick = (now: number) => {
+      frame = 0;
+      if (!active || completed || document.hidden) { lastFrame = null; return; }
+      if (lastFrame !== null) {
+        const delta = Math.max(0, now - lastFrame);
+        elapsed += delta;
+        if (development && intervals.length < 600) intervals.push(delta);
+      }
+      frameCount += 1;
+      lastFrame = now;
+      try { render(); } catch { fail(); return; }
+      if (!completed) frame = window.requestAnimationFrame(tick);
+    };
+    const onVisibility = () => {
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      lastFrame = null;
+      if (active && decoded && !completed && !document.hidden) frame = window.requestAnimationFrame(tick);
+    };
+    const onResize = () => { try { updateLayout(true); } catch { fail(); } };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") fail(); };
+    const onMotion = () => {
+      if (media.matches && !forceFullMotion && !reducedMotion && !completed) {
+        reducedMotion = true;
+        if (readyAt !== null) readyAt = elapsed;
+        else elapsed = Math.min(elapsed, INTRO_TIMELINE.reducedDesktopReady);
+        renderedElapsed = elapsed;
+        lastFrame = null;
+        if (decoded) render();
+      }
+    };
+    updateLayout(false);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("keydown", onKey);
     window.addEventListener("pagehide", stop);
-    media.addEventListener("change", handleMotion);
-    deadline = window.setTimeout(() => { if (active) { stop(); skipRef.current(); } }, 6000);
-    Promise.resolve().then(() => Promise.all([image.decode(), display.decode()])).then(() => {
+    document.addEventListener("visibilitychange", onVisibility);
+    media.addEventListener("change", onMotion);
+    deadline = window.setTimeout(fail, 6000);
+    const image = new Image(), displayImage = new Image();
+    image.src = "/assets/cinematic-intro/lavender-desktop.webp?v=1";
+    displayImage.src = "/assets/cinematic-intro/lavender-display.webp";
+    Promise.all([image.decode(), displayImage.decode()]).then(() => {
       window.clearTimeout(deadline);
       if (!active) return;
       decoded = true;
-      updateGeometry();
-      start = performance.now();
-      if (media.matches && !forceFullMotion) {
-        changeStage("scene-ready");
-        arrivalTimer = window.setTimeout(finish, 180);
-      } else {
-        frame = window.requestAnimationFrame(tick);
-      }
-    }).catch(() => { if (active) { stop(); skipRef.current(); } });
+      updateLayout(false);
+      if (!document.hidden) frame = window.requestAnimationFrame(tick);
+    }).catch(() => { if (active) fail(); });
     return () => {
       stop();
-      window.removeEventListener("resize", updateGeometry);
-      window.removeEventListener("keydown", handleKey);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("keydown", onKey);
       window.removeEventListener("pagehide", stop);
-      media.removeEventListener("change", handleMotion);
+      document.removeEventListener("visibilitychange", onVisibility);
+      media.removeEventListener("change", onMotion);
     };
   }, []);
 
-  const arrived = stage === "arrived" || stage === "completed";
   return (
-    <div className="cinematic-intro" data-stage={stage} data-visible-characters={characters}>
+    <div className="cinematic-intro" ref={introRef} data-stage={stage} data-visible-characters={characters}>
       <button className="cinematic-skip" type="button" onClick={onSkip}>Skip introduction</button>
-      <span className="cinematic-sr-only">{WORDMARK}</span>
+      <span className="cinematic-sr-only">{INTRO_WORDMARK}</span>
       <div className="cinematic-scene" ref={sceneRef} aria-hidden="true">
-        {/* The reference artwork is intentionally shown in its entirety. */}
+        {/* Product geometry is unchanged; the wallpaper and type share this camera. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="cinematic-artwork" src="/assets/cinematic-intro/lavender-desktop.webp?v=1" alt="" width={INTRO_ARTWORK_SIZE.width} height={INTRO_ARTWORK_SIZE.height} loading="eager" fetchPriority="high" />
+        <div className="cinematic-display-clip" style={{ clipPath: "polygon(" + INTRO_DISPLAY_REGION.corners.map(point => point.x * 100 + "% " + point.y * 100 + "%").join(",") + ")" }}>
+          <div className="cinematic-display-wallpaper" ref={displayRef} />
+        </div>
         <span className="cinematic-wordmark" ref={wordmarkRef}>
-          <span className="cinematic-wordmark-reserve">{WORDMARK}</span>
-          <span className="cinematic-wordmark-visible">{WORDMARK.slice(0, characters)}</span>
+          <span className="cinematic-wordmark-reserve">{INTRO_WORDMARK}</span>
+          <span className="cinematic-wordmark-visible">{INTRO_WORDMARK.slice(0, characters)}</span>
         </span>
       </div>
-      <div className={`cinematic-arrival${arrived ? " cinematic-arrival-visible" : ""}`} aria-hidden="true">
-        <div className="cinematic-arrival-image" />
-        <span className="cinematic-arrival-wordmark">{WORDMARK}</span>
-      </div>
+      <div className="cinematic-wallpaper" ref={wallpaperRef} aria-hidden="true" />
     </div>
   );
 }

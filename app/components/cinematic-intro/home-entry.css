@@ -20,9 +20,5 @@ html[data-cinematic-intro="arrived"] body { overflow: auto; }
   inset: 0;
   z-index: 10000;
   opacity: 1;
-  transition: opacity 360ms ease;
 }
 .cinematic-layer[data-departing="true"] { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) {
-  .cinematic-layer { transition-duration: 80ms; }
-}

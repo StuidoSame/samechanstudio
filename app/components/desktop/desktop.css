@@ -410,10 +410,17 @@
   }
 }
 @media(prefers-reduced-motion:reduce) {
-  .studio-desktop__menu,.studio-desktop__dock,.studio-window {
+  html:not([data-cinematic-motion="full"]) .studio-desktop__menu,
+  html:not([data-cinematic-motion="full"]) .studio-desktop__dock,
+  html:not([data-cinematic-motion="full"]) .studio-window {
     animation: none;
   }
   .studio-window,.studio-desktop__dock-icon {
     transition: none;
   }
+}
+html[data-cinematic-paused] .studio-desktop__menu,
+html[data-cinematic-paused] .studio-desktop__dock,
+html[data-cinematic-paused] .studio-window {
+  animation-play-state: paused;
 }
