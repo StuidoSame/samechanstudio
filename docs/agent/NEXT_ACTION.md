@@ -1,5 +1,12 @@
 # 다음 작업
 
+## 메뉴바·Language 후속
+
+1. [메뉴바·언어 UI 보고서](MENU_BAR_LANGUAGE_REPORT.md)의 로컬 구현과 WebKit19 viewport/435검사·5 locale·Contact 초안·키보드/touch focus 검증을 반복 구현하지 않는다. 실제 macOS Safari/Chrome·iOS/iPadOS/Android의 대표 화면, 실제 touch·browser/OS zoom·safe area·회전/fold를 확인하기 전까지 Adaptive PARTIAL이다.
+2. 최신 빌드 미리보기 `http://localhost:3002/`를 사용한다. 기존 dev3001의 `504 Outdated Optimize Dep`는 별도 실행 환경 문제이며 해당 서버를 다시 사용할 때 원인을 확인한다. 기존 사용자 서버·node_modules·캐시를 무단 정리하지 않는다. WebKit의 기존 delayed font/icon preload 경고 8건을 UI 오류 0건과 구분한다.
+3. 메뉴를 변경하면 설치된 Playwright/WebKit을 재사용하는 `npm run test:menu:browser -- --url <로컬URL>`로 영향 범위를 검증한다. `--quick`은 대표4개, 기본은19개이며 브라우저를 자동 설치하지 않는다. 최신 runner의 touch 포커스·Contact 초안·intro 시작 횟수 assertion을 유지한다.
+4. 소스32db672·4789512·b890d4e·785e52c / 테스트04b10bb와 별도 인수인계를 로컬 보존했다. 기록 시점 HEAD04b10bb 이후 최종 HEAD는 Git으로 확인한다. 사용자 lockfile과 Fast Mode/Codex 설정을 보존하고, 별도 요청 전 Push·배포하지 않는다.
+
 ## Dock 운영 후속
 
 1. [운영 복구 보고서](DOCK_PRODUCTION_REPORT.md)의 재현·최소 수정·운영19 viewport/48 hover와 사용자 Mac Safari 정상 확인은 완료했다. Dock 변경 시 선택형 `npm run test:dock:browser -- --url <검증URL>`로 회귀를 확인한다. Windows WebKit과 실제 Mac/모바일 결과는 계속 구분한다.

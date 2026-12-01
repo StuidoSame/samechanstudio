@@ -1,5 +1,13 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_MENU_BAR_LANGUAGE_PARTIAL`
+
+- 메뉴바에 기존 투명 orbit 512px PNG를 24 CSS px로 재사용하고 Globe/Chevron/Check SVG, 밝은 라벤더 팝오버·180/140ms 전환·닫기 DOM 유지·키보드/resize/pointer/touch 포커스 복구를 적용했다. 기존 메뉴·5개 locale·인트로 정책·Dock·Contact 및 다른 앱/정책/폰트/에셋은 보존했다. [메뉴바·언어 UI 보고서](MENU_BAR_LANGUAGE_REPORT.md).
+- 최종 WebKit27.2 19/19 viewport·435/435, IAB desktop/mobile/landscape·브랜드 실제 intro 재진입, 5개 locale Contact 초안/창 유지와 intro 추가 시작 없음 PASS. Unit232/232·HTML24/24·typecheck·lints·최종 build PASS. WebKit console/page/network errors 0, 기존 preload warning 8. 실제 macOS/iOS/iPadOS/Android·touch·zoom·safe area/fold는 UNKNOWN이므로 Adaptive PARTIAL.
+- 검증된 최신 빌드 `http://localhost:3002/`를 loopback에 유지한다. 기존 dev3001은 후속 자동 검사에서 optimize-dep 504로 실패했으며 기존 서버 종료·캐시/node_modules 수동 수정·삭제를 하지 않았다. 현재 UI 구현 실패와 분리했다.
+- 시작 HEAD318477d, fetch 후 originb6d88e6/ahead2/behind0, dirty lockfile로 pull 생략. 로컬 신규 소스32db672·4789512·b890d4e·785e52c, 테스트04b10bb, 인수인계 별도. 기록 시점 HEAD `04b10bb90c5b0702de6d7bfae28446ce0d753ef3`; 최종 HEAD는 Git에서 확인한다. 사용자 lockfile 25 deletions / SHA-256 `B3F493BAEA65FA829EE7447F6DB783EB799499F2ABF5F9E74EEDB2D73466E190` 보존·제외, Push/배포 0.
+- 실제 관리자 Sol High / 설정 기본 Sol Medium 구분, Luna Medium·Luna Max·Terra Medium 세션 메타데이터 확인. Fast Mode/Codex 설정 미변경, service tier UNKNOWN. Graft 구조953/2069/147 freshness OK·RTK1.3.0 수동 PATH 실행, 토큰 카운터 스냅샷35,273,362(캐시 포함·최종 청구 아님)을 보고서에 기록했다.
+
 2026-12-02 KST · `WEBSITE_DOCK_PRODUCTION_VERIFIED`
 
 - Mac Safari Contact 이탈을 Windows WebKit27.2에서 개발·수정 전 빌드·운영 모두 474px 배경/606px 내부로 재현했다. Dock button에 `width:80px`만 명시해 606px로 복구했으며 디자인·확대 수식·6개 항목을 보존했다. [운영 복구 보고서](DOCK_PRODUCTION_REPORT.md).
