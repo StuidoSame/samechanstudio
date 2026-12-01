@@ -45,18 +45,24 @@ function close(actual, expected, tolerance = 1e-8) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} ≈ ${expected}`);
 }
 
+function openAllDesktopWindows(state) {
+  let next = state;
+  for (const id of state.zOrder) next = desktopReducer(next, { type: "open", id });
+  return next;
+}
+
 function freezeDeep(value) {
   Object.freeze(value);
   for (const child of Object.values(value)) if (child && typeof child === "object") freezeDeep(child);
   return value;
 }
 
-test("the six fixed windows start open with About in front and dock space reserved", () => {
+test("the six fixed windows start closed with no active window and dock space reserved", () => {
   const state = createDesktopState(1672, 941);
   assert.deepEqual(state.workspace, { width: 1672, height: 758 });
-  assert.equal(getActiveWindowId(state), "about");
+  assert.equal(getActiveWindowId(state), null);
   for (const window of Object.values(state.windows)) {
-    assert.equal(window.open, true);
+    assert.equal(window.open, false);
     assert.equal(window.minimized, false);
     assert.equal(window.maximized, false);
   }
@@ -105,7 +111,7 @@ test("compact classification changes at the width and height boundaries and hand
 
 test("per-window resize minimums are enforced, then limited only by a smaller workspace", () => {
   for (const [id, minimum] of Object.entries(DESKTOP_WINDOW_MIN_BOUNDS)) {
-    let state = createDesktopState(1920, 1080);
+    let state = openAllDesktopWindows(createDesktopState(1920, 1080));
     state = desktopReducer(state, { type: "resize", id, width: 1, height: 1 });
     assert.equal(state.windows[id].bounds.width, minimum.width, `${id} width minimum`);
     assert.equal(state.windows[id].bounds.height, minimum.height, `${id} height minimum`);
@@ -119,7 +125,7 @@ test("per-window resize minimums are enforced, then limited only by a smaller wo
 });
 
 test("focus reorders a bounded list without mutating state or duplicating IDs", () => {
-  const original = freezeDeep(createDesktopState(1648, 928));
+  const original = freezeDeep(openAllDesktopWindows(createDesktopState(1648, 928)));
   let state = desktopReducer(original, { type: "focus", id: "mapary" });
   assert.equal(getActiveWindowId(original), "about");
   assert.equal(getActiveWindowId(state), "mapary");
@@ -137,6 +143,9 @@ test("first measured viewport establishes reference layout exactly once after hy
   const placeholder = createDesktopState(1440, 900);
   let state = desktopReducer(placeholder, { type: "initialize", width: 1672, height: 941 });
   assert.deepEqual(state.windows.about.bounds, { x: 498, y: 360, width: 666, height: 378 });
+  assert.equal(getActiveWindowId(state), null);
+  for (const window of Object.values(state.windows)) assert.equal(window.open, false);
+  state = openAllDesktopWindows(state);
   state = desktopReducer(state, { type: "move", id: "about", x: 100, y: 120 });
   assert.equal(desktopReducer(state, { type: "initialize", width: 1672, height: 941 }), state);
   assert.equal(desktopReducer(state, { type: "initialize", width: 390, height: 844 }), state);
@@ -147,7 +156,7 @@ test("first measured viewport establishes reference layout exactly once after hy
 });
 
 test("close, minimize and reopen preserve geometry and select the next visible window", () => {
-  let state = createDesktopState(1648, 928);
+  let state = openAllDesktopWindows(createDesktopState(1648, 928));
   state = desktopReducer(state, { type: "move", id: "about", x: 60, y: 70 });
   const bounds = state.windows.about.bounds;
   state = desktopReducer(state, { type: "minimize", id: "about" });
@@ -168,7 +177,7 @@ test("close, minimize and reopen preserve geometry and select the next visible w
 });
 
 test("maximize saves user bounds; minimize and reopen retain the maximized state", () => {
-  let state = createDesktopState(1648, 928);
+  let state = openAllDesktopWindows(createDesktopState(1648, 928));
   state = desktopReducer(state, { type: "resize", id: "mapary", width: 600, height: 360 });
   state = desktopReducer(state, { type: "move", id: "mapary", x: 100, y: 90 });
   const restored = { ...state.windows.mapary.bounds };
@@ -187,7 +196,7 @@ test("maximize saves user bounds; minimize and reopen retain the maximized state
 });
 
 test("viewport clamps current bounds but preserves preferred restore geometry, including closed windows", () => {
-  let state = createDesktopState(1648, 928);
+  let state = openAllDesktopWindows(createDesktopState(1648, 928));
   state = desktopReducer(state, { type: "move", id: "mapary", x: 1000, y: 400 });
   const preferred = { ...state.windows.mapary.preferredBounds };
   state = desktopReducer(state, { type: "toggle-maximize", id: "mapary" });
@@ -209,7 +218,7 @@ test("viewport clamps current bounds but preserves preferred restore geometry, i
 
 test("compact layouts keep model bounds valid and preserve all six window states", () => {
   for (const [width, height] of [[390, 844], [320, 568], [844, 390], [1280, 480], [240, 300], [1, 1]]) {
-    let state = createDesktopState(width, height);
+    let state = openAllDesktopWindows(createDesktopState(width, height));
     for (const window of Object.values(state.windows)) assertContained(window.bounds, state.workspace);
     state = desktopReducer(state, { type: "minimize", id: "about" });
     state = desktopReducer(state, { type: "open", id: "mapary" });
@@ -222,7 +231,7 @@ test("compact layouts keep model bounds valid and preserve all six window states
 });
 
 test("preferred bounds survive a 1440px to compact mobile to 1440px viewport round trip", () => {
-  let state = createDesktopState(1440, 900);
+  let state = openAllDesktopWindows(createDesktopState(1440, 900));
   state = desktopReducer(state, { type: "resize", id: "about", width: 700, height: 400 });
   state = desktopReducer(state, { type: "move", id: "about", x: 200, y: 120 });
   const preferred = { ...state.windows.about.preferredBounds };
@@ -239,7 +248,7 @@ test("preferred bounds survive a 1440px to compact mobile to 1440px viewport rou
 });
 
 test("preferred bounds survive fold cover, inner display, and landscape cycles", () => {
-  let state = createDesktopState(1440, 900);
+  let state = openAllDesktopWindows(createDesktopState(1440, 900));
   state = desktopReducer(state, { type: "resize", id: "mapary", width: 620, height: 380 });
   state = desktopReducer(state, { type: "move", id: "mapary", x: 180, y: 140 });
   const preferred = { ...state.windows.mapary.preferredBounds };
@@ -254,7 +263,7 @@ test("preferred bounds survive fold cover, inner display, and landscape cycles",
 });
 
 test("measured workspace shrink and recovery do not overwrite user bounds", () => {
-  let state = createDesktopState(1440, 900, { width: 1440, height: 717 });
+  let state = openAllDesktopWindows(createDesktopState(1440, 900, { width: 1440, height: 717 }));
   state = desktopReducer(state, { type: "resize", id: "about", width: 700, height: 400 });
   state = desktopReducer(state, { type: "move", id: "about", x: 200, y: 120 });
   const preferred = { ...state.windows.about.preferredBounds };
@@ -278,7 +287,7 @@ test("measured workspace shrink and recovery do not overwrite user bounds", () =
 });
 
 test("compact maximize, move, and resize actions are no-ops while window and Apps order stay intact", () => {
-  let state = createDesktopState(390, 844);
+  let state = openAllDesktopWindows(createDesktopState(390, 844));
   state = desktopReducer(state, { type: "minimize", id: "apps" });
   state = desktopReducer(state, { type: "close", id: "contact" });
   const before = state;
@@ -298,7 +307,7 @@ test("compact maximize, move, and resize actions are no-ops while window and App
 });
 
 test("invalid or repeated inputs stay finite and never introduce missing window IDs", () => {
-  let state = createDesktopState(Number.NaN, Number.POSITIVE_INFINITY);
+  let state = openAllDesktopWindows(createDesktopState(Number.NaN, Number.POSITIVE_INFINITY));
   assertInvariants(state);
   for (const type of ["open", "focus", "close", "minimize", "toggle-maximize", "move", "resize"]) {
     assert.equal(desktopReducer(state, { type, id: "missing", x: 0, y: 0, width: 0, height: 0 }), state);

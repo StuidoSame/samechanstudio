@@ -114,7 +114,7 @@ export function createDesktopState(width: number, height: number, measuredWorksp
       height: Math.max(minimum.height, layout.height * canvas.height / 758),
     };
     const bounds = clampBounds(preferredBounds, workspace, id);
-    return [id, { open: true, minimized: false, maximized: false, bounds, preferredBounds, previousBounds: null }];
+    return [id, { open: false, minimized: false, maximized: false, bounds, preferredBounds, previousBounds: null }];
   })) as Record<DesktopWindowId, DesktopWindowState>;
   return { viewport, viewportInitialized: false, workspace, windows, zOrder: ["mapary", "pulto", "zestoc", "apps", "contact", "about"] };
 }
