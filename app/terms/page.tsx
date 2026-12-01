@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { PolicyPageLayout } from "../components/PolicyPageLayout";
+import { DocumentRoute, type DocumentRouteQuery } from "../components/documents/DocumentRoute";
 import { createPageMetadata } from "../lib/seo";
-import { TermsArchive } from "./TermsArchive";
 
 export const metadata: Metadata = createPageMetadata("terms");
 
-export default function TermsPage() {
-  return (
-    <PolicyPageLayout page="terms" title="TERMS">
-      <TermsArchive />
-    </PolicyPageLayout>
-  );
+export default function TermsPage({ searchParams }: DocumentRouteQuery) {
+  return <DocumentRoute type="terms" searchParams={searchParams} />;
 }

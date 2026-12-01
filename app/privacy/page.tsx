@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { PolicyPageLayout } from "../components/PolicyPageLayout";
+import { DocumentRoute, type DocumentRouteQuery } from "../components/documents/DocumentRoute";
 import { createPageMetadata } from "../lib/seo";
-import { PrivacyArchive } from "./PrivacyArchive";
 
 export const metadata: Metadata = createPageMetadata("privacy");
 
-export default function PrivacyPage() {
-  return (
-    <PolicyPageLayout page="privacy" title="PRIVACY">
-      <PrivacyArchive />
-    </PolicyPageLayout>
-  );
+export default function PrivacyPage({ searchParams }: DocumentRouteQuery) {
+  return <DocumentRoute type="privacy" searchParams={searchParams} />;
 }
