@@ -1,5 +1,15 @@
 @import url("/assets/archive/archive.css");
 
+/* Edge-to-edge viewport metadata also applies to directly opened policy pages. */
+.policy-page-layout {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.policy-page-layout > .site-header {
+  top: env(safe-area-inset-top, 0px);
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+}
+
 /* The shared archive scene is limited to Support, Terms and Privacy. */
 [data-cosmic-archive] {
   --archive-scene-light: 175 126 244;

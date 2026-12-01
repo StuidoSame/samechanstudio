@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { DESKTOP_ITEMS, type DesktopWindowId } from "./desktopRegistry";
 import { DesktopWindowContent } from "./DesktopWindowContent";
-import { createDesktopState, desktopReducer, getActiveWindowId, isCompactDesktop } from "./desktopState";
+import { createDesktopState, desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN_BOUNDS } from "./desktopState";
+import { useDesktopViewport } from "./useDesktopViewport";
 import "./desktop.css";
 type Bounds = {
     x: number;
@@ -42,6 +43,10 @@ function Icon({ id, icon }: {
 export function DesktopExperience() {
     const [state, dispatch] = useReducer(desktopReducer, undefined, () => createDesktopState(1440, 900));
     const gesture = useRef<Gesture | null>(null);
+    const root = useRef<HTMLElement>(null);
+    const workspace = useRef<HTMLDivElement>(null);
+    const menu = useRef<HTMLElement>(null);
+    const dock = useRef<HTMLElement>(null);
     const docks = useRef<Partial<Record<DesktopWindowId, HTMLButtonElement | null>>>({});
     const titles = useRef<Partial<Record<DesktopWindowId, HTMLDivElement | null>>>({});
     const windows = useRef<Partial<Record<DesktopWindowId, HTMLElement | null>>>({});
@@ -59,7 +64,7 @@ export function DesktopExperience() {
         gesture.current = null;
         if (g.frame !== null)
             cancelAnimationFrame(g.frame);
-        if (g.handle.hasPointerCapture(g.pointer))
+        if (g.handle.hasPointerCapture?.(g.pointer))
             g.handle.releasePointerCapture(g.pointer);
         delete g.element.dataset.dragging;
         const bounds = committedWindows.current[g.id].bounds;
@@ -67,14 +72,10 @@ export function DesktopExperience() {
         g.element.style.width = bounds.width + "px";
         g.element.style.height = bounds.height + "px";
     }, []);
+    useDesktopViewport({ root, workspace, menu, dock }, dispatch, cancelGesture);
     useEffect(() => {
-        const update = () => {
-            cancelGesture();
-            dispatch({ type: "viewport", width: window.innerWidth, height: window.innerHeight });
-        };
-        dispatch({ type: "initialize", width: window.innerWidth, height: window.innerHeight });
-        window.addEventListener("resize", update);
-        return () => window.removeEventListener("resize", update);
+        window.addEventListener("blur", cancelGesture);
+        return () => window.removeEventListener("blur", cancelGesture);
     }, [cancelGesture]);
     useEffect(() => () => {
         cancelGesture();
@@ -83,6 +84,7 @@ export function DesktopExperience() {
         Object.values(animations.current).forEach(animation => animation?.cancel());
     }, [cancelGesture]);
     const open = useCallback((id: DesktopWindowId) => {
+        cancelGesture();
         animations.current[id]?.cancel();
         delete animations.current[id];
         dispatch({ type: "open", id });
@@ -92,8 +94,9 @@ export function DesktopExperience() {
             focusFrame.current = null;
             titles.current[id]?.focus();
         });
-    }, []);
+    }, [cancelGesture]);
     const hide = (id: DesktopWindowId, type: "close" | "minimize") => {
+        cancelGesture();
         animations.current[id]?.cancel();
         delete animations.current[id];
         if (focusFrame.current !== null)
@@ -101,27 +104,28 @@ export function DesktopExperience() {
         focusFrame.current = null;
         docks.current[id]?.focus();
         const element = windows.current[id];
-        if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (!element || typeof element.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             dispatch({ type, id });
             return;
         }
-        const animation = element.animate([{ opacity: 1, scale: "1" }, { opacity: 0, scale: type === "close" ? ".96" : ".75" }], { duration: 180, easing: "ease-in", fill: "forwards" });
-        animations.current[id] = animation;
-        animation.onfinish = () => {
-            if (animations.current[id] !== animation)
-                return;
-            dispatch({ type, id });
-        };
+        try {
+            const animation = element.animate([{ opacity: 1, scale: "1" }, { opacity: 0, scale: type === "close" ? ".96" : ".75" }], { duration: 180, easing: "ease-in", fill: "forwards" });
+            animations.current[id] = animation;
+            animation.onfinish = () => {
+                if (animations.current[id] !== animation) return;
+                dispatch({ type, id });
+            };
+        } catch { dispatch({ type, id }); }
     };
     const start = (e: PointerEvent<HTMLElement>, id: DesktopWindowId, kind: "move" | "resize") => {
-        if (mobile || state.windows[id].maximized || e.button !== 0 || (kind === "move" && (e.target as HTMLElement).closest("button")))
+        if (mobile || gesture.current || !e.isPrimary || state.windows[id].maximized || e.button !== 0 || (kind === "move" && (e.target as HTMLElement).closest("button")))
             return;
         const element = e.currentTarget.closest<HTMLElement>("[data-window-id]");
         if (!element)
             return;
         e.preventDefault();
         dispatch({ type: "focus", id });
-        e.currentTarget.setPointerCapture(e.pointerId);
+        try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { return; }
         element.dataset.dragging = "true";
         const bounds = state.windows[id].bounds;
         gesture.current = { id, kind, pointer: e.pointerId, x: e.clientX, y: e.clientY, bounds, next: bounds, element, handle: e.currentTarget, frame: null };
@@ -131,9 +135,10 @@ export function DesktopExperience() {
         if (!g || g.pointer !== e.pointerId)
             return;
         const dx = e.clientX - g.x, dy = e.clientY - g.y, b = g.bounds, { width: w, height: h } = state.workspace;
+        const minimum = DESKTOP_WINDOW_MIN_BOUNDS[g.id];
         g.next = g.kind === "move"
             ? { ...b, x: Math.max(0, Math.min(w - b.width, b.x + dx)), y: Math.max(0, Math.min(h - b.height, b.y + dy)) }
-            : { ...b, width: Math.max(Math.min(280, w), Math.min(w - b.x, b.width + dx)), height: Math.max(Math.min(180, h), Math.min(h - b.y, b.height + dy)) };
+            : { ...b, width: Math.max(Math.min(minimum.width, w), Math.min(w - b.x, b.width + dx)), height: Math.max(Math.min(minimum.height, h), Math.min(h - b.y, b.height + dy)) };
         if (g.frame !== null)
             return;
         g.frame = requestAnimationFrame(() => {
@@ -147,22 +152,22 @@ export function DesktopExperience() {
         const g = gesture.current;
         if (!g || g.pointer !== e.pointerId)
             return;
+        gesture.current = null;
         if (g.frame !== null)
             cancelAnimationFrame(g.frame);
         g.element.style.transform = "translate3d(" + g.next.x + "px, " + g.next.y + "px, 0)";
         g.element.style.width = g.next.width + "px";
         g.element.style.height = g.next.height + "px";
-        if (g.handle.hasPointerCapture(e.pointerId))
+        if (g.handle.hasPointerCapture?.(e.pointerId))
             g.handle.releasePointerCapture(e.pointerId);
         delete g.element.dataset.dragging;
         if (g.kind === "move")
             dispatch({ type: "move", id: g.id, x: g.next.x, y: g.next.y });
         else
             dispatch({ type: "resize", id: g.id, width: g.next.width, height: g.next.height });
-        gesture.current = null;
     };
     const keyboard = (e: KeyboardEvent<HTMLElement>, id: DesktopWindowId, kind: "move" | "resize") => {
-        if (mobile || state.windows[id].maximized)
+        if (mobile || state.windows[id].maximized || e.target !== e.currentTarget)
             return;
         const directions: Record<string, [
             number,
@@ -180,9 +185,17 @@ export function DesktopExperience() {
             dispatch({ type: "resize", id, width: b.width + d[0] * step, height: b.height + d[1] * step });
     };
     return (
-      <main className="studio-desktop" aria-label="SAME STUDIO desktop">
+      <main ref={root} className="studio-desktop" data-desktop-layout={mobile ? "single" : "floating"} aria-label="SAME STUDIO desktop" onKeyDown={event => {
+        if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        if (gesture.current) {
+          const id = gesture.current.id;
+          cancelGesture();
+          titles.current[id]?.focus({ preventScroll: true });
+        } else if (active && (event.target as HTMLElement).closest("[data-window-id]")) docks.current[active]?.focus({ preventScroll: true });
+      }}>
         <div className="studio-desktop__wallpaper" aria-hidden="true" />
-        <header className="studio-desktop__menu">
+        <header ref={menu} className="studio-desktop__menu">
           <span className="studio-desktop__wordmark">SAME STUDIO</span>
           <nav className="studio-desktop__navigation" aria-label="Desktop navigation">
             {DESKTOP_ITEMS.map(item => (
@@ -190,10 +203,11 @@ export function DesktopExperience() {
             ))}
           </nav>
         </header>
-        <div className="studio-desktop__workspace">
+        <div ref={workspace} className="studio-desktop__workspace">
           {DESKTOP_ITEMS.map((item) => {
             const win = state.windows[item.id];
-            const b = win.bounds;
+            // Full presentation does not change floating maximize/restore state.
+            const b = mobile ? { x: 0, y: 0, ...state.workspace } : win.bounds;
             const visible = win.open && !win.minimized && (!mobile || active === item.id);
             return (
               <section
@@ -213,7 +227,7 @@ export function DesktopExperience() {
                   zIndex: state.zOrder.indexOf(item.id) + 1,
                   animationDelay: (120 + item.arrivalOrder * 65) + "ms",
                 }}
-                onPointerDown={() => dispatch({ type: "focus", id: item.id })}
+                onPointerDown={event => { if (event.isPrimary && (!gesture.current || gesture.current.pointer === event.pointerId)) dispatch({ type: "focus", id: item.id }); }}
                 onFocus={() => dispatch({ type: "focus", id: item.id })}
               >
                 <div
@@ -225,31 +239,34 @@ export function DesktopExperience() {
                   onPointerDown={e => start(e, item.id, "move")}
                   onPointerMove={move}
                   onPointerUp={end}
-                  onPointerCancel={end}
+                  onPointerCancel={cancelGesture}
+                  onLostPointerCapture={cancelGesture}
                 >
                   <div className="studio-window__controls">
                     <button type="button" aria-label={"Close " + item.label} onClick={() => hide(item.id, "close")}><span className="studio-window__close" /></button>
                     <button type="button" aria-label={"Minimize " + item.label} onClick={() => hide(item.id, "minimize")}><span className="studio-window__minimize" /></button>
-                    <button type="button" aria-label={(win.maximized ? "Restore " : "Maximize ") + item.label} onClick={() => dispatch({ type: "toggle-maximize", id: item.id })}><span className="studio-window__maximize" /></button>
+                    <button type="button" disabled={mobile} aria-disabled={mobile || undefined} aria-label={mobile ? item.label + " already fills the available workspace" : (win.maximized ? "Restore " : "Maximize ") + item.label} onClick={() => { cancelGesture(); dispatch({ type: "toggle-maximize", id: item.id }); }}><span className="studio-window__maximize" /></button>
                   </div>
                   <span className="studio-window__title">{item.label}</span>
                 </div>
                 <div className="studio-window__content"><DesktopWindowContent id={item.id} onOpen={open} /></div>
                 <button
                   type="button"
+                  hidden={mobile || win.maximized}
                   className="studio-window__resize"
                   aria-label={"Resize " + item.label + " window with arrow keys"}
                   onKeyDown={e => keyboard(e, item.id, "resize")}
                   onPointerDown={e => { e.stopPropagation(); start(e, item.id, "resize"); }}
                   onPointerMove={move}
                   onPointerUp={end}
-                  onPointerCancel={end}
+                  onPointerCancel={cancelGesture}
+                  onLostPointerCapture={cancelGesture}
                 ><span aria-hidden="true" /></button>
               </section>
             );
           })}
         </div>
-        <nav className="studio-desktop__dock" aria-label="Desktop dock">
+        <nav ref={dock} className="studio-desktop__dock" aria-label="Desktop dock">
           {DESKTOP_ITEMS.map(item => (
             <button
               type="button"

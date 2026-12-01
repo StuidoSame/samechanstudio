@@ -51,8 +51,8 @@
 .cinematic-skip:focus-visible {
   width: auto;
   height: auto;
-  top: 1rem;
-  left: 1rem;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  left: calc(1rem + env(safe-area-inset-left, 0px));
   padding: .7rem 1rem;
   clip-path: none;
   color: #241c32;

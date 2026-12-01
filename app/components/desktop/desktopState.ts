@@ -8,6 +8,8 @@ export type DesktopWindowState = {
   minimized: boolean;
   maximized: boolean;
   bounds: DesktopBounds;
+  /** User's floating layout; responsive clamping never overwrites it. */
+  preferredBounds: DesktopBounds;
   previousBounds: DesktopBounds | null;
 };
 export type DesktopState = {
@@ -23,15 +25,21 @@ export type DesktopAction =
   | { type: "focus" | "open" | "close" | "minimize" | "toggle-maximize"; id: DesktopWindowId }
   | { type: "move"; id: DesktopWindowId; x: number; y: number }
   | { type: "resize"; id: DesktopWindowId; width: number; height: number }
-  | { type: "viewport"; width: number; height: number }
-  | { type: "initialize"; width: number; height: number };
+  | { type: "viewport"; width: number; height: number; workspace?: DesktopSize }
+  | { type: "initialize"; width: number; height: number; workspace?: DesktopSize };
 
 export const DESKTOP_TOP_BAR_HEIGHT = 38;
 export const DESKTOP_DOCK_RESERVE = 145;
-export const DESKTOP_MOBILE_BREAKPOINT = 700;
+export const DESKTOP_MOBILE_BREAKPOINT = 768;
+
+export const DESKTOP_WINDOW_MIN_BOUNDS: Record<DesktopWindowId, DesktopSize> = {
+  mapary: { width: 400, height: 280 }, pulto: { width: 400, height: 280 },
+  zestoc: { width: 300, height: 220 }, apps: { width: 340, height: 260 },
+  about: { width: 500, height: 300 }, contact: { width: 340, height: 280 },
+};
 
 export function isCompactDesktop(width: number, height: number) {
-  return width < DESKTOP_MOBILE_BREAKPOINT || height < 500;
+  return width < DESKTOP_MOBILE_BREAKPOINT || height < 600 || (width < 1200 && height > width);
 }
 
 const INITIAL_LAYOUT: Record<DesktopWindowId, DesktopBounds> = {
@@ -51,8 +59,9 @@ function viewportSize(width: number, height: number, fallback: DesktopSize): Des
   return { width: Math.max(1, finite(width, fallback.width)), height: Math.max(1, finite(height, fallback.height)) };
 }
 
-function workspaceSize(viewport: DesktopSize): DesktopSize {
-  return { width: viewport.width, height: Math.max(1, viewport.height - DESKTOP_TOP_BAR_HEIGHT - DESKTOP_DOCK_RESERVE) };
+function workspaceSize(viewport: DesktopSize, measured?: DesktopSize): DesktopSize {
+  const margin = isCompactDesktop(viewport.width, viewport.height) ? 16 : 0;
+  return viewportSize(measured?.width ?? viewport.width - margin, measured?.height ?? viewport.height - DESKTOP_TOP_BAR_HEIGHT - DESKTOP_DOCK_RESERVE, { width: 1, height: 1 });
 }
 
 function fullBounds(workspace: DesktopSize): DesktopBounds {
@@ -60,9 +69,10 @@ function fullBounds(workspace: DesktopSize): DesktopBounds {
 }
 
 /** Keep the complete title bar and its controls inside the usable desktop. */
-function clampBounds(bounds: DesktopBounds, workspace: DesktopSize): DesktopBounds {
-  const width = Math.min(workspace.width, Math.max(Math.min(280, workspace.width), bounds.width));
-  const height = Math.min(workspace.height, Math.max(Math.min(180, workspace.height), bounds.height));
+function clampBounds(bounds: DesktopBounds, workspace: DesktopSize, id: DesktopWindowId): DesktopBounds {
+  const minimum = DESKTOP_WINDOW_MIN_BOUNDS[id];
+  const width = Math.min(workspace.width, Math.max(Math.min(minimum.width, workspace.width), bounds.width));
+  const height = Math.min(workspace.height, Math.max(Math.min(minimum.height, workspace.height), bounds.height));
   return {
     x: Math.max(0, Math.min(bounds.x, workspace.width - width)),
     y: Math.max(0, Math.min(bounds.y, workspace.height - height)),
@@ -87,18 +97,24 @@ export function getActiveWindowId(state: DesktopState): DesktopWindowId | null {
   return null;
 }
 
-export function createDesktopState(width: number, height: number): DesktopState {
+export function createDesktopState(width: number, height: number, measuredWorkspace?: DesktopSize): DesktopState {
   const viewport = viewportSize(width, height, { width: 1648, height: 928 });
-  const workspace = workspaceSize(viewport);
+  const workspace = workspaceSize(viewport, measuredWorkspace);
+  // Keep a readable composition on small floating desktops and avoid enlarging
+  // every window indefinitely on ultrawide/4K screens.
+  const canvas = { width: Math.min(1672, Math.max(1024, workspace.width)), height: Math.min(758, Math.max(600, workspace.height)) };
+  const offset = { x: Math.max(0, (workspace.width - canvas.width) / 2), y: Math.max(0, (workspace.height - canvas.height) / 2) };
   const windows = Object.fromEntries(DESKTOP_WINDOW_IDS.map((id) => {
     const layout = INITIAL_LAYOUT[id];
-    const bounds = isCompactDesktop(viewport.width, viewport.height) ? fullBounds(workspace) : clampBounds({
-      x: layout.x * workspace.width / 1672,
-      y: layout.y * workspace.height / 758,
-      width: layout.width * workspace.width / 1672,
-      height: layout.height * workspace.height / 758,
-    }, workspace);
-    return [id, { open: true, minimized: false, maximized: false, bounds, previousBounds: null }];
+    const minimum = DESKTOP_WINDOW_MIN_BOUNDS[id];
+    const preferredBounds = {
+      x: offset.x + layout.x * canvas.width / 1672,
+      y: offset.y + layout.y * canvas.height / 758,
+      width: Math.max(minimum.width, layout.width * canvas.width / 1672),
+      height: Math.max(minimum.height, layout.height * canvas.height / 758),
+    };
+    const bounds = clampBounds(preferredBounds, workspace, id);
+    return [id, { open: true, minimized: false, maximized: false, bounds, preferredBounds, previousBounds: null }];
   })) as Record<DesktopWindowId, DesktopWindowState>;
   return { viewport, viewportInitialized: false, workspace, windows, zOrder: ["mapary", "pulto", "zestoc", "apps", "contact", "about"] };
 }
@@ -106,19 +122,18 @@ export function createDesktopState(width: number, height: number): DesktopState 
 export function desktopReducer(state: DesktopState, action: DesktopAction): DesktopState {
   if (action.type === "initialize") {
     if (state.viewportInitialized) return state;
-    return { ...createDesktopState(action.width, action.height), viewportInitialized: true };
+    return { ...createDesktopState(action.width, action.height, action.workspace), viewportInitialized: true };
   }
   if (action.type === "viewport") {
     const viewport = viewportSize(action.width, action.height, state.viewport);
-    if (viewport.width === state.viewport.width && viewport.height === state.viewport.height) return state;
-    const workspace = workspaceSize(viewport);
+    const workspace = workspaceSize(viewport, action.workspace);
+    if (viewport.width === state.viewport.width && viewport.height === state.viewport.height && workspace.width === state.workspace.width && workspace.height === state.workspace.height) return state;
     const windows = { ...state.windows };
     for (const id of DESKTOP_WINDOW_IDS) {
       const window = state.windows[id];
       windows[id] = {
         ...window,
-        bounds: window.maximized ? fullBounds(workspace) : clampBounds(window.bounds, workspace),
-        previousBounds: window.previousBounds ? clampBounds(window.previousBounds, workspace) : null,
+        bounds: window.maximized ? fullBounds(workspace) : clampBounds(window.preferredBounds, workspace, id),
       };
     }
     return { ...state, viewport, workspace, windows };
@@ -141,15 +156,18 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
   } else if (action.type === "minimize") {
     nextWindow = { ...window, minimized: true };
   } else if (action.type === "toggle-maximize") {
+    // Single-window presentation already fills the workspace. Do not consume
+    // the floating maximize/restore bookmark when the device folds or rotates.
+    if (isCompactDesktop(state.viewport.width, state.viewport.height)) return state;
     nextWindow = window.maximized
-      ? { ...window, maximized: false, bounds: clampBounds(window.previousBounds ?? window.bounds, state.workspace), previousBounds: null }
-      : { ...window, maximized: true, previousBounds: { ...window.bounds }, bounds: fullBounds(state.workspace) };
+      ? { ...window, maximized: false, preferredBounds: window.previousBounds ?? window.preferredBounds, bounds: clampBounds(window.previousBounds ?? window.preferredBounds, state.workspace, action.id), previousBounds: null }
+      : { ...window, maximized: true, previousBounds: { ...window.preferredBounds }, bounds: fullBounds(state.workspace) };
     zOrder = bringToFront(state, action.id);
-  } else if (!window.maximized && (action.type === "move" || action.type === "resize")) {
+  } else if (!window.maximized && !isCompactDesktop(state.viewport.width, state.viewport.height) && (action.type === "move" || action.type === "resize")) {
     const bounds = clampBounds(action.type === "move"
       ? { ...window.bounds, x: finite(action.x, window.bounds.x), y: finite(action.y, window.bounds.y) }
-      : { ...window.bounds, width: finite(action.width, window.bounds.width), height: finite(action.height, window.bounds.height) }, state.workspace);
-    if (!sameBounds(window.bounds, bounds)) nextWindow = { ...window, bounds };
+      : { ...window.bounds, width: finite(action.width, window.bounds.width), height: finite(action.height, window.bounds.height) }, state.workspace, action.id);
+    if (!sameBounds(window.bounds, bounds)) nextWindow = { ...window, bounds, preferredBounds: action.type === "move" ? { ...window.preferredBounds, x: bounds.x, y: bounds.y } : bounds };
   }
   if (nextWindow === window && zOrder === state.zOrder) return state;
   return { ...state, zOrder, windows: nextWindow === window ? state.windows : { ...state.windows, [action.id]: nextWindow } };
