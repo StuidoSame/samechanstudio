@@ -1,0 +1,41 @@
+{
+  "baseline": "57ce533287462a3d304903def6d08673b08aae47",
+  "algorithm": "sha256(JSON.stringify(source message object))",
+  "locales": {
+    "ko": {
+      "support": "f8298a0ef23999c1dde5dba5d8fe2cd2f1dc6959bc1eba499dd391235a9157aa",
+      "privacy": "9df8f9ccb36b5b9ea35203e7ec91ebc22553954db5b501e36543dc1d7b7a038c",
+      "pultoPrivacy": "6b313786cf9a1859e8e9cdcfadbd3d485776e9370d66cef2e03e8c47bb140df8",
+      "terms": "9d4560510feb127210ff719ee904d3c7ab863221c6427b75b7970263162355bf",
+      "deleteAccount": "bfaeaed8bbe1473c6d8810cea994c1b242d9f58c686d96960dfa4c13ed05c9ab"
+    },
+    "en": {
+      "support": "a9c0a4ecd4240d98fb389d6f76c1ec12c5655df4f245d7671e15376b5e75944e",
+      "privacy": "4331b8093b6bbe44be0fe8684460f69b296436c55b6412e3019abf2eea90e2f4",
+      "pultoPrivacy": "1eddd9d38cf2649cdc2c29fde941757c59ef8b241f66dc8ff90b9c716682514f",
+      "terms": "571f4965aa78d546ed572c103dc8b4a9a08512429634f00eaac040c6c717c45c",
+      "deleteAccount": "4c7a6520a02951c06f059c4119132dfb6c2f5b8467cb7233ec4e7551fef16a00"
+    },
+    "ja": {
+      "support": "bcbf6123fdc0707b56eacd81fc433069b2cc4edf1675ef40dc3b3ca5b5ed8115",
+      "privacy": "df5636a9de433df79a4c63f7c4ffd99d7d6289251122508ea7cecb0f41e07d41",
+      "pultoPrivacy": "9d6895cafefc237ebf9d6acba479c944d51978dfa2c701e26b54720e18e4fc49",
+      "terms": "64f2d8a3a43bc0b0b6104c94e93e1d9383af7e7eff6822d6f33534e50564e87f",
+      "deleteAccount": "8181d886a4b39d719e37ec7c2c709afbaff00a92c57e47f075aa67dc85bcc5b8"
+    },
+    "zh-CN": {
+      "support": "ffc233b686d83287867796531f675ee632f6f44cae3675670609421efe0232eb",
+      "privacy": "c080ac972ee08bbd6c756a127958fe54b11cb580f64aaa356954462dd51fe916",
+      "pultoPrivacy": "e6eee336f997f97d211f7bbb95130dc6143219af79a904dcce2baa497dd8eba3",
+      "terms": "69655edc570af475182802dea5da6fe463f89f52e3b1e7484b7c2d6c989115b6",
+      "deleteAccount": "10671e8c50944428bcf8d4312be898e695e2c996497441b3caa537a1d53369cc"
+    },
+    "zh-TW": {
+      "support": "7a317a9627cea492d7256f01cdeb185e74ac5908263f053cb97d92d107ee9c08",
+      "privacy": "82fa7db17412484069e0a5939b7a958140ccf372db868ed256890d4743f92963",
+      "pultoPrivacy": "364f6324bb1348890efb73f2b0577eac2da34bb09248ebf52d8ac79348ba3987",
+      "terms": "d46dae6c5a62f8acdff027e8830b3616e864643d187c85404a4bb954d814cb41",
+      "deleteAccount": "6e6a5a590a2f02bfea2cee41b484377a6cfda10b428acd53fe1e2388d0254147"
+    }
+  }
+}
