@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import CinematicIntro from "./CinematicIntro";
-import { CINEMATIC_INTRO_SESSION_KEY } from "./introPolicy";
+import { shouldPlayCinematicIntro } from "./introPolicy";
 import "./home-entry.css";
 
 export function HomeEntry({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(false);
   const [departing, setDeparting] = useState(false);
+  const [entryEpoch, setEntryEpoch] = useState(0);
   const layer = useRef<HTMLDivElement>(null);
   const desktop = useRef<HTMLDivElement>(null);
   const fade = useRef<Animation | null>(null);
@@ -16,7 +17,6 @@ export function HomeEntry({ children }: { children: ReactNode }) {
   const departureStarted = useRef(false);
   const introCompleted = useRef(false);
   const fadeCompleted = useRef(false);
-  const decision = useRef<boolean | null>(null);
   const pathname = usePathname();
 
   useLayoutEffect(() => {
@@ -30,10 +30,9 @@ export function HomeEntry({ children }: { children: ReactNode }) {
         else element.setAttribute("tabindex", tabIndex);
       }
     };
-  }, [active]);
+  }, [active, entryEpoch]);
 
   const release = useCallback(() => {
-    decision.current = false;
     departureStarted.current = false;
     introCompleted.current = false;
     fadeCompleted.current = false;
@@ -48,6 +47,19 @@ export function HomeEntry({ children }: { children: ReactNode }) {
     setDeparting(false);
   }, []);
 
+  const beginEntry = useCallback(() => {
+    release();
+    delete document.documentElement.dataset.cinematicMeasurement;
+    if (!shouldPlayCinematicIntro(window, process.env.NODE_ENV === "development")) return;
+    const root = document.documentElement;
+    root.dataset.cinematicIntro = "true";
+    if (process.env.NODE_ENV === "development" && new URLSearchParams(window.location.search).get("intro") === "full") root.dataset.cinematicMotion = "full";
+    // A genuine home entry resets the desktop and movie together. Locale,
+    // viewport and normal window updates never change this epoch.
+    setEntryEpoch(value => value + 1);
+    setActive(true);
+  }, [release]);
+
   const scheduleFallback = useCallback(() => {
     if (!introCompleted.current || fadeCompleted.current || document.hidden || departureTimer.current !== null) return;
     departureTimer.current = setTimeout(() => {
@@ -58,22 +70,21 @@ export function HomeEntry({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    if (decision.current === null) decision.current = root.dataset.cinematicIntro === "true";
-    if (pathname !== "/") decision.current = false;
-    const play = pathname === "/" && decision.current;
-    // This layout effect must mirror the server's pre-paint decision before paint.
-    setActive(play);
-    if (!play) {
-      delete root.dataset.cinematicMotion;
-      return;
-    }
-    if (process.env.NODE_ENV === "development" && new URLSearchParams(window.location.search).get("intro") === "full") {
-      root.dataset.cinematicMotion = "full";
-    }
-    root.dataset.cinematicIntro = "true";
-    try { window.sessionStorage.setItem(CINEMATIC_INTRO_SESSION_KEY, "started"); } catch {}
-    const onPageHide = () => release();
-    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) release(); };
+    let disposed = false;
+    if (pathname === "/" && shouldPlayCinematicIntro(window, process.env.NODE_ENV === "development")) root.dataset.cinematicIntro = "true";
+    // Keep the pre-paint guard synchronous. Start the React entry in a
+    // cancellable microtask so Strict Mode's discarded setup cannot start it.
+    Promise.resolve().then(() => {
+      if (disposed) return;
+      if (pathname === "/") beginEntry();
+      else release();
+    });
+    const onPageHide = () => {
+      release();
+      // BFCache's saved frame must not expose the previous open desktop.
+      if (shouldPlayCinematicIntro(window, process.env.NODE_ENV === "development")) root.dataset.cinematicIntro = "true";
+    };
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted && window.location.pathname === "/") beginEntry(); };
     const onVisibilityChange = () => {
       if (document.hidden) {
         root.dataset.cinematicPaused = "true";
@@ -91,6 +102,7 @@ export function HomeEntry({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", onVisibilityChange);
     if (document.hidden) onVisibilityChange();
     return () => {
+      disposed = true;
       window.removeEventListener("pagehide", onPageHide);
       window.removeEventListener("pageshow", onPageShow);
       document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -103,7 +115,7 @@ export function HomeEntry({ children }: { children: ReactNode }) {
       delete root.dataset.cinematicPaused;
       delete root.dataset.cinematicMeasurement;
     };
-  }, [pathname, release, scheduleFallback]);
+  }, [pathname, beginEntry, release, scheduleFallback]);
 
   const desktopReady = useCallback(() => {
     if (departureStarted.current) return;
@@ -133,7 +145,6 @@ export function HomeEntry({ children }: { children: ReactNode }) {
   }, [release]);
 
   const complete = useCallback(() => {
-    try { window.sessionStorage.setItem(CINEMATIC_INTRO_SESSION_KEY, "complete"); } catch {}
     introCompleted.current = true;
     if (fadeCompleted.current) release();
     else scheduleFallback();
@@ -141,9 +152,9 @@ export function HomeEntry({ children }: { children: ReactNode }) {
 
   return (
     <>
-      {active && <div ref={layer} className="cinematic-layer" data-departing={departing} aria-hidden={departing || undefined} inert={departing}><CinematicIntro onSkip={release} onDesktopReady={desktopReady} onComplete={complete} /></div>}
+      {active && <div ref={layer} className="cinematic-layer" data-departing={departing} aria-hidden={departing || undefined} inert={departing}><CinematicIntro key={entryEpoch} onSkip={release} onDesktopReady={desktopReady} onComplete={complete} /></div>}
       <div ref={desktop} className="cinematic-desktop" inert={active} aria-hidden={active || undefined}>
-        {children}
+        <Fragment key={entryEpoch}>{children}</Fragment>
       </div>
     </>
   );

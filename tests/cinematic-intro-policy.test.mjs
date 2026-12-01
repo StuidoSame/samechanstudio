@@ -11,32 +11,40 @@ function fixture(pathname = "/", search = "", seen = null) {
   };
 }
 
-test("intro policy only claims a first home visit, with development-only replay", () => {
-  assert.equal(shouldPlayCinematicIntro(fixture(), false), true);
+test("home entry always runs the intro despite session, history, hash, or production query state", () => {
+  for (const seen of [null, "started", "interrupted", "complete"]) {
+    assert.equal(shouldPlayCinematicIntro(fixture("/", "", seen), false), true);
+  }
+
+  for (const query of ["?intro=skip", "?intro=full"]) {
+    assert.equal(shouldPlayCinematicIntro(fixture("/", query, "complete"), false), true);
+  }
+  assert.equal(shouldPlayCinematicIntro(fixture("/", "?intro=full", "complete"), true), true);
+  assert.equal(shouldPlayCinematicIntro(fixture("/", "?intro=skip"), true), false);
+
+  const history = fixture("/", "", "complete");
+  history.performance.getEntriesByType = () => [{ type: "back_forward" }];
+  assert.equal(shouldPlayCinematicIntro(history, false), true);
+  const anchored = fixture("/", "", "started");
+  anchored.location.hash = "#apps";
+  assert.equal(shouldPlayCinematicIntro(anchored, false), true);
+
   for (const route of ["/support/", "/terms/", "/privacy/", "/delete-account/"]) {
     assert.equal(shouldPlayCinematicIntro(fixture(route, "?intro=full"), true), false);
   }
-  assert.equal(shouldPlayCinematicIntro(fixture("/", "", "started"), false), false);
-  assert.equal(shouldPlayCinematicIntro(fixture("/", "?intro=full", "complete"), true), true);
-  assert.equal(shouldPlayCinematicIntro(fixture("/", "?intro=full", "complete"), false), false);
-  assert.equal(shouldPlayCinematicIntro(fixture("/", "?intro=skip"), true), false);
-  const history = fixture();
-  history.performance.getEntriesByType = () => [{ type: "back_forward" }];
-  assert.equal(shouldPlayCinematicIntro(history, false), false);
-  const anchored = fixture();
-  anchored.location.hash = "#apps";
-  assert.equal(shouldPlayCinematicIntro(anchored, false), false);
 });
 
-test("unavailable storage fails open to legacy content", () => {
+test("unavailable session storage does not suppress the root intro", () => {
   const view = fixture();
   view.sessionStorage.getItem = () => { throw new Error("unavailable"); };
-  assert.equal(shouldPlayCinematicIntro(view, false), false);
+  assert.equal(shouldPlayCinematicIntro(view, false), true);
 });
 
-test("pre-paint script releases the page if hydration never mounts the scene", () => {
+test("pre-paint script applies the production home policy and releases the page without hydration", () => {
   const root = { dataset: {} };
-  const view = fixture();
+  const view = fixture("/", "?intro=skip", "complete");
+  view.location.hash = "#apps";
+  view.performance.getEntriesByType = () => [{ type: "back_forward" }];
   let fallback;
   view.setTimeout = (callback) => { fallback = callback; };
   const document = { documentElement: root, querySelector: () => null };
