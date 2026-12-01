@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="776" height="398" viewBox="-20 -2 820 406">
+  <view id="safe" viewBox="2 2 776 398"/>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(780 0 0 402 0 0)">
+      <stop stop-color="#c6c9fb"/>
+      <stop offset=".47" stop-color="#e4d7fa"/>
+      <stop offset="1" stop-color="#a88af2"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".37" cy=".47" r=".68" gradientUnits="userSpaceOnUse" gradientTransform="matrix(780 0 0 402 0 0) translate(0 .11) scale(1 .77)">
+      <stop stop-color="#f6efff" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#f6efff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pink" cx=".91" cy="0" r=".49" gradientUnits="userSpaceOnUse" gradientTransform="matrix(780 0 0 402 0 0) translate(0 .06) scale(1 .83)">
+      <stop stop-color="#fff7ff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fff7ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lower" x1=".14" y1=".13" x2=".8" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(780 0 0 210 0 192)">
+      <stop stop-color="#d5c3fa"/>
+      <stop offset=".55" stop-color="#a993f7"/>
+      <stop offset="1" stop-color="#ac92f5"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1=".34" y1=".1" x2=".63" y2=".92">
+      <stop stop-color="#faf5ff" stop-opacity=".16"/>
+      <stop offset=".5" stop-color="#fffaff" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#e0d4ff" stop-opacity=".72"/>
+    </linearGradient>
+    <linearGradient id="ribbon-under" x1=".18" y1="0" x2=".8" y2="1">
+      <stop stop-color="#e8dcff" stop-opacity=".45"/>
+      <stop offset=".62" stop-color="#e4d9ff" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#d4c4ff" stop-opacity=".28"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#field)" d="M-20-2H800V404H-20z"/>
+  <path fill="url(#light)" d="M-20-2H800V404H-20z"/>
+  <path fill="url(#pink)" d="M-20-2H800V404H-20z"/>
+  <path fill="url(#lower)" d="M-20 172L0 192V404H-20z M780 196L800 187V404H780z M0 402H780V404H0z"/>
+  <path fill="url(#lower)" d="M0 192C82 275 159 355 252 359C364 365 425 318 520 275C608 235 665 225 720 232C742 219 762 204 780 196V402H0z"/>
+  <path fill="url(#ribbon-under)" d="M252 359C316 381 365 397 429 376C520 347 642 281 780 196C691 263 609 344 530 402C436 432 327 402 252 359z"/>
+  <path fill="url(#ribbon)" d="M175 345C202 354 227 359 252 359C364 365 425 318 520 275C608 235 665 225 720 232C742 219 762 204 780 196C644 281 521 346 429 376C365 397 306 381 252 359C224 358 199 354 175 345z"/>
+</svg>

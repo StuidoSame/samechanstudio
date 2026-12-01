@@ -14,28 +14,27 @@
   height: 100%;
   mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
 }
-.cinematic-display-clip { position: absolute; inset: 0; pointer-events: none; }
+.cinematic-display-clip { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
 .cinematic-display-wallpaper {
   position: absolute;
-  background: url('/assets/cinematic-intro/lavender-display.webp') center / 100% 100% no-repeat;
+  background: url('/assets/cinematic-intro/lavender-display.svg') center / 100% 100% no-repeat;
 }
 .cinematic-wordmark {
   position: absolute;
-  left: 50.03%;
-  top: 39.21%;
   transform: translate(-50%, -50%);
   color: #17151d;
-  font: 600 max(12px, calc(38px * var(--cinematic-art-scale, 1))) / 1 system-ui, sans-serif;
+  font: 600 38px / 1 system-ui, sans-serif;
   white-space: pre;
+  opacity: 0;
+  pointer-events: none;
 }
 .cinematic-wordmark-reserve { visibility: hidden; }
 .cinematic-wordmark-visible { position: absolute; left: 0; top: 0; }
 .cinematic-wallpaper {
   position: absolute;
-  inset: 0;
+  inset: -1px;
   opacity: 0;
-  background: url('/assets/cinematic-intro/lavender-display.webp') center / cover no-repeat;
-  transform: scale(1.02);
+  background: url('/assets/cinematic-intro/lavender-display.svg#safe') center / cover no-repeat;
   pointer-events: none;
 }
 .cinematic-skip {

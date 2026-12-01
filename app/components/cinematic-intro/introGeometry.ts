@@ -1,5 +1,10 @@
 export const INTRO_ARTWORK_SIZE = { width: 1672, height: 941 } as const;
-export const INTRO_WALLPAPER_REGION = { left: 445, top: 168, width: 780, height: 402 } as const;
+// Two source pixels inside the measured screen avoid sampling its black bezel.
+// The shared SVG's #safe viewBox is the corresponding crop: 2 2 776 398.
+export const INTRO_WALLPAPER_REGION = { left: 447, top: 170, width: 776, height: 398 } as const;
+// The native texture also covers the perspective screen's wider lower corners.
+export const INTRO_TEXTURE_REGION = { left: 425, top: 166, width: 820, height: 406 } as const;
+export const INTRO_VIEWPORT_GUARD = 1;
 
 // Normalized once so the clipping window and camera share the same artwork coordinates.
 export const INTRO_DISPLAY_REGION = {
@@ -10,8 +15,8 @@ export const INTRO_DISPLAY_REGION = {
     { x: 428 / 1672, y: 570 / 941 },
   ],
   center: { x: 836.5 / 1672, y: 369 / 941 },
-  innerSafeWidth: 780 / 1672,
-  innerHeight: 402 / 941,
+  innerSafeWidth: INTRO_WALLPAPER_REGION.width / 1672,
+  innerHeight: INTRO_WALLPAPER_REGION.height / 941,
 } as const;
 
 export type IntroCamera = {
@@ -54,11 +59,10 @@ export function getIntroGeometry(viewportWidth: number, viewportHeight: number, 
     centerY: (INTRO_WALLPAPER_REGION.top + INTRO_WALLPAPER_REGION.height / 2) * fit,
   };
   const targetScale = Math.max(
-    viewportWidth / (artworkWidth * INTRO_DISPLAY_REGION.innerSafeWidth),
-    viewportHeight / (artworkHeight * INTRO_DISPLAY_REGION.innerHeight),
-  ) * 1.02;
-  // Align the actual 780×402 wallpaper crop, including the 1.5px difference
-  // between its center and the measured trapezoidal display center.
+    (viewportWidth + 2 * INTRO_VIEWPORT_GUARD) / wallpaper.width,
+    (viewportHeight + 2 * INTRO_VIEWPORT_GUARD) / wallpaper.height,
+  );
+  // Center the safe content crop rather than the slightly asymmetric frame.
   const targetTranslateX = viewportWidth / 2 - displayCenterX - (wallpaper.centerX - originX) * targetScale;
   const targetTranslateY = viewportHeight / 2 - displayCenterY - (wallpaper.centerY - originY) * targetScale;
   const camera = interpolateIntroCamera(
@@ -98,12 +102,39 @@ export function getIntroWallpaperProjection(geometry: IntroGeometry, camera: Int
   };
 }
 
-/** Do not dissolve the product until the bezel is completely outside the viewport. */
-export function isIntroDisplayCoveringViewport(geometry: IntroGeometry, camera: IntroCamera, viewportWidth: number, viewportHeight: number) {
-  const polygon = INTRO_DISPLAY_REGION.corners.map(point => ({
+/** Full SVG plane; the safe wallpaper crop above remains the final handoff reference. */
+export function getIntroTextureProjection(geometry: IntroGeometry, camera: IntroCamera) {
+  return {
+    left: geometry.displayCenterX + camera.translateX + (INTRO_TEXTURE_REGION.left * geometry.fit - geometry.originX) * camera.scale,
+    top: geometry.displayCenterY + camera.translateY + (INTRO_TEXTURE_REGION.top * geometry.fit - geometry.originY) * camera.scale,
+    width: INTRO_TEXTURE_REGION.width * geometry.fit * camera.scale,
+    height: INTRO_TEXTURE_REGION.height * geometry.fit * camera.scale,
+  };
+}
+
+/** Sibling layers use viewport coordinates and native paint sizes, never ancestor scale. */
+export function getIntroWordmarkProjection(
+  geometry: IntroGeometry,
+  camera: IntroCamera,
+  baseFontSize = Math.max(12, 38 * geometry.fit),
+) {
+  return {
+    centerX: geometry.displayCenterX + camera.translateX,
+    centerY: geometry.displayCenterY + camera.translateY,
+    fontSize: baseFontSize * camera.scale,
+  };
+}
+
+export function getIntroDisplayProjection(geometry: IntroGeometry, camera: IntroCamera) {
+  return INTRO_DISPLAY_REGION.corners.map(point => ({
     x: geometry.displayCenterX + camera.translateX + (point.x * geometry.artworkWidth - geometry.originX) * camera.scale,
     y: geometry.displayCenterY + camera.translateY + (point.y * geometry.artworkHeight - geometry.originY) * camera.scale,
   }));
+}
+
+/** Do not dissolve the product until the bezel is completely outside the viewport. */
+export function isIntroDisplayCoveringViewport(geometry: IntroGeometry, camera: IntroCamera, viewportWidth: number, viewportHeight: number) {
+  const polygon = getIntroDisplayProjection(geometry, camera);
   return [{ x: 0, y: 0 }, { x: viewportWidth, y: 0 }, { x: viewportWidth, y: viewportHeight }, { x: 0, y: viewportHeight }].every(point =>
     polygon.every((a, index) => {
       const b = polygon[(index + 1) % polygon.length];

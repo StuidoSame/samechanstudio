@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./cinematic-intro.css";
-import { getIntroGeometry, rebaseIntroCamera, isIntroDisplayCoveringViewport, INTRO_ARTWORK_SIZE, INTRO_DISPLAY_REGION, type IntroCamera } from "./introGeometry";
+import { getIntroGeometry, getIntroDisplayProjection, getIntroTextureProjection, getIntroWordmarkProjection, rebaseIntroCamera, isIntroDisplayCoveringViewport, INTRO_ARTWORK_SIZE, type IntroCamera } from "./introGeometry";
 import { INTRO_TIMELINE, INTRO_WORDMARK, getIntroMotion, getIntroWordmarkOpacity, interpolateLogIntroCamera, introSmootherstep, type IntroMotionStage } from "./introMotion";
+import { getIntroDiagnosticTime } from "./introDiagnostics";
+import { getDesktopViewportMetrics } from "../desktop/desktopViewport";
 
 type CinematicIntroProps = { onSkip: () => void; onDesktopReady?: () => void; onComplete?: () => void };
 type CameraCorrection = { start: number; end: number; delta: IntroCamera; velocity: IntroCamera };
@@ -11,6 +13,7 @@ type CameraCorrection = { start: number; end: number; delta: IntroCamera; veloci
 export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: CinematicIntroProps) {
   const introRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
+  const displayClipRef = useRef<HTMLDivElement>(null);
   const displayRef = useRef<HTMLDivElement>(null);
   const wallpaperRef = useRef<HTMLDivElement>(null);
   const wordmarkRef = useRef<HTMLSpanElement>(null);
@@ -20,18 +23,23 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
   useEffect(() => { callbacks.current = { onSkip, onDesktopReady, onComplete }; }, [onSkip, onDesktopReady, onComplete]);
 
   useEffect(() => {
-    const scene = sceneRef.current, displayLayer = displayRef.current, wallpaper = wallpaperRef.current, wordmark = wordmarkRef.current;
-    if (!scene || !displayLayer || !wallpaper || !wordmark) return;
+    const intro = introRef.current, scene = sceneRef.current, displayClip = displayClipRef.current;
+    const displayLayer = displayRef.current, wallpaper = wallpaperRef.current, wordmark = wordmarkRef.current;
+    if (!intro || !scene || !displayClip || !displayLayer || !wallpaper || !wordmark) return;
     let active = true, decoded = false, completed = false;
     let elapsed = 0, renderedElapsed = 0, lastFrame: number | null = null;
     let frame = 0, deadline = 0, handoffElapsed = 0, readyAt: number | null = null;
     let currentStage: IntroMotionStage | "idle" = "idle", currentCharacters = 0;
-    let viewport = { width: window.innerWidth, height: window.innerHeight };
+    const visual = window.visualViewport;
+    let viewportMetrics = getDesktopViewportMetrics({ width: window.innerWidth, height: window.innerHeight }, visual);
+    let viewport = { width: viewportMetrics.width, height: viewportMetrics.visualHeight };
     let layout = getIntroGeometry(viewport.width, viewport.height);
     let correction: CameraCorrection | null = null;
-    let wordWidth = 0;
+    let wordWidth = 0, wordFontSize = 0;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const development = process.env.NODE_ENV === "development";
+    const diagnosticTime = getIntroDiagnosticTime(window.location.search, development, INTRO_TIMELINE.complete);
+    if (diagnosticTime !== null) elapsed = diagnosticTime;
     const forceFullMotion = development && new URLSearchParams(window.location.search).get("intro") === "full";
     let reducedMotion = media.matches && !forceFullMotion;
     const intervals: number[] = [];
@@ -67,21 +75,41 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
       const camera = reducedMotion ? { translateX: 0, translateY: 0, scale: 1 } : cameraAt(elapsed);
       scene.style.transform = "translate(" + camera.translateX + "px, " + camera.translateY + "px) scale(" + camera.scale + ")";
       scene.style.opacity = reducedMotion ? "0" : String(motion.sceneOpacity);
-      wordmark.style.opacity = String(getIntroWordmarkOpacity(wordWidth * camera.scale, viewport.width, motion.wordmarkOpacity));
+      // Paint the SVG and live type at their projected sizes, outside the frame's
+      // transformed compositor surface. No low-resolution text texture is enlarged.
+      const projection = getIntroTextureProjection(layout, camera);
+      displayLayer.style.left = projection.left + "px";
+      displayLayer.style.top = projection.top + "px";
+      displayLayer.style.width = projection.width + "px";
+      displayLayer.style.height = projection.height + "px";
+      displayClip.style.clipPath = "polygon(" + getIntroDisplayProjection(layout, camera).map(point => point.x + "px " + point.y + "px").join(",") + ")";
+      displayClip.style.opacity = reducedMotion ? "0" : String(motion.sceneOpacity);
+      const type = getIntroWordmarkProjection(layout, camera, wordFontSize);
+      wordmark.style.left = type.centerX + "px";
+      wordmark.style.top = type.centerY + "px";
+      wordmark.style.fontSize = type.fontSize + "px";
+      wordmark.style.opacity = String(motion.sceneOpacity * getIntroWordmarkOpacity(wordWidth * camera.scale, viewport.width, motion.wordmarkOpacity));
       const covers = isIntroDisplayCoveringViewport(layout, camera, viewport.width, viewport.height);
-      if (!reducedMotion && elapsed >= INTRO_TIMELINE.handoffStart && covers) {
-        handoffElapsed += Math.max(0, elapsed - Math.max(renderedElapsed, INTRO_TIMELINE.handoffStart));
+      const settledAt = Math.max(INTRO_TIMELINE.cameraEnd, correction?.end ?? 0);
+      const handoffDuration = INTRO_TIMELINE.desktopReady - INTRO_TIMELINE.cameraEnd;
+      if (!reducedMotion && elapsed >= settledAt && covers) {
+        handoffElapsed += Math.max(0, elapsed - Math.max(renderedElapsed, settledAt));
       }
-      const handoff = reducedMotion ? motion.handoffProgress : introSmootherstep(handoffElapsed / (INTRO_TIMELINE.desktopReady - INTRO_TIMELINE.handoffStart));
+      const handoff = reducedMotion ? motion.handoffProgress
+        : introSmootherstep((diagnosticTime !== null ? Math.max(0, elapsed - settledAt) : handoffElapsed) / handoffDuration);
       wallpaper.style.opacity = String(handoff);
       renderedElapsed = elapsed;
-      const ready = reducedMotion ? motion.desktopReady : handoffElapsed >= INTRO_TIMELINE.desktopReady - INTRO_TIMELINE.handoffStart;
-      if (ready && readyAt === null) {
+      if (development) {
+        intro.dataset.elapsedMs = elapsed.toFixed(1);
+        intro.dataset.renderMode = diagnosticTime === null ? "running" : "frozen-pose";
+      }
+      const ready = reducedMotion ? motion.desktopReady : handoffElapsed >= handoffDuration;
+      if (diagnosticTime === null && ready && readyAt === null) {
         readyAt = elapsed;
         callbacks.current.onDesktopReady?.();
       }
       const finish = readyAt !== null && elapsed - readyAt >= (reducedMotion ? 180 : 800);
-      const nextStage: IntroMotionStage = finish ? "completed" : readyAt !== null ? "desktop-arrival"
+      const nextStage: IntroMotionStage = diagnosticTime !== null ? motion.stage : finish ? "completed" : readyAt !== null ? "desktop-arrival"
         : handoffElapsed > 0 ? "wallpaper-handoff" : motion.stage === "completed" || motion.stage === "desktop-arrival" ? "zooming" : motion.stage;
       if (nextStage !== currentStage) { currentStage = nextStage; setStage(nextStage); }
       if (motion.characters !== currentCharacters) { currentCharacters = motion.characters; setCharacters(motion.characters); }
@@ -96,20 +124,20 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
     const updateLayout = (preserveCamera: boolean) => {
       const previous = layout;
       const before = cameraAt(elapsed), after = cameraAt(elapsed + 1);
-      viewport = { width: window.innerWidth, height: window.innerHeight };
+      viewportMetrics = getDesktopViewportMetrics({ width: window.innerWidth, height: window.innerHeight }, visual, viewportMetrics);
+      intro.style.top = viewportMetrics.visualTop + "px";
+      intro.style.height = viewportMetrics.visualHeight + "px";
+      intro.style.bottom = "auto";
+      viewport = { width: intro.clientWidth || viewportMetrics.width, height: intro.clientHeight || viewportMetrics.visualHeight };
       layout = getIntroGeometry(viewport.width, viewport.height);
       scene.style.width = layout.artworkWidth + "px";
       scene.style.height = layout.artworkHeight + "px";
       scene.style.left = layout.left + "px";
       scene.style.top = layout.top + "px";
       scene.style.transformOrigin = layout.originX + "px " + layout.originY + "px";
-      scene.style.setProperty("--cinematic-art-scale", String(layout.fit));
-      displayLayer.style.left = layout.wallpaper.left + "px";
-      displayLayer.style.top = layout.wallpaper.top + "px";
-      displayLayer.style.width = layout.wallpaper.width + "px";
-      displayLayer.style.height = layout.wallpaper.height + "px";
       correction = null;
-      if (preserveCamera && !reducedMotion && elapsed >= INTRO_TIMELINE.cameraStart && readyAt === null) {
+      const preservePose = preserveCamera && diagnosticTime === null && !reducedMotion && elapsed >= INTRO_TIMELINE.cameraStart && readyAt === null;
+      if (preservePose) {
         const rebased = rebaseIntroCamera(previous, layout, before);
         const base = cameraAt(elapsed), next = cameraAt(elapsed + 1);
         // Preserve the displayed pose and velocity, then decay onto the same timeline.
@@ -120,6 +148,10 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
         };
       }
       // The reserve span keeps this measurement stable throughout real typing.
+      // Match the camera's rebase so the initial mobile minimum font does not
+      // cause the projected text size to jump during an orientation change.
+      wordFontSize = preservePose ? wordFontSize * layout.fit / previous.fit : Math.max(12, 38 * layout.fit);
+      wordmark.style.fontSize = wordFontSize + "px";
       wordWidth = wordmark.offsetWidth;
       if (decoded) render();
     };
@@ -148,9 +180,10 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
       window.cancelAnimationFrame(frame);
       frame = 0;
       lastFrame = null;
-      if (active && decoded && !completed && !document.hidden) frame = window.requestAnimationFrame(tick);
+      if (active && decoded && !completed && !document.hidden && diagnosticTime === null) frame = window.requestAnimationFrame(tick);
     };
     const onResize = () => { try { updateLayout(true); } catch { fail(); } };
+    const onVisualChange = () => { if (!visual || Math.abs(visual.scale - 1) <= 0.01) onResize(); };
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") fail(); };
     const onMotion = () => {
       if (media.matches && !forceFullMotion && !reducedMotion && !completed) {
@@ -164,24 +197,29 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
     };
     updateLayout(false);
     window.addEventListener("resize", onResize);
+    visual?.addEventListener("resize", onVisualChange);
+    visual?.addEventListener("scroll", onVisualChange);
     window.addEventListener("keydown", onKey);
     window.addEventListener("pagehide", stop);
     document.addEventListener("visibilitychange", onVisibility);
     media.addEventListener("change", onMotion);
     deadline = window.setTimeout(fail, 6000);
-    const image = new Image(), displayImage = new Image();
+    const image = new Image(), displayImage = new Image(), handoffImage = new Image();
     image.src = "/assets/cinematic-intro/lavender-desktop.webp?v=1";
-    displayImage.src = "/assets/cinematic-intro/lavender-display.webp";
-    Promise.all([image.decode(), displayImage.decode()]).then(() => {
+    displayImage.src = "/assets/cinematic-intro/lavender-display.svg";
+    handoffImage.src = "/assets/cinematic-intro/lavender-display.svg#safe";
+    Promise.all([image.decode(), displayImage.decode(), handoffImage.decode()]).then(() => {
       window.clearTimeout(deadline);
       if (!active) return;
       decoded = true;
       updateLayout(false);
-      if (!document.hidden) frame = window.requestAnimationFrame(tick);
+      if (!document.hidden && diagnosticTime === null) frame = window.requestAnimationFrame(tick);
     }).catch(() => { if (active) fail(); });
     return () => {
       stop();
       window.removeEventListener("resize", onResize);
+      visual?.removeEventListener("resize", onVisualChange);
+      visual?.removeEventListener("scroll", onVisualChange);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pagehide", stop);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -194,17 +232,17 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
       <button className="cinematic-skip" type="button" onClick={onSkip}>Skip introduction</button>
       <span className="cinematic-sr-only">{INTRO_WORDMARK}</span>
       <div className="cinematic-scene" ref={sceneRef} aria-hidden="true">
-        {/* Product geometry is unchanged; the wallpaper and type share this camera. */}
+        {/* Only the device frame is scaled. Screen content is painted natively below. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="cinematic-artwork" src="/assets/cinematic-intro/lavender-desktop.webp?v=1" alt="" width={INTRO_ARTWORK_SIZE.width} height={INTRO_ARTWORK_SIZE.height} loading="eager" fetchPriority="high" />
-        <div className="cinematic-display-clip" style={{ clipPath: "polygon(" + INTRO_DISPLAY_REGION.corners.map(point => point.x * 100 + "% " + point.y * 100 + "%").join(",") + ")" }}>
-          <div className="cinematic-display-wallpaper" ref={displayRef} />
-        </div>
-        <span className="cinematic-wordmark" ref={wordmarkRef}>
-          <span className="cinematic-wordmark-reserve">{INTRO_WORDMARK}</span>
-          <span className="cinematic-wordmark-visible">{INTRO_WORDMARK.slice(0, characters)}</span>
-        </span>
       </div>
+      <div className="cinematic-display-clip" ref={displayClipRef} aria-hidden="true">
+        <div className="cinematic-display-wallpaper" ref={displayRef} />
+      </div>
+      <span className="cinematic-wordmark" ref={wordmarkRef} aria-hidden="true">
+        <span className="cinematic-wordmark-reserve">{INTRO_WORDMARK}</span>
+        <span className="cinematic-wordmark-visible">{INTRO_WORDMARK.slice(0, characters)}</span>
+      </span>
       <div className="cinematic-wallpaper" ref={wallpaperRef} aria-hidden="true" />
     </div>
   );

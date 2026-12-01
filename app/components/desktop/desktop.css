@@ -26,9 +26,8 @@
 }
 .studio-desktop__wallpaper {
   position: absolute;
-  inset: 0;
-  background: center/cover no-repeat url("/assets/cinematic-intro/lavender-display.webp");
-  transform: scale(1.02);
+  inset: -1px;
+  background: center/cover no-repeat url("/assets/cinematic-intro/lavender-display.svg#safe");
   z-index: -1;
 }
 .studio-desktop__menu {
