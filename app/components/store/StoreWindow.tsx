@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getStoreMessages } from "../../i18n/storeMessages";
+import { formatContentLanguage, formatSourceDate } from "../../i18n/formatters";
 import { getStoreListing, type StorePlatform } from "../../lib/storeCatalog";
 import { getDocumentAvailability } from "../../lib/documentRegistry";
 import { getDocumentMessages } from "../../i18n/documentMessages";
@@ -65,10 +66,7 @@ export function StoreWindow({ appId }: { appId: string }) {
   };
   if (!listing) return null;
   const source = listing.source === "apple-lookup" ? copy.sourceApple : listing.source === "google-public" ? copy.sourceGoogle : listing.source === "local" ? copy.sourceLocal : null;
-  const formatDate = (value: string) => {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date);
-  };
+  const formatDate = (value: string) => formatSourceDate(value, locale);
   const screenshot = zoom === null ? undefined : listing.screenshots[zoom];
 
   return <section className="store-window">
@@ -79,7 +77,7 @@ export function StoreWindow({ appId }: { appId: string }) {
       {platform === item && <div className="store-window__content" key={item}>
         <header className="store-window__hero">
           <StoreImage key={listing.icon} className="store-window__icon" src={listing.icon} alt="" width={88} height={88} errorLabel={copy.imageUnavailable} />
-          <div className="store-window__identity"><h2>{listing.title}</h2>{listing.developer && <p>{listing.developer}</p>}
+          <div className="store-window__identity"><h2 lang={listing.sourceLocale ?? ""} data-source-locale={listing.sourceLocale ?? "unknown"}>{listing.title}</h2>{listing.developer && <p>{listing.developer}</p>}
             {listing.status === "published" && listing.url ? <a className="store-window__download" href={listing.url}>{copy.download}</a> : <span className="store-window__status">{listing.status === "coming-soon" ? copy.comingSoon : copy.unavailable}</span>}
           </div>
         </header>
@@ -90,21 +88,21 @@ export function StoreWindow({ appId }: { appId: string }) {
           {listing.releaseDate && <div><dt>{copy.released}</dt><dd>{formatDate(listing.releaseDate)}</dd></div>}
         </dl>}
         {listing.screenshots.length > 0 && <section className="store-window__section"><div className="store-window__section-heading"><h3>{copy.screenshots}</h3><div className="store-window__gallery-controls"><button type="button" aria-label={copy.previous} onClick={() => galleryRef.current?.scrollBy({ left: -240, behavior: "auto" })}>‹</button><button type="button" aria-label={copy.next} onClick={() => galleryRef.current?.scrollBy({ left: 240, behavior: "auto" })}>›</button></div></div>
-          {listing.screenshotSource === "local" && <p className="store-window__provenance">{copy.sourceLocal}{listing.screenshotLocale && listing.screenshotLocale !== locale ? ` · ${copy.fallbackLanguage}: ${listing.screenshotLocale}` : ""}</p>}
+          {listing.screenshotSource === "local" && <p className="store-window__provenance">{copy.sourceLocal}{listing.screenshotLocale && listing.screenshotLocale !== locale ? ` · ${copy.fallbackLanguage}: ${formatContentLanguage(listing.screenshotLocale, locale)}` : ""}</p>}
           <div className="store-window__gallery" ref={galleryRef}>
             {listing.screenshots.map((shot, index) => <button type="button" key={`${shot.src}-${index}`} aria-label={`${copy.openScreenshot} ${index + 1}`} onClick={(event) => { openerRef.current = event.currentTarget; setZoom(index); }}><StoreImage key={shot.src} className="store-window__thumbnail" src={shot.src} alt={`${copy.screenshotAlt} ${index + 1}`} width={shot.width} height={shot.height} errorLabel={copy.imageUnavailable} /></button>)}
           </div>
         </section>}
-        {listing.description && <section className="store-window__section"><h3>{copy.description}</h3><p className="store-window__text">{listing.description}</p></section>}
-        {!listing.description && listing.shortDescription && <section className="store-window__section"><h3>{copy.description}</h3><p className="store-window__text">{listing.shortDescription}</p></section>}
-        {listing.releaseNotes && <section className="store-window__section"><h3>{copy.whatsNew}</h3><p className="store-window__text">{listing.releaseNotes}</p></section>}
+        {listing.description && <section className="store-window__section"><h3>{copy.description}</h3><p className="store-window__text" lang={listing.sourceLocale ?? ""} data-source-locale={listing.sourceLocale ?? "unknown"}>{listing.description}</p></section>}
+        {!listing.description && listing.shortDescription && <section className="store-window__section"><h3>{copy.description}</h3><p className="store-window__text" lang={listing.sourceLocale ?? ""} data-source-locale={listing.sourceLocale ?? "unknown"}>{listing.shortDescription}</p></section>}
+        {listing.releaseNotes && <section className="store-window__section"><h3>{copy.whatsNew}</h3><p className="store-window__text" lang={listing.sourceLocale ?? ""} data-source-locale={listing.sourceLocale ?? "unknown"}>{listing.releaseNotes}</p></section>}
         <nav className="store-window__links">
           {getDocumentAvailability("support", appId).available && <DocumentLink type="support" appId={appId}>{copy.support}</DocumentLink>}
           {getDocumentAvailability("privacy", appId).available && <DocumentLink type="privacy" appId={appId}>{copy.privacy}</DocumentLink>}
           {getDocumentAvailability("terms", appId).available && <DocumentLink type="terms" appId={appId}>{documentCopy.termsOfService}</DocumentLink>}
           {appId === "evrune" && <a href="/delete-account/">{documentCopy.deleteAccount}</a>}
         </nav>
-        {(source || listing.fetchedAt || (listing.sourceLocale && listing.sourceLocale !== locale) || (listing.description && !listing.sourceLocale)) && <p className="store-window__provenance">{source}{listing.fetchedAt && ` · ${copy.snapshot}: ${formatDate(listing.fetchedAt)}`}{listing.sourceLocale && listing.sourceLocale !== locale && ` · ${copy.fallbackLanguage}: ${listing.sourceLocale}`}{listing.description && !listing.sourceLocale && ` · ${copy.unknownLanguage}`}</p>}
+        {(source || listing.fetchedAt || (listing.sourceLocale && listing.sourceLocale !== locale) || (listing.description && !listing.sourceLocale)) && <p className="store-window__provenance">{source}{listing.fetchedAt && ` · ${copy.snapshot}: ${formatDate(listing.fetchedAt)}`}{listing.sourceLocale && listing.sourceLocale !== locale && ` · ${copy.fallbackLanguage}: ${formatContentLanguage(listing.sourceLocale, locale)}`}{listing.description && !listing.sourceLocale && ` · ${copy.unknownLanguage}`}</p>}
       </div>}
     </div>)}
     <dialog ref={dialogRef} className="store-window__dialog" aria-label={copy.screenshots} onKeyDown={(event) => {
