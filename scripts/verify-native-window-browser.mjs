@@ -198,6 +198,14 @@ try {
       const rect = element.getBoundingClientRect();
       return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height };
     };
+    const minimizeTarget = id => {
+      const icon = document.querySelector(`[data-dock-id="${id}"] .studio-desktop__dock-icon`);
+      if (icon) return { name: id, bounds: box(icon) };
+      const toggle = document.querySelector(".desktop-menu__toggle");
+      if (toggle?.getBoundingClientRect().width) return { name: "menu-toggle", bounds: box(toggle) };
+      const index = { support: 2, privacy: 3, terms: 4 }[id];
+      return { name: id, bounds: box(document.querySelector(`.desktop-menu__items > button:nth-of-type(${index})`)) };
+    };
     document.addEventListener("pointerdown", event => {
       qa.currentSource = null;
       const target = event.target instanceof Element ? event.target : null;
@@ -276,6 +284,7 @@ try {
       if (!target) return animation;
       const frames = Array.isArray(keyframes) ? keyframes.map(frame => ({ ...frame })) : keyframes;
       const computedTiming = animation.effect?.getTiming?.() ?? {};
+      const isGenie = target === this && target.dataset.windowMotion === "minimizing";
       const record = {
         sequence: ++qa.motionSequence,
         windowId: target.dataset.windowId,
@@ -297,6 +306,7 @@ try {
         outcome: null,
         cancelledBox: null,
         cancelledAt: null,
+        genie: isGenie ? { destinationStart: minimizeTarget(target.dataset.windowId), destinationEnd: null, samples: [] } : null,
         animation,
         target,
       };
@@ -314,6 +324,11 @@ try {
       const originalCancel = animation.cancel.bind(animation);
       animation.cancel = (...cancelArgs) => {
         record.cancelledBox = box(target);
+        if (record.genie) {
+          record.genie.destinationEnd = minimizeTarget(target.dataset.windowId);
+          const style = getComputedStyle(target);
+          record.genie.cancelledPose = { clipPath: style.clipPath, opacity: +style.opacity };
+        }
         record.cancelledAt = performance.now();
         record.cancelStack = new Error().stack?.split("\n").slice(0, 8) ?? [];
         return originalCancel(...cancelArgs);
@@ -330,7 +345,15 @@ try {
         qa.sampling = true;
         const sample = time => {
           const active = qa.motions.filter(item => item.outcome === null);
-          for (const item of active) item.frameTimes.push(time);
+          for (const item of active) {
+            item.frameTimes.push(time);
+            const progress = item.animation.currentTime / item.durationMs;
+            if (!item.genie || !(progress >= [.16, .43, .76][item.genie.samples.length])) continue;
+            const style = getComputedStyle(item.target);
+            item.genie.samples.push({ progress, clipPath: style.clipPath, opacity: +style.opacity,
+              bounds: box(item.target), state: item.target.dataset.state, hidden: item.target.hidden,
+              inert: item.target.inert, focusInside: item.target.contains(document.activeElement) });
+          }
           if (active.length) requestAnimationFrame(sample);
           else qa.sampling = false;
         };
@@ -539,6 +562,7 @@ try {
         source: record.source,
         sourceSelector: record.sourceSelector,
         destinationSelector: record.destinationSelector,
+        genie: record.genie,
         frameTimes: [...record.frameTimes],
       };
     }, { expectedId: id, floor: sequenceFloor });
@@ -743,19 +767,50 @@ try {
     addCheck(`${id} maximize and restore preserve the previous bounds`, ["left", "top", "width", "height"].every(key => Math.abs(restored[key] - originalBounds[key]) <= 1.5), { originalBounds, restored });
   }
 
-  async function minimizeAndRestore(id, launchKind, beforeBounds, verifyRetainedState = async () => ({})) {
+  async function minimizeAndRestore(id, launchKind, beforeBounds, verifyRetainedState = async () => ({}), { hoverDuring = false } = {}) {
     const retained = await verifyRetainedState("capture");
     const floor = await motionCount(id);
+    if (hoverDuring) {
+      await page.mouse.move(4, 48);
+      await page.waitForFunction(expected => {
+        const icon = document.querySelector(`[data-dock-id="${expected}"] .studio-desktop__dock-icon`);
+        return icon && Math.abs((Number.parseFloat(getComputedStyle(icon).getPropertyValue("--dock-scale")) || 1) - 1) < .02;
+      }, id);
+    }
+    const hoverTarget = hoverDuring ? await dockIcon(id).boundingBox() : null;
     await control(id, 2).click();
+    if (hoverTarget) await page.mouse.move(hoverTarget.x + hoverTarget.width / 2, hoverTarget.y + hoverTarget.height / 2);
     await waitMinimized(id);
     const minimizeMotion = await waitMotionOutcome(id, floor);
     const expectedTarget = dockIds.includes(id) ? "dock" : "menu";
     assert.equal(minimizeMotion?.animationId, `native-window:${id}:minimizing`, `${id}: minimize runs its named WAAPI phase`);
     assert.equal(minimizeMotion?.outcome, "finished", `${id}: minimize reaches the real Animation.finished signal`);
     assert.equal(minimizeMotion?.sourceSelector, expectedTarget, `${id}: minimize targets its own ${expectedTarget} launcher`);
-    report.motions.push({ id, operation: "minimizing", ...minimizeMotion, metrics: primaryMotionMetrics(minimizeMotion), destination: expectedTarget });
+    const metrics = primaryMotionMetrics(minimizeMotion);
+    const { samples, destinationStart, destinationEnd } = minimizeMotion.genie;
+    report.motions.push({ id, operation: "minimizing", ...minimizeMotion, metrics, destination: destinationEnd });
+    assert.equal(minimizeMotion.durationMs, 560, `${id}: Genie uses its full timeline`);
+    assert.ok(metrics.observedElapsedMs >= 480 && metrics.observedElapsedMs <= 900, `${id}: real finish timing matches the 560ms timeline`);
+    const compact = await page.locator(".desktop-menu__toggle").isVisible();
+    assert.equal(destinationEnd.name, expectedTarget === "menu" && compact ? "menu-toggle" : id);
+    const geometryError = {};
+    for (const key of ["left", "top", "width", "height"]) {
+      assert.ok(Math.abs(minimizeMotion.firstFrameBox[key] - beforeBounds[key]) <= 1.5, `${id}: unchanged starting ${key}`);
+      geometryError[key] = Math.abs(minimizeMotion.cancelledBox[key] - destinationEnd.bounds[key]);
+      assert.ok(geometryError[key] <= 4, `${id}: Genie lands on the painted ${key} of its launcher (${geometryError[key]}px difference)`);
+    }
+    assert.equal(samples.length, 3, `${id}: sample early, middle and late frames at normal speed`);
+    assert.ok(samples.every(sample => sample.state === "open" && !sample.hidden && sample.inert && !sample.focusInside), `${id}: still painted and excluded from input throughout Genie`);
+    const middle = samples[1];
+    const points = [...middle.clipPath.matchAll(/([\d.]+)% ([\d.]+)%/g)].map(match => [Number(match[1]), Number(match[2])]);
+    const edgeWidth = y => { const x = points.filter(point => point[1] === y).map(point => point[0]); return Math.max(...x) - Math.min(...x); };
+    const [near, far] = expectedTarget === "dock" ? [edgeWidth(100), edgeWidth(0)] : [edgeWidth(0), edgeWidth(100)];
+    assert.ok(points.length > 8 && near < far * .85 && middle.opacity >= .9, `${id}: the destination-facing edge narrows while the frame is still opaque`);
+    if (hoverDuring) assert.ok(destinationEnd.bounds.width > destinationStart.bounds.width + 8, `${id}: Dock magnification changed the live target during flight`);
+    assert.ok(await win(id).evaluate(element => element.hidden && element.inert && !element.getAnimations().length), `${id}: the minimized window is hidden and all animation effects are released`);
+    addCheck(`${id} Genie keeps the live frame through directional compression and reaches its painted launcher`, true, { metrics, geometryError, destination: destinationEnd, hoverDuring });
 
-    const restored = launchKind === "dock" ? await openFromDock(id) : await openFromMenu(id);
+    const restored = launchKind === "dock" ? await openFromDock(id, { magnify: !compact }) : await openFromMenu(id);
     await sourceEvidence(id, restored.motion, launchKind, "restoring", restored.sourceLabel);
     const afterBounds = await readBounds(id);
     for (const key of ["left", "top", "width", "height"]) assert.ok(Math.abs(afterBounds[key] - beforeBounds[key]) <= 1.5, `${id}: minimize restore recovers ${key}`);
@@ -766,13 +821,13 @@ try {
   }
 
   async function readWindowScroll(id) {
-    return win(id).locator(".studio-window__content").evaluate(element => {
+    return win(id).locator(dockIds.includes(id) ? ".studio-window__content" : ".document-window__scroll").evaluate(element => {
       return { top: element.scrollTop, max: element.scrollHeight - element.clientHeight, available: element.scrollHeight > element.clientHeight + 1 };
     });
   }
 
   async function setWindowScroll(id, top = 160) {
-    return win(id).locator(".studio-window__content").evaluate((element, nextTop) => {
+    return win(id).locator(dockIds.includes(id) ? ".studio-window__content" : ".document-window__scroll").evaluate((element, nextTop) => {
       const target = Math.min(nextTop, Math.max(0, element.scrollHeight - element.clientHeight));
       if (target > 0) element.scrollTop = target;
       return { top: element.scrollTop, max: element.scrollHeight - element.clientHeight, available: target > 0 };
@@ -1127,12 +1182,24 @@ try {
         }
         return { selectedTab: await tabs.nth(1).getAttribute("aria-selected"), scroll: await readWindowScroll(id) };
       };
+    } else if (id === "apps") {
+      verifyState = async stage => {
+        if (stage === "capture") await win(id).locator(".desktop-app-list button").filter({ hasText: "EVRUNE" }).click();
+        const title = await win(id).locator(".store-window__identity h2").innerText();
+        return { title, selectedAppView: await win(id).locator(".desktop-back").isVisible() };
+      };
     } else if (routeIds.includes(id)) {
       verifyState = async stage => {
         const search = win(id).locator(".document-experience__search input").first();
         if (id === "support" && stage === "capture" && await search.count()) await search.fill("purchase restoration");
-        if (stage === "capture") await setWindowScroll(id, 130);
-        return { search: id === "support" && await search.count() ? await search.inputValue() : null, scroll: await readWindowScroll(id) };
+        if (stage === "capture" && id === "privacy") await win(id).locator(".document-experience__scope select").selectOption("mapary");
+        if (stage === "capture" && id === "terms") await win(id).locator(".document-experience__terms-list > button").first().click();
+        const scope = win(id).locator(".document-experience__scope select, .document-window__scope select");
+        const scroll = stage === "capture" ? await setWindowScroll(id, 130) : await readWindowScroll(id);
+        return { search: id === "support" && await search.count() ? await search.inputValue() : null,
+          scope: await scope.count() ? await scope.inputValue() : null,
+          view: await win(id).locator(".document-window").getAttribute("data-view"),
+          scrollTop: scroll.top };
       };
     }
 
@@ -1146,6 +1213,9 @@ try {
     await launcher.click();
     await page.waitForFunction(expected => document.querySelector(`[data-window-id="${expected}"]`)?.classList.contains("is-active"), id);
     assert.equal(await motionCount(id), animationCount, `${id}: clicking an already-open launcher only focuses it`);
+    if (id === "apps") await win(id).locator(".desktop-back").click();
+    if (id === "privacy") await win(id).locator(".document-experience__scope select").selectOption("studio");
+    if (id === "terms") await win(id).locator(".document-window__back").click();
     await closeWindow(id);
     if (routeIds.includes(id)) await waitForRootClosed();
     addCheck(`${id} opening/minimize/restore/maximize/close lifecycle has no duplicate window`, await win(id).getAttribute("data-state") === "closed", { launchKind, bounds: lifecycle.afterBounds });
@@ -1180,13 +1250,15 @@ try {
         const animationId = item.animation?.id || item.animationId;
         return item.windowId === id && item.sequence > floor && animationId?.startsWith(`native-window:${id}:`);
       })
-      .map(item => ({ animationId: item.animation?.id || item.animationId, outcome: item.outcome, motionState: item.motionState, createdAt: item.createdAt, finishedAt: item.finishedAt, cancelledBox: item.cancelledBox ?? null, cancelledAt: item.cancelledAt ?? null })), { id, floor: interruptedFloor });
+      .map(item => ({ animationId: item.animation?.id || item.animationId, outcome: item.outcome, motionState: item.motionState, createdAt: item.createdAt, finishedAt: item.finishedAt, cancelledBox: item.cancelledBox ?? null, cancelledAt: item.cancelledAt ?? null, cancelledPose: item.genie?.cancelledPose ?? null })), { id, floor: interruptedFloor });
     const cancelledMinimize = interruptedMotions.find(item => item.animationId === `native-window:${id}:minimizing`);
     const restoreFirstFrame = restoreMotion?.firstFrameBox;
     assert.ok(cancelledMinimize?.cancelledBox, "the harness captured the live element rectangle immediately before cancel() reset its animation effect");
     assert.ok(restoreFirstFrame, "the restoration animation has a sampled computed first frame");
     for (const key of ["left", "top", "width", "height"]) assert.ok(Math.abs(restoreFirstFrame[key] - cancelledMinimize.cancelledBox[key]) <= 1.5,
       `restoration first frame continues from the exact interrupted visual ${key} (${restoreFirstFrame[key]} vs ${cancelledMinimize.cancelledBox[key]})`);
+    assert.equal(restoreMotion.keyframes[0].clipPath, cancelledMinimize.cancelledPose.clipPath, "interrupted restore continues from the live curved outline");
+    assert.equal(+restoreMotion.keyframes[0].opacity, cancelledMinimize.cancelledPose.opacity, "interrupted restore continues from the live opacity");
     await sourceEvidence(id, restoreMotion, "dock", "restoring", null, { firstFrameExpected: cancelledMinimize.cancelledBox, geometryTolerance: 1.5 });
     assert.equal(interruptedMotions.find(item => item.animationId === `native-window:${id}:minimizing`)?.outcome, "cancelled", "the in-flight minimize is actually cancelled by the Dock restore input");
     assert.equal(interruptedMotions.find(item => item.animationId === `native-window:${id}:restoring`)?.outcome, "finished", "the interrupted window then completes its restoring animation");
@@ -1206,12 +1278,25 @@ try {
     assert.equal(await win("mapary").getAttribute("data-state"), "open");
     for (const key of ["left", "top", "width", "height"]) assert.ok(Math.abs((await readBounds("mapary"))[key] - firstBounds[key]) <= 1.5, `Mapary remains unchanged while PULTO opens (${key})`);
     const pultoBounds = await readBounds("pulto");
-    await minimizeAndRestore("pulto", "dock", pultoBounds);
+    await minimizeAndRestore("pulto", "dock", pultoBounds, undefined, { hoverDuring: true });
     assert.equal(await win("mapary").getAttribute("data-state"), "open", "PULTO motion does not hide Mapary");
     await closeWindow("pulto");
     assert.equal(await win("mapary").getAttribute("data-state"), "open", "closing PULTO does not close Mapary");
     await closeWindow("mapary");
     addCheck("two floating app windows keep independent state and bounds", true);
+  }
+
+  {
+    const id = "about";
+    await openFromDock(id);
+    await control(id, 3).click();
+    await waitMotionIdle(id);
+    await minimizeAndRestore(id, "dock", await readBounds(id));
+    assert.ok(await win(id).evaluate(element => element.classList.contains("is-maximized")), "minimizing preserves maximize/restore state");
+    await control(id, 3).click();
+    await waitMotionIdle(id);
+    await closeWindow(id);
+    addCheck("a maximized window returns maximized at the same bounds after Genie", true);
   }
 
   // A real viewport change and an appearance preference update interrupt
@@ -1478,13 +1563,30 @@ try {
   await page.evaluate(() => document.fonts?.ready ?? Promise.resolve());
   let mobileDock = await openFromDock("mapary", { magnify: false });
   await sourceEvidence("mapary", mobileDock.motion, "dock", "opening");
+  await minimizeAndRestore("mapary", "dock", await readBounds("mapary"));
+  await control("mapary", 2).click();
+  await dock("about").click();
+  assert.ok(await win("mapary").evaluate(element => !element.hidden && element.inert), "opening another compact window keeps the outgoing Genie visible and inert");
+  assert.equal(await page.locator('[data-window-id][data-state="open"]:not([inert])').count(), 1, "compact desktop keeps one interactive window");
+  await waitMinimized("mapary");
+  await waitMotionIdle("about");
+  await closeWindow("about");
+  await openFromDock("mapary", { magnify: false });
   await closeWindow("mapary");
   await waitForRootClosed();
   let mobileMenu = await openFromMenu("support");
   await sourceEvidence("support", mobileMenu.motion, "menu", "opening", mobileMenu.sourceLabel);
+  await minimizeAndRestore("support", "menu", await readBounds("support"));
+  const rotationFloor = await motionCount("support");
+  await control("support", 2).click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await waitMinimized("support");
+  const rotatedMinimize = await waitMotionOutcome("support", rotationFloor);
+  assert.equal(rotatedMinimize.outcome, "cancelled", "rotation settles a Genie using the previous viewport");
+  await openFromMenu("support");
   await closeWindow("support");
   await waitForRootClosed();
-  addCheck("390px compact layout animates actual Dock and hamburger-menu source frames", true, { dock: mobileDock.motion.firstFrameBox, menu: mobileMenu.motion.firstFrameBox });
+  addCheck("compact Dock and hamburger landings preserve one interactive window and settle across rotation", true, { dock: mobileDock.motion.firstFrameBox, menu: mobileMenu.motion.firstFrameBox });
 
   for (const [width, height] of responsiveViewports) {
     await page.setViewportSize({ width, height });
@@ -1505,8 +1607,7 @@ try {
   }
   addCheck("12 mobile, landscape, tablet, laptop and ultrawide viewports keep windows, menu popovers and all six Dock targets reachable", report.viewports.length === responsiveViewports.length, { viewports: responsiveViewports });
 
-  // Reduced motion must still commit the same state changes without creating
-  // a non-reduced WAAPI transition or leaving the window busy.
+  // Reduced motion uses local opacity without a moving or deforming frame.
   await page.emulateMedia({ reducedMotion: "reduce" });
   const reducedFloor = await motionCount("about");
   const reducedLauncher = await dockIcon("about").boundingBox();
@@ -1517,14 +1618,17 @@ try {
   assert.equal(await motionCount("about"), reducedFloor, "reduced-motion opening skips long WAAPI effects");
   await control("about", 2).click();
   await waitMinimized("about");
-  assert.equal(await motionCount("about"), reducedFloor, "reduced-motion minimize still commits without a WAAPI animation");
+  const reducedMinimize = await waitMotionOutcome("about", reducedFloor);
+  assert.equal(reducedMinimize.outcome, "finished");
+  assert.equal(reducedMinimize.durationMs, 100);
+  assert.deepEqual(reducedMinimize.keyframes, [{ opacity: 1 }, { opacity: 0 }]);
   await dock("about").click();
   await waitMotionIdle("about");
   assert.equal(await win("about").getAttribute("data-state"), "open");
-  assert.equal(await motionCount("about"), reducedFloor, "reduced-motion restore skips the long transition");
+  assert.equal(await motionCount("about"), reducedMinimize.sequence, "reduced-motion restore skips the long transition");
   await closeWindow("about", { motionExpected: false });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  addCheck("reduced motion opens, minimizes and restores immediately without leaving an active animation", true);
+  addCheck("reduced motion minimizes with a 100ms local fade and opens/restores without travel", true);
 
   // Final clean-state assertions and the persistent browser/video artifacts.
   assert.equal(await page.locator('[data-window-id][data-state="open"]').count(), 0, "all QA windows are closed at the end of the run");
