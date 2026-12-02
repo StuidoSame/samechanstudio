@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_GENIE_MINIMIZE_PARTIAL`
+
+- 노란 최소화만 560ms 목적지 방향 Genie 윤곽/transform으로 수정했다. 6개 Dock·3개 문서 메뉴/compact toggle, 진행 중 Dock 좌표 보정·재실행·취소·inert·Reduced Motion100ms와 기존 콘텐츠/스크롤/최대화 상태를 보존한다. 기존 열기550ms·닫기180ms·최대화360ms 유지. [Genie 보고서](GENIE_MINIMIZE_REPORT.md).
+- Windows Edge158 및 Playwright WebKit27.2 각각 production167/167·12뷰·100모션 PASS, 정적 목적지0px, hover 최대0.268/0.353px. Firefox161 실제 Windows BiDi 집중9/9, Edge dev집중11/11 PASS. typecheck·lint·unit291/291·HTML27/27·build·Graft 구조 freshness PASS. 정상 속도 영상 outputs/genie-minimize/ 보존. dev bootstrap hydration 진단과 실제 Mac/mobile 미검증은 남아 PARTIAL이다.
+- 시작4e8351e clean/원격동일·fetch/ff-only pull 완료. 구현47bca88·검증dcb2613과 별도 문서 커밋. 기록 시점 HEADdcb2613, 최신 HEAD는 Git 확인. 실제 담당gpt-6.2-sol/high, 기존 rootgpt-6.1-sol/low; Fast 제공tier UNKNOWN/설정 보존. Push/배포0. 최신 preview http://127.0.0.1:3012/ ·dev http://localhost:3011/ 유지, 기존3002 보존.
+
 2026-12-02 KST · `WEBSITE_BGM_REMOVAL_PARTIAL`
 
 - 웹사이트 BGM Provider·재생/입력 재시도·이벤트/타이머·헤더 음악 제어/CSS·5언어 전용2키(10값)·main.mp3 원본/빌드 사본을 실제 제거했다. 드럼 효과음3개와 전체 디자인·시각 모션·문서·앱 데이터는 보존했다. [BGM 제거 보고서](BGM_REMOVAL_REPORT.md), AGENTS의 WEBSITE_BGM = DISABLED 적용.

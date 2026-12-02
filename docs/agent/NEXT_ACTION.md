@@ -1,5 +1,11 @@
 # 다음 작업
 
+## Genie 최소화 후속
+
+1. 최신 production 미리보기 http://127.0.0.1:3012/ 에서 실제 사용자 체감을 확인한다. [Genie 보고서](GENIE_MINIMIZE_REPORT.md)의 Edge/WebKit 각167검사·Firefox9창·dev11집중 검사는 완료했으며 기존 열기/닫기·BGM 제거·Dock6개를 보존한다. 정상 속도 영상은 outputs/genie-minimize/에 있다. 명시적 요청 전 Push·배포하지 않는다.
+2. 실제 macOS Safari/Chrome·Windows Chrome·iPhone/iPad·Android/태블릿/Foldable, 실제 touch·zoom·safe area·가상 키보드·회전/hidden 복귀를 확인하기 전까지 `WEBSITE_GENIE_MINIMIZE_PARTIAL`을 유지한다. Windows WebKit과 CSS viewport/touch 에뮬레이션을 실제 OS 검증으로 대체하지 않는다.
+3. dev http://localhost:3011/ 의 기존 bootstrapDesktopEntryCover SSR/client hydration 진단은 production에서 미관찰이며 별도 조사 대상으로 남긴다. 기존 서버/캐시·운영 설정을 무단 정리하지 않는다. 최소화 변경 시 `test:native-window:browser`를 설치 엔진별 순차 실행하고 실제 종료·좌표·입력/스크롤·중단 상태를 확인한다.
+
 ## BGM 제거 후속
 
 1. [BGM 제거 보고서](BGM_REMOVAL_REPORT.md)의 로컬 코드·음원·네트워크 제거와 남은 환경 검증을 구분한다. http://127.0.0.1:3002/ 의 새 빌드를 확인하며, 명시적 사용자 승인 전 Push·배포·BGM 재도입을 하지 않는다. 운영 사이트·캐시에는 이번 변경을 적용하지 않았다.
