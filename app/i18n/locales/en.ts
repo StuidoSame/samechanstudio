@@ -20,8 +20,6 @@ export const en = {
     controlsButtonLabel: "Open header settings",
     switchToDarkMode: "Switch to dark mode",
     switchToLightMode: "Switch to light mode",
-    turnBackgroundMusicOn: "Turn background music on",
-    turnBackgroundMusicOff: "Turn background music off",
     textSizeLabel: "Text Size",
     textSizeSmall: "Small",
     textSizeDefault: "Default",

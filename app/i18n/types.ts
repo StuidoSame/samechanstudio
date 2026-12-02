@@ -53,8 +53,6 @@ export type TranslationMessages = {
     controlsButtonLabel: string;
     switchToDarkMode: string;
     switchToLightMode: string;
-    turnBackgroundMusicOn: string;
-    turnBackgroundMusicOff: string;
     textSizeLabel: string;
     textSizeSmall: string;
     textSizeDefault: string;

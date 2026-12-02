@@ -20,8 +20,6 @@ export const zhCN = {
     controlsButtonLabel: "打开页眉设置",
     switchToDarkMode: "切换到深色模式",
     switchToLightMode: "切换到浅色模式",
-    turnBackgroundMusicOn: "开启背景音乐",
-    turnBackgroundMusicOff: "关闭背景音乐",
     textSizeLabel: "文字大小",
     textSizeSmall: "小",
     textSizeDefault: "默认",

@@ -20,8 +20,6 @@ export const zhTW = {
     controlsButtonLabel: "開啟頁首設定",
     switchToDarkMode: "切換至深色模式",
     switchToLightMode: "切換至淺色模式",
-    turnBackgroundMusicOn: "開啟背景音樂",
-    turnBackgroundMusicOff: "關閉背景音樂",
     textSizeLabel: "文字大小",
     textSizeSmall: "小",
     textSizeDefault: "預設",

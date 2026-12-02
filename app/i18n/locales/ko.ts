@@ -20,8 +20,6 @@ export const ko = {
     controlsButtonLabel: "헤더 설정 버튼 열기",
     switchToDarkMode: "다크모드로 전환",
     switchToLightMode: "라이트모드로 전환",
-    turnBackgroundMusicOn: "배경음악 켜기",
-    turnBackgroundMusicOff: "배경음악 끄기",
     textSizeLabel: "글자 크기",
     textSizeSmall: "작게",
     textSizeDefault: "기본",

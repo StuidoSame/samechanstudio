@@ -20,8 +20,6 @@ export const ja = {
     controlsButtonLabel: "ヘッダー設定を開く",
     switchToDarkMode: "ダークモードに切り替え",
     switchToLightMode: "ライトモードに切り替え",
-    turnBackgroundMusicOn: "BGMをオンにする",
-    turnBackgroundMusicOff: "BGMをオフにする",
     textSizeLabel: "文字サイズ",
     textSizeSmall: "小",
     textSizeDefault: "標準",
