@@ -3,16 +3,6 @@ html[data-theme="dark"] .studio-desktop { background: #1c1729; color: #f4effa; }
 html[data-theme="dark"] .document-desktop-cover {
   background: radial-gradient(ellipse at 70% 10%, #574478 0%, transparent 52%), linear-gradient(150deg, #29213e, #1c1729 68%, #382c53);
 }
-.studio-desktop__wallpaper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 70% 10%, #574478 0%, transparent 52%), linear-gradient(150deg, #29213e, #1c1729 68%, #382c53);
-  opacity: 0;
-  transition: opacity 260ms ease;
-}
-html[data-theme="dark"] .studio-desktop__wallpaper::after { opacity: 1; }
 html[data-theme="dark"] .studio-desktop__menu { background: rgba(37,30,50,.94); color: #f4effa; box-shadow: 0 1px #4b3f5d; }
 html[data-theme="dark"] .desktop-menu__items > button,
 html[data-theme="dark"] .desktop-menu__language > button,
@@ -104,7 +94,6 @@ html[data-font-size="extra-large"] .document-experience--privacy .document-exper
 .studio-desktop__menu, .studio-desktop__dock, .studio-window__titlebar,
 .document-window, .document-experience, .desktop-menu__languages { transition-property: background-color, color, border-color, box-shadow; transition-duration: 260ms; transition-timing-function: ease; }
 @media (prefers-reduced-motion: reduce) {
-  .studio-desktop__wallpaper::after { transition-duration: 1ms; }
   .studio-desktop__menu, .studio-desktop__dock, .studio-window__titlebar,
   .document-window, .document-experience, .desktop-menu__languages { transition-duration: 1ms; }
 }

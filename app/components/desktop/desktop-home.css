@@ -1,0 +1,333 @@
+.studio-desktop__wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: center / cover no-repeat url("/assets/cinematic-intro/lavender-display.svg#safe");
+}
+
+.desktop-home__wallpaper::before,
+.desktop-home__wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: opacity 260ms ease;
+}
+
+.desktop-home__wallpaper::before {
+  background:
+    radial-gradient(ellipse at 49% 42%, #fffaff 0%, transparent 49%),
+    radial-gradient(ellipse at 94% 14%, #fcf2ff 5%, transparent 51%),
+    linear-gradient(132deg, #d4cff5 0%, #eee5fa 52%, #dac7f0 100%);
+}
+
+.desktop-home__wallpaper::after {
+  background:
+    radial-gradient(ellipse at 50% 42%, #4c3867 0%, transparent 54%),
+    radial-gradient(ellipse at 88% 19%, #33253f 5%, transparent 52%),
+    linear-gradient(130deg, #221a33 0%, #1e172d 61%, #29203c 100%);
+  opacity: 0;
+}
+
+html[data-theme="dark"] .desktop-home__wallpaper::after {
+  opacity: 1;
+}
+
+.desktop-home__wave {
+  --wave-far-start: #e7d6f8;
+  --wave-far-end: #cbb6ed;
+  --wave-front-start: #c8b2ed;
+  --wave-front-end: #b299df;
+  --wave-ribbon: #faf3ff;
+  position: absolute;
+  inset: -4%;
+  z-index: 1;
+  width: 108%;
+  height: 108%;
+  opacity: .92;
+  transition: opacity 400ms ease;
+}
+
+html[data-theme="dark"] .desktop-home__wave {
+  --wave-far-start: #30213e;
+  --wave-far-end: #46315a;
+  --wave-front-start: #21182f;
+  --wave-front-end: #3a2a52;
+  --wave-ribbon: #72588a;
+}
+
+.desktop-home__wave stop { transition: stop-color 260ms ease; }
+.desktop-home__wave-far-start { stop-color: var(--wave-far-start); }
+.desktop-home__wave-far-end { stop-color: var(--wave-far-end); }
+.desktop-home__wave-front-start { stop-color: var(--wave-front-start); }
+.desktop-home__wave-front-end { stop-color: var(--wave-front-end); }
+.desktop-home__wave-ribbon { fill: var(--wave-ribbon); opacity: .53; transition: fill 260ms ease; }
+
+/* Start at the intro's existing wallpaper crop during the handoff. */
+html[data-cinematic-intro] .cinematic-desktop .desktop-home__wallpaper::before,
+html[data-cinematic-intro] .cinematic-desktop .desktop-home__wallpaper::after,
+html[data-cinematic-intro] .cinematic-desktop .desktop-home__wave {
+  opacity: 0;
+}
+
+.desktop-home {
+  --home-text: #423354;
+  --home-muted: #665475;
+  --home-card: rgb(253 249 255 / .85);
+  --home-card-edge: rgb(255 255 255 / .82);
+  --home-card-shadow: rgb(74 49 111 / .15);
+  --home-today: #d6bdf8;
+  --home-today-text: #3d245b;
+  --home-pad: clamp(14px, 2.4vw, 36px);
+  --home-gap: clamp(12px, 1.65vw, 20px);
+  --home-widget-width: 256px;
+  --home-widget-pad: 1rem;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  color: var(--home-text);
+}
+
+html[data-theme="dark"] .desktop-home {
+  --home-text: #fbf3ff;
+  --home-muted: #e2d3f0;
+  --home-card: rgb(55 44 72 / .9);
+  --home-card-edge: rgb(205 178 242 / .26);
+  --home-card-shadow: rgb(12 7 24 / .28);
+  --home-today: #d2b3fb;
+  --home-today-text: #332047;
+}
+
+.desktop-home:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: -4px;
+  border-radius: 10px;
+}
+
+html[data-cinematic-intro] .cinematic-desktop .desktop-home { visibility: hidden; }
+
+.desktop-home__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  justify-items: center;
+  min-block-size: 100%;
+  gap: var(--home-gap);
+  padding: var(--home-pad);
+}
+
+.desktop-home__widget {
+  width: min(100%, var(--home-widget-width));
+  min-width: 0;
+  padding: var(--home-widget-pad);
+  border: 1px solid var(--home-card-edge);
+  border-radius: 23px;
+  background: var(--home-card);
+  box-shadow: 0 8px 24px var(--home-card-shadow);
+  backdrop-filter: blur(10px);
+  transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease, box-shadow 260ms ease;
+}
+
+.desktop-home__clock {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .3rem;
+  text-align: center;
+}
+
+.desktop-home__clock-date {
+  min-block-size: 1.4em;
+  font-size: .87rem;
+  line-height: 1.4;
+  color: var(--home-muted);
+  overflow-wrap: anywhere;
+}
+
+.desktop-home__clock-time {
+  min-block-size: 1em;
+  font: 700 min(3.25rem, 20vw) / 1 var(--font-brand);
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.desktop-home__brand {
+  display: grid;
+  justify-items: center;
+  gap: .42rem;
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.desktop-home__logo-wrap { width: min(100%, clamp(112px, 21vw, 156px)); }
+.desktop-home__logo { display: block; width: 100%; height: auto; }
+
+.desktop-home__wordmark,
+.desktop-home__slogan {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.desktop-home__wordmark {
+  font: 700 clamp(1.7rem, 3.15vw, 2.6rem) / 1.1 var(--font-brand);
+  letter-spacing: -.038em;
+}
+
+.desktop-home__slogan {
+  margin-top: .44rem;
+  color: var(--home-muted);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.desktop-home__calendar { padding-block: calc(var(--home-widget-pad) * .85); }
+.desktop-home__calendar[data-ready="false"] { min-block-size: 11.3rem; }
+
+.desktop-home__calendar table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.desktop-home__calendar-title {
+  margin-bottom: .48rem;
+  text-align: start;
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.desktop-home__calendar th {
+  font-size: .67rem;
+  padding: .25em 0 .4em;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--home-muted);
+}
+
+.desktop-home__calendar td {
+  padding: .04rem 0;
+  font-size: .82rem;
+  line-height: 1.2;
+}
+
+.desktop-home__calendar td time {
+  display: grid;
+  place-items: center;
+  width: min(100%, 1.56rem);
+  min-block-size: 1.53rem;
+  margin-inline: auto;
+  border-radius: 50%;
+}
+
+.desktop-home__calendar td[aria-current="date"] time {
+  background: var(--home-today);
+  color: var(--home-today-text);
+  font-weight: 700;
+}
+
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 580px) {
+  .desktop-home__layout {
+    grid-template-columns: repeat(2, minmax(0, var(--home-widget-width)));
+    grid-template-rows: auto auto;
+    justify-content: center;
+    align-items: start;
+  }
+  .desktop-home__brand { grid-column: 1 / -1; grid-row: 1; margin-bottom: .65rem; }
+  .desktop-home__clock { grid-column: 1; grid-row: 2; }
+  .desktop-home__calendar { grid-column: 2; grid-row: 2; }
+}
+
+@media (min-width: 900px) {
+  .desktop-home__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(33vw, 26rem)) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    justify-items: start;
+  }
+  .desktop-home__clock { grid-column: 1; grid-row: 1; }
+  .desktop-home__calendar { grid-column: 1; grid-row: 2; }
+  .desktop-home__brand { grid-column: 2; grid-row: 1 / -1; place-self: center; }
+  .desktop-home__logo-wrap { width: min(100%, clamp(164px, 15vw, 232px)); }
+}
+
+@media (max-height: 700px) {
+  .desktop-home {
+    --home-widget-pad: .75rem;
+    --home-gap: 12px;
+    --home-pad: clamp(12px, 1.6vw, 24px);
+  }
+  .desktop-home__calendar td time { min-block-size: 1.28rem; }
+}
+
+@media (max-height: 700px) and (min-width: 900px) {
+  .desktop-home__logo-wrap { width: min(100%, clamp(148px, 13vw, 194px)); }
+}
+
+@media (max-width: 599px) and (max-height: 600px) {
+  .desktop-home { --home-widget-pad: .65rem; --home-gap: 9px; --home-pad: 10px; }
+  .desktop-home__clock-time { font-size: min(2.87rem, 20vw); }
+  .desktop-home__logo-wrap { width: min(100%, 104px); }
+  .desktop-home__brand { gap: .25rem; }
+  .desktop-home__slogan { font-size: .94rem; }
+}
+
+@media (min-width: 720px) and (max-width: 899px) and (max-height: 579px) {
+  .desktop-home__layout {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    align-items: center;
+  }
+  .desktop-home__logo-wrap { width: min(100%, 114px); }
+  .desktop-home__widget { --home-widget-pad: .63rem; }
+  .desktop-home__calendar td time { min-block-size: 1.08rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desktop-home__wave { animation: desktop-home-wave 44s ease-in-out infinite; }
+  .desktop-home__logo { animation: desktop-home-float 6s ease-in-out infinite; }
+  html:not([data-cinematic-intro]) .cinematic-desktop .desktop-home__logo-wrap { animation: desktop-home-arrive 450ms ease-out both; }
+  html:not([data-cinematic-intro]) .cinematic-desktop .desktop-home__identity { animation: desktop-home-arrive 420ms 90ms ease-out both; }
+  html:not([data-cinematic-intro]) .cinematic-desktop .desktop-home__clock { animation: desktop-home-arrive 410ms 165ms ease-out both; }
+  html:not([data-cinematic-intro]) .cinematic-desktop .desktop-home__calendar { animation: desktop-home-arrive 430ms 255ms ease-out both; }
+}
+
+html[data-cinematic-intro] .desktop-home__wave,
+.studio-desktop:is([data-home-tab-hidden], [data-home-covered]) :is(.desktop-home__wave, .desktop-home__logo) {
+  animation-play-state: paused;
+}
+
+@keyframes desktop-home-wave {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(1.75%, -1.8%, 0); }
+}
+
+@keyframes desktop-home-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes desktop-home-arrive {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-home__wallpaper::before,
+  .desktop-home__wallpaper::after,
+  .desktop-home__wave,
+  .desktop-home__wave stop,
+  .desktop-home__wave-ribbon,
+  .desktop-home__widget { transition: none; }
+}

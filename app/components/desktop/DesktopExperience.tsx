@@ -10,6 +10,7 @@ import { captureMotionSource, createWindowMotionController, readMotionRect, type
 import "./window-motion.css";
 import { DesktopMenu } from "./DesktopMenu";
 import { DesktopDock } from "./DesktopDock";
+import { DesktopHome, DesktopWallpaper } from "./DesktopHome";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getDesktopMessages } from "../../i18n/desktopMessages";
 import { DEFAULT_DOCUMENT_READING, getDocumentApp, isDocumentWindowType, type DocumentWindowType, type DocumentReadingState } from "../../lib/documentRegistry";
@@ -85,6 +86,15 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
     const focusFrame = useRef<number | null>(null);
     const committedWindows = useRef(state.windows);
     const active = getActiveWindowId(state), mobile = isCompactDesktop(state.viewport.width, state.viewport.height);
+    const homeCovered = active !== null && (mobile || state.windows[active].maximized);
+    useEffect(() => {
+        const element = root.current;
+        if (!element) return;
+        const sync = () => element.toggleAttribute("data-home-tab-hidden", document.hidden);
+        sync();
+        document.addEventListener("visibilitychange", sync);
+        return () => document.removeEventListener("visibilitychange", sync);
+    }, []);
     useLayoutEffect(() => {
         stateSnapshot.current = state;
         committedWindows.current = state.windows;
@@ -435,7 +445,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
         dispatch(action);
     };
     return (
-      <DesktopDocumentContext.Provider value={documentNavigation}><main ref={root} className="studio-desktop" data-desktop-layout={mobile ? "single" : "floating"} aria-label={`SAME STUDIO ${messages.navigation.home}`} onKeyDown={event => {
+      <DesktopDocumentContext.Provider value={documentNavigation}><main ref={root} className="studio-desktop" data-desktop-layout={mobile ? "single" : "floating"} data-home-covered={homeCovered ? "" : undefined} aria-label={`SAME STUDIO ${messages.navigation.home}`} onKeyDown={event => {
         if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
         event.preventDefault();
         if (gesture.current) {
@@ -444,9 +454,10 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
           titles.current[id]?.focus({ preventScroll: true });
         } else if (active && (event.target as HTMLElement).closest("[data-window-id]")) focusLauncher(active);
       }}>
-        <div className="studio-desktop__wallpaper" aria-hidden="true" />
+        <DesktopWallpaper />
         <DesktopMenu menuRef={menu} onOpenApps={source => open("apps", source, "menu")} onOpenDocument={(type, source) => openDocument(type, undefined, source)} documentButtonsRef={documentButtons} />
         <div ref={workspace} className="studio-desktop__workspace">
+          <DesktopHome locale={locale} copy={copy.home} motto={copy.about.motto} covered={homeCovered} />
           {DESKTOP_WINDOWS.map((registration) => {
             const item = { ...registration, label: itemLabel(registration.id, registration.label) };
             const win = state.windows[item.id];

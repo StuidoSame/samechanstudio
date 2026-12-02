@@ -24,12 +24,6 @@
   outline: 2px solid #6043cb;
   outline-offset: 2px;
 }
-.studio-desktop__wallpaper {
-  position: absolute;
-  inset: -1px;
-  background: center/cover no-repeat url("/assets/cinematic-intro/lavender-display.svg#safe");
-  z-index: -1;
-}
 .studio-desktop__menu {
   height: calc(38px + env(safe-area-inset-top, 0px));
   display: flex;
