@@ -1,2 +1,2 @@
 # Preserve upstream font-license bytes, including their original line endings and spaces.
-public/fonts/licenses/*.txt -text whitespace=-blank-at-eol
+public/fonts/rounded/*/OFL.txt -text whitespace=-blank-at-eol
