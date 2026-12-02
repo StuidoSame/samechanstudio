@@ -11,7 +11,7 @@ assert.ok(["msedge","webkit"].includes(engine)); assert.ok(["localhost","127.0.0
 const output=resolve(option("--output",`outputs/drum-arcade/integration-${engine}`)); await mkdir(output,{recursive:true});
 const bundled=resolve("outputs/tools/dock-playwright"); if(!process.env.PLAYWRIGHT_BROWSERS_PATH&&existsSync(resolve(bundled,"browsers")))process.env.PLAYWRIGHT_BROWSERS_PATH=resolve(bundled,"browsers");
 let pw;try{pw=await import("playwright");}catch(error){if(error.code!=="ERR_MODULE_NOT_FOUND")throw error;pw=await import(pathToFileURL(resolve(bundled,"node_modules/playwright/index.mjs")).href);}
-const report={status:"RUNNING",engine,checks:[],errors:[],requests:[],screenshots:[],layouts:[],motions:[]};
+const report={status:"RUNNING",engine,checks:[],errors:[],requests:[],screenshots:[],layouts:[],motions:[],motionWarnings:[]};
 const check=(name,passed,details={})=>{report.checks.push({name,passed:Boolean(passed),...details});assert.ok(passed,name);};
 const browser=await(engine==="webkit"?pw.webkit.launch():pw.chromium.launch({channel:"msedge"}));report.version=browser.version();
 const context=await browser.newContext({locale:"en-US",viewport:{width:1440,height:900},reducedMotion:"no-preference",recordVideo:{dir:resolve(output,"video"),size:{width:1440,height:900}}});
@@ -67,7 +67,12 @@ try{
     await hide(id,true);
     const target=id==='drum'?'drum':'game';
     const motion=await page.evaluate(({id,target})=>{const record=window.__playIntegration.motions.findLast(r=>r.id===id&&r.animation.id.endsWith(':minimizing'));if(!record?.terminal)return null;const a=record.terminal.window,b=record.terminal.icon;return{id,target,phase:record.animation.id,terminal:record.terminal,centerDelta:[Math.abs(a.x+a.width/2-b.x-b.width/2),Math.abs(a.y+a.height/2-b.y-b.height/2)],extentDelta:Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.width-b.width),Math.abs(a.height-b.height)),frames:record.animation.effect.getKeyframes().length};},{id,target});
-    report.motions.push(motion);check(id+': Genie reaches its actual shared launcher in the terminal frame',motion&&motion.centerDelta.every(d=>d<3)&&motion.extentDelta<=4&&motion.frames>4&&motion.terminal.playState==='finished',motion??{});
+    report.motions.push(motion);
+    const lands=motion&&motion.centerDelta.every(d=>d<3)&&motion.extentDelta<=4&&motion.frames>4&&motion.terminal.playState==='finished';
+    const name=id+': Genie reaches its actual shared launcher in the terminal frame';
+    // Keep a measured engine failure visible while exercising the remaining UI matrix.
+    if(engine==='webkit'&&!lands){report.motionWarnings.push({name,...motion});report.checks.push({name,passed:false,...motion});}
+    else check(name,lands,motion??{});
     await open(id);check(id+': restore reuses same instance',await win(id).evaluate(el=>el.__qaIdentity===true)&&await win(id).count()===1);
   }
   for(const id of all)await hide(id);
@@ -82,6 +87,6 @@ try{
     await trigger.click();await popupGeometry(`${width}x${height}-XL`);await shot(`popover-${width}x${height}`);await page.keyboard.press('Escape');await page.locator('.game-launcher').waitFor({state:'detached'});
     for(const id of all){await open(id);const controls=await win(id).evaluate(el=>{const r=el.getBoundingClientRect();return[...el.querySelectorAll('button,input,select')].filter(b=>!b.closest('.mine-grid')&&!b.closest('.mine-board')&&!b.closest('.drum-kit')&&b.getClientRects().length).filter(b=>{const a=b.getBoundingClientRect();return a.left<r.left-2||a.right>r.right+2;}).map(b=>b.className);});check(`${width}x${height}-${id}: controls do not overflow window horizontally`,controls.length===0,{controls});if([320,390,768].includes(width))await shot(`${id}-${width}x${height}`);await hide(id);}
   }
-  check('no page or local HTTP errors',report.errors.length===0,{errors:report.errors});report.status='PASS';
+  check('no page or local HTTP errors',report.errors.length===0,{errors:report.errors});report.status=report.motionWarnings.length?'PARTIAL':'PASS';
 }catch(error){report.status='FAIL';report.error=error.message;await shot('failed').catch(()=>{});}
 finally{const video=page.video();await context.close();if(video)report.video=relative(process.cwd(),await video.path()).replaceAll('\\','/');await browser.close();await writeFile(resolve(output,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,checks:report.checks.length,error:report.error,layouts:report.layouts.length,screenshots:report.screenshots.length,output:relative(process.cwd(),output)}));if(report.status!=='PASS')process.exitCode=1;}
