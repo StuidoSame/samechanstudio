@@ -1,5 +1,11 @@
 # 다음 작업
 
+## Rounded Typography 후속
+
+1. [통합 보고서](ROUNDED_TYPOGRAPHY_REPORT.md)의 로컬 구현과 최종 Edge456/WebKit114·unit294·HTML28·모션167·글리프 검증을 재구현하지 않는다. http://127.0.0.1:3002/ 에서 사용자 디자인 검토 후 실제 macOS Safari/Chrome·iPhone/iPad/Android·폴더블, 실제 zoom·safe area·가상 키보드·지역 한자 형태를 확인한다. 완료 전 `WEBSITE_ROUNDED_TYPOGRAPHY_PARTIAL`을 유지한다.
+2. 운영 반영은 별도 명시적 승인 후 기존 Cloudflare 절차로 수행한다. 이번 작업은 Push·배포0건이며 samestudio.kr 신규 글꼴 적용은 확인하지 않았다. 공식 출처·라이선스·해시와 `scripts/build-rounded-fonts.py`를 재사용한다.
+3. 전체 배포 폰트는 33.9MB로 증가했지만 기본 접속의 한국어·일본어·번체 bytes는 감소했다. 영어·간체 bytes 증가와 기존 인트로 전환을 포함한 CLS는 보고서 실측값으로 구분한다. 과도한 문자 제거로 성능을 개선하지 않는다. 증거는 ignored `outputs/rounded-typography/`에 있다. 기록 HEAD `b1bf0b4` 이후 최종 HEAD는 Git으로 확인한다.
+
 ## Windows·Mac 창 모션 후속
 
 1. 기존 Windows Firefox 프로필과 실제 Mac Safari·Chrome에서 기본 모션 설정으로 9개 창의 열기·최소화·복원·닫기를 확인한다. Windows의 애니메이션 효과를 의도적으로 끈 경우 사이트는 짧은 동작 감소 전환을 유지한다.

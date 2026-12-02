@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_ROUNDED_TYPOGRAPHY_PARTIAL`
+
+- 다섯 공식 Rounded 글꼴·공통 Nunito Latin·400/700·자체 호스팅 WOFF2를 적용했다. 원본 지역 문자 범위를 보존한 93개 파일 33,908,772 bytes이며 이전 LINE Seed/Noto 배포 파일을 제거했다. 전체 측정·삭제 목록은 [통합 보고서](ROUNDED_TYPOGRAPHY_REPORT.md), 라이선스·재생성은 [출처](FONT_SOURCES.md)를 따른다.
+- 최종 build·typecheck·영향 lint·unit294·i18n10·HTML28 PASS. Windows Edge456/456(60 설정 조합·12 viewport·직접 URL20·80 screenshots), WebKit114/114(7 viewport), Edge 창 모션167/167·100 animations PASS. 바이너리 cmap93개와 각 굵기의 지역 source union 누락0을 확인했다. 실제 Mac/모바일/태블릿은 미검증으로 PARTIAL이다.
+- 미리보기 http://127.0.0.1:3002/ . 운영 배포·Push0건. 기록 시점 HEAD `b1bf0b4690ff80ecaf80e58195e8d3a809350966`, 최종 HEAD는 Git으로 확인한다. `sol-high` 실제 위임, 관리자 실제 모델/추론 및 Fast Mode UNKNOWN·설정 변경 없음.
+
 2026-12-02 KST · `WEBSITE_CROSS_PLATFORM_MOTION_PARTIAL`
 
 - Windows Win32 앱 영역 애니메이션이 꺼져 있었으며, 운영 Firefox·Edge 격리 기본 세션에서 `prefers-reduced-motion: reduce`를 감지했다. 9창의 기본 경로는 열기·복원·닫기 이동 생략, 100ms 최소화다. 명시 정상 모션에서 운영 Firefox 9/9과 Edge 전체 177/177을 확인했다. 제품 모션과 접근성 정책을 보존하고 기본값 검사·프레임 기록을 추가했다. [창 모션 보고서](WINDOW_MOTION_PARITY_REPORT.md).
