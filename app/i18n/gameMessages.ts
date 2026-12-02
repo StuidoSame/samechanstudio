@@ -7,7 +7,7 @@ export type GameMessages = {
   common: Record<"level" | "best" | "play" | "newGame" | "confirmReset" | "cancel" | "reset" | "paused" | "win" | "lose" | "continue" | "score" | "moves" | "biggest" | "controls" | "settings" | "time" | "played" | "wins" | "losses" | "winRate" | "loading", string>;
   mines: Record<"flags" | "flagMode" | "board" | "cell" | "hidden" | "flag" | "revealed" | "mine" | "wrongFlag" | "switchConfirm" | "ready" | "records" | "help" | "revealMode" | "fit" | "zoomIn" | "zoomOut" | "zoomHint" | "desktopHelp" | "touchHelp" | "playing" | "close", string>;
   tiles: Record<"board" | "guidance" | "win" | "lost" | "tagline" | "records" | "help" | "close" | "retry" | "newBest" | "goal" | "boardSummary" | "emptyCell", string>;
-  rhythm: Record<"tutorial" | "instructions" | "play" | "pause" | "resume" | "retry" | "back" | "choose" | "prepare" | "audioError" | "volume" | "music" | "hits" | "mute" | "speed" | "offset" | "guide" | "accuracy" | "combo" | "bestCombo" | "progress" | "total" | "newBest" | "grade" | "perfect" | "great" | "good" | "miss" | "results" | "timeUnit" | "rank" | "missed", string>;
+  rhythm: Record<"tutorial" | "instructions" | "play" | "pause" | "resume" | "retry" | "back" | "choose" | "prepare" | "audioError" | "volume" | "music" | "hits" | "mute" | "speed" | "offset" | "guide" | "accuracy" | "combo" | "bestCombo" | "progress" | "total" | "newBest" | "grade" | "perfect" | "great" | "good" | "miss" | "results" | "timeUnit" | "rank" | "missed" | "records" | "help" | "close" | "previousSong" | "nextSong" | "preview" | "stopPreview" | "songSelect" | "noRecord" | "newRecord" | "complete" | "restart" | "noteCount" | "holdHelp" | "offsetHelp" | "electroPop" | "futureBass" | "chiptuneEdm" | "drumAndBass" | "legacyRecords" | "emptyInputHelp" | "holdPolicy", string>;
   levels: Record<"easy" | "normal" | "hard" | "expert", string>;
   games: Record<GameId, { name: string; description: string }>;
 };
@@ -118,6 +118,14 @@ export const GAME_MESSAGES = {
       timeUnit: "ms",
       rank: "Best grade",
       missed: "Missed note",
+      records: "Records", help: "Help", close: "Close",
+      previousSong: "Previous song", nextSong: "Next song", preview: "Preview", stopPreview: "Stop preview",
+      songSelect: "Song selection", noRecord: "No record yet", newRecord: "New record!", complete: "Track complete", restart: "Restart",
+      noteCount: "{count} notes", holdHelp: "Hold each long note until its end.",
+      offsetHelp: "A positive offset advances the judgment and note display reference times. It does not change music playback speed.",
+      electroPop: "Electro pop", futureBass: "Future bass", chiptuneEdm: "Chiptune EDM", drumAndBass: "Drum & bass",
+      legacyRecords: "Legacy records", emptyInputHelp: "Presses with no note do not change your score or combo.",
+      holdPolicy: "A hold counts once after a judged start and a sustained press to its end. Releasing too early counts as a MISS. If you pause during a hold, press the same lane again after resuming.",
     },
     levels: {
       easy: "Easy",
@@ -236,6 +244,14 @@ export const GAME_MESSAGES = {
       timeUnit: "ms",
       rank: "최고 등급",
       missed: "놓친 노트",
+      records: "기록", help: "도움말", close: "닫기",
+      previousSong: "이전 곡", nextSong: "다음 곡", preview: "미리 듣기", stopPreview: "미리 듣기 중지",
+      songSelect: "곡 선택", noRecord: "아직 기록 없음", newRecord: "새 기록!", complete: "곡 완료", restart: "다시 시작",
+      noteCount: "{count}개 노트", holdHelp: "긴 노트는 끝까지 누르고 계세요.",
+      offsetHelp: "양수 보정값은 판정과 노트 표시의 기준 시간을 앞당깁니다. 음악 재생 속도는 바뀌지 않습니다.",
+      electroPop: "일렉트로 팝", futureBass: "퓨처 베이스", chiptuneEdm: "칩튠 EDM", drumAndBass: "드럼 앤 베이스",
+      legacyRecords: "이전 버전 기록", emptyInputHelp: "노트가 없는 입력은 점수와 콤보를 바꾸지 않습니다.",
+      holdPolicy: "롱 노트는 시작 판정 후 끝까지 유지해야 한 번 집계됩니다. 너무 일찍 놓으면 MISS가 됩니다. 일시정지 중인 롱 노트는 재개 후 같은 레인을 다시 누르세요.",
     },
     levels: {
       easy: "쉬움",
@@ -354,6 +370,14 @@ export const GAME_MESSAGES = {
       timeUnit: "ms",
       rank: "最高ランク",
       missed: "逃したノート",
+      records: "記録", help: "ヘルプ", close: "閉じる",
+      previousSong: "前の曲", nextSong: "次の曲", preview: "試聴", stopPreview: "試聴を停止",
+      songSelect: "曲を選ぶ", noRecord: "記録はまだありません", newRecord: "新記録！", complete: "曲のクリア", restart: "やり直す",
+      noteCount: "{count}ノート", holdHelp: "ロングノートは終わりまで押し続けてください。",
+      offsetHelp: "正の補正値は判定とノート表示の基準時刻を早めます。音楽の再生速度は変わりません。",
+      electroPop: "エレクトロポップ", futureBass: "フューチャーベース", chiptuneEdm: "チップチューンEDM", drumAndBass: "ドラムンベース",
+      legacyRecords: "旧バージョンの記録", emptyInputHelp: "ノートがないときの入力では、スコアもコンボも変わりません。",
+      holdPolicy: "ロングノートは開始時に判定され、終わりまで押し続けると1回分として記録されます。早く離すとMISSです。ロングノートを押している途中で一時停止した場合は、再開後に同じレーンをもう一度押してください。",
     },
     levels: {
       easy: "かんたん",
@@ -472,6 +496,14 @@ export const GAME_MESSAGES = {
       timeUnit: "毫秒",
       rank: "最高评级",
       missed: "错过的音符",
+      records: "记录", help: "帮助", close: "关闭",
+      previousSong: "上一首", nextSong: "下一首", preview: "试听", stopPreview: "停止试听",
+      songSelect: "选择歌曲", noRecord: "暂无记录", newRecord: "新纪录！", complete: "歌曲完成", restart: "重新开始",
+      noteCount: "{count} 个音符", holdHelp: "长音符需要按住直到结束。",
+      offsetHelp: "正偏移会提前判定和音符显示所依据的时间，不会改变音乐播放速度。",
+      electroPop: "电子流行", futureBass: "未来贝斯", chiptuneEdm: "芯片音乐 EDM", drumAndBass: "鼓打贝斯",
+      legacyRecords: "旧版记录", emptyInputHelp: "没有音符时按键不会改变分数或连击数。",
+      holdPolicy: "长音符在起始判定成功并持续按到结束后计为一次。过早松开会判为 MISS。若暂停时正在按住长音符，请在恢复后重新按下同一轨道。",
     },
     levels: {
       easy: "简单",
@@ -590,6 +622,14 @@ export const GAME_MESSAGES = {
       timeUnit: "毫秒",
       rank: "最高評級",
       missed: "錯過的音符",
+      records: "紀錄", help: "說明", close: "關閉",
+      previousSong: "上一首", nextSong: "下一首", preview: "試聽", stopPreview: "停止試聽",
+      songSelect: "選擇歌曲", noRecord: "尚無紀錄", newRecord: "新紀錄！", complete: "歌曲完成", restart: "重新開始",
+      noteCount: "{count} 個音符", holdHelp: "長音符需要按住直到結束。",
+      offsetHelp: "正偏移會提前判定與音符顯示所依據的時間，不會改變音樂播放速度。",
+      electroPop: "電子流行", futureBass: "未來貝斯", chiptuneEdm: "晶片音樂 EDM", drumAndBass: "鼓打貝斯",
+      legacyRecords: "舊版紀錄", emptyInputHelp: "沒有音符時按鍵不會改變分數或連擊數。",
+      holdPolicy: "長音符在起始判定成功並持續按到結束後計為一次。過早放開會判為 MISS。若暫停時正在按住長音符，請在恢復後重新按下同一軌道。",
     },
     levels: {
       easy: "簡單",
