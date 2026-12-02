@@ -51,7 +51,7 @@ try {
   let transitions=0;
   for(const key of ['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','KeyW','KeyA']) {
     await page.keyboard.press(key); await page.waitForTimeout(30);
-    transitions+=await tiles.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.transitionProperty==='transform').length);
+    transitions+=await tiles.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.transitionProperty==='transform'||a.id.startsWith('tile-slide:')).length);
   }
   check('actual number tiles animate their movement',transitions>0,{transitions});
   await page.emulateMedia({reducedMotion:'reduce'});
