@@ -16,7 +16,7 @@
 
 ## 글꼴·크기·간격
 
-`globals.css:3`의 로컬 `/assets/font/BMJUA.otf`는 font-display swap과 unicode-range를 사용한다. 일본어·중국어는 `globals.css:141-173`의 시스템 fallback stack을 사용한다. 일반 scale은 small 0.92 / medium 1 / large 1.12, display scale은 0.96 / 1 / 1.04다 (`:58-70`). 이를 단순 브라우저 zoom으로 대체하지 않는다.
+`TYPOGRAPHY_SYSTEM = ROUNDED`. 공통 라틴 문자와 숫자는 Nunito, 한국어는 NanumSquareRound, 일본어는 Zen Maru Gothic, 간체는 Resource Han Rounded CN, 번체는 Chiron GoRound TC를 사용한다. 본문은 400, 제목과 강조는 700이다. 자체 호스팅 WOFF2의 선언과 locale 스택은 `app/typography/`에 있다. 글자 크기 설정은 small / medium / large / extra-large 네 단계이며 브라우저 확대와 별개로 동작한다. [글꼴 출처와 관리](FONT_SOURCES.md).
 
 간격·radius·shadow 전체를 관리하는 독립 token 객체는 없다. 전역 CSS의 각 section 규칙과 clamp/viewport 계산이 기준이다. 고정 헤더 높이 token은 기본 84px, 767px 이하 분기에서 104px다 (`:20`, `:3098`). 임의의 새 spacing 체계를 기존 규칙 위에 덧씌우지 않는다.
 

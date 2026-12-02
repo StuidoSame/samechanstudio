@@ -1,141 +1,36 @@
-# Font asset sources
+# 현재 웹 글꼴 출처와 관리
 
-This file records font provenance for the site. Exact per-file source references, byte sizes, HTTP statuses, and SHA-256 digests are in [font-manifest.json](../../assets/typography/font-manifest.json). Asset paths in that manifest are repository-relative.
+SAME STUDIO 웹사이트의 기본은 **Rounded Typography**다. 본문과 폼에 400, 제목과 강조에 700을 쓴다. 영문, 숫자, 영문 앱 이름은 Nunito를 공유하며, 지역 문자와 전각 문장부호에는 해당 언어의 글꼴을 쓴다. 브라우저에는 자체 호스팅 WOFF2만 전달한다.
 
-## LINE Seed
+| 사이트 locale | 글꼴과 버전 | 배포 파일의 공식 출처 | 처리 |
+| --- | --- | --- | --- |
+| `en` 및 공통 라틴 | Nunito 3.602 | [Google Fonts CSS v32](https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap), [프로젝트](https://github.com/googlefonts/nunito) | 공식 WOFF2 5개 원본. 두 굵기가 다운로드를 공유한다. |
+| `ko` | NanumSquareRound 1.000 | [네이버 웹폰트 CSS](https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css), [나눔스퀘어 시리즈](https://campaign.naver.com/nanumsquare_neo/#series) | 네이버의 Regular/Bold WOFF2 2개 원본. CSS 범위에서 Nunito가 제공하는 문자를 제외한다. |
+| `ja` | Zen Maru Gothic 1.002 Regular / 1.001 Bold | [Google Fonts의 고정 리비전](https://github.com/google/fonts/tree/92503f07b74eab956c1abf4956fbf46170716caa/ofl/zenmarugothic), [프로젝트](https://github.com/googlefonts/zen-marugothic) | 400/700 TTF를 각각 WOFF2로 변환해 요청 범위를 나눈다. 온라인 배포의 다수 소형 범위 대신 첫 화면과 사이트 본문에 맞춘 범위를 사용한다. |
+| `zh-CN` | Resource Han Rounded CN 0.990 | [v0.990 공식 안정판](https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990), [CN 배포본](https://github.com/CyanoHao/Resource-Han-Rounded/releases/download/v0.990/RHR-CN-0.990.7z) | 공식 400/700 TTF를 WOFF2로 변환한다. 배포자가 간체 사용자에게 권장하는 CN 변형으로, SC 전체 변형과 달리 한글을 제외한다. |
+| `zh-TW` | Chiron GoRound TC 1.002 | [Google Fonts의 고정 리비전](https://github.com/google/fonts/tree/c57a8e82945a6b983ee21e35c1c5360fa71c7fd7/ofl/chirongoroundtc), [프로젝트](https://github.com/chiron-fonts/chiron-go-round-tc) | 지정된 TC 글꼴의 가변 TTF에서 400/700을 추출하고 지역 WOFF2 범위로 나눈다. 이 프로젝트는 Source Han Sans의 HK 변형에서 파생된 Chiron Hei 기반이며, 사이트에는 지정된 Chiron GoRound TC를 `zh-TW`로 연결한다. |
 
-The user-provided archive was verified by SHA-256 `8336194C1DB0B8876F7989C195C8D141BB6DDAD39F8A7BFBA7F48EE30F167803` (152386756 bytes). Its 353 ZIP entries were audited without full extraction; all 268 file entries were hashed by streaming, and full text was captured for 8 text entries in the ignored local audit record at `outputs/typography-verification/font-audit.json`. Only these eight WOFF2 files were extracted. Their bytes match the source archive entries exactly; no font conversion or subsetting was performed.
+공식 파일의 URL, 고정 리비전, ZIP/7z 내부 경로, SHA-256은 [입력 목록](../../assets/typography/rounded-font-inputs.json)에 있다. [배포 manifest](../../assets/typography/font-manifest.json)는 사용한 에셋의 실제 파일 해시, 크기, 내부 이름, cmap 및 굵기 정보를 기록한다. Nunito WOFF2의 가변 축 기본값은 200이라 브라우저 도구에서 `Nunito ExtraLight`라는 내부 이름이 표시될 수 있다. CSS는 가변 축을 400–700에 연결하며 실제 스타일은 400과 700을 사용한다.
 
-| Locale | Weight | Repository asset | ZIP entry | Bytes | SHA-256 |
-| --- | ---: | --- | --- | ---: | --- |
-| en | 400 | `public/fonts/line-seed/en/LINESeedSans_W_Rg.woff2` | font/LINE_Seed_Sans_EN/LINE_Seed_Sans_V1.003/Web/WOFF2/LINESeedSans_W_Rg.woff2 | 14100 | `B51678D5CA158AFCAD58F350E57A2C70EFA24FED78DFDC12355513C0F9CEE9F6` |
-| en | 700 | `public/fonts/line-seed/en/LINESeedSans_W_Bd.woff2` | font/LINE_Seed_Sans_EN/LINE_Seed_Sans_V1.003/Web/WOFF2/LINESeedSans_W_Bd.woff2 | 13828 | `5F11153E44C45BF0A088B823FE24F22B52A909B1D40688F6E2727DC53DB0D64E` |
-| ko | 400 | `public/fonts/line-seed/ko/LINESeedKR-Rg.woff2` | font/LINE_Seed_Sans_KR/LINE_SeedKR_2023.09.06/Web/woff2/LINESeedKR-Rg.woff2 | 523808 | `709275188A8EF23040274490CD1FA048A02E9C441A238A4252837258CF8A43DF` |
-| ko | 700 | `public/fonts/line-seed/ko/LINESeedKR-Bd.woff2` | font/LINE_Seed_Sans_KR/LINE_SeedKR_2023.09.06/Web/woff2/LINESeedKR-Bd.woff2 | 463480 | `57F95A6C2CE2FF6FA84E28F96BC5D29DCF5A7E308C9A25ED9541EACFF3EDFA56` |
-| ja | 400 | `public/fonts/line-seed/ja/LINESeedJP_OTF_Rg.woff2` | font/LINE_Seed_JP/LINESeedJP_20241105/Web/WOFF2/LINESeedJP_OTF_Rg.woff2 | 2104408 | `75A41F51F4B2D3172FDE7A45DAF544A58DF58F5791D996C3CB3FBF855F67C7A8` |
-| ja | 700 | `public/fonts/line-seed/ja/LINESeedJP_OTF_Bd.woff2` | font/LINE_Seed_JP/LINESeedJP_20241105/Web/WOFF2/LINESeedJP_OTF_Bd.woff2 | 2156508 | `512C1B416BB24E281E182C5A70F3909A8EBD0B5494082F9B7A7C157452C7026F` |
-| zh-TW | 400 | `public/fonts/line-seed/zh-hant/LINESeedTW_OTF_Rg.woff2` | font/LINE_Seed_TW/LINE Seed TW_ver02/WOFF2/LINESeedTW_OTF_Rg.woff2 | 3426920 | `E5CD8A010917520AF6C557FEA5F259014FED46605F9EF9C175F763C97E849F7A` |
-| zh-TW | 700 | `public/fonts/line-seed/zh-hant/LINESeedTW_OTF_Bd.woff2` | font/LINE_Seed_TW/LINE Seed TW_ver02/WOFF2/LINESeedTW_OTF_Bd.woff2 | 3604524 | `83735D5360DE86634A13BA071CE7622E345D5748A2ADD308F0BCA2B6BC111AA3` |
+## 라이선스
 
-Observed package identifiers (not inferred version numbers): English LINE Seed Sans V1.003 (release notes list 2023-09-07); Korean directory label `LINESeedKR_2023.09.06`; Japanese directory label `LINESeedJP_20241105`; Traditional Chinese directory label `LINE Seed TW_ver02` and included release note says Version 1.400.
+다섯 글꼴은 각각 배포본에 적용되는 **SIL Open Font License 1.1**을 확인했다. 이 라이선스는 상업용 웹사이트 사용, 복사, 임베딩, 자체 호스팅, 형식 변환, 부분화 및 수정본 배포를 허용한다. 폰트 자체만 판매할 수 없으며, 배포본에 저작권 고지와 전문을 보존하고 수정본에도 OFL을 유지해야 한다. 수정본의 이름은 원본의 Reserved Font Name을 사용하지 않아야 한다. [SIL OFL FAQ](https://openfontlicense.org/ofl-faq/).
 
-The shared English/Korean OFL file was fetched from the official LINE Seed repository. The Japanese OFL and Traditional Chinese license were copied byte-for-byte from their respective package entries.
+- [Nunito](../../public/fonts/rounded/nunito/OFL.txt), [Zen Maru Gothic](../../public/fonts/rounded/zen-maru-gothic/OFL.txt), [Resource Han Rounded CN](../../public/fonts/rounded/resource-han-rounded-cn/OFL.txt), [Chiron GoRound TC](../../public/fonts/rounded/chiron-goround-tc/OFL.txt)의 전문을 해당 공식 리비전에서 받아 바이트 단위로 보존했다. Nunito, Zen Maru Gothic, Chiron GoRound TC의 사용한 배포 라이선스에 지정된 RFN은 없다. Resource Han Rounded의 RFN은 Adobe의 `Source`이며, WOFF2 파생본의 기본 이름은 `Resource Han Rounded CN`이다.
+- 네이버 캠페인의 나눔스퀘어라운드 ZIP은 OTF/TTF로 구성되며 별도 라이선스 파일이 없다. [동일 제품의 네이버 공식 라이선스](https://help.naver.com/service/30016/contents/18088)에서 영어 전문과 RFN 목록을 가져와, 글꼴의 2017 저작권 고지와 함께 [배포 사본](../../public/fonts/rounded/nanum-square-round/OFL.txt)에 넣었다. `NanumSquareRound`는 RFN이므로 네이버 공식 WOFF2 바이트와 내부 이름을 그대로 호스팅한다.
 
-## Noto Sans SC
+## 로딩과 재생성
 
-Source stylesheet: [Google Fonts CSS API](https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..700&display=swap). The captured official stylesheet was byte-compared with the API response and contains 101 unique WOFF2 subset URLs under CDN revision v41. The local [stylesheet](../../app/typography/noto-sans-sc.css) changes only each remote src URL to a repository-local path. All 101 original @font-face blocks retain their family, normal style, 400–700 weight range, font-display: swap, source format, and Unicode ranges. The fetched WOFF2 bytes are unchanged.
+- SSR과 언어 전환은 기존 `lang` 및 `data-font-locale`을 유지한다. 실제 콘텐츠의 별도 `lang`은 그 문단의 언어를 사용한다. 스토어 데이터의 출처 언어는 현재 UI나 스토어 국가로 추정하지 않는다. 언어 목록의 비활성 항목에는 시스템 글꼴을 사용한다.
+- 공통 Latin 에셋만 1회 preload한다. 나머지는 브라우저가 화면에 실제로 쓰는 문자와 굵기에 따라 요청한다. 외부 글꼴 CSS는 운영에서 요청하지 않는다. 파일명의 SHA-256 접두어가 자산 버전을 구분한다. `font-display: swap`과 시스템 후보가 폰트 실패 시 읽기를 유지한다.
+- 지역 파일은 첫 화면에 쓰이는 데스크톱 문구와 지역 문장부호, 나머지 기존 사이트 문자, 추가 입력과 향후 콘텐츠를 위한 최대 2,200자 범위로 나눈다. 현재 번역에 없는 문자도 배포한다. 공통 Nunito가 제공하는 코드는 CSS 지역 범위에서 제거하고, 생성한 CJK WOFF2에서는 실제 중복 글리프도 제거한다. 일본어·간체·번체의 지역 글리프 및 원본이 제공한 변이 선택자 매핑을 유지한다.
+- 원본 파일들과 라이선스를 입력 목록의 파일명과 해시에 맞춰 ignored 디렉터리에 준비한다. 나눔 라이선스는 배포 사본을 `nanum-square-round-OFL.txt`로 복사한다. Resource Han Rounded는 공식 7z에서 목록에 지정된 두 파일만 꺼낸다. 변환 환경은 Python 3, FontTools 4.69.1, Brotli 1.2.1이다.
 
-| Local asset | Bytes | SHA-256 | HTTP |
-| --- | ---: | --- | ---: |
-| `noto-sans-sc-001.woff2` | 3764 | `29634170D5EB07F460A9EB1B2D0EF126AD0B5EF705E4C25191FD5794DC930D4D` | 200 |
-| `noto-sans-sc-002.woff2` | 20044 | `08F7B17FB6A88382277DFA1B6969F1F0B73A1F87819713849BB9E1FF6017088E` | 200 |
-| `noto-sans-sc-003.woff2` | 11388 | `675FF09731B49AEFF9031C6D8EDB3D54766AEC64E4C6C699BE5766729E4DAD98` | 200 |
-| `noto-sans-sc-004.woff2` | 11276 | `0C5AFC8752B151A444CCB3B21D740CC8E429347EA52BD4CF9D22B73937624BBF` | 200 |
-| `noto-sans-sc-005.woff2` | 65220 | `B15B23E18F7B765BD08D12D13210C0AF8D32BEE34712BC3152D0B386D043EC04` | 200 |
-| `noto-sans-sc-006.woff2` | 56700 | `A8F6664D83439CD5D329E9B35A54FB4D9D3786E80D3EAEBBAEAC24E3ACF950FC` | 200 |
-| `noto-sans-sc-007.woff2` | 62552 | `FC59757DB66129052CD8E4248045F92F8273B37F719BE2A058A55859DE190A0E` | 200 |
-| `noto-sans-sc-008.woff2` | 58224 | `074E6162A8BA4F9CF25881DA25CE522BB949C1E2516142746DAF85471BC48A9C` | 200 |
-| `noto-sans-sc-009.woff2` | 50744 | `68074245BA1EA9745CAD9CF3780B69C9DEF3568891296E44D60E070E45DF7B7A` | 200 |
-| `noto-sans-sc-010.woff2` | 47324 | `4E0DAFAA26D924F5612A138A34A817AA06B8F72BAD9798FE64D221FB13001D31` | 200 |
-| `noto-sans-sc-011.woff2` | 50016 | `31BB7FACF7A62EE189026F7FF725B9C4639C712762036394C2996DB140549746` | 200 |
-| `noto-sans-sc-012.woff2` | 53848 | `67D137F738BC8294A0365F60661E31B33A6E534D56D7E5ED6982D5E6FFA5663C` | 200 |
-| `noto-sans-sc-013.woff2` | 54416 | `12ACD771479C93C76F064A81447266C349D6A33D2F1893D5413C6303B1156FEF` | 200 |
-| `noto-sans-sc-014.woff2` | 47084 | `DEF5793483C7ABC922DE654BC16262646C9AE263819E663990B52FD56A3D5D69` | 200 |
-| `noto-sans-sc-015.woff2` | 52368 | `2D884D1CFD97C6F72518A2D690573E4130B0B707423F25963D7CC975388ADF3E` | 200 |
-| `noto-sans-sc-016.woff2` | 47332 | `02FD273486D8E0C876B3B5D2C3C131B9CE85058196EE3ED77C7D38A7A10E139C` | 200 |
-| `noto-sans-sc-017.woff2` | 46748 | `13A18E443A4BF6557E252A63061914CE19C4BE018C9B16EAF5C75842EE88BAF5` | 200 |
-| `noto-sans-sc-018.woff2` | 50464 | `68413E3F3E5B912EFD25702281AAE9ACB37C9920BB7BB941404506AB520ADD49` | 200 |
-| `noto-sans-sc-019.woff2` | 41692 | `21B841E271833161FE5F70A2052399E79FAAC029667ABDCDFFE81F260F2CE6B5` | 200 |
-| `noto-sans-sc-020.woff2` | 53356 | `BCBDF5FD7899C7ED192A0C89DE9C6C92477BE74B8C2343E74914359BFD32A10F` | 200 |
-| `noto-sans-sc-021.woff2` | 54424 | `CA375E4A6ECC230333656AD11081B26E6B8F3240F4160E22F75150D4FDDDCC9F` | 200 |
-| `noto-sans-sc-022.woff2` | 51616 | `E73A947FA1FB1A7385E9D654FA0FE7DD8A2241E9B73282F67941C650C94DE326` | 200 |
-| `noto-sans-sc-023.woff2` | 46432 | `2F186187CFD9A546D199AAC41FBAED1241A47A7D5AAD1804F98127506AF80340` | 200 |
-| `noto-sans-sc-024.woff2` | 36284 | `7E2A21F95E969165FF32E2FDAB8422B489D2C7B0F899F69BFC83D71872CDE2AF` | 200 |
-| `noto-sans-sc-025.woff2` | 45432 | `C53279F786DDE3590BAF0343D080FAD8C7BD976E9DCCECD2ADEA893CFAD2F99A` | 200 |
-| `noto-sans-sc-026.woff2` | 46488 | `A98FFA0839E353EB7E768084E27892596616F6A3D8BB65C94202898BCCB1FD68` | 200 |
-| `noto-sans-sc-027.woff2` | 54096 | `AA1A541DFACFCAD0C66FB7F9DD4F9C12CE729D98311336C634702D066AABBBC2` | 200 |
-| `noto-sans-sc-028.woff2` | 67436 | `EA12AAA5635E53EAF7429500BE57E9E8A6030E0906F985426412A1303761F77F` | 200 |
-| `noto-sans-sc-029.woff2` | 57520 | `D4A75AA10EB4487DCD94FF2009EF0F185D35F0E3264FA87532887C5C1517C816` | 200 |
-| `noto-sans-sc-030.woff2` | 55972 | `D5C48BD3B5502918ADF253C96909F27BE4EDA7653FC0254A6564557B516CB2E1` | 200 |
-| `noto-sans-sc-031.woff2` | 50616 | `C4F53F8B05FA6350AC20F8A12B550F9634ED31B084DC50B1263F2080E392B9F7` | 200 |
-| `noto-sans-sc-032.woff2` | 52768 | `2418A76F14F6299B160AF41CD283ED529B0030E2448B2EC11895EA5009561E25` | 200 |
-| `noto-sans-sc-033.woff2` | 45724 | `050CBF869048801588356D05F1145C601DDB9063A9E9FD241BBD0997A5CA263F` | 200 |
-| `noto-sans-sc-034.woff2` | 41476 | `48810DF68807CB9A06052DAA52495183575373DC1F3294CCE7739A6F37FF25CF` | 200 |
-| `noto-sans-sc-035.woff2` | 51772 | `BF40713C12D0AE841B4CBE9D487724E4EE780FDB84844A96BA8EBAE6B79A3191` | 200 |
-| `noto-sans-sc-036.woff2` | 43284 | `13B6821EB6534F1AC72A4BAB506DE7012BEC7FE0B9BB0A73733D5C798DD45E29` | 200 |
-| `noto-sans-sc-037.woff2` | 51816 | `DB60EE4C755151C036004E39BDE39FA9676C6A9D1753D9842AE1A7B2E5899B83` | 200 |
-| `noto-sans-sc-038.woff2` | 47948 | `70105493871B782981352A0CF696487AFC098A69A4708D87A7931607FE15A128` | 200 |
-| `noto-sans-sc-039.woff2` | 53332 | `CC5FE9A6DEDD91E7B95482713B12C84D99A04F90D5124E50DB3EFA9F2450923F` | 200 |
-| `noto-sans-sc-040.woff2` | 55348 | `3A4BDDF6442271BE898390E29E344183F5F10A97EEFA04595C9537F535F34927` | 200 |
-| `noto-sans-sc-041.woff2` | 57468 | `B4A952B513CA0E1B594A856E5398D1E40D69B0BF220825210955FDE747FAA8D0` | 200 |
-| `noto-sans-sc-042.woff2` | 47504 | `0557109D55C77FF9C9B5C9732D732C5328BD0B61038CFFE611D9D62B26DED420` | 200 |
-| `noto-sans-sc-043.woff2` | 41300 | `105D09095364787B4EEF08ECD4FAA975D66AD3CE2BE43BB968DD37B9285E6667` | 200 |
-| `noto-sans-sc-044.woff2` | 45096 | `21C21D2375925F742573EDC50E3BCA85A63350BF1D5D566D2D762F8CE2B259D9` | 200 |
-| `noto-sans-sc-045.woff2` | 58956 | `D532C89A0DA063C68CE871A7F85FA75448EFC3089335E012F107D80618512FD4` | 200 |
-| `noto-sans-sc-046.woff2` | 49052 | `0897654D316342CDF37BB3D16FCF1A51FDCC38FCF1FB39880B5D3F17E87BF7DE` | 200 |
-| `noto-sans-sc-047.woff2` | 41408 | `D490960A491521936B84A4BE078A9570444960A2DC73C584B802D2C9C8FBA1C1` | 200 |
-| `noto-sans-sc-048.woff2` | 41392 | `086958B9F441A2BA9FCA76E9AC4924BC4ACB60559BD5620D348C707FF154EE83` | 200 |
-| `noto-sans-sc-049.woff2` | 52620 | `50C8A455F282618211DACD6A0A30C1DEE510D6D46EEA9BE79937B24E69CB0353` | 200 |
-| `noto-sans-sc-050.woff2` | 52464 | `54FC8C9ECA1C929480B2C090907DFD9D42875CEC49989B0737AF2B6A60097F29` | 200 |
-| `noto-sans-sc-051.woff2` | 41380 | `3ED406CEB43B6F73A6A42AD9E8B2A9AAB96FD6603BAB5B73A908CA53F0D354A8` | 200 |
-| `noto-sans-sc-052.woff2` | 55520 | `C7D1F5B0F95F358DEE4CF9E76EDA5C0465EB9D0F4E21A13EF39D0CF8761E5B9D` | 200 |
-| `noto-sans-sc-053.woff2` | 42080 | `8474823A5264BFDEE208FD16E2E5F3FE689E8EB18941446678426DC5F1264D19` | 200 |
-| `noto-sans-sc-054.woff2` | 47768 | `734DA1DCC260CA6CC29C9E42078125AE8E4583FBC1F7CC76D82572A73767F04D` | 200 |
-| `noto-sans-sc-055.woff2` | 46916 | `71D3DA5B2D0E05B8899E271AAA49982FA73A589168BE26A8350FF6F79F20BFD7` | 200 |
-| `noto-sans-sc-056.woff2` | 39096 | `92F8B99DC1A79089D18B1684447E31EF62ABF48DE736555CF5840B781AEB9D56` | 200 |
-| `noto-sans-sc-057.woff2` | 56260 | `5C8FAF77FE0277B9E59904396FDF3FE24088BCB2DECFC5729895B279C53754F6` | 200 |
-| `noto-sans-sc-058.woff2` | 43824 | `216C1C94EE016DB46F8D1DC5C51F402215DBF9013FBF9F60F3DB3901F9A3B035` | 200 |
-| `noto-sans-sc-059.woff2` | 48240 | `8A31272BF31F9340747866AD1A59FF6073BF92FE802E2BA5A531F6A8AAC2A42B` | 200 |
-| `noto-sans-sc-060.woff2` | 36664 | `BC249F82F40EC61D6EC096C748603FDB4E946ADAF659392B06C6810169E81513` | 200 |
-| `noto-sans-sc-061.woff2` | 48916 | `26210C38CCEE9B53194481BED1DFC1AA4F74810D5672B2E7ED6A2E44B169835D` | 200 |
-| `noto-sans-sc-062.woff2` | 41064 | `DB79DF334235F3D72CC0A7E625BFEE1C3D6A76104AF15E0814C4926CEEE6188E` | 200 |
-| `noto-sans-sc-063.woff2` | 32448 | `C9CE6E0654379A2DD291A6F29323FF2D7F06156389FFB3E4D087A9D211887A6B` | 200 |
-| `noto-sans-sc-064.woff2` | 47504 | `9958D614924FA54DE4F661FEBD02C1DE787EF640D58970E4D928E1ECD7C17990` | 200 |
-| `noto-sans-sc-065.woff2` | 46008 | `2129264EF35C203E3A2C2BC16ABC437C110C57006D108FF107AD775DC7EA1E39` | 200 |
-| `noto-sans-sc-066.woff2` | 43356 | `24A037CBB07CB4DE1F92993A9CEDA16BA4483F1D63F6F529EA26AE44F01243FD` | 200 |
-| `noto-sans-sc-067.woff2` | 32516 | `E1B9B9AEE81A74FC4EC19E1709C64A0042D9D898A2F00F6C3B2012564B6A4783` | 200 |
-| `noto-sans-sc-068.woff2` | 26768 | `CCE97C39B9304C87E55ED84D511D479AFD3343B91C04B3AC7BDC5BEB9ECF709D` | 200 |
-| `noto-sans-sc-069.woff2` | 33428 | `55FD1A42AB8ACE744691B59C535499AD22B22C7C98B1D69A22FE101A2CD9B0E9` | 200 |
-| `noto-sans-sc-070.woff2` | 7956 | `40292A14F8F52ACCB05252B7EC7C68E00F35781D2A726223BEC1685EEE6312B5` | 200 |
-| `noto-sans-sc-071.woff2` | 7228 | `008F38DB74BC1C346BA8F4D6065DD41D0FE33A4ED2F9909CB880B81C5A3F9334` | 200 |
-| `noto-sans-sc-072.woff2` | 10792 | `74A75243AA93EB61367A28D217CE82B76C6CF9E86D0F23FD96708BFD91B68F46` | 200 |
-| `noto-sans-sc-073.woff2` | 9224 | `80D51F95AFBEBCBED0CC53985FBCE43EEC3A37C8EC88B08D316C56A32AA77843` | 200 |
-| `noto-sans-sc-074.woff2` | 8616 | `7BF857D9D1285675FE572E64F968AE1F3213DA7654FFD335633FB5B39493C057` | 200 |
-| `noto-sans-sc-075.woff2` | 2072 | `7671F7B32D4C5C11BA72DF9E6B9A18A6441F863AADE2623AC0562EBD34B82BC7` | 200 |
-| `noto-sans-sc-076.woff2` | 3412 | `94E55B60E87BFB909709592144002C0B10A4214612EA512B38BB719C9EF45C49` | 200 |
-| `noto-sans-sc-077.woff2` | 9696 | `6B2D1065F737C83608088C2E241C605683D94C6160121CA976496507EBC6CC94` | 200 |
-| `noto-sans-sc-078.woff2` | 64376 | `2C5DDF9CDFAD73AFB5235E06BC8ED3B5C627849200D673978148700C78F84160` | 200 |
-| `noto-sans-sc-079.woff2` | 58028 | `A33308BF652E64AC2884BFE830996E933322B939B915BB823FD47383580664AD` | 200 |
-| `noto-sans-sc-080.woff2` | 60516 | `4EA85E144CB385CE086B21B307730D3FDB70A587AAF350B12D0C4C2F13E66D27` | 200 |
-| `noto-sans-sc-081.woff2` | 63732 | `1BFDB1F001006C62434577B60064C3EC0562E4A68191ACBC7FEEBA4B303BF095` | 200 |
-| `noto-sans-sc-082.woff2` | 61404 | `1E716B78655E396075808BE52A9E749DF1B6B5D17BD0CCEDC6DCB89586903737` | 200 |
-| `noto-sans-sc-083.woff2` | 61612 | `ADE910A27A4BD65BAED59A8A86A3A6A80F6083DAA7123BB9FF32DA15E56FDA9D` | 200 |
-| `noto-sans-sc-084.woff2` | 62444 | `D31C838EB0E43043109BD6DDC23C295C340FC50F9A2F2381076AE8C0FA7F980B` | 200 |
-| `noto-sans-sc-085.woff2` | 60828 | `D8D9B5FD2B266FDF3F6855444E7769E54F39806E48994E7FE5E0C4ACE9553C81` | 200 |
-| `noto-sans-sc-086.woff2` | 64340 | `12FCC1175CB6370ACB056743F4FEA7FDDE85B6376ADA2F15DFBAB59F02B45988` | 200 |
-| `noto-sans-sc-087.woff2` | 60208 | `85EBC9985C665DD55346EBC78B93F8D8EF6FF972D78AFC288B75D697A242D780` | 200 |
-| `noto-sans-sc-088.woff2` | 61188 | `51785F4A4D2A011D877052CAB1BC4C36CABCC4E186ED0176214061C174B7F024` | 200 |
-| `noto-sans-sc-089.woff2` | 62400 | `AAA67A70F5E8B351C558E32345093FDFD86F089726B3B86D84B58DE6A2475104` | 200 |
-| `noto-sans-sc-090.woff2` | 57460 | `34E76675CEFFD89824FB130D7649DC92DF9E57843A73B9996D405BAA2FF9ECFF` | 200 |
-| `noto-sans-sc-091.woff2` | 58428 | `40290D98D5C121BDBB1909E39C9C0242EAE3A5A88F1BBE302857E525B90056DF` | 200 |
-| `noto-sans-sc-092.woff2` | 57740 | `C49B2EB658A0C2D76DE9A279945DE30BF32ACD8FDD6D56CF84AEA9C6B14AACAE` | 200 |
-| `noto-sans-sc-093.woff2` | 56264 | `6C0CDA055B31066FB60058AC30EDE37F6F9CA02265C2E1A84AEE81175F567FA8` | 200 |
-| `noto-sans-sc-094.woff2` | 52796 | `002E502515BEE8B9EFA1B17ABF7E52B51D4CFA20538AE2B2BD82AC52E1153F5E` | 200 |
-| `noto-sans-sc-095.woff2` | 52228 | `3D7CED7101C03DFA9BF0E60460A1B91FC6F1166FB33F718506E8110BB12E74A7` | 200 |
-| `noto-sans-sc-096.woff2` | 45992 | `F26330CE4056382832C0F2A0D7F411E0B4140FC87937E8865D91664410CFB98C` | 200 |
-| `noto-sans-sc-097.woff2` | 76324 | `09B9FA5A9521FBECCB8267A5ABE7443C83CBE25B32EB15B00DE316D913235525` | 200 |
-| `noto-sans-sc-098.woff2` | 9896 | `811E869A2B23FF46086EEFF6FA59185BB1AA982F5BCD8D34DB51E10EA8E5F7E1` | 200 |
-| `noto-sans-sc-099.woff2` | 8976 | `310E65DA63933201C3381173106418442DE6441742594001290B4056ABBC9ED8` | 200 |
-| `noto-sans-sc-100.woff2` | 8128 | `0049F7154DCC3FA0D585F80383B232CB9E497084EE77E10519747D668DB3CB55` | 200 |
-| `noto-sans-sc-101.woff2` | 24880 | `CF5346B0747CD71123C8F74DA0AD41FC0F63EDA07B9D8E0382E00882AE743733` | 200 |
+```text
+python scripts/build-rounded-fonts.py outputs/rounded-font-input outputs/rounded-font-build
+npm run test:font-assets
+```
 
-## Licenses
+생성기는 빈 staging 디렉터리에 `public/fonts/rounded/`, `app/typography/font-faces.css`, `assets/typography/font-manifest.json`을 만든다. 입력과 재생성한 산출물의 변경을 검토해 셋을 함께 갱신한다. Nunito Latin 파일명이 바뀌면 `RootLayout`의 preload도 같은 URL로 바꾼다. 기존 미사용 shard는 제거한다. 단위 검사와 실제 브라우저의 응답·문자별 렌더링을 확인한다.
 
-The license texts remain available with the distributed font assets.
-
-| License file | Applies to | Bytes | SHA-256 | Source |
-| --- | --- | ---: | --- | --- |
-| `public/fonts/licenses/line-seed-OFL.txt` | LINE Seed Sans and LINE Seed KR; official shared OFL file | 4321 | `2E877CB9D5C82B6F0E0C5DA509EB905AE8E299467DA73C32F7B80BB9CE51AB62` | https://raw.githubusercontent.com/line/seed/main/OFL.txt |
-| `public/fonts/licenses/line-seed-jp-OFL.txt` | LINE Seed JP; copied verbatim from supplied ZIP | 4431 | `8AA3E80C0D02C9F999756A5BB21258700EDEA4C727DAB6169F6460245C4B6F0A` | font/LINE_Seed_JP/LINESeedJP_20241105/OFL.txt |
-| `public/fonts/licenses/line-seed-tw-license.txt` | LINE Seed TW; copied verbatim from supplied ZIP | 4470 | `C6B7B1A8D37BECC65E645EEC2E7A41BC41386F896AEC21E9C735B8588CC19964` | font/LINE_Seed_TW/LINE Seed TW_ver02/license.txt |
-| `public/fonts/licenses/noto-sans-sc-OFL.txt` | Noto Sans SC | 4388 | `1C05C68C34F9708415AADA51F17E1B0092D2CEA709BF4A94CD38114F9E73D7D9` | https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/OFL.txt |
+이전 라인시드/Noto의 기록은 [당시 글꼴 출처](https://github.com/StuidoSame/samechanstudio/blob/602bb259203565dbaafb2b72bb3f54531ef087c5/docs/agent/FONT_SOURCES.md)와 [당시 manifest](https://github.com/StuidoSame/samechanstudio/blob/602bb259203565dbaafb2b72bb3f54531ef087c5/assets/typography/font-manifest.json)에 보존되어 있다.

@@ -14,6 +14,8 @@ The shared key is `same-studio-locale-v1`. On the server, a valid locale cookie 
 
 The first request cannot read localStorage. If the browser has no locale cookie, the initial server response can therefore use `Accept-Language` or Korean until the browser restores its saved localStorage preference. Keep SSR markup, document language, font locale, and the client provider consistent with the request locale; test this first-request limitation instead of assuming server knowledge of browser storage.
 
+The shared locale also selects the rounded font stack. Keep `lang` and `data-font-locale` in sync. Mark content with a known different source language using `lang` so the browser selects that language's face. Inactive language choices use their system fallback to avoid fetching every regional family when opening the menu. [Font sources, weights and loading](../../docs/agent/FONT_SOURCES.md).
+
 ## Legal and store content
 
 Localized legal/support text is maintained in its owning catalogs and document data. Preserve the approved original policy meaning and effective dates. Translation or localization checks do not constitute legal approval; legal-body approval status is `UNKNOWN` unless separately confirmed by the authorized reviewer. Do not silently alter policy meaning or dates while translating UI.
