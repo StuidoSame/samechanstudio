@@ -12,7 +12,6 @@ import {
   FONT_SIZE_OPTIONS,
   type FontSize,
 } from "../accessibility/types";
-import { useBackgroundAudio } from "../audio/BackgroundAudioProvider";
 import { useI18n } from "../i18n/I18nProvider";
 import { DESKTOP_APPEARANCE_MESSAGES, getDesktopMessages } from "../i18n/desktopMessages";
 import type { Locale } from "../i18n/types";
@@ -44,8 +43,6 @@ export function SiteHeader({
   const { locale, messages, setLocale } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const { fontSize, setFontSize } = useFontSize();
-  const { muted: backgroundAudioMuted, toggleMuted: toggleBackgroundAudio } =
-    useBackgroundAudio();
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [fontSizeOpen, setFontSizeOpen] = useState(false);
@@ -409,28 +406,6 @@ export function SiteHeader({
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="3.6" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></svg>
               ) : (
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.1 15.25A8.25 8.25 0 0 1 8.75 3.9 8.25 8.25 0 1 0 20.1 15.25Z" /></svg>
-              )}
-            </span>
-          </button>
-          <span className="header-utility-divider" aria-hidden="true" />
-          <button
-            type="button"
-            className="header-utility-segment audio-control"
-            aria-label={backgroundAudioMuted ? messages.header.turnBackgroundMusicOn : messages.header.turnBackgroundMusicOff}
-            aria-pressed={!backgroundAudioMuted}
-            title={backgroundAudioMuted ? messages.header.turnBackgroundMusicOn : messages.header.turnBackgroundMusicOff}
-            tabIndex={headerUtilityHidden ? -1 : 0}
-            onClick={() => {
-              setLanguageOpen(false);
-              setFontSizeOpen(false);
-              toggleBackgroundAudio();
-            }}
-          >
-            <span className="audio-control-icon" aria-hidden="true">
-              {backgroundAudioMuted ? (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6.8 8.5H4.5v7h2.3L11 19V5Z" /><path d="m16 9 5 5M21 9l-5 5" /></svg>
-              ) : (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6.8 8.5H4.5v7h2.3L11 19V5Z" /><path d="M15.5 8.1a5.5 5.5 0 0 1 0 7.8M18.4 5.2a9.5 9.5 0 0 1 0 13.6" /></svg>
               )}
             </span>
           </button>

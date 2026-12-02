@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import { FontSizeProvider } from "./accessibility/FontSizeProvider";
 import { FONT_SIZE_STORAGE_KEY, initializeFontSize } from "./accessibility/types";
-import { BackgroundAudioProvider } from "./audio/BackgroundAudioProvider";
 import { SeoLocaleSync } from "./components/SeoLocaleSync";
 import { createCinematicIntroInitializationScript } from "./components/cinematic-intro/introPolicy";
 import { I18nProvider } from "./i18n/I18nProvider";
@@ -53,18 +52,16 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: createCinematicIntroInitializationScript(process.env.NODE_ENV === "development") }} />
       </head>
       <body>
-        <BackgroundAudioProvider>
-          <PageTransitionProvider>
-            <ThemeProvider>
-              <FontSizeProvider>
-                <I18nProvider initialLocale={initialLocale}>
-                  <SeoLocaleSync />
-                  {children}
-                </I18nProvider>
-              </FontSizeProvider>
-            </ThemeProvider>
-          </PageTransitionProvider>
-        </BackgroundAudioProvider>
+        <PageTransitionProvider>
+          <ThemeProvider>
+            <FontSizeProvider>
+              <I18nProvider initialLocale={initialLocale}>
+                <SeoLocaleSync />
+                {children}
+              </I18nProvider>
+            </FontSizeProvider>
+          </ThemeProvider>
+        </PageTransitionProvider>
       </body>
     </html>
   );

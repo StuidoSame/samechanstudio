@@ -499,9 +499,7 @@ b, strong { font-weight: 700; }
 
 .language-control-icon,
 .dark-control-icon,
-.dark-control-icon svg,
-.audio-control-icon,
-.audio-control-icon svg {
+.dark-control-icon svg {
   display: block;
   flex-shrink: 0;
   pointer-events: none;
@@ -518,11 +516,6 @@ b, strong { font-weight: 700; }
   height: 18px;
 }
 
-.audio-control-icon svg {
-  width: 19px;
-  height: 19px;
-}
-
 .header-utility-divider {
   width: 1px;
   height: 21px;
@@ -535,6 +528,7 @@ b, strong { font-weight: 700; }
 .dark-control {
   width: 48px;
   min-width: 48px;
+  border-radius: 0 999px 999px 0;
 }
 
 .font-size-control {
@@ -562,12 +556,6 @@ b, strong { font-weight: 700; }
 
 .font-size-control-icon span:last-child {
   font-size: calc(12px * var(--font-scale));
-}
-
-.audio-control {
-  width: 48px;
-  min-width: 48px;
-  border-radius: 0 999px 999px 0;
 }
 
 .dark-control-icon {
@@ -8273,8 +8261,7 @@ footer {
   }
 
   .font-size-control,
-  .dark-control,
-  .audio-control {
+  .dark-control {
     width: 44px;
     min-width: 44px;
   }
@@ -8330,11 +8317,6 @@ footer {
   }
 
   .font-size-control {
-    width: 42px;
-    min-width: 42px;
-  }
-
-  .audio-control {
     width: 42px;
     min-width: 42px;
   }
@@ -8611,13 +8593,7 @@ footer {
     min-width: 40px;
   }
 
-  .audio-control {
-    width: 40px;
-    min-width: 40px;
-  }
-
-  .dark-control-icon svg,
-  .audio-control-icon svg {
+  .dark-control-icon svg {
     width: 16px;
     height: 16px;
   }
