@@ -1,5 +1,10 @@
 # 다음 작업
 
+## About 창 후속
+
+1. [로컬 About 미리보기](http://127.0.0.1:3013/about/)에서 창과 사업자 정보 배치를 확인한다. 사업자 유형, 개업일, 사업장 주소, 통신판매업 신고번호, 개발자 소개는 공개 승인된 값이 제공될 때만 [공통 설정](../../app/lib/studioInformation.ts)에 추가한다.
+2. 실제 macOS Safari/Chrome, iOS/iPadOS·Android 및 폴더블에서 창, 터치, 글씨 크기 및 브라우저 확대를 확인한다. [About 보고서](ABOUT_WINDOW_REPORT.md)의 Windows 브라우저·엔진 에뮬레이션 결과와 구분한다. 운영 반영은 별도 명시적 요청을 따른다.
+
 ## Genie 운영 후속
 
 1. Wrangler 재인증 후 예상 Cloudflare 계정, `same-studio-interactive-portfolio` 활성 배포, `samestudio.kr` 도메인 연결, 현재 Worker 버전과 복구 버전을 확인한다. 배포 후보 Git SHA와 운영 메타데이터를 대조해 필요한 경우 검증된 빌드로 운영 배포한다.

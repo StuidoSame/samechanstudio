@@ -1,5 +1,10 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_ABOUT_PARTIAL`
+
+- 기존 Dock About을 공식 로고, 스튜디오 소개, 공개 사업자 정보, 복사, GitHub·Contact 링크로 개선했다. 공개 데이터는 `app/lib/studioInformation.ts`로 통합하며 미확인 선택 항목은 숨긴다. `/about/` 첫 진입에서 인트로 없이 About을 열고 JavaScript 실패 시 공개 정보 HTML을 제공한다. [About 보고서](ABOUT_WINDOW_REPORT.md).
+- Windows Edge 9/9·WebKit 8/8(각 7개 화면, 터치 에뮬레이션), 별도 직접 경로 검사 각 3/3, 단위 293·현지화 10·렌더링 HTML 28·타입·린트·빌드 통과. 로컬 미리보기 http://127.0.0.1:3013/about/ . 실제 Mac·모바일 미검증. Push·배포 0건.
+
 2026-12-02 KST · `WEBSITE_GENIE_MINIMIZE_PRODUCTION_PARTIAL`
 
 - 원격과 로컬 `cda7f70`를 동기화했다. 첫 운영 조회에서 새 560ms Genie 코드가 이미 제공됐다. 실제 samestudio.kr Windows Edge에서 9개 창의 최소화·복원과 기존 열기·닫기·최대화를 포함해 167/167·12개 뷰포트가 통과했다. 운영 HTML 참조 에셋 22개와 직접 경로 4개 HTTP 200, 새 인트로 이후 BGM 생성·재생·요청 0건. [운영 검증 보고서](GENIE_PRODUCTION_REPORT.md).
