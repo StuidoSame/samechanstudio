@@ -1,5 +1,11 @@
 # 다음 작업
 
+## Minesweeper Classic Silver 후속
+
+1. [로컬 미리보기](http://127.0.0.1:3002/)의 Game → Minesweeper에서 실버/건메탈·SVG smiley·기록/도움말·확대/이동을 사용자 검토한다. [보고서](MINESWEEPER_CLASSIC_SILVER_REPORT.md)의 두 엔진113 layout과 실제 CDP 경로를 재구현하지 않는다. 320×568의 fit은 전체 보기로 쓰고 확대해서 플레이한다. 기존 두 줄 Dock을 유지한 가용 높이 제한을 사용자 검토에서 구분한다.
+2. 실제 macOS Safari/Chrome·iPhone/iPad·Android/태블릿/foldable에서 pinch/hold/pan·회전·safe area·가상 키보드·browser zoom·screen reader·짧은 높이의 확대 탐색을 확인한다. XL의 최소 접근성 scroll을 일반 화면 scroll 회귀로 오인하지 않는다. 실기기 미검증 전 `WEBSITE_MINESWEEPER_CLASSIC_SILVER_PARTIAL`을 유지한다.
+3. 승인 전 push·운영 배포하지 않는다. 재검증은 `npm run test:minesweeper:browser -- --engine msedge`/`--engine webkit`와 기존 `test:games:browser`를 사용한다. 게임 저장 v1과 camera 저장을 분리하고 이전 기록을 삭제하지 않는다.
+
 ## Drum · Arcade 후속
 
 1. [로컬 미리보기](http://127.0.0.1:3002/)에서 Drum 키보드/터치·음질·cold 첫 반응, Game 메뉴와 세 독립 창, 네 Rhythm 차트의 사람 기준 난이도를 검토한다. 자동 검증과 오디오 측정의 한계는 [통합 보고서](DRUM_ARCADE_REPORT.md), 출처와 manifest는 [Drum Audio](DRUM_AUDIO.md)에 있다. 연주 기록은 이벤트 저장이며 마이크 녹음/오디오 export가 아니다.

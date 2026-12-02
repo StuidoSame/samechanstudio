@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_MINESWEEPER_CLASSIC_SILVER_PARTIAL`
+
+- 지뢰찾기만 실버/건메탈 compact toolbar·상태바·SVG smiley·기록/도움말 dialog·적응형 square board로 교체했다. fit/zoom/pan·pinch·hold·명시적 모바일 모드와 키보드를 제공하며 게임 엔진·v1 기록을 보존한다. 보드 camera는 별도 저장한다. [구현·검증 보고서](MINESWEEPER_CLASSIC_SILVER_REPORT.md).
+- Edge502/502·WebKit496/496, 각113 layout·37 screenshot PASS. Edge CDP touch6경로·정상 Game Genie(19frames)·최대화/resize·저장/실제 승패 PASS. 기존 게임21·unit317·i18n10·HTML28·typecheck·영향 lint·production build PASS. 일반 화면 outer scroll0, 320×568 XL은50px·844×390 XL은12px의 접근성 scroll을 허용한다. 실제 Mac/모바일·browser zoom·screen reader는 UNKNOWN으로 Adaptive PARTIAL이다.
+- 미리보기 http://127.0.0.1:3002/ 유지(Game → Minesweeper). 기존 다른 앱·Dock·모션/인트로/홈·BGM 정책 보존, push·배포0건. 기록 HEAD `2e138a7`(UI `bc0b455`, 현지화 `2d9047b`, geometry `8a760dc`); 후속 문서 커밋과 최종 HEAD는 Git에서 확인한다. Fast Mode 변경 없음.
+
 2026-12-03 KST · `WEBSITE_DRUM_ARCADE_PARTIAL`
 
 - Dock을 정확히 8개로 확장하고 Drum 및 Game 선택 메뉴를 추가했다. Game은 별도 창 없이 지뢰찾기·2048·Rhythm의 독립 창을 열고 복원한다. 총 창 13개, 기존 공통 Genie를 재사용한다. Drum 9악기·실제 CC0 음원·메트로놈·이벤트 기록, 지뢰찾기 4난이도·2048·오리지널 Rhythm 4차트와 로컬 저장을 구현했다. [통합 보고서](DRUM_ARCADE_REPORT.md), [음원 출처](DRUM_AUDIO.md).

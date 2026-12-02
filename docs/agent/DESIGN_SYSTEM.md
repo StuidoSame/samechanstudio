@@ -34,7 +34,7 @@ Header의 LANG, Aa, theme/audio utility와 hamburger, section navigation, Footer
 
 Dock은 Mapary → PULTO → ZESTOC → Drum → Game → Apps → About → Contact의 8개다. 439px 이하에서는 4×2로 전환하며 실제 Dock 높이를 작업 영역에 반영한다. 기존 9개 창에 Drum·Minesweeper·2048·Rhythm의 독립 창 4개를 추가했다. Game은 창이 아니라 아이콘 위의 3개 선택 메뉴다. 세 게임의 Genie 목적지는 모두 Game의 실제 아이콘이며 기존 공통 모션 컨트롤러를 사용한다.
 
-Drum은 코랄/크림의 독립 SVG 드럼 세트, 지뢰찾기는 민트, 2048은 살구, Rhythm은 라벤더를 사용한다. 새 창은 기존 Rounded font·5개 locale·4개 글씨 크기·Light/Dark/System을 상속한다. 큰 지뢰 보드는 자체 스크롤을 제공한다. 새 게임 코드와 드럼 음원은 창을 열 때 지연 로드하며, 소리는 명시적 연주·메트로놈·재생 또는 Rhythm 시작 이후에만 생성한다. [구현과 검증 범위](DRUM_ARCADE_REPORT.md), [음원 출처](DRUM_AUDIO.md).
+Drum은 코랄/크림의 독립 SVG 드럼 세트, 지뢰찾기는 실버/건메탈, 2048은 살구, Rhythm은 라벤더를 사용한다. 새 창은 기존 Rounded font·5개 locale·4개 글씨 크기·Light/Dark/System을 상속한다. 지뢰찾기는 고정 조작/상태 영역과 fit·zoom·pan 보드 viewport를 분리한다. 큰 보드의 칸 수는 유지하며 모바일 모드·pinch·hold를 제공하고, 기록/도움말은 별도 dialog로 연다. 일반 화면의 outer scroll은 제거하되 극단적인 글씨/높이에서 최소 접근성 scroll을 허용한다. [Classic Silver 검증](MINESWEEPER_CLASSIC_SILVER_REPORT.md). 새 게임 코드와 드럼 음원은 창을 열 때 지연 로드하며, 소리는 명시적 연주·메트로놈·재생 또는 Rhythm 시작 이후에만 생성한다. [최초 구현](DRUM_ARCADE_REPORT.md), [음원 출처](DRUM_AUDIO.md).
 
 ## 모션·터치·접근성
 
