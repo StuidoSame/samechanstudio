@@ -3,8 +3,11 @@ import { DesktopExperience } from "./components/desktop/DesktopExperience";
 import { HomeStructuredData } from "./components/HomeStructuredData";
 import { createPageMetadata } from "./lib/seo";
 import { HomeEntry } from "./components/cinematic-intro/HomeEntry";
+import { getRequestLocale } from "./i18n/requestLocale";
 
-export const metadata: Metadata = createPageMetadata("home");
+export async function generateMetadata(): Promise<Metadata> {
+  return createPageMetadata("home", await getRequestLocale());
+}
 
 export default function Home() {
   return (

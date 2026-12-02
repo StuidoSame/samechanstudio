@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { setImmediate as flushPromises } from "node:timers/promises";
 import test from "node:test";
-import vm from "node:vm";
 import ts from "typescript";
 import * as geometry from "../app/components/cinematic-intro/introGeometry.ts";
 import * as diagnostics from "../app/components/cinematic-intro/introDiagnostics.ts";
 import * as motion from "../app/components/cinematic-intro/introMotion.ts";
 import { getDesktopViewportMetrics } from "../app/components/desktop/desktopViewport.ts";
 import * as introFont from "../app/typography/introFont.ts";
-import { applyFontLocale, createFontLocaleInitializationScript, resolveFontLocale } from "../app/typography/fontLocale.ts";
+import { persistBrowserLocale, resolveRequestLocale, restoreBrowserLocale } from "../app/i18n/locale.ts";
+import { LOCALE_STORAGE_KEY, SUPPORTED_LOCALES } from "../app/i18n/types.ts";
+import { applyFontLocale } from "../app/typography/fontLocale.ts";
 import { installFontDiagnostics } from "../app/typography/fontDiagnostics.ts";
 
 // Execute the production lifecycle, rather than a second implementation of its
@@ -384,30 +385,65 @@ test("unmount cancels a pending font deadline and late readiness cannot restart 
   assert.equal(intro.ready.length + intro.complete.length + intro.skip.length, 0);
 });
 
-test("pre-paint font locale and provider updates share all five locale mappings without font requests", () => {
-  const cases = [["ko", ["en"], "ko"], ["en", ["ko"], "en"], ["ja", ["ko"], "ja"],
-    ["zh-CN", ["en"], "zh-CN"], ["zh-TW", ["en"], "zh-TW"],
-    [null, ["zh-Hans-SG"], "zh-CN"], [null, ["zh-Hant-HK"], "zh-TW"],
-    ["invalid", ["ja-JP"], "ja"], [null, ["fr", "en-US"], "en"], [null, ["fr"], "ko"]];
-  const script = createFontLocaleInitializationScript("same-studio-locale-v1");
-  for (const [stored, languages, expected] of cases) {
-    const root = { lang: "ko", dataset: {} };
-    vm.runInNewContext(script, {
-      document: { documentElement: root }, navigator: { languages, language: languages[0] },
-      window: { localStorage: { getItem: () => stored } },
-    });
-    assert.equal(root.lang, expected);
-    assert.equal(root.dataset.fontLocale, expected);
-    assert.equal(resolveFontLocale(stored, languages), expected);
-    applyFontLocale(root, "en");
-    assert.equal(root.lang, root.dataset.fontLocale);
+test("request and browser preferences agree on supported languages and Chinese variants", () => {
+  const cases = [
+    [["ko-KR"], "ko"], [["en-US"], "en"], [["fr-FR", "ja-JP"], "ja"],
+    [["zh"], "zh-CN"], [["zh-SG"], "zh-CN"], [["zh-Hans-TW"], "zh-CN"],
+    [["zh_Hant_CN"], "zh-TW"], [["zh-HK"], "zh-TW"], [["zh-MO"], "zh-TW"],
+    [["zh-TW-u-nu-hanidec"], "zh-TW"], [["fr-Hans", "en"], "en"], [["fr-FR"], "ko"],
+  ];
+  for (const [languages, expected] of cases) {
+    const browser = { localStorage: { getItem: () => "invalid" }, navigator: { languages } };
+    assert.equal(resolveRequestLocale("invalid", languages.join(",")), expected, languages.join(","));
+    const locale = restoreBrowserLocale(browser, { cookie: "" }, "ko");
+    const root = { lang: "", dataset: {} };
+    applyFontLocale(root, locale);
+    assert.equal(root.lang, expected, languages.join(","));
+    assert.equal(root.dataset.fontLocale, expected, languages.join(","));
   }
-  const root = { lang: "ko", dataset: {} };
-  vm.runInNewContext(script, {
-    document: { documentElement: root }, navigator: { language: "ja-JP" },
-    window: { localStorage: { getItem() { throw new Error("storage unavailable"); } } },
-  });
-  assert.equal(root.dataset.fontLocale, "ja");
+});
+
+test("request locale validates exact saved values and honors weighted language order", () => {
+  for (const locale of SUPPORTED_LOCALES) assert.equal(resolveRequestLocale(locale, "fr"), locale);
+  assert.equal(resolveRequestLocale("zh-tw", "ko;q=0, en;q=0.4, ja;q=0.9, fr"), "ja");
+  assert.equal(resolveRequestLocale(null, "ja;q=0.8, en;q=0.8"), "ja");
+  assert.equal(resolveRequestLocale(null, "ja;q=1.5, en;q=bad, *;q=0.6, zh-Hant;q=0.500"), "zh-TW");
+  assert.equal(resolveRequestLocale(null, "fr, en;q=0, ja;q=0"), "ko");
+  assert.equal(resolveRequestLocale(null, null), "ko");
+});
+
+test("existing local storage wins and mirrors to a path-wide locale cookie", () => {
+  const browser = {
+    localStorage: { getItem(key) { assert.equal(key, LOCALE_STORAGE_KEY); return "zh-TW"; } },
+    location: { protocol: "https:" },
+    navigator: { languages: ["ja-JP"] },
+  };
+  const document = { cookie: `unrelated=value; ${LOCALE_STORAGE_KEY}=en` };
+  assert.equal(restoreBrowserLocale(browser, document, "en"), "zh-TW");
+  assert.equal(document.cookie, `${LOCALE_STORAGE_KEY}=zh-TW; Path=/; Max-Age=31536000; SameSite=Lax; Secure`);
+  assert.equal(resolveRequestLocale("zh-TW", "ja-JP"), "zh-TW");
+});
+
+test("locale choice survives either storage API failing and falls back when both are blocked", () => {
+  const blocked = () => { throw new Error("storage unavailable"); };
+  const browser = {
+    localStorage: { getItem: blocked, setItem: blocked },
+    location: { protocol: "http:" },
+    navigator: { language: "ja-JP" },
+  };
+  const document = { cookie: "" };
+  persistBrowserLocale(browser, document, "en");
+  assert.equal(document.cookie, `${LOCALE_STORAGE_KEY}=en; Path=/; Max-Age=31536000; SameSite=Lax`);
+  assert.equal(restoreBrowserLocale(browser, document, "ko"), "en");
+
+  const blockedDocument = Object.defineProperty({}, "cookie", { get: blocked, set: blocked });
+  persistBrowserLocale(browser, blockedDocument, "en");
+  assert.equal(restoreBrowserLocale(browser, blockedDocument, "ko"), "ja");
+
+  const storage = new Map();
+  const browserWithoutCookies = { ...browser, localStorage: { getItem: storage.get.bind(storage), setItem: storage.set.bind(storage) } };
+  persistBrowserLocale(browserWithoutCookies, blockedDocument, "zh-CN");
+  assert.equal(restoreBrowserLocale(browserWithoutCookies, blockedDocument, "ja"), "zh-CN");
 });
 
 test("development font diagnostics report existing faces and transfers and release all observers", async () => {

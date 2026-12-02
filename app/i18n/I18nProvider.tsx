@@ -5,20 +5,18 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type Context,
   type ReactNode,
 } from "react";
 import type { ViteHotContext } from "vite/types/hot.d.ts";
-import { applyFontLocale, resolveFontLocale } from "../typography/fontLocale";
+import { applyFontLocale } from "../typography/fontLocale";
 import { installFontDiagnostics } from "../typography/fontDiagnostics";
+import { persistBrowserLocale, restoreBrowserLocale } from "./locale";
 import { formatMessage, getMessages } from "./messages";
-import {
-  LOCALE_STORAGE_KEY,
-  type Locale,
-  type TranslationMessages,
-} from "./types";
+import type { Locale, TranslationMessages } from "./types";
 
 type I18nContextValue = {
   locale: Locale;
@@ -35,50 +33,28 @@ const I18nContext =
   ?? createContext<I18nContextValue | null>(null);
 if (hot) hot.data.sameStudioI18nContext = I18nContext;
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("ko");
+export function I18nProvider({ children, initialLocale = "ko" }: { children: ReactNode; initialLocale?: Locale }) {
+  const [locale, setLocaleState] = useState(initialLocale);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "development") return installFontDiagnostics(window, document);
   }, [locale]);
 
-  const applyLocale = useCallback((nextLocale: Locale, persist: boolean) => {
+  const applyLocale = useCallback((nextLocale: Locale) => {
     setLocaleState(nextLocale);
     applyFontLocale(document.documentElement, nextLocale);
-
-    if (!persist) return;
-
-    try {
-      window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
-    } catch {
-      // Storage can be unavailable in private or restricted browser contexts.
-    }
   }, []);
 
-  const setLocale = useCallback(
-    (nextLocale: Locale) => applyLocale(nextLocale, true),
-    [applyLocale],
-  );
-
-  useEffect(() => {
-    const initializationTimer = window.setTimeout(() => {
-      let storedLocale: string | null = null;
-
-      try {
-        storedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-      } catch {
-        // Continue with the browser language when storage is unavailable.
-      }
-
-      const browserLanguages =
-        navigator.languages.length > 0
-          ? navigator.languages
-          : [navigator.language];
-      applyLocale(resolveFontLocale(storedLocale, browserLanguages), false);
-    }, 0);
-
-    return () => window.clearTimeout(initializationTimer);
+  const setLocale = useCallback((nextLocale: Locale) => {
+    applyLocale(nextLocale);
+    persistBrowserLocale(window, document, nextLocale);
   }, [applyLocale]);
+
+  // Hydrate with the SSR locale, then reconcile browser-only preferences before the next paint.
+  useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Browser preferences are only available after SSR hydration.
+    applyLocale(restoreBrowserLocale(window, document, initialLocale));
+  }, [applyLocale, initialLocale]);
 
   const messages = useMemo(() => getMessages(locale), [locale]);
   const value = useMemo(

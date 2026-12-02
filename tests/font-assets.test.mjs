@@ -6,7 +6,7 @@ import test from "node:test";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { applyFontLocale, createFontLocaleInitializationScript, resolveFontLocale } from "../app/typography/fontLocale.ts";
+import { applyFontLocale } from "../app/typography/fontLocale.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const manifestPath = join(root, "assets", "typography", "font-manifest.json");
@@ -343,6 +343,7 @@ test("font CSS loads directly, the locale attribute activates the matching stack
   ]);
   assert.match(layout, /import\s+["']\.\/typography\/fonts\.css["']/);
   assert.match(layout, /import\s+["']\.\/typography\/noto-sans-sc\.css["']/);
+  assert.match(layout, /<html\s+lang=\{initialLocale\}\s+data-font-locale=\{initialLocale\}/);
   assert.match(provider, /applyFontLocale\(document\.documentElement,\s*nextLocale\)/);
   for (const locale of ["en", "ko", "ja", "zh-CN", "zh-TW"]) {
     assert.ok(fontsCss.includes(`:root[data-font-locale="${locale}"]`), locale);
@@ -351,9 +352,6 @@ test("font CSS loads directly, the locale attribute activates the matching stack
     assert.equal(rootElement.lang, locale);
     assert.equal(rootElement.dataset.fontLocale, locale);
   }
-  assert.equal(resolveFontLocale(null, ["zh-Hans-CN"]), "zh-CN");
-  assert.equal(resolveFontLocale(null, ["zh-Hant-TW"]), "zh-TW");
-  assert.match(createFontLocaleInitializationScript("same-locale"), /dataset\.fontLocale\s*=\s*locale/);
 
   const preloads = await collectFontPreloads();
   assert.equal(preloads.length, 1, "there is one source-level font preload across the application");

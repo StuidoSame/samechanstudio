@@ -14,6 +14,7 @@ import { THEME_PREFERENCES } from "../app/theme/types.ts";
 import { PRIVACY_MESSAGES } from "../app/privacy/privacyMessages.ts";
 import { PULTO_PRIVACY_MESSAGES } from "../app/privacy/pultoPrivacyMessages.ts";
 import { TERMS_MESSAGES } from "../app/terms/termsMessages.ts";
+import { getPageSeo, getOpenGraphLocale } from "../app/lib/seo.ts";
 
 async function render(pathname = "/", requestHeaders = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -169,6 +170,27 @@ test("favicon server declarations stay identical across all five locale request 
     baseline ??= links;
     assert.deepEqual(links, baseline, locale);
   }
+});
+
+test("initial HTML, font locale and metadata follow each request without a shared language cache", async () => {
+  const paths = [["/", "home"], ["/support/", "support"], ["/privacy/", "privacy"], ["/terms/", "terms"], ["/delete-account/", "delete-account"]];
+  for (const locale of ["ko", "en", "ja", "zh-CN", "zh-TW"]) {
+    for (const [path, page] of paths) {
+      const response = await render(path, { "accept-language": locale });
+      assert.equal(response.status, 200, `${path} ${locale}`);
+      assert.match(response.headers.get("cache-control"), /no-store/, `${path} ${locale}`);
+      const html = await response.text();
+      const root = html.match(/<html\b[^>]*>/)?.[0] ?? "";
+      assert.ok(root.includes(`lang="${locale}"`), `${path}: server text language`);
+      assert.ok(root.includes(`data-font-locale="${locale}"`), `${path}: server font language`);
+      assert.equal(decodeSSRText(html.match(/<title>(.*?)<\/title>/)?.[1] ?? ""), getPageSeo(page, locale).title, `${path} ${locale}: localized title`);
+      assert.ok(html.includes(`content="${getOpenGraphLocale(locale)}"`), `${path}: localized Open Graph locale`);
+    }
+  }
+  const saved = await (await render("/privacy/", { cookie: "same-studio-locale-v1=zh-TW", "accept-language": "ja-JP" })).text();
+  assert.match(saved, /<html lang="zh-TW" data-font-locale="zh-TW"/);
+  const invalid = await (await render("/privacy/", { cookie: "same-studio-locale-v1=invalid", "accept-language": "en;q=0,ja;q=0.8" })).text();
+  assert.match(invalid, /<html lang="ja" data-font-locale="ja"/);
 });
 
 test("every route head preloads English Bold once without preloading any CJK font", async () => {

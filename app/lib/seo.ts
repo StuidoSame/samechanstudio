@@ -306,8 +306,8 @@ export function getOpenGraphLocale(locale: Locale): string {
   return OPEN_GRAPH_LOCALES[locale];
 }
 
-export function createPageMetadata(page: SeoPage): Metadata {
-  const content = getPageSeo(page);
+export function createPageMetadata(page: SeoPage, locale: Locale = DEFAULT_LOCALE): Metadata {
+  const content = getPageSeo(page, locale);
   const canonical = getCanonicalUrl(page);
 
   return {
@@ -329,7 +329,7 @@ export function createPageMetadata(page: SeoPage): Metadata {
       type: "website",
       url: canonical,
       siteName: SITE_NAME,
-      locale: getOpenGraphLocale(DEFAULT_LOCALE),
+      locale: getOpenGraphLocale(locale),
       title: content.title,
       description: content.description,
       images: [
@@ -337,7 +337,7 @@ export function createPageMetadata(page: SeoPage): Metadata {
           url: SOCIAL_IMAGE_PATH,
           width: 1254,
           height: 1254,
-          alt: "SAME STUDIO featured app Mapary",
+          alt: "SAME STUDIO · Mapary",
         },
       ],
     },
