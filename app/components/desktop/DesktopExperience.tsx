@@ -6,6 +6,8 @@ import { desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN
 import { createDesktopEntryState, createDesktopHistoryController, documentHref, parseDesktopLocation, type DesktopDocumentTarget, type DesktopHistoryController } from "./desktopRouting";
 import { useDesktopViewport } from "./useDesktopViewport";
 import "./desktop.css";
+import { captureMotionSource, createWindowMotionController, readMotionRect, type MotionPhase, type MotionRect, type MotionSource, type WindowMotionController } from "./windowMotion";
+import "./window-motion.css";
 import { DesktopMenu } from "./DesktopMenu";
 import { DesktopDock } from "./DesktopDock";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -33,6 +35,7 @@ type Gesture = {
     handle: HTMLElement;
     frame: number | null;
 };
+type PendingMotion = { phase: MotionPhase; source?: MotionSource; from?: MotionRect };
 export type DesktopExperienceProps = { initialDocument?: DesktopDocumentTarget; onReady?: () => void };
 export function DesktopExperience({ initialDocument, onReady }: DesktopExperienceProps = {}) {
     const { locale, format } = useI18n();
@@ -59,7 +62,9 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
     const documentButtons = useRef<Partial<Record<DocumentWindowType, HTMLButtonElement | null>>>({});
     const titles = useRef<Partial<Record<DesktopWindowId, HTMLDivElement | null>>>({});
     const windows = useRef<Partial<Record<DesktopWindowId, HTMLElement | null>>>({});
-    const animations = useRef<Partial<Record<DesktopWindowId, Animation>>>({});
+    const motion = useRef<WindowMotionController | null>(null);
+    const pendingMotion = useRef(new Map<DesktopWindowId, PendingMotion>());
+    const [motionRevision, setMotionRevision] = useState(0);
     const focusFrame = useRef<number | null>(null);
     const committedWindows = useRef(state.windows);
     const active = getActiveWindowId(state), mobile = isCompactDesktop(state.viewport.width, state.viewport.height);
@@ -83,36 +88,118 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         g.element.style.width = bounds.width + "px";
         g.element.style.height = bounds.height + "px";
     }, []);
-    useDesktopViewport({ root, workspace, menu, dock }, dispatch, cancelGesture);
+    const cancelMotions = useCallback((commit = true) => {
+        pendingMotion.current.clear();
+        motion.current?.cancelAll(commit);
+    }, []);
+    useLayoutEffect(() => {
+        motion.current = createWindowMotionController(window, active => {
+            if (!root.current) return;
+            if (active) root.current.dataset.nativeWindowMotion = "true";
+            else delete root.current.dataset.nativeWindowMotion;
+        });
+        return () => { motion.current?.cancelAll(false); motion.current = null; };
+    }, []);
+    const beforeMeasure = useCallback(() => { cancelGesture(); cancelMotions(); }, [cancelGesture, cancelMotions]);
+    useDesktopViewport({ root, workspace, menu, dock }, dispatch, beforeMeasure);
+    useLayoutEffect(() => {
+        const controller = motion.current;
+        if (!controller || !state.viewportInitialized) return;
+        for (const [id, plan] of pendingMotion.current) {
+            pendingMotion.current.delete(id);
+            const node = windows.current[id], win = state.windows[id];
+            if (!node || !win.open || win.minimized || (mobile && active !== id)) continue;
+            node.dataset.nativeMotionManaged = "true";
+            const layout = readMotionRect(node);
+            if (!layout) continue;
+            const bounds = mobile ? { x: 0, y: 0 } : win.bounds;
+            controller.run({ id, element: node, content: node.querySelector<HTMLElement>(".studio-window__content"), phase: plan.phase, layout, from: plan.from ?? plan.source?.rect ?? layout, to: layout, base: bounds, source: plan.source, radius: getComputedStyle(node).borderRadius, reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches });
+        }
+    }, [state, mobile, active, motionRevision]);
     useLayoutEffect(() => {
         if (!state.viewportInitialized) return;
         const controller = createDesktopHistoryController(window, () => stateSnapshot.current, next => {
             cancelGesture();
+            cancelMotions(false);
             dispatch({ type: "restore", state: next });
             setRestorationKey(value => value + 1);
         });
         historyController.current = controller;
         return () => { controller.dispose(); historyController.current = null; };
-    }, [state.viewportInitialized, cancelGesture, dispatch]);
+    }, [state.viewportInitialized, cancelGesture, cancelMotions, dispatch]);
     useLayoutEffect(() => {
         if (readySent.current || !state.viewportInitialized || (initialDocument && !readyDocuments[initialDocument.type])) return;
         readySent.current = true;
         onReady?.();
     }, [state.viewportInitialized, initialDocument, readyDocuments, onReady]);
     useEffect(() => {
-        window.addEventListener("blur", cancelGesture);
-        return () => window.removeEventListener("blur", cancelGesture);
-    }, [cancelGesture, dispatch]);
+        let blurFrame: number | null = null;
+        const settle = () => {
+            if (blurFrame !== null) cancelAnimationFrame(blurFrame);
+            blurFrame = null;
+            cancelGesture();
+            cancelMotions();
+        };
+        const blurred = () => {
+            cancelGesture();
+            if (blurFrame !== null) cancelAnimationFrame(blurFrame);
+            // Opening a native menu can briefly blur and refocus the page in
+            // one frame. Only a sustained loss invalidates window motion.
+            blurFrame = requestAnimationFrame(() => {
+                blurFrame = null;
+                if (document.hidden || !document.hasFocus()) cancelMotions();
+            });
+        };
+        const hidden = () => { if (document.hidden) settle(); };
+        const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const changed = () => { if (media.matches) settle(); };
+        const observer = typeof MutationObserver === "undefined" ? null : new MutationObserver(settle);
+        observer?.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-font-size", "lang", "data-font-locale"] });
+        window.addEventListener("blur", blurred);
+        document.addEventListener("visibilitychange", hidden);
+        // Font delivery can occur as a newly opened app becomes visible.
+        // The viewport observer settles any resulting actual geometry change.
+        media.addEventListener("change", changed);
+        return () => {
+            if (blurFrame !== null) cancelAnimationFrame(blurFrame);
+            observer?.disconnect();
+            window.removeEventListener("blur", blurred);
+            document.removeEventListener("visibilitychange", hidden);
+            media.removeEventListener("change", changed);
+        };
+    }, [cancelGesture, cancelMotions]);
+    useEffect(() => { cancelMotions(); }, [locale, cancelMotions]);
     useEffect(() => () => {
         cancelGesture();
         if (focusFrame.current !== null)
             cancelAnimationFrame(focusFrame.current);
-        Object.values(animations.current).forEach(animation => animation?.cancel());
+        pendingMotion.current.clear();
+        motion.current?.cancelAll(false);
     }, [cancelGesture]);
-    const open = useCallback((id: DesktopWindowId) => {
+    const launchSource = useCallback((id: DesktopWindowId, source?: HTMLElement, kind?: MotionSource["kind"]) => {
+        const viewport = { width: window.innerWidth, height: window.innerHeight };
+        const selectedKind = kind ?? (source?.closest(".desktop-menu") || isDocumentWindowType(id) ? "menu" : "dock");
+        const captured = captureMotionSource(source, selectedKind, viewport);
+        if (captured) return captured;
+        if (isDocumentWindowType(id)) return captureMotionSource(documentButtons.current[id], "menu", viewport) ?? captureMotionSource(menu.current?.querySelector<HTMLElement>(".desktop-menu__toggle"), "menu", viewport);
+        return captureMotionSource(docks.current[id]?.querySelector<HTMLElement>(".studio-desktop__dock-icon"), "dock", viewport);
+    }, []);
+    const prepareOpening = useCallback((id: DesktopWindowId, source?: HTMLElement, kind?: MotionSource["kind"]) => {
+        const captured = launchSource(id, source, kind);
+        const win = stateSnapshot.current.windows[id];
+        const phase = motion.current?.phase(id);
+        if (win.open && !win.minimized && phase !== "minimizing" && phase !== "closing") return;
+        const interrupted = motion.current?.cancel(id, false);
+        const element = windows.current[id];
+        if (element) { element.dataset.nativeMotionManaged = "true"; element.hidden = false; }
+        pendingMotion.current.set(id, { phase: win.minimized || phase === "minimizing" ? "restoring" : "opening", source: captured, from: interrupted });
+        // Reopening an interrupted hide can leave reducer state unchanged.
+        // Flush the new visual intent independently of that reducer bailout.
+        setMotionRevision(value => value + 1);
+    }, [launchSource]);
+    const open = useCallback((id: DesktopWindowId, source?: HTMLElement, kind?: MotionSource["kind"]) => {
+        prepareOpening(id, source, kind);
         cancelGesture();
-        animations.current[id]?.cancel();
-        delete animations.current[id];
         dispatch({ type: "open", id });
         if (focusFrame.current !== null)
             cancelAnimationFrame(focusFrame.current);
@@ -120,12 +207,11 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
             focusFrame.current = null;
             titles.current[id]?.focus();
         });
-    }, [cancelGesture, dispatch]);
-    const openDocument = useCallback((type: DocumentWindowType, appId?: string) => {
+    }, [cancelGesture, dispatch, prepareOpening]);
+    const openDocument = useCallback((type: DocumentWindowType, appId?: string, source?: HTMLElement) => {
+        prepareOpening(type, source, "menu");
         const selectedApp = appId === undefined ? undefined : getDocumentApp(appId)?.id ?? (appId.slice(0, 100) || "unknown");
         cancelGesture();
-        animations.current[type]?.cancel();
-        delete animations.current[type];
         const action: DesktopAction = { type: "open-document", id: type, appId: selectedApp };
         const next = desktopReducer(stateSnapshot.current, action);
         historyController.current?.navigate(documentHref(next, type), next);
@@ -136,7 +222,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
             focusFrame.current = null;
             titles.current[type]?.focus({ preventScroll: true });
         });
-    }, [cancelGesture, dispatch]);
+    }, [cancelGesture, dispatch, prepareOpening]);
     const openContact = useCallback((appId?: string) => {
         const selected = appId === undefined ? "" : normalizeContactApp(appId);
         if (selected) setContactRequest(current => ({ appId: selected, sequence: (current?.sequence ?? 0) + 1 }));
@@ -150,14 +236,21 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         launcher?.focus({ preventScroll: true });
     };
     const hide = (id: DesktopWindowId, type: "close" | "minimize") => {
+        const current = stateSnapshot.current.windows[id];
+        if (!current.open || current.minimized) return;
+        const source = type === "minimize" ? launchSource(id) : undefined;
+        const interrupted = motion.current?.cancel(id, false);
+        pendingMotion.current.delete(id);
         cancelGesture();
-        animations.current[id]?.cancel();
-        delete animations.current[id];
         if (focusFrame.current !== null)
             cancelAnimationFrame(focusFrame.current);
         focusFrame.current = null;
-        focusLauncher(id);
+        if (type === "close") focusLauncher(id);
         const commit = () => {
+            // The terminal WAAPI frame is transparent. Hide synchronously so a
+            // batched React update cannot briefly repaint the full-size window.
+            if (windows.current[id]) windows.current[id]!.hidden = true;
+            if (type === "minimize") focusLauncher(id);
             const action: DesktopAction = { type, id };
             const next = desktopReducer(stateSnapshot.current, action);
             const route = parseDesktopLocation(window.location.href);
@@ -165,18 +258,28 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
             dispatch(action);
         };
         const element = windows.current[id];
-        if (!element || typeof element.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const from = interrupted ?? readMotionRect(element);
+        if (!element || !from || !motion.current) {
             commit();
             return;
         }
-        try {
-            const animation = element.animate([{ opacity: 1, scale: "1" }, { opacity: 0, scale: type === "close" ? ".96" : ".75" }], { duration: 180, easing: "ease-in", fill: "forwards" });
-            animations.current[id] = animation;
-            animation.onfinish = () => {
-                if (animations.current[id] !== animation) return;
-                commit();
-            };
-        } catch { commit(); }
+        element.dataset.nativeMotionManaged = "true";
+        const layout = readMotionRect(element);
+        if (!layout) { commit(); return; }
+        motion.current.run({ id, element, content: element.querySelector<HTMLElement>(".studio-window__content"), phase: type === "close" ? "closing" : "minimizing", layout, from, to: source?.rect ?? layout, base: mobile ? { x: 0, y: 0 } : current.bounds, source, radius: getComputedStyle(element).borderRadius, reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches, onComplete: commit });
+    };
+    const toggleMaximize = (id: DesktopWindowId) => {
+        if (mobile) return;
+        cancelGesture();
+        const node = windows.current[id];
+        const from = motion.current?.cancel(id, false) ?? readMotionRect(node);
+        pendingMotion.current.delete(id);
+        if (node) node.dataset.nativeMotionManaged = "true";
+        if (from) {
+            pendingMotion.current.set(id, { phase: "maximizing", from });
+            setMotionRevision(value => value + 1);
+        }
+        dispatch({ type: "toggle-maximize", id });
     };
     const start = (e: PointerEvent<HTMLElement>, id: DesktopWindowId, kind: "move" | "resize") => {
         if (mobile || gesture.current || !e.isPrimary || state.windows[id].maximized || e.button !== 0 || (kind === "move" && (e.target as HTMLElement).closest("button")))
@@ -184,6 +287,9 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         const element = e.currentTarget.closest<HTMLElement>("[data-window-id]");
         if (!element)
             return;
+        pendingMotion.current.delete(id);
+        motion.current?.cancel(id, true);
+        if (!stateSnapshot.current.windows[id].open || stateSnapshot.current.windows[id].minimized) return;
         e.preventDefault();
         dispatch({ type: "focus", id });
         try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { return; }
@@ -238,7 +344,11 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         if (!d)
             return;
         e.preventDefault();
-        const step = e.shiftKey ? 40 : 10, b = state.windows[id].bounds;
+        pendingMotion.current.delete(id);
+        motion.current?.cancel(id, true);
+        const current = stateSnapshot.current.windows[id];
+        if (!current.open || current.minimized) return;
+        const step = e.shiftKey ? 40 : 10, b = current.bounds;
         dispatch({ type: "focus", id });
         if (kind === "move")
             dispatch({ type: "move", id, x: b.x + d[0] * step, y: b.y + d[1] * step });
@@ -271,7 +381,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         } else if (active && (event.target as HTMLElement).closest("[data-window-id]")) focusLauncher(active);
       }}>
         <div className="studio-desktop__wallpaper" aria-hidden="true" />
-        <DesktopMenu menuRef={menu} onOpenApps={() => open("apps")} onOpenDocument={type => openDocument(type)} documentButtonsRef={documentButtons} />
+        <DesktopMenu menuRef={menu} onOpenApps={source => open("apps", source, "menu")} onOpenDocument={(type, source) => openDocument(type, undefined, source)} documentButtonsRef={documentButtons} />
         <div ref={workspace} className="studio-desktop__workspace">
           {DESKTOP_WINDOWS.map((registration) => {
             const item = { ...registration, label: isDocumentWindowType(registration.id) ? copy.menu[registration.id] : registration.label };
@@ -285,6 +395,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
                 ref={node => { windows.current[item.id] = node; }}
                 className={"studio-window" + (active === item.id ? " is-active" : "") + (win.maximized ? " is-maximized" : "")}
                 data-window-id={item.id}
+                data-window-motion="idle"
                 data-state={!win.open ? "closed" : win.minimized ? "minimized" : "open"}
                 aria-label={format(copy.window.label, { name: item.label })}
                 aria-hidden={!visible || undefined}
@@ -315,7 +426,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
                   <div className="studio-window__controls">
                     <button type="button" aria-label={format(copy.window.close, { name: item.label })} onClick={() => hide(item.id, "close")}><span className="studio-window__close" /></button>
                     <button type="button" aria-label={format(copy.window.minimize, { name: item.label })} onClick={() => hide(item.id, "minimize")}><span className="studio-window__minimize" /></button>
-                    <button type="button" disabled={mobile} aria-disabled={mobile || undefined} aria-label={format(mobile ? copy.window.alreadyFull : win.maximized ? copy.window.restore : copy.window.maximize, { name: item.label })} onClick={() => { cancelGesture(); dispatch({ type: "toggle-maximize", id: item.id }); }}><span className="studio-window__maximize" /></button>
+                    <button type="button" disabled={mobile} aria-disabled={mobile || undefined} aria-label={format(mobile ? copy.window.alreadyFull : win.maximized ? copy.window.restore : copy.window.maximize, { name: item.label })} onClick={() => toggleMaximize(item.id)}><span className="studio-window__maximize" /></button>
                   </div>
                   <span className="studio-window__title">{item.label}</span>
                 </div>

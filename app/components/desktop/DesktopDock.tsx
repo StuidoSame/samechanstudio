@@ -8,7 +8,7 @@ import "./desktop-dock.css";
 
 type DesktopDockProps = {
   windows: DesktopState["windows"];
-  onOpen: (id: DesktopWindowId) => void;
+  onOpen: (id: DesktopWindowId, source?: HTMLElement) => void;
   dockRef: RefObject<HTMLElement | null>;
   buttonsRef: RefObject<Partial<Record<DesktopWindowId, HTMLButtonElement | null>>>;
   label: string;
@@ -37,7 +37,7 @@ export function DesktopDock({ windows, onOpen, dockRef, buttonsRef, label, openL
           key={item.id}
           data-dock-id={item.id}
           ref={node => { buttonsRef.current[item.id] = node; }}
-          onClick={() => onOpen(item.id)}
+          onClick={event => onOpen(item.id, event.currentTarget.querySelector<HTMLElement>(".studio-desktop__dock-icon") ?? undefined)}
           aria-label={openLabel(item.label)}
         >
           <span className="studio-desktop__dock-icon"><DockIcon id={item.id} icon={item.icon} /></span>

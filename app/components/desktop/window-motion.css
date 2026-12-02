@@ -1,0 +1,10 @@
+/* Geometry is owned by the window reducer. Managed windows use one WAAPI
+   transform rather than competing with the legacy entrance/size transitions. */
+.studio-window[data-native-motion-managed="true"] {
+  animation: none;
+  animation-delay: 0s;
+  transform-origin: 0 0;
+  transition-property: background-color, color, border-color, box-shadow;
+}
+.studio-window[data-window-motion]:not([data-window-motion="idle"]) { will-change: transform, opacity; }
+.studio-desktop[data-native-window-motion="true"] .studio-desktop__workspace { overflow: visible; }

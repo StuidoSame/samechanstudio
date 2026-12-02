@@ -36,7 +36,7 @@ function eventTarget() {
 
 function mountViewport({ observer = true, visible = true } = {}) {
   const actions = [], frames = new Map(), properties = {};
-  let frameId = 0, resizeObserver, dockPaintReads = 0;
+  let frameId = 0, resizeObserver, dockPaintReads = 0, beforeMeasures = 0;
   const window = Object.assign(eventTarget(), { innerWidth: 1672, innerHeight: 941 });
   const visual = Object.assign(eventTarget(), { height: 941, offsetTop: 0, scale: 1 });
   window.visualViewport = visual;
@@ -67,7 +67,7 @@ function mountViewport({ observer = true, visible = true } = {}) {
   const context = {
     getDesktopViewportMetrics, isCompactDesktop, window, document, HTMLElement: Element,
     rootRef: { current: element }, workspaceRef: { current: workspace }, menuRef: { current: menu }, dockRef: { current: dock },
-    dispatch: action => actions.push(action), beforeMeasure() {},
+    dispatch: action => actions.push(action), beforeMeasure() { beforeMeasures += 1; },
     requestAnimationFrame(callback) { frames.set(++frameId, callback); return frameId; },
     cancelAnimationFrame(id) { frames.delete(id); },
     ResizeObserver: observer ? function MockResizeObserver(callback) {
@@ -77,7 +77,8 @@ function mountViewport({ observer = true, visible = true } = {}) {
   };
   const cleanup = new Function(...Object.keys(context), script)(...Object.values(context));
   return {
-    window, visual, document, element, properties, actions, frames, input, scroller,
+    window, visual, document, element, properties, actions, frames, input, scroller, menu,
+    get beforeMeasures() { return beforeMeasures; },
     get observer() { return resizeObserver; }, get dockPaintReads() { return dockPaintReads; },
     flush() { const pending = [...frames.values()]; frames.clear(); pending.forEach(callback => callback()); },
     cleanup() {
@@ -111,6 +112,50 @@ test("simultaneous resize, visual viewport, and observer signals schedule one me
     assert.equal(viewport.actions.length, 2);
     viewport.window.emit("resize");
     assert.equal(viewport.frames.size, 1, "cleanup also cancels work scheduled after the last measurement");
+  } finally { viewport.cleanup(); }
+});
+
+test("launcher/title focus and unchanged observer events do not settle an in-flight window motion", () => {
+  const viewport = mountViewport();
+  try {
+    const initialized = viewport.beforeMeasures;
+    viewport.element.emit("focusin"); // Dock pointer focus.
+    viewport.flush();
+    viewport.element.emit("focusin"); // open() title focus in the next frame.
+    viewport.observer.callback();
+    viewport.window.emit("resize"); // A resize notification without new geometry.
+    viewport.visual.emit("resize");
+    viewport.flush();
+    assert.equal(viewport.beforeMeasures, initialized, "the same real geometry cannot cancel opening");
+    assert.equal(viewport.actions.length, 3, "focus measurements still reach the normal reducer path");
+    viewport.document.activeElement = viewport.input;
+    viewport.element.emit("focusin");
+    viewport.flush();
+    viewport.flush();
+    assert.equal(viewport.scroller.scrollTop, 112, "unchanged geometry still reveals a newly focused input");
+    assert.equal(viewport.input.value, "Preserved Contact draft");
+    assert.equal(viewport.beforeMeasures, initialized);
+  } finally { viewport.cleanup(); }
+});
+
+test("real keyboard, visual pan and menu height changes settle motion once per new geometry", () => {
+  const viewport = mountViewport();
+  try {
+    const initial = viewport.beforeMeasures;
+    viewport.window.innerWidth = 390;
+    viewport.window.innerHeight = 844;
+    viewport.visual.height = 380;
+    viewport.visual.offsetTop = 120;
+    viewport.visual.emit("resize"); viewport.flush();
+    assert.equal(viewport.beforeMeasures, initial + 1);
+    viewport.visual.offsetTop = 130;
+    viewport.visual.emit("scroll"); viewport.flush();
+    assert.equal(viewport.beforeMeasures, initial + 2, "real visual panning cancels old source coordinates");
+    viewport.menu.offsetHeight = 52;
+    viewport.observer.callback(); viewport.flush();
+    assert.equal(viewport.beforeMeasures, initial + 3, "menu/font-safe-area layout changes settle old geometry");
+    viewport.observer.callback(); viewport.flush();
+    assert.equal(viewport.beforeMeasures, initial + 3, "repeated identical measurements are harmless");
   } finally { viewport.cleanup(); }
 });
 

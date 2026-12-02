@@ -19,6 +19,12 @@ export function useDesktopViewport(elements: ViewportElements, dispatch: (action
     if (!element || !area || !bar || !launcher) return;
     let frame = 0, focusFrame = 0, initialized = false, disposed = false;
     let metrics: DesktopViewportMetrics | undefined;
+    let previousGeometry: number[] | undefined;
+    const settleChangedGeometry = (next: number[]) => {
+      const changed = !previousGeometry || next.some((value, index) => value !== previousGeometry![index]);
+      previousGeometry = next;
+      if (changed) beforeMeasure();
+    };
     const visual = window.visualViewport;
     const revealFocusedInput = () => {
       const target = document.activeElement;
@@ -32,13 +38,13 @@ export function useDesktopViewport(elements: ViewportElements, dispatch: (action
     const measure = () => {
       frame = 0;
       if (disposed) return;
-      beforeMeasure();
       metrics = getDesktopViewportMetrics({ width: window.innerWidth, height: window.innerHeight }, visual, metrics);
       element.style.setProperty("--studio-viewport-height", metrics.visualHeight + "px");
       element.style.setProperty("--studio-viewport-top", metrics.visualTop + "px");
       // Apply the new CSS mode before measuring, also without ResizeObserver.
       element.dataset.desktopLayout = isCompactDesktop(metrics.width, metrics.height) ? "single" : "floating";
       if (!element.clientWidth || !element.clientHeight) {
+        settleChangedGeometry([metrics.width, metrics.height, metrics.visualHeight, metrics.visualTop, element.clientWidth, element.clientHeight]);
         if (!initialized) dispatch({ type: "initialize", width: metrics.width, height: metrics.height });
         initialized = true;
         return;
@@ -49,6 +55,9 @@ export function useDesktopViewport(elements: ViewportElements, dispatch: (action
       element.style.setProperty("--studio-workspace-top", top + "px");
       element.style.setProperty("--studio-workspace-bottom", bottom + "px");
       const measured = { width: Math.max(1, area.clientWidth), height: Math.max(1, area.clientHeight) };
+      // Focus and no-op observer notifications still measure/reveal inputs, but
+      // must not cancel a source animation whose actual geometry is unchanged.
+      settleChangedGeometry([metrics.width, metrics.height, metrics.visualHeight, metrics.visualTop, element.clientWidth, element.clientHeight, top, bottom, measured.width, measured.height]);
       dispatch({ type: initialized ? "viewport" : "initialize", width: metrics.width, height: metrics.height, workspace: measured });
       initialized = true;
       // React applies the new window bounds after dispatch. Scroll against that

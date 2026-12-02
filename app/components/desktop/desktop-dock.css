@@ -2,6 +2,9 @@
 .studio-desktop__dock.studio-dock {
   gap: 12px;
 }
+.studio-desktop__dock.studio-dock button:active .studio-desktop__dock-icon {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .8), 0 2px 7px rgba(80, 54, 134, .28);
+}
 .studio-desktop__dock.studio-dock button .studio-desktop__dock-icon,
 .studio-desktop__dock.studio-dock button:focus-visible .studio-desktop__dock-icon,
 .studio-desktop__dock.studio-dock button:hover .studio-desktop__dock-icon {
