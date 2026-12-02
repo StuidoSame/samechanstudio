@@ -202,7 +202,7 @@ test("desktop registry exposes six dock actions, official assets and real store 
   const copy = getDesktopMessages("ko");
   const items = [
     ["mapary", "Mapary"], ["pulto", "PULTO"], ["zestoc", "ZESTOC"],
-    ["apps", "Apps"], ["about", "About"], ["contact", "Contact"],
+    ["apps", copy.windowNames.apps], ["about", copy.windowNames.about], ["contact", copy.windowNames.contact],
   ];
   const ids = items.map(([id]) => id);
   const windowIds = [...ids, "support", "privacy", "terms"];
@@ -751,13 +751,14 @@ test("server-renders the public account deletion request page", async () => {
   assert.match(html, /mailto:contact@samestudio\.kr/i);
   assert.match(html, /href="\/privacy\/"/i);
   assert.match(html, /href="\/support\/"/i);
-  assert.match(html, /href="\/delete-account\/"[^>]*>DELETE ACCOUNT<\/a>/i);
+  const deletionLink = html.match(/<a\b(?=[^>]*href="\/delete-account\/")[^>]*>([^<]*)<\/a>/i);
+  assert.equal(deletionLink?.[1], getDesktopMessages("ko").about.deleteAccount);
   assert.doesNotMatch(html, /type="password"/i);
   assert.doesNotMatch(html, /Coming Soon/i);
 
   const menu = html.match(/<nav id="site-menu"[\s\S]*?<\/nav>/i)?.[0] ?? "";
   assert.ok(menu, "the shared hamburger menu should be rendered");
-  assert.doesNotMatch(menu, /DELETE ACCOUNT/i);
+  assert.ok(!menu.includes(getDesktopMessages("ko").about.deleteAccount));
 });
 
 test("localizes every account-deletion validation and status message", () => {

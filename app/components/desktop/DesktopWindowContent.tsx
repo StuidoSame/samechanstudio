@@ -29,7 +29,7 @@ function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
   return (
     <div className="desktop-portfolio" ref={portfolio}>
       <div hidden={selected !== null}>
-        <h2>Apps</h2>
+        <h2>{copy.windowNames.apps}</h2>
         <p>{copy.apps.intro}</p>
         <ul className="desktop-app-list">
           {apps.map((app) => (
@@ -64,13 +64,13 @@ function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
 }
 
 function AboutStudio() {
-  const { locale } = useI18n();
+  const { locale, messages } = useI18n();
   const copy = getDesktopMessages(locale);
   return (
     <article className="desktop-about">
       <div className="desktop-about__graphic" aria-hidden="true"><span /><span /></div>
       <div>
-        <p className="desktop-eyebrow">ABOUT</p>
+        <p className="desktop-eyebrow">{copy.windowNames.about}</p>
         <h2>SAME STUDIO</h2>
         <p className="desktop-about__motto">{copy.about.motto}</p>
         <p>{SEO_CONTENT[locale].home.introduction}</p>
@@ -78,7 +78,7 @@ function AboutStudio() {
         <nav className="desktop-policy-links" aria-label={copy.about.policies}>
           <DocumentLink type="support" appId="studio">{copy.menu.support}</DocumentLink><DocumentLink type="privacy" appId="studio">{copy.menu.privacy}</DocumentLink><DocumentLink type="terms" appId="studio">{copy.menu.terms}</DocumentLink><Link href="/delete-account/">{copy.about.deleteAccount}</Link>
         </nav>
-        <details className="desktop-business"><summary>{copy.about.business}</summary><p>세임스튜디오 (SAME STUDIO)<br />사업자등록번호 272-08-03608<br />대표자 김동찬 KIM DONGCHAN<br /><a href="mailto:contact@samestudio.kr">contact@samestudio.kr</a></p></details>
+        <details className="desktop-business"><summary>{copy.about.business}</summary><p>{messages.footer.businessNameLabel}: 세임스튜디오 (SAME STUDIO)<br />{messages.footer.businessRegistrationLabel}: 272-08-03608<br />{messages.footer.representativeLabel}: 김동찬 KIM DONGCHAN<br />{messages.footer.emailLabel}: <a href="mailto:contact@samestudio.kr">contact@samestudio.kr</a></p></details>
       </div>
     </article>
   );

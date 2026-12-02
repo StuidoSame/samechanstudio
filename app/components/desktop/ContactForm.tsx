@@ -14,7 +14,8 @@ type CopyStatus = "address" | "draft" | "failed" | null;
 
 export function ContactForm({ contactRequest }: { contactRequest?: ContactRequest | null }) {
   const { locale } = useI18n();
-  const copy = getDesktopMessages(locale).contact;
+  const desktopCopy = getDesktopMessages(locale);
+  const copy = desktopCopy.contact;
   const [draft, setDraft] = useState<ContactDraft>({ appId: "", subject: "", email: "", message: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [prepared, setPrepared] = useState(false);
@@ -88,7 +89,7 @@ export function ContactForm({ contactRequest }: { contactRequest?: ContactReques
   const describedBy = (field: Field) => errors[field] ? `contact-${field}-error` : undefined;
   return (
     <div className="desktop-contact">
-      <h2>Contact</h2>
+      <h2>{desktopCopy.windowNames.contact}</h2>
       <p>{copy.intro}</p>
       <a className="desktop-text-link" href={`mailto:${CONTACT_RECIPIENT}`}>{CONTACT_RECIPIENT}</a>
       <form ref={form} onSubmit={submit} noValidate>

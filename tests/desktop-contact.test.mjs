@@ -59,7 +59,7 @@ test("every registry app and Etc. uses a safe canonical name in subject and body
 
 test("localized drafts preserve Unicode, emoji, special characters, and message newlines", () => {
   for (const locale of locales) {
-    const labels = labelsFor(locale);
+    const labels = getDesktopMessages(locale).contact;
     const draft = sampleDraft();
     const result = createContactDraft(draft, labels);
     const parsed = parseMailto(result.mailto);
@@ -77,6 +77,25 @@ test("localized drafts preserve Unicode, emoji, special characters, and message 
     assert.ok(result.text.endsWith(expectedBody), locale);
     assert.ok(result.text.includes("😀"), locale);
     assert.ok(result.text.includes("🌱"), locale);
+  }
+});
+
+test("generic drafts use the selected language while preserving the authored fields", () => {
+  for (const locale of locales) {
+    const labels = getDesktopMessages(locale).contact;
+    for (const appId of ["etc", "other", "studio", "unknown"]) {
+      const draft = sampleDraft({ appId, subject: "앱 follow-up / 詳細 & update 🙂" });
+      const result = createContactDraft(draft, labels);
+      const parsed = parseMailto(result.mailto);
+      const expectedSubject = `[${labels.etc}] ${draft.subject}`;
+      const expectedBody = `${labels.application}: ${labels.etc}\n${labels.replyEmail}: ${draft.email}\n\n${labels.message}:\n${draft.message}`;
+      assert.deepEqual([...parsed.url.searchParams.keys()], ["subject", "body"], locale);
+      assert.equal(parsed.subject, expectedSubject, locale);
+      assert.equal(parsed.body, expectedBody, locale);
+      assert.equal(result.text, `${CONTACT_RECIPIENT}\n${labels.subject}: ${expectedSubject}\n\n${expectedBody}`, locale);
+    }
+    const draft = sampleDraft({ appId: "etc", subject: `[${labels.etc}] [${labels.etc}] Crash report` });
+    assert.equal(createContactDraft(draft, labels).subject, `[${labels.etc}] Crash report`, locale);
   }
 });
 
@@ -110,6 +129,11 @@ test("subject control characters cannot inject mail headers or extra query keys"
   assert.doesNotMatch(parsed.subject, /[\r\n\u0000-\u001f\u007f-\u009f\u2028\u2029]/);
   assert.match(parsed.body, /body &cc=attacker@example\.invalid\n\?subject=forged$/);
   assert.equal(result.recipient, CONTACT_RECIPIENT);
+
+  const localized = parseMailto(createContactMailto(draft, { ...labels, etc: "기\r\n타\u2028" }));
+  assert.equal(localized.subject, "[기타] [Bcc: attacker@example.invalid]statusnextline");
+  assert.doesNotMatch(localized.subject, /[\r\n\u2028]/);
+  assert.deepEqual([...localized.url.searchParams.keys()], ["subject", "body"]);
 });
 
 test("long drafts are flagged by encoded URL length and never truncated", () => {

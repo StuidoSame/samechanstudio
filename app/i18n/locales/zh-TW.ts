@@ -1,6 +1,11 @@
 import type { TranslationMessages } from "../types";
 
 export const zhTW = {
+  navigation: {
+    skipIntroduction: "略過開場介紹",
+    introduction: "介紹",
+    home: "首頁",
+  },
   header: {
     controlsLabel: "語言、文字大小與主題控制項",
     languageButtonLabel: "選擇語言",

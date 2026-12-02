@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "../../i18n/I18nProvider";
 import "./cinematic-intro.css";
 import { getIntroGeometry, getIntroDisplayProjection, getIntroTextureProjection, getIntroWordmarkProjection, rebaseIntroCamera, isIntroDisplayCoveringViewport, INTRO_ARTWORK_SIZE, type IntroCamera } from "./introGeometry";
 import { INTRO_TIMELINE, INTRO_WORDMARK, getIntroMotion, getIntroWordmarkOpacity, interpolateLogIntroCamera, introSmootherstep, type IntroMotionStage } from "./introMotion";
@@ -12,6 +13,7 @@ type CinematicIntroProps = { onSkip: () => void; onDesktopReady?: () => void; on
 type CameraCorrection = { start: number; end: number; delta: IntroCamera; velocity: IntroCamera };
 
 export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: CinematicIntroProps) {
+  const { messages } = useI18n();
   const introRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const displayClipRef = useRef<HTMLDivElement>(null);
@@ -240,8 +242,8 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
   }, []);
 
   return (
-    <div className="cinematic-intro" ref={introRef} data-stage={stage} data-visible-characters={characters}>
-      <button className="cinematic-skip" type="button" onClick={onSkip}>Skip introduction</button>
+    <div className="cinematic-intro" ref={introRef} data-stage={stage} data-visible-characters={characters} role="region" aria-label={messages.navigation.introduction}>
+      <button className="cinematic-skip" type="button" onClick={onSkip}>{messages.navigation.skipIntroduction}</button>
       <span className="cinematic-sr-only">{INTRO_WORDMARK}</span>
       <div className="cinematic-scene" ref={sceneRef} aria-hidden="true">
         {/* Only the device frame is scaled. Screen content is painted natively below. */}

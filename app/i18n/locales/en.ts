@@ -1,6 +1,11 @@
 import type { TranslationMessages } from "../types";
 
 export const en = {
+  navigation: {
+    skipIntroduction: "Skip introduction",
+    introduction: "Introduction",
+    home: "Home",
+  },
   header: {
     controlsLabel: "Language, text size, and theme controls",
     languageButtonLabel: "Select language",

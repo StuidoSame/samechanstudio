@@ -40,6 +40,11 @@ export type DeviceCopy = {
 };
 
 export type TranslationMessages = {
+  navigation: {
+    skipIntroduction: string;
+    introduction: string;
+    home: string;
+  };
   header: {
     controlsLabel: string;
     languageButtonLabel: string;

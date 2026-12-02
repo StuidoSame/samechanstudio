@@ -38,8 +38,10 @@ type Gesture = {
 type PendingMotion = { phase: MotionPhase; source?: MotionSource; from?: MotionRect };
 export type DesktopExperienceProps = { initialDocument?: DesktopDocumentTarget; onReady?: () => void };
 export function DesktopExperience({ initialDocument, onReady }: DesktopExperienceProps = {}) {
-    const { locale, format } = useI18n();
+    const { locale, format, messages } = useI18n();
     const copy = getDesktopMessages(locale);
+    const itemLabel = (id: DesktopWindowId, fallback: string) =>
+        id === "apps" || id === "about" || id === "contact" ? copy.windowNames[id] : isDocumentWindowType(id) ? copy.menu[id] : fallback;
     const [state, rawDispatch] = useReducer(desktopReducer, initialDocument, createDesktopEntryState);
     const stateSnapshot = useRef(state);
     const historyController = useRef<DesktopHistoryController | null>(null);
@@ -402,7 +404,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         dispatch(action);
     };
     return (
-      <DesktopDocumentContext.Provider value={documentNavigation}><main ref={root} className="studio-desktop" data-desktop-layout={mobile ? "single" : "floating"} aria-label="SAME STUDIO desktop" onKeyDown={event => {
+      <DesktopDocumentContext.Provider value={documentNavigation}><main ref={root} className="studio-desktop" data-desktop-layout={mobile ? "single" : "floating"} aria-label={`SAME STUDIO ${messages.navigation.home}`} onKeyDown={event => {
         if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
         event.preventDefault();
         if (gesture.current) {
@@ -415,7 +417,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         <DesktopMenu menuRef={menu} onOpenApps={source => open("apps", source, "menu")} onOpenDocument={(type, source) => openDocument(type, undefined, source)} documentButtonsRef={documentButtons} />
         <div ref={workspace} className="studio-desktop__workspace">
           {DESKTOP_WINDOWS.map((registration) => {
-            const item = { ...registration, label: isDocumentWindowType(registration.id) ? copy.menu[registration.id] : registration.label };
+            const item = { ...registration, label: itemLabel(registration.id, registration.label) };
             const win = state.windows[item.id];
             // Full presentation does not change floating maximize/restore state.
             const b = mobile ? { x: 0, y: 0, ...state.workspace } : win.bounds;
@@ -490,7 +492,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
             );
           })}
         </div>
-        <DesktopDock windows={state.windows} onOpen={open} dockRef={dock} buttonsRef={docks} label={copy.dock.label} openLabel={name => format(copy.dock.openWindow, { name })} />
+        <DesktopDock windows={state.windows} onOpen={open} dockRef={dock} buttonsRef={docks} label={copy.dock.label} itemLabel={itemLabel} openLabel={name => format(copy.dock.openWindow, { name })} />
       </main></DesktopDocumentContext.Provider>
     );
 }

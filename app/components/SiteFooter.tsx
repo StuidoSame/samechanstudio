@@ -1,5 +1,6 @@
 "use client";
 
+import { getDesktopMessages } from "../i18n/desktopMessages";
 import { useI18n } from "../i18n/I18nProvider";
 import { InternalTransitionLink } from "../navigation/InternalTransitionLink";
 
@@ -38,11 +39,13 @@ function SocialIcon({
 
 export function SiteFooter({ currentPage = "home" }: { currentPage?: FooterPage }) {
   const { locale, messages } = useI18n();
+  const copy = getDesktopMessages(locale);
+  const labels: Record<FooterPage, string> = { support: copy.menu.support, home: messages.navigation.home, privacy: copy.menu.privacy, terms: copy.menu.terms, "delete-account": copy.about.deleteAccount };
 
   return (
     <footer>
       <div className="footer-inner">
-        <div className="footer-social" aria-label="SAME STUDIO social links">
+        <div className="footer-social">
           <a href="https://github.com/StuidoSame" target="_blank" rel="noopener noreferrer" aria-label="SAME STUDIO GitHub"><SocialIcon platform="github" /></a>
           <a href="https://x.com/samechan0412" target="_blank" rel="noopener noreferrer" aria-label="SAME STUDIO X"><SocialIcon platform="x" /></a>
           <a href="https://www.instagram.com/do.ob0909" target="_blank" rel="noopener noreferrer" aria-label="SAME STUDIO Instagram"><SocialIcon platform="instagram" /></a>
@@ -55,14 +58,14 @@ export function SiteFooter({ currentPage = "home" }: { currentPage?: FooterPage 
           <span className="footer-business-row" key={`${locale}-representative`}><span className="footer-business-label">{messages.footer.representativeLabel}:</span><span className="footer-business-value footer-owner-value"><span className="footer-owner-name-ko">김동찬</span>{" "}<span className="footer-owner-name-en" lang="en">KIM DONGCHAN</span></span></span>
           <span className="footer-business-row" key={`${locale}-email`}><span className="footer-business-label">{messages.footer.emailLabel}:</span><a className="footer-business-value" href={`mailto:${FOOTER_BUSINESS_VALUES.email}`} lang="en">{FOOTER_BUSINESS_VALUES.email}</a></span>
         </div>
-        <nav className="footer-page-navigation" aria-label="Footer navigation">
+        <nav className="footer-page-navigation" aria-label={copy.menu.navigationLabel}>
           {FOOTER_NAVIGATION.map((item) => (
             <InternalTransitionLink
               key={item.id}
               href={item.href}
               aria-current={currentPage === item.id ? "page" : undefined}
             >
-              {item.label}
+              {labels[item.id]}
             </InternalTransitionLink>
           ))}
         </nav>

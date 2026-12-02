@@ -1,6 +1,11 @@
 import type { TranslationMessages } from "../types";
 
 export const ko = {
+  navigation: {
+    skipIntroduction: "인트로 건너뛰기",
+    introduction: "소개",
+    home: "홈",
+  },
   header: {
     controlsLabel: "언어, 글자 크기 및 테마 컨트롤",
     languageButtonLabel: "언어 선택",

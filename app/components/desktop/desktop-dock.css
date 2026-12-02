@@ -13,4 +13,5 @@
 }
 [data-desktop-layout="single"] .studio-desktop__dock.studio-dock {
   gap: 0;
+  align-items: flex-start;
 }

@@ -5,9 +5,9 @@ export type ContactRequest = { appId: string; sequence: number };
 export const CONTACT_RECIPIENT = "contact@samestudio.kr";
 export const CONTACT_APPS = DOCUMENT_APPS.filter((app) => app.kind !== "studio");
 
-type ContactLabels = { application: string; replyEmail: string; message: string; subject: string };
+type ContactLabels = { application: string; replyEmail: string; message: string; subject: string; etc?: string };
 
-/** Unknown ids normalize to empty and render as safe `Etc.` in draft content. */
+/** Unknown ids normalize to empty and use the generic label in draft content. */
 export function normalizeContactApp(appId?: string): string {
   if (!appId) return "";
   if (appId === "studio" || appId === "other" || appId === "etc") return "etc";
@@ -77,14 +77,13 @@ function canonicalSubject(value: string, appName: string): string {
   return `[${appName}]${remainder ? ` ${remainder}` : ""}`;
 }
 
-function resolveAppName(appId: string): string {
-  if (normalizeContactApp(appId) === "etc") return "Etc.";
+function resolveAppName(appId: string, etcLabel?: string): string {
   const normalized = normalizeContactApp(appId);
-  return CONTACT_APPS.find((app) => app.id === normalized)?.name ?? "Etc.";
+  return CONTACT_APPS.find((app) => app.id === normalized)?.name ?? (safeSubjectText(etcLabel ?? "") || "Etc.");
 }
 
 export function createContactDraft(draft: ContactDraft, labels: ContactLabels) {
-  const appName = resolveAppName(draft.appId);
+  const appName = resolveAppName(draft.appId, labels.etc);
   const subject = canonicalSubject(draft.subject, appName);
   const email = toWellFormed(draft.email);
   const message = toWellFormed(draft.message);

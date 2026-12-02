@@ -1,6 +1,11 @@
 import type { TranslationMessages } from "../types";
 
 export const ja = {
+  navigation: {
+    skipIntroduction: "イントロをスキップ",
+    introduction: "紹介",
+    home: "ホーム",
+  },
   header: {
     controlsLabel: "言語、文字サイズ、テーマのコントロール",
     languageButtonLabel: "言語を選択",

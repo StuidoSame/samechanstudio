@@ -14,7 +14,7 @@ import {
 } from "../accessibility/types";
 import { useBackgroundAudio } from "../audio/BackgroundAudioProvider";
 import { useI18n } from "../i18n/I18nProvider";
-import { DESKTOP_APPEARANCE_MESSAGES } from "../i18n/desktopMessages";
+import { DESKTOP_APPEARANCE_MESSAGES, getDesktopMessages } from "../i18n/desktopMessages";
 import type { Locale } from "../i18n/types";
 import { InternalTransitionLink } from "../navigation/InternalTransitionLink";
 import { useTheme } from "../theme/ThemeProvider";
@@ -299,12 +299,13 @@ export function SiteHeader({
     if (size === "extra-large") return DESKTOP_APPEARANCE_MESSAGES[locale].sizes[3];
     return messages.header.textSizeDefault;
   };
+  const desktopCopy = getDesktopMessages(locale);
   const sectionPrefix = homePage ? "" : "/";
   const wordmarkHref = "/";
   const archiveLinks = [
-    { title: "SUPPORT" as const, href: "/support/" },
-    { title: "TERMS" as const, href: "/terms/" },
-    { title: "PRIVACY" as const, href: "/privacy/" },
+    { title: "SUPPORT" as const, label: desktopCopy.menu.support, href: "/support/" },
+    { title: "TERMS" as const, label: desktopCopy.menu.terms, href: "/terms/" },
+    { title: "PRIVACY" as const, label: desktopCopy.menu.privacy, href: "/privacy/" },
   ];
 
   return (
@@ -312,7 +313,7 @@ export function SiteHeader({
       <InternalTransitionLink
         href={wordmarkHref}
         className="wordmark"
-        aria-label="SAME STUDIO home"
+        aria-label={`SAME STUDIO ${messages.navigation.home}`}
       >
         <span className="wordmark-hover-layer">
           <span
@@ -362,7 +363,7 @@ export function SiteHeader({
             }}
           >
             <svg className="language-control-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.15 2.35 3.25 5.35 3.25 9S14.15 18.65 12 21M12 3c-2.15 2.35-3.25 5.35-3.25 9S9.85 18.65 12 21" /></svg>
-            <span>LANG</span>
+            <span>{desktopCopy.menu.language}</span>
           </button>
           <span className="header-utility-divider" aria-hidden="true" />
           <button
@@ -546,11 +547,11 @@ export function SiteHeader({
       >
         <span key={headerUtilityHintKey} className={headerUtilityHintKey > 0 ? "is-hinting" : ""} aria-hidden="true">‹</span>
       </button>
-      <nav id="site-menu" className={menuOpen ? "is-open" : ""} aria-label="Primary navigation">
+      <nav id="site-menu" className={menuOpen ? "is-open" : ""} aria-label={desktopCopy.menu.navigationLabel}>
         {[
-          { label: "ABOUT", href: `${sectionPrefix}#about` },
-          { label: "APPS", href: `${sectionPrefix}#apps` },
-          { label: "CONTACT", href: `${sectionPrefix}#contact` },
+          { label: desktopCopy.windowNames.about, href: `${sectionPrefix}#about` },
+          { label: desktopCopy.windowNames.apps, href: `${sectionPrefix}#apps` },
+          { label: desktopCopy.windowNames.contact, href: `${sectionPrefix}#contact` },
         ].map((item) => (
           <InternalTransitionLink
             key={item.label}
@@ -568,7 +569,7 @@ export function SiteHeader({
             aria-current={selectedArchiveTitle === item.title ? "page" : undefined}
             onTransitionStart={closeMenus}
           >
-            {item.title}
+            {item.label}
           </InternalTransitionLink>
         ))}
       </nav>
@@ -576,7 +577,7 @@ export function SiteHeader({
         type="button"
         className="menu-control"
         aria-expanded={menuOpen}
-        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        aria-label={menuOpen ? desktopCopy.menu.closeMenu : desktopCopy.menu.openMenu}
         aria-controls="site-menu"
         onClick={() => {
           setLanguageOpen(false);
