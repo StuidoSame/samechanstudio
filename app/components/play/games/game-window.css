@@ -1,0 +1,66 @@
+.arcade-game {
+  background: var(--arcade-bg);
+  color: var(--arcade-ink);
+  min-block-size: 100%;
+  padding: clamp(.78rem, 3%, 1.5rem);
+  font-size: .91rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.arcade-loading { padding: 1rem; }
+.arcade-game h2,.arcade-game h3,.arcade-game p,.arcade-game dl,.arcade-game dd { margin: 0; }
+.arcade-game h2 { font-size: 1.65rem; line-height: 1.12; letter-spacing: -.025em; }
+.arcade-game h3 { font-size: 1.04rem; }
+.arcade-game .arcade-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .62rem;
+  margin-bottom: 1rem;
+}
+.arcade-title p { margin-top: .3rem; color: var(--arcade-muted); }
+.arcade-game button,.arcade-game select {
+  max-width: 100%;
+  min-height: 2.4rem;
+  padding: .36rem .68rem;
+  color: var(--arcade-ink);
+  background: var(--arcade-surface);
+  border: 1px solid var(--arcade-border);
+  border-radius: .64rem;
+  font: inherit;
+}
+.arcade-game button { cursor: pointer; }
+.arcade-game :is(button,select):focus-visible,.arcade-game [tabindex="0"]:focus-visible,.arcade-game summary:focus-visible {
+  outline: 2px solid var(--arcade-focus);
+  outline-offset: 2px;
+}
+.arcade-game button:disabled,.arcade-game select:disabled { opacity: .6; cursor: default; }
+.arcade-game button[aria-pressed="true"],.arcade-game .arcade-primary { background: var(--arcade-accent); color: var(--arcade-accent-ink); border-color: transparent; font-weight: 700; }
+.arcade-field { display: flex; align-items: center; flex-wrap: wrap; gap: .42rem; color: var(--arcade-muted); }
+.arcade-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .42rem; }
+.arcade-metrics { display: flex; flex-wrap: wrap; gap: .52rem; }
+.arcade-metric {
+  position: relative;
+  flex: 1 1 5.4rem;
+  min-width: 0;
+  padding: .5rem .65rem;
+  background: var(--arcade-surface);
+  border: 1px solid var(--arcade-border);
+  border-radius: .7rem;
+}
+.arcade-metric dt { font-size: .73rem; color: var(--arcade-muted); }
+.arcade-metric dd { font-family: var(--font-brand); font-weight: 700; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.arcade-confirm {
+  display: grid;
+  gap: .45rem;
+  background: var(--arcade-surface);
+  border: 1px solid var(--arcade-border);
+  border-radius: .78rem;
+  padding: .72rem;
+  margin-block: .55rem;
+}
+.arcade-details { margin-top: .7rem; color: var(--arcade-muted); }
+.arcade-details summary { width: fit-content; cursor: pointer; font-weight: 700; }
+.arcade-details p { margin-top: .35rem; }
