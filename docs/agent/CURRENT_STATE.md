@@ -1,5 +1,10 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_CROSS_PLATFORM_MOTION_PARTIAL`
+
+- Windows Win32 앱 영역 애니메이션이 꺼져 있었으며, 운영 Firefox·Edge 격리 기본 세션에서 `prefers-reduced-motion: reduce`를 감지했다. 9창의 기본 경로는 열기·복원·닫기 이동 생략, 100ms 최소화다. 명시 정상 모션에서 운영 Firefox 9/9과 Edge 전체 177/177을 확인했다. 제품 모션과 접근성 정책을 보존하고 기본값 검사·프레임 기록을 추가했다. [창 모션 보고서](WINDOW_MOTION_PARITY_REPORT.md).
+- 빌드·타입·관련 린트·단위 61·HTML 28 통과. 운영 에셋 지문을 대조했다. 기존 Firefox 프로필, Windows Chrome, macOS 실브라우저 및 Cloudflare 인증 조회는 미확인이다. Push·배포·캐시 갱신 0건.
+
 2026-12-02 KST · `WEBSITE_ABOUT_PARTIAL`
 
 - 기존 Dock About을 공식 로고, 스튜디오 소개, 공개 사업자 정보, 복사, GitHub·Contact 링크로 개선했다. 공개 데이터는 `app/lib/studioInformation.ts`로 통합하며 미확인 선택 항목은 숨긴다. `/about/` 첫 진입에서 인트로 없이 About을 열고 JavaScript 실패 시 공개 정보 HTML을 제공한다. [About 보고서](ABOUT_WINDOW_REPORT.md).

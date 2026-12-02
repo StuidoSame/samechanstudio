@@ -1,5 +1,10 @@
 # 다음 작업
 
+## Windows·Mac 창 모션 후속
+
+1. 기존 Windows Firefox 프로필과 실제 Mac Safari·Chrome에서 기본 모션 설정으로 9개 창의 열기·최소화·복원·닫기를 확인한다. Windows의 애니메이션 효과를 의도적으로 끈 경우 사이트는 짧은 동작 감소 전환을 유지한다.
+2. [창 모션 보고서](WINDOW_MOTION_PARITY_REPORT.md)의 운영 Firefox·Edge 및 기본/명시 설정 결과를 재사용한다. 모션 수정 후에는 `--motion system`으로 기본값을 검증하고 명시적 정상 모션 검사를 별도 확인한다. 로컬 미리보기는 http://127.0.0.1:3013/ 이다.
+
 ## About 창 후속
 
 1. [로컬 About 미리보기](http://127.0.0.1:3013/about/)에서 창과 사업자 정보 배치를 확인한다. 사업자 유형, 개업일, 사업장 주소, 통신판매업 신고번호, 개발자 소개는 공개 승인된 값이 제공될 때만 [공통 설정](../../app/lib/studioInformation.ts)에 추가한다.
