@@ -15,6 +15,7 @@ import { PRIVACY_MESSAGES } from "../app/privacy/privacyMessages.ts";
 import { PULTO_PRIVACY_MESSAGES } from "../app/privacy/pultoPrivacyMessages.ts";
 import { TERMS_MESSAGES } from "../app/terms/termsMessages.ts";
 import { getPageSeo, getOpenGraphLocale } from "../app/lib/seo.ts";
+import { STUDIO_INFORMATION } from "../app/lib/studioInformation.ts";
 
 async function render(pathname = "/", requestHeaders = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -143,7 +144,7 @@ test("all public route heads use one same-origin favicon set and the versioned e
     { rel: "apple-touch-icon", href: "/assets/favicon/orbit-v1/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     { rel: "manifest", href: "/site.webmanifest?v=orbit-v1" },
   ];
-  for (const path of ["/", "/support/", "/privacy/", "/terms/", "/delete-account/"]) {
+  for (const path of ["/", "/about/", "/support/", "/privacy/", "/terms/", "/delete-account/"]) {
     const response = await render(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
@@ -462,7 +463,7 @@ test("builds crawlable robots, sitemap, and manifest assets", async () => {
   assert.match(robots, /Sitemap: https:\/\/samestudio\.kr\/sitemap\.xml/);
 
   const sitemap = await readBuiltAsset("/sitemap.xml");
-  const sitemapPaths = ["/", "/support/", "/privacy/", "/terms/", "/delete-account/"];
+  const sitemapPaths = ["/", "/about/", "/support/", "/privacy/", "/terms/", "/delete-account/"];
   for (const pathname of sitemapPaths) {
     assert.ok(sitemap.includes(`<loc>https://samestudio.kr${pathname}</loc>`));
     assert.equal((await render(pathname)).status, 200, pathname);
@@ -475,6 +476,35 @@ test("builds crawlable robots, sitemap, and manifest assets", async () => {
     { src: "/assets/favicon/orbit-v1/favicon-192x192.png", sizes: "192x192", type: "image/png" },
     { src: "/assets/favicon/orbit-v1/favicon-512x512.png", sizes: "512x512", type: "image/png" },
   ]);
+});
+
+test("direct About exposes its localized metadata and complete public information before hydration", async () => {
+  const info = STUDIO_INFORMATION;
+  const alias = await render("/about");
+  assert.equal(alias.status, 308);
+  assert.equal(new URL(alias.headers.get("Location"), "http://localhost").pathname, "/about/");
+  for (const locale of ["ko", "en", "ja", "zh-CN", "zh-TW"]) {
+    const response = await render("/about/", { "accept-language": locale });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, new RegExp(`<html lang="${locale}"`));
+    assert.equal(decodeSSRText(html.match(/<title>(.*?)<\/title>/)?.[1] ?? ""), getPageSeo("about", locale).title);
+    assert.ok(html.includes('<link rel="canonical" href="https://samestudio.kr/about/"'));
+    const fallback = html.match(/<section\b[^>]*\bdata-about-fallback=""[^>]*>[\s\S]*?<\/main>/)?.[0];
+    assert.ok(fallback, `${locale}: public fallback has its own main landmark`);
+    assert.doesNotMatch(fallback.slice(0, fallback.indexOf(">")), /hidden|inert/);
+    assert.match(fallback, /<h1\b/);
+    assert.match(fallback, /<dl>/);
+    assert.doesNotMatch(fallback, /<button\b/);
+    const publicValues = [
+      info.studioName, info.legalBusinessName, info.representative, info.representativeRomanization,
+      info.registrationNumber, info.businessType, info.establishedDate, info.businessAddress,
+      info.mailOrderRegistrationNumber, info.email, info.website, info.githubUrl,
+    ].filter(Boolean);
+    assertSourceTextSurvives(fallback, publicValues, `About ${locale}`);
+    assert.ok(fallback.includes(`href="mailto:${info.email}"`));
+    assert.ok(fallback.includes(`href="${info.githubUrl}"`));
+  }
 });
 
 test("direct document routes keep a visible full-document SSR fallback under progressive desktop enhancement", async () => {

@@ -53,6 +53,20 @@ test('unsupported routes/protocols are excluded and malformed hashes do not exec
   assert.equal(parseDesktopLocation('/privacy/#%E0%A4%A').sectionId, undefined);
 });
 
+test('direct About starts one existing Dock window without enabling the home intro', () => {
+  assert.deepEqual(parseDesktopLocation('/about'), { kind: 'about', type: 'about' });
+  assert.deepEqual(parseDesktopLocation('/about/?app=mapary#details'), { kind: 'about', type: 'about' });
+  assert.equal(shouldPlayCinematicIntro(browser('/about/'), false), false);
+  for (const [width, height] of [[320, 568], [768, 1024], [1280, 720], [3440, 1440]]) {
+    const viewport = { type: 'initialize', width, height };
+    const direct = desktopReducer(createDesktopEntryState(parseDesktopLocation('/about/')), viewport);
+    const root = desktopReducer(createDesktopEntryState(), viewport);
+    const opened = desktopReducer(root, { type: 'open', id: 'about' });
+    assert.deepEqual(DESKTOP_WINDOW_IDS.filter(id => direct.windows[id].open), ['about']);
+    assert.deepEqual(direct.windows.about.bounds, opened.windows.about.bounds);
+  }
+});
+
 test('direct entry and root-menu opening share freshly measured centered geometry on every target', () => {
   for (const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1280,720],[1440,900],[3440,1440]]) {
     const workspace = { width: Math.max(1,width-16), height: Math.max(1,height-190) };
@@ -120,6 +134,36 @@ test('closing the route owner replaces the URL without new entries or clearing u
   assert.equal(state.windows.contact.open,true);assert.equal(state.windows.privacy.open,false);
   assert.equal(shouldPlayCinematicIntro(host,false),false);
   controller.dispose();
+});
+
+test('history can return to direct About and closing it leaves Contact on the same desktop', () => {
+  const host = browser('/about/');
+  let state = createDesktopEntryState(parseDesktopLocation('/about/'));
+  let restoredRoute;
+  const controller = createDesktopHistoryController(host, () => state, (next, route) => {
+    state = next;
+    restoredRoute = route;
+  });
+  try {
+    state = desktopReducer(state, { type: 'open', id: 'contact' });
+    controller.capture(state);
+    const withSupport = desktopReducer(state, { type: 'open-document', id: 'support' });
+    controller.navigate('/support/', withSupport);
+    state = withSupport;
+    assert.equal(host.traverse(0).stopped, true);
+    assert.deepEqual(restoredRoute, { kind: 'about', type: 'about' });
+    assert.equal(state.windows.about.open, true);
+    assert.equal(state.windows.contact.open, true);
+    assert.equal(state.windows.support.open, false);
+    const closed = desktopReducer(state, { type: 'close', id: 'about' });
+    controller.navigate('/', closed, true);
+    assert.equal(host.location.pathname, '/');
+    assert.equal(host.entries.length, 2);
+    assert.equal(closed.windows.contact.open, true);
+    assert.equal(shouldPlayCinematicIntro(host, false), false);
+  } finally {
+    controller.dispose();
+  }
 });
 
 test('snapshots clamp to current viewport while retaining preferred window restore bounds', () => {

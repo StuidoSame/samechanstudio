@@ -67,7 +67,7 @@ test("the six fixed windows start closed with no active window and dock space re
     assert.equal(window.maximized, false);
   }
   assert.deepEqual(state.windows.mapary.bounds, { x: 110, y: 96, width: 468, height: 310 });
-  assert.deepEqual(state.windows.about.bounds, { x: 498, y: 360, width: 666, height: 378 });
+  assert.deepEqual(state.windows.about.bounds, { x: 546, y: 104, width: 580, height: 550 });
   assertInvariants(state);
 });
 
@@ -142,7 +142,7 @@ test("focus reorders a bounded list without mutating state or duplicating IDs", 
 test("first measured viewport establishes reference layout exactly once after hydration", () => {
   const placeholder = createDesktopState(1440, 900);
   let state = desktopReducer(placeholder, { type: "initialize", width: 1672, height: 941 });
-  assert.deepEqual(state.windows.about.bounds, { x: 498, y: 360, width: 666, height: 378 });
+  assert.deepEqual(state.windows.about.bounds, { x: 546, y: 104, width: 580, height: 550 });
   assert.equal(getActiveWindowId(state), null);
   for (const window of Object.values(state.windows)) assert.equal(window.open, false);
   state = openAllDesktopWindows(state);

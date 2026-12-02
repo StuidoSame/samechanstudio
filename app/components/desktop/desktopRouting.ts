@@ -2,7 +2,9 @@ import { getDocumentApp, getDocumentUrl, getRequestedDocumentAppId, isDocumentWi
 import { createDesktopState, desktopReducer, type DesktopState } from "./desktopState.ts";
 
 export type DesktopDocumentTarget = { type: DocumentWindowType; appId: string; view: "home" | "reader"; sectionId?: string };
-export type DesktopLocation = { kind: "home" } | ({ kind: "document" } & DesktopDocumentTarget);
+type DesktopAboutTarget = { type: "about" };
+export type DesktopEntryTarget = DesktopAboutTarget | DesktopDocumentTarget;
+export type DesktopLocation = { kind: "home" } | ({ kind: "about" } & DesktopAboutTarget) | ({ kind: "document" } & DesktopDocumentTarget);
 const HISTORY_KEY = "__sameStudioDesktopV1";
 export const DESKTOP_ROUTE_EVENT = "same-studio:desktop-route";
 type Entry = { href: string; state: DesktopState };
@@ -20,6 +22,7 @@ export function parseDesktopLocation(value: string | URL, base = "https://samest
   if (!["http:", "https:"].includes(url.protocol)) return null;
   const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return { kind: "home" };
+  if (path === "/about") return { kind: "about", type: "about" };
   const type = path.slice(1);
   if (!isDocumentWindowType(type)) return null;
   const values = url.searchParams.getAll("app");
@@ -29,9 +32,10 @@ export function parseDesktopLocation(value: string | URL, base = "https://samest
 }
 
 /** Fresh direct access shares the same geometry and opens exactly its target. */
-export function createDesktopEntryState(target?: DesktopDocumentTarget): DesktopState {
+export function createDesktopEntryState(target?: DesktopEntryTarget): DesktopState {
   let state = createDesktopState(1440, 900);
   if (!target) return state;
+  if (target.type === "about") return desktopReducer(state, { type: "open", id: "about" });
   state = desktopReducer(state, { type: "open-document", id: target.type, appId: target.appId });
   return desktopReducer(state, { type: "document-reading", id: target.type, appId: target.appId, reading: { view: target.view, sectionId: target.sectionId, scrollTop: 0, mobileList: false } });
 }

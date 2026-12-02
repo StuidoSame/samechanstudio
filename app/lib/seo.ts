@@ -8,6 +8,7 @@ export const SOCIAL_IMAGE_PATH = "/assets/icons/Mapary_icon.png";
 
 export type SeoPage =
   | "home"
+  | "about"
   | "support"
   | "privacy"
   | "terms"
@@ -34,6 +35,10 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
         title: "SAME STUDIO | iOS·Android 인디 앱 개발 스튜디오",
         description:
           "SAME STUDIO는 지도 메모, 러닝 메트로놈, 하루 질문 기록, 다꾸 등 일상에 도움이 되는 iOS·Android 앱을 제작하는 인디 앱 개발 스튜디오입니다.",
+      },
+      about: {
+        title: "SAME STUDIO 소개 및 사업자 정보",
+        description: "독립 앱 개발 스튜디오 SAME STUDIO의 공식 소개와 공개 사업자 정보, 연락처를 확인하세요.",
       },
       support: {
         title: "앱 고객지원 및 문의 | SAME STUDIO",
@@ -85,6 +90,10 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
         description:
           "SAME STUDIO is an independent app studio creating thoughtful iOS and Android apps for maps, running, daily reflection, photos, and digital journaling.",
       },
+      about: {
+        title: "About SAME STUDIO | Studio & Business Information",
+        description: "Meet independent app studio SAME STUDIO and find its public business information and contact details.",
+      },
       support: {
         title: "App Support & Contact | SAME STUDIO",
         description:
@@ -127,6 +136,10 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
         title: "SAME STUDIO | iOS・Androidインディーアプリ開発",
         description:
           "SAME STUDIOは、地図メモ、ランニング、毎日の記録、写真、デジタル日記など、暮らしに寄り添うiOS・Androidアプリを作るインディーアプリスタジオです。",
+      },
+      about: {
+        title: "SAME STUDIOについて | スタジオ・事業者情報",
+        description: "インディーアプリスタジオSAME STUDIOの紹介、公開事業者情報、お問い合わせ先をご確認いただけます。",
       },
       support: {
         title: "アプリのサポート・お問い合わせ | SAME STUDIO",
@@ -171,6 +184,10 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
         description:
           "SAME STUDIO 是独立应用工作室，专注于地图笔记、跑步节奏、每日记录、摄影与数字日记等实用的 iOS 和 Android 应用。",
       },
+      about: {
+        title: "关于 SAME STUDIO | 工作室与企业信息",
+        description: "了解独立应用工作室 SAME STUDIO，查看公开的企业信息和联系方式。",
+      },
       support: {
         title: "应用支持与联系 | SAME STUDIO",
         description:
@@ -214,6 +231,10 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
         description:
           "SAME STUDIO 是獨立應用程式工作室，專注製作地圖筆記、跑步節奏、每日記錄、攝影與數位日記等實用的 iOS 與 Android 應用程式。",
       },
+      about: {
+        title: "關於 SAME STUDIO | 工作室與商業資訊",
+        description: "認識獨立應用程式工作室 SAME STUDIO，查看公開的商業資訊和聯絡方式。",
+      },
       support: {
         title: "應用程式支援與聯絡 | SAME STUDIO",
         description:
@@ -254,6 +275,7 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
 
 export const PAGE_PATHS: Record<SeoPage, string> = {
   home: "/",
+  about: "/about/",
   support: "/support/",
   privacy: "/privacy/",
   terms: "/terms/",

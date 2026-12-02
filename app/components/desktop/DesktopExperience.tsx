@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { DESKTOP_WINDOWS, type DesktopWindowId } from "./desktopRegistry";
 import { DesktopWindowContent } from "./DesktopWindowContent";
 import { desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN_BOUNDS, type DesktopAction } from "./desktopState";
-import { createDesktopEntryState, createDesktopHistoryController, documentHref, parseDesktopLocation, type DesktopDocumentTarget, type DesktopHistoryController } from "./desktopRouting";
+import { createDesktopEntryState, createDesktopHistoryController, documentHref, parseDesktopLocation, type DesktopEntryTarget, type DesktopHistoryController } from "./desktopRouting";
 import { useDesktopViewport } from "./useDesktopViewport";
 import "./desktop.css";
 import { captureMotionSource, createWindowMotionController, readMotionRect, type MinimizePose, type MotionPhase, type MotionRect, type MotionSource, type WindowMotionController } from "./windowMotion";
@@ -36,13 +36,14 @@ type Gesture = {
     frame: number | null;
 };
 type PendingMotion = { phase: MotionPhase; source?: MotionSource; from?: MotionRect; minimizePose?: MinimizePose };
-export type DesktopExperienceProps = { initialDocument?: DesktopDocumentTarget; onReady?: () => void };
-export function DesktopExperience({ initialDocument, onReady }: DesktopExperienceProps = {}) {
+export type DesktopExperienceProps = { initialTarget?: DesktopEntryTarget; onReady?: () => void };
+export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceProps = {}) {
+    const initialDocument = initialTarget?.type === "about" ? undefined : initialTarget;
     const { locale, format, messages } = useI18n();
     const copy = getDesktopMessages(locale);
     const itemLabel = (id: DesktopWindowId, fallback: string) =>
         id === "apps" || id === "about" || id === "contact" ? copy.windowNames[id] : isDocumentWindowType(id) ? copy.menu[id] : fallback;
-    const [state, rawDispatch] = useReducer(desktopReducer, initialDocument, createDesktopEntryState);
+    const [state, rawDispatch] = useReducer(desktopReducer, initialTarget, createDesktopEntryState);
     const stateSnapshot = useRef(state);
     const historyController = useRef<DesktopHistoryController | null>(null);
     const contents = useRef<Partial<Record<DesktopWindowId, HTMLDivElement | null>>>({});
@@ -305,7 +306,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
             const action: DesktopAction = { type, id };
             const next = desktopReducer(stateSnapshot.current, action);
             const route = parseDesktopLocation(window.location.href);
-            if (type === "close" && route?.kind === "document" && route.type === id) historyController.current?.navigate("/", next, true);
+            if (type === "close" && route && route.kind !== "home" && route.type === id) historyController.current?.navigate("/", next, true);
             dispatch(action);
         };
         const from = interrupted ?? readMotionRect(element);

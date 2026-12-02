@@ -1,4 +1,4 @@
-import { DocumentPage } from "./DocumentPage";
+import { DesktopRoutePage } from "../desktop/DesktopRoutePage";
 import { getDocumentApp, getRequestedDocumentAppId, type DocumentWindowType } from "../../lib/documentRegistry";
 
 export type DocumentRouteQuery = {
@@ -10,5 +10,5 @@ export async function DocumentRoute({ type, searchParams }: DocumentRouteQuery &
   const query = await searchParams;
   const requested = getRequestedDocumentAppId(query?.app);
   const appId = getDocumentApp(requested)?.id ?? requested;
-  return <DocumentPage type={type} initialAppId={appId} />;
+  return <DesktopRoutePage type={type} initialAppId={appId} />;
 }

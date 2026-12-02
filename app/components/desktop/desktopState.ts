@@ -43,7 +43,7 @@ export const DESKTOP_MOBILE_BREAKPOINT = 768;
 export const DESKTOP_WINDOW_MIN_BOUNDS: Record<DesktopWindowId, DesktopSize> = {
   mapary: { width: 400, height: 280 }, pulto: { width: 400, height: 280 },
   zestoc: { width: 300, height: 220 }, apps: { width: 340, height: 260 },
-  about: { width: 500, height: 300 }, contact: { width: 340, height: 280 },
+  about: { width: 520, height: 300 }, contact: { width: 340, height: 280 },
   support: { width: 560, height: 380 }, privacy: { width: 560, height: 380 }, terms: { width: 560, height: 380 },
 };
 
@@ -56,7 +56,7 @@ const INITIAL_LAYOUT: Record<DesktopWindowId, DesktopBounds> = {
   pulto: { x: 594, y: 56, width: 523, height: 345 },
   zestoc: { x: 1134, y: 96, width: 458, height: 310 },
   apps: { x: 147, y: 420, width: 400, height: 300 },
-  about: { x: 498, y: 360, width: 666, height: 378 },
+  about: { x: 546, y: 104, width: 580, height: 550 },
   contact: { x: 1164, y: 420, width: 520, height: 680 },
   support: { x: 366, y: 54, width: 940, height: 650 },
   privacy: { x: 366, y: 54, width: 940, height: 650 },
