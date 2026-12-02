@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_2048_FLUID_PUZZLE_PARTIAL`
+
+- 2048을 cream/peach/caramel·따뜻한 brown, 두 score counter·기록/도움말·square board로 개편했다. 기존 ID/엔진/v1 save는 보존하고, 실제 slide 접촉 이후 merge/spawn·점수 피드백을 실행한다. active1+pending2 FIFO이며 포화 제한을 수락 입력과 구분한다. [원인·구현·검증 보고서](2048_FLUID_PUZZLE_REPORT.md).
+- 최종 Edge258/258·WebKit252/252, 각73 layout·23 screenshots, 중단/입력 각29, 설치 Firefox10, 기존 게임21, unit322·i18n10·HTML28·typecheck·영향 lint·build PASS. 190ms 대기 입력8회는 두 엔진 모두8수락, 포화12회는3수락/8유효제한/1무효였다. WebKit의 낮은 rAF 계측 성능·실제 Mac/모바일·물리 입력/zoom/screen reader는 미확인 범위로 PARTIAL이다.
+- 미리보기 http://127.0.0.1:3002/ 유지(Game → 2048). 다른 게임·Dock·Window Motion·홈·BGM 보존, push·배포0건. 기록 HEAD `c9b74cf`(UI `aa84eec`, 현지화 `0f23873`, 계획/FIFO `5598306`); 후속 문서 커밋 및 최종 HEAD는 Git에서 확인한다. Fast Mode 변경 없음.
+
 2026-12-03 KST · `WEBSITE_MINESWEEPER_CLASSIC_SILVER_PARTIAL`
 
 - 지뢰찾기만 실버/건메탈 compact toolbar·상태바·SVG smiley·기록/도움말 dialog·적응형 square board로 교체했다. fit/zoom/pan·pinch·hold·명시적 모바일 모드와 키보드를 제공하며 게임 엔진·v1 기록을 보존한다. 보드 camera는 별도 저장한다. [구현·검증 보고서](MINESWEEPER_CLASSIC_SILVER_REPORT.md).

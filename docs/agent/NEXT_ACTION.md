@@ -1,5 +1,11 @@
 # 다음 작업
 
+## 2048 Fluid Puzzle 후속
+
+1. [로컬 미리보기](http://127.0.0.1:3002/)의 Game → 2048에서 Soft & Cozy UI·실제 접촉 병합·생성·점수 효과·mobile swipe를 사용자 검토한다. [보고서](2048_FLUID_PUZZLE_REPORT.md)의 정상 속도 영상·프레임/입력 ledger를 재사용하며, 포화 입력 제한을 모두 수락된 입력으로 보고하지 않는다. Reduced Motion 설정을 강제로 바꾸지 않는다.
+2. 실제 macOS Safari/Chrome·iPhone/iPad·Android/태블릿/foldable 및 Windows Chrome·screen reader·브라우저 zoom·background/회전·장시간 플레이를 확인한다. Windows WebKit의 낮은 rAF 계측은 실제 Safari 성능으로 대체하거나 숨기지 않는다. 320×568 XL의 최소 접근성 scroll과 일반 화면 no-scroll을 구분한다. 완료 전 `WEBSITE_2048_FLUID_PUZZLE_PARTIAL`을 유지한다.
+3. 명시 요청 전 push·배포하지 않는다. 재검증은 `test:2048:browser -- --engine msedge`/`--engine webkit`, `--interruptions-only`, `test:2048:firefox`, 기존 `test:games:browser`를 사용한다. Firefox는 설치 바이너리와 격리 QA 프로필만 사용하고 기존 저장 schema/다른 게임/Window Motion을 보존한다.
+
 ## Minesweeper Classic Silver 후속
 
 1. [로컬 미리보기](http://127.0.0.1:3002/)의 Game → Minesweeper에서 실버/건메탈·SVG smiley·기록/도움말·확대/이동을 사용자 검토한다. [보고서](MINESWEEPER_CLASSIC_SILVER_REPORT.md)의 두 엔진113 layout과 실제 CDP 경로를 재구현하지 않는다. 320×568의 fit은 전체 보기로 쓰고 확대해서 플레이한다. 기존 두 줄 Dock을 유지한 가용 높이 제한을 사용자 검토에서 구분한다.
