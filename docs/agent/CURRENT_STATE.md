@@ -1,5 +1,13 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_UNIFIED_DESKTOP_ROUTING_PARTIAL` / `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`
+
+- /privacy/·/support/·/terms/ 직접 진입을 기존 Desktop Shell·일반 창으로 통합했다. 기본 메인/명시 app·hash 전문, fresh root 인트로, 내부 close root/no-intro, URL/history·Contact 초안·reading 복원·SEO 및 native SSR fallback을 구현했다. [최신 통합 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--unified-desktop-routing-and-direct-window-access). 이전 Direct Unfold는 역사 기록이며 현재 미사용이다.
+- Windows Edge158.0.4370.45·Playwright WebKit27.2 각각 통합50/50·직접27/27 viewport·6/6메인 비교·fallback6/6·오류0 PASS. 기존 Edge 창 회귀30/30·36/36, 신규18 포함 unit252/252·HTML24/24·typecheck·lint·build PASS. 실제 resize/660px 읽기 복원/의도적 실행 실패 복구도 두 엔진 확인했다.
+- 미사용8개/삭제 전52,016bytes 정리. 정상 진입 영상·PNG·JSON은 outputs/unified-desktop/에 보존. 미리보기 http://127.0.0.1:3002/privacy/ 유지. 실제 macOS/mobile·touch·실제 zoom/safe area/키보드·screen reader·사용자 확인이 남아 PARTIAL이다.
+- 시작5e963d7 clean/원격동일·fetch/ff-only pull 성공. 소스abb2a5a·정리bc101fe·검증a305dd8 및 별도 인수인계 커밋. 기록 시점 HEAD a305dd814fc4614c203f60341cd66a487faaf9af; 최신 HEAD는 Git 확인. Push/배포0. 실제 Sol High/Sol High/Luna Max, Fast Mode 적용 UNKNOWN/미변경; Graft 구조OK·RTK1.3.0 수동 확인.
+
+
 2026-12-02 KST · `WEBSITE_DIRECT_PAGE_UNFOLD_PARTIAL`
 
 - 직접 `/privacy/`·`/support/`·`/terms/`에 최종 크기의 실제 문서를 중앙 창에서 전체 viewport로 펼치는 공통 1000ms 전환을 적용했다. SSR·원문·테마·기존 루트 iMac/내부 창·Delete Account는 보존했다. [직접 진입 최신 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--direct-page-unfold-transition).

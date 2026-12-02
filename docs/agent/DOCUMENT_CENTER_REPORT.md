@@ -1,5 +1,58 @@
 # Support · Privacy · Terms Document Center
 
+## 2026-12-02 — Unified desktop routing and direct window access
+
+상태: `WEBSITE_UNIFIED_DESKTOP_ROUTING_PARTIAL` / `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`. 로컬 구현과 아래 Windows 검증은 완료했다. 실제 macOS·iOS/iPadOS·Android 기기와 사용자 최종 모션/디자인 확인은 남아 있다. 아래 Direct page unfold 기록은 당시 이력이며, 현재 직접 진입은 공통 Desktop Shell의 일반 창으로 대체됐다.
+
+| 항목 | 실제 결과 |
+| --- | --- |
+| 홈페이지 내부 Privacy | 루트의 기존 iMac 인트로 종료 후 모든 창 닫힘, 메뉴 Privacy 실행 PASS. 기존 세 문서/Contact 다중 창 검사에서 페이지 이동의 일반 heading focus가 Support를 다시 올리는 충돌을 재현·수정하고 회귀 PASS |
+| /privacy 직접 접근 | 라벤더 데스크톱 + 기존 메뉴/Dock + 기본 딥 퍼플 Privacy 메인 하나만 자동 실행, 주소 유지, 인트로 없음 PASS |
+| /support 직접 접근 | 같은 데스크톱 안의 기존 민트 검색·앱 카드·FAQ·Contact 메인 하나만 자동 실행 PASS |
+| /terms 직접 접근 | 같은 데스크톱 안의 기존 아이보리/피치 표지·책·목차·날짜 메인 하나만 자동 실행 PASS |
+| 기존 Desktop Shell 재사용 | 기존 HomeEntry + DesktopExperience + DocumentWindow를 재사용. 첫 viewport 측정 시 실제 workspace로 원래 창 배치를 계산하며 별도 문서 창 시스템·테마를 만들지 않음 |
+| 메뉴바 및 Dock | 기존 공식 심볼·Language·6 Dock·앱/스토어/About/Contact 유지. 직접 주소에서 6 Dock과 다른 문서 메뉴 조작, 중복 인스턴스 방지 PASS |
+| 진입 애니메이션 | 기존 studio-window-in CSS 350ms 재사용. 두 엔진/3창/2크기 actual animationstart/end 확인. Edge 이벤트 측정 약350ms, WebKit327–385ms, CSS elapsedTime350ms. navigation 시작 기준 종료 관측 약1.06–1.32s이며 0.6–1s를 모든 환경에서 보장한다고 주장하지 않음 |
+| 첫 화면 및 실패 해제 | 동일 배경의 pointer-transparent cover는 최대1200ms, reduced motion600ms이며 CSS 자체도 유한. no-JS 기본 숨김. ready/input/error/deadline에 해제. 정상 속도 영상과 rAF70표본에서 독립 fallback의 노출을 관찰하지 않음. 새 전체 화면 unfold 엔진 없음 |
+| 내부/직접 디자인 일치 | 두 엔진 각각 새 root와 직접 진입을1280×720·1440×900에서 비교: 3창×2크기6/6 PASS, 메뉴·Dock·창 bounds/CSS/본문 signature 일치. 각12개 PNG 보존. resize로 보존된 과거 창 배치와 fresh entry의 기본 배치를 혼동하지 않음 |
+| URL 및 History | 직접 raw query/hash 유지, refresh·복사 가능한 앱/조항 링크·뒤/앞·동일 메뉴 중복 history 방지 PASS. 현재 경로 창 close는 root replace, minimize는 URL 유지. 내부 close/back은 인트로 없음, fresh root reload는 기존 인트로 PASS. title/canonical도 현재 경로와 동기화 |
+| 읽기/작성 상태 | 같은 live desktop을 유지하고 128개로 제한한 RAM snapshot을 복원. history.state에는 opaque entry ID/version만 저장하며 검색어·문의 초안을 직렬화하지 않음. Contact 초안·다른 창 유지와 두 엔진의 PULTO 선택/scrollTop660 복원 PASS. 외부/변조/만료 entry는 framework로 넘김 |
+| 정책 전문 접근 | 기본 주소는 메인, 명시 app/hash는 해당 실제 전문/조항. Privacy·Terms 전체 보기, Support 도움말, 알 수 없는 앱의 missing 상태, 실제 heading/scroll 범위 PASS |
+| 기존 운영 문서 보존 | 원문·날짜·적용 allowlist·5 locale 의미 해시·Delete Account 회귀 PASS. 로컬 실제 HTTP200 문서/앱 경로10개 및 .html301 query보존3개 PASS. 운영 원격 서버의 새 UI는 배포/검증하지 않음 |
+| HTML fallback | 서버 HTML에 완전한 본문·목차·11앱 native 링크·지원 FAQ 답변 보존. 두 엔진 각각 no-JS3경로 및 DesktopExperience chunk차단3경로 PASS. no-JS FAQ 열기/목차 실제 이동 PASS. 의도적 실행 오류 후 현재 PULTO HTML 재공개도 두 엔진 PASS |
+| 5개 언어 | ko/en/ja/zh-CN/zh-TW 변경 후 열린 창·URL 유지, 인트로 없음 PASS. 기존 문서/법률 번역 승인 상태 UNKNOWN 유지 |
+| Desktop / Tablet / Mobile | 두 엔진 각각 9 CSS viewport×3직접 경로27/27 PASS: 320×568,390×844,844×390,720×900,768×1024,1024×768,1280×720,1440×900,3440×1440. window/control/Dock bounds·가로 overflow0·기존 compact 전환 확인. 직접 창의 live390→844가로→1440복구도 PASS. 실제 회전/fold 기기 검증과 구분 |
+| 창 조작 및 기존 회귀 | 직접 창 close/minimize/restore/maximize/move/resize·active 전환·내부 스크롤 PASS. 기존 Edge 문서 회귀30/30·12viewport×3창36/36·오류0. 이전 focus 충돌은 해당 전체 재실행으로 수정 확인 |
+| Windows Edge | 설치된 Edge158.0.4370.45 / Playwright / DPR1 / mouse·keyboard automation. 통합50/50·화면27/27·fallback6/6, errors0, warnings0 |
+| Windows WebKit | Playwright WebKit27.2 / Windows / DPR1 / mouse·keyboard automation. 통합50/50·화면27/27·fallback6/6, errors0, 기존 delayed preload warnings4. 실제 macOS/iOS Safari PASS가 아님 |
+| Production Build 및 정적 검사 | build·typecheck·전체 lint(오류/경고0)·unit252/252(신규18)·최신 built HTML24/24·Node script 구문·diff whitespace PASS. 기존 vinext middleware deprecation/정적 route classification 안내는 환경 경고로 유지 |
+| 삭제한 불필요한 파일 | 아래 실제8개, 삭제 전 worktree bytes 합계52,016. net 저장소 감소량이 아님. 라우트·SSR 렌더러·운영 원문·계정 삭제·공통 Window System·에셋/라이선스는 보존. 신규 래스터·폰트·의존성0 |
+| 실제 모델 | session turn_context: 관리자 gpt-6.1-sol/high, 통합 sol-high gpt-6.1-sol/high, 검증 luna-max gpt-6-luna/max. 프로젝트 기본 Sol Medium과 실제 실행을 구분. 두 담당 완료 상태 확인, 재위임 없음 |
+| Fast Mode | 사용자 설정 미변경. 실제 service tier/Fast Mode 적용 여부 UNKNOWN |
+| Graft / RTK / 비용 | Graft0.18.0 6 MCP검증·구조 freshness OK(1061nodes/2333edges/156files); optional semantic manifest 미생성. 상위 조회+검증도구 추정 절감389,964tokens는 청구 절감량이 아님. RTK1.3.0 version/gain/git status 수동 실행, gain No tracking data yet. 자동 훅·실제 청구 토큰·비용 UNKNOWN |
+| Git | 시작 clean main/5e963d7029c79b5f31e7d0df64613a3aa17e1d6b, fetch·ff-only pull 성공/시작0ahead0behind. 소스 abb2a5a, 정리 bc101fe, 검증 a305dd8 및 별도 인수인계 커밋. 기록 시점 HEAD a305dd814fc4614c203f60341cd66a487faaf9af, 최신 HEAD는 git rev-parse HEAD로 확인 |
+| Push / 실제 배포 | 각각0건 |
+| 로컬 미리보기 | http://127.0.0.1:3002/privacy/ · /support/ · /terms/ · root/. 최신 production Vite preview 유지. Windows vinext start 정적 자산 문제와 dev optimize-dep 문제를 피한 기존 검증 경로이며 운영 설정/캐시를 변경하지 않음 |
+| 남은 문제 | 실제 macOS Safari/Chrome, 실제 iPhone/iPad/Android/foldable, Firefox/별도 Chrome, touch·safe area·주소창/가상 키보드·실제 browser/OS zoom·screen reader, 사용자 모션/디자인 확인은 UNKNOWN. Adaptive Ready/운영 배포 완료로 표기하지 않음 |
+
+삭제 목록(삭제 전 실제 bytes):
+
+- app/components/documents/DirectPageTransition.tsx — 1,346 bytes
+- app/components/documents/direct-page-transition.css — 3,978 bytes
+- app/components/documents/directPageUnfoldRuntime.ts — 7,571 bytes
+- app/components/documents/directDocumentHistory.ts — 3,511 bytes
+- app/components/documents/direct-page.css — 1,392 bytes
+- scripts/verify-direct-unfold-browser.mjs — 14,523 bytes
+- tests/direct-page-transition.test.mjs — 13,868 bytes
+- tests/direct-document-history.test.mjs — 5,827 bytes
+
+최종 증거: ignored outputs/unified-desktop/{edge-final,webkit-final}/result.json 및 각 PNG12개, desktop-regression-complete/result.json, supplemental.json, entry-evidence.json, privacy-final.png. 정상 속도 privacy-entry.webm(471,044bytes)과 추출 entry-*.png를 확인했다. 영상 시간축은 context 녹화 시작이며 navigation performance clock과 구분한다. 초기 실패는 edge-first/edge-verified/edge-complete 및 desktop-regression에 보존했다. 초기 resize baseline·비동기 close 대기·RSC 직렬화 문자열을 실행으로 오인한 검증기 조건을 수정했고, 실제 window focus 충돌은 production에서 수정했다.
+
+재검증: `npm run test:unified-desktop:browser -- --url <로컬URL> --engine msedge` 후 `--engine webkit`을 순차 실행한다. 기존 창은 `npm run test:documents:browser -- --url <로컬URL> --engine msedge`, 원문/HTML은 `npm run test:unit` 및 `node --test tests/rendered-html.test.mjs`. 설치된 Playwright/브라우저만 사용하며 새 엔진을 자동 설치하지 않는다. 제거된 Direct Unfold 명령은 아래 역사 기록에만 남아 있다.
+
+---
+
+
 ## 2026-12-02 — Direct page unfold transition
 
 상태: `WEBSITE_DIRECT_PAGE_UNFOLD_PARTIAL`. 직접 문서 진입의 로컬 구현과 Windows의 아래 검증을 완료했다. 실제 macOS·모바일 기기, 실제 zoom·safe area·screen reader 및 사용자 모션 승인은 남아 있다. 최종 미리보기는 `http://127.0.0.1:3002/privacy/`이며 `/support/`, `/terms/`도 동일한 공통 전환을 사용한다.

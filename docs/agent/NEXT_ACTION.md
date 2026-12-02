@@ -1,10 +1,10 @@
 # 다음 작업
 
-## 직접 페이지 펼침 후속
+## 데스크톱 직접 라우팅 후속
 
-1. `http://127.0.0.1:3002/privacy/`·`/support/`·`/terms/`를 직접 열거나 새로고침해 사용자 모션을 확인한다. 정상 속도 영상 `outputs/direct-unfold/privacy-unfold.webm` 및 [최신 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--direct-page-unfold-transition)를 제공했다. 로컬 QA 완료이며 명시적 요청 전 Push·배포하지 않는다.
-2. 실제 macOS Safari/Chrome·iPhone/iPad·Android, touch·주소창·가상 키보드·회전/fold·browser/OS zoom·screen reader를 확인한다. beforeunload의 Firefox BFCache 유지 영향은 미검증이므로 Firefox도 확인한다. 실제 환경이 남아 Adaptive PARTIAL이다.
-3. 전환 변경 시 `npm run test:direct-unfold:browser -- --url <로컬URL>`와 `--engine msedge`를 순차 실행해 모션 측정의 부하를 분리한다. 공통 준비 시계, actual animationstart/end, 초기 viewport 이벤트, 입력/오류 즉시 공개, 앵커/locale, 서로 다른/같은 종류 history entry 및 기존 창 동작을 유지한다.
+1. http://127.0.0.1:3002/privacy/·/support/·/terms/와 root를 열어 사용자가 기존 디자인 및 자연스러운 창 진입을 확인한다. [최신 통합 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--unified-desktop-routing-and-direct-window-access)의 Windows 두 엔진 QA는 완료했다. Direct Page Unfold는 제거됐으며 아래 과거 문서의 전환 명령을 다시 실행하지 않는다. 명시적 요청 전 Push·배포하지 않는다.
+2. 실제 macOS Safari/Chrome·iPhone/iPad·Android/foldable에서 동일한 빌드의 직접 주소·새 root 인트로·창·Dock·5언어·app/hash·back/forward·close를 확인한다. touch·safe area·주소창/키보드·실제 회전/fold·browser/OS zoom·screen reader 및 Firefox도 미검증이므로 Adaptive PARTIAL을 유지한다.
+3. 변경 시 `npm run test:unified-desktop:browser -- --url <로컬URL> --engine msedge`와 `--engine webkit`을 순차 실행한다. 기존 창은 `test:documents:browser`를 재사용한다. 실제 HTML fallback·native FAQ/목차·원문/날짜·앱 적용 관계·Contact 초안과 읽기 위치 보존 회귀를 유지한다. 설치된 브라우저만 사용한다.
 
 ## 세 문서 디자인 후속
 
