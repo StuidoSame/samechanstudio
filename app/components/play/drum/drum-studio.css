@@ -1,0 +1,368 @@
+.drum-studio {
+  --drum-room: #f7ebde;
+  --drum-panel: #fff7eb;
+  --drum-ink: #51332e;
+  --drum-muted: #785852;
+  --drum-line: #d9b9a6;
+  --drum-accent: #a74e42;
+  --drum-on-accent: #fff8ee;
+  --drum-floor: #c89972;
+  --drum-floor-dark: #a77757;
+  --drum-stage-top: #f8ebd9;
+  --drum-stage-bottom: #e2bea1;
+  --drum-rug: #7f574a;
+  --drum-focus: #7545b3;
+  container: drum-studio / inline-size;
+  min-width: 0;
+  min-height: 100%;
+  padding: clamp(.7rem,2.5%,1.5rem);
+  background: radial-gradient(ellipse at 10% 0%, var(--drum-panel), transparent 65%), var(--drum-room);
+  color: var(--drum-ink);
+  accent-color: var(--drum-accent);
+}
+
+html[data-theme="dark"] .drum-studio {
+  --drum-room: #312321;
+  --drum-panel: #412c27;
+  --drum-ink: #ffebdf;
+  --drum-muted: #e9bfae;
+  --drum-line: #866253;
+  --drum-accent: #efad92;
+  --drum-on-accent: #45271f;
+  --drum-stage-top: #52382f;
+  --drum-stage-bottom: #714637;
+  --drum-floor: #765341;
+  --drum-floor-dark: #583a31;
+  --drum-rug: #472e36;
+  --drum-focus: #e2b7ff;
+}
+
+.drum-studio :is(h2, p, ul) { margin: 0; }
+.drum-studio__header,
+.drum-studio__toolbar,
+.drum-studio__master,
+.drum-studio__metro,
+.drum-studio__settings,
+.drum-studio__performance,
+.drum-studio__transport,
+.drum-studio__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+  min-width: 0;
+}
+.drum-studio__header {
+  justify-content: space-between;
+  gap: .75rem 1.4rem;
+  margin-bottom: .9rem;
+}
+.drum-studio__header h2 {
+  font-size: clamp(1.35rem,4.6cqw,2.35rem);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.drum-studio__header p {
+  margin-top: .38em;
+  color: var(--drum-muted);
+  font-size: .82rem;
+  line-height: 1.4;
+}
+.drum-studio__master label,
+.drum-studio__settings > label:first-child {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  column-gap: .55rem;
+  color: var(--drum-muted);
+  font-size: .8rem;
+  font-weight: 700;
+}
+.drum-studio__master output,
+.drum-studio__settings output {
+  font-family: var(--font-brand);
+  font-variant-numeric: tabular-nums;
+}
+.drum-studio input[type="range"] {
+  grid-column: 1/-1;
+  inline-size: min(8rem,100%);
+  min-block-size: 24px;
+  margin: 0;
+}
+.drum-studio .drum-studio__button {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  padding: .35em .7em;
+  border: 1px solid var(--drum-line);
+  border-radius: .7em;
+  background: var(--drum-panel);
+  color: var(--drum-ink);
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.drum-studio__button[aria-pressed="true"] {
+  border-color: var(--drum-accent);
+  background: var(--drum-accent);
+  color: var(--drum-on-accent);
+}
+.drum-studio__button:disabled { opacity: .56; cursor: default; }
+@media (hover:hover) and (pointer:fine) {
+  .drum-studio__button:not(:disabled):hover { filter: brightness(.94); }
+}
+.drum-studio :is(button, input, .drum-kit):focus-visible {
+  outline: 2px solid var(--drum-focus);
+  outline-offset: 2px;
+}
+.drum-studio__toolbar {
+  padding: .55rem;
+  border: 1px solid var(--drum-line);
+  border-radius: .85rem;
+  background: var(--drum-panel);
+  margin-bottom: .75rem;
+}
+.drum-studio__metro { gap: .45rem; }
+.drum-studio__beats { display: flex; gap: .22rem; }
+.drum-studio__beats i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--drum-muted);
+  border-radius: 50%;
+}
+.drum-studio__beats i:first-child { border-radius: 2px; }
+.drum-studio__beats i[data-active] { background: var(--drum-accent); border-color: var(--drum-accent); }
+.drum-studio__tempo {
+  display: flex;
+  align-items: center;
+  gap: .32rem;
+  color: var(--drum-muted);
+  font: 700 .75rem/1.15 var(--font-brand);
+}
+.drum-studio__tempo input {
+  min-width: 0;
+  width: 3.5em;
+  padding: .45em .24em;
+  border: 1px solid var(--drum-line);
+  border-radius: .6em;
+  background: var(--drum-panel);
+  color: var(--drum-ink);
+  font: inherit;
+  font-size: 1.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.drum-studio__tempo input::-webkit-inner-spin-button { appearance: none; }
+.drum-studio__record { display: inline-flex; gap: .38em; align-items: center; }
+.drum-studio__record span {
+  width: .63em;
+  height: .63em;
+  border-radius: 50%;
+  background: var(--drum-accent);
+}
+.drum-studio__record[aria-pressed="true"] span {
+  border-radius: .12em;
+  background: currentColor;
+}
+.drum-studio__settings {
+  padding: .6rem .8rem;
+  border: 1px solid var(--drum-line);
+  border-radius: .8rem;
+  margin-bottom: .75rem;
+  background: var(--drum-panel);
+}
+.drum-studio__settings .drum-studio__check {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .8rem;
+  min-height: 40px;
+}
+
+.drum-kit {
+  isolation: isolate;
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 1.66;
+  min-height: 192px;
+  overflow: hidden;
+  border: 1px solid var(--drum-line);
+  border-radius: clamp(.8rem,3cqw,1.3rem);
+  background:
+    radial-gradient(ellipse at 50% 16%, rgb(255 247 212 / .38) 0, transparent 58%),
+    linear-gradient(180deg, var(--drum-stage-top) 0%, var(--drum-stage-bottom) 67%, var(--drum-floor) 68%, var(--drum-floor-dark));
+}
+.drum-kit::before {
+  content: "";
+  position: absolute;
+  inset: 67% -24% -26%;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg,transparent 0 8%,rgb(91 53 35 / .19) 8% 8.45%,transparent 8.45% 10%);
+  transform: perspective(95px) rotateX(26deg);
+  transform-origin: 50% 0;
+}
+.drum-kit::after {
+  content: "";
+  position: absolute;
+  inset: 7% 7% 9%;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgb(133 83 64 / .25);
+  border-radius: 33% 33% .9rem .9rem;
+}
+.drum-kit__rug {
+  position: absolute;
+  inset: 64% 9% 10%;
+  z-index: -1;
+  border: 1px solid #b08772;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--drum-rug) 0 67%, #bc9479 70% 71%, var(--drum-rug) 72%);
+  box-shadow: 0 .36rem .48rem rgb(56 29 26 / .19);
+}
+.drum-kit__hardware {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.drum-kit .drum-kit__piece {
+  position: absolute;
+  z-index: var(--drum-level, 1);
+  width: var(--drum-width);
+  min-width: 44px;
+  min-height: 44px;
+  left: var(--drum-x);
+  top: var(--drum-y);
+  transform: translate(-50%,-50%);
+  overflow: visible;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #533c32;
+  border: none;
+  border-radius: 35%;
+  background: none;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.drum-kit__piece--crash { --drum-x: 17%; --drum-y: 24%; --drum-width: 30%; }
+.drum-kit__piece--ride { --drum-x: 81%; --drum-y: 23%; --drum-width: 32%; }
+.drum-kit__piece--hat { --drum-x: 13.8%; --drum-y: 45%; --drum-width: 25%; --drum-level: 3; }
+.drum-kit__piece--pedal { --drum-x: 13.4%; --drum-y: 74.8%; --drum-width: 14%; --drum-level: 5; }
+.drum-kit__piece--high { --drum-x: 39%; --drum-y: 44%; --drum-width: 20%; --drum-level: 4; }
+.drum-kit__piece--mid { --drum-x: 60.5%; --drum-y: 44.5%; --drum-width: 21%; --drum-level: 4; }
+.drum-kit__piece--kick { --drum-x: 53%; --drum-y: 67.5%; --drum-width: 32%; --drum-level: 2; }
+.drum-kit__piece--snare { --drum-x: 30.5%; --drum-y: 63%; --drum-width: 23%; --drum-level: 5; }
+.drum-kit__piece--floor { --drum-x: 78.5%; --drum-y: 60.5%; --drum-width: 26%; --drum-level: 5; }
+.drum-kit__motion,
+.drum-kit__motion svg { display: block; width: 100%; height: auto; overflow: visible; }
+.drum-kit__motion {
+  filter: drop-shadow(0 3px 2px rgb(82 42 30 / .2));
+  pointer-events: none;
+}
+.drum-kit__piece--hat .drum-kit__motion,
+.drum-kit__piece--ride .drum-kit__motion,
+.drum-kit__piece--crash .drum-kit__motion { transform-origin: 50% 47%; }
+.drum-kit__beater { transform-box: fill-box; transform-origin: 50% 100%; }
+.drum-kit__hat-top { transition: transform 100ms ease; }
+.drum-kit[data-hat-open="true"] .drum-kit__hat-top { transform: translateY(-5px); }
+.drum-kit__piece[data-playing] .drum-kit__head { stroke: #a7503f; stroke-width: 2.2; }
+.drum-kit__piece kbd,
+.drum-studio__guide kbd {
+  display: inline-block;
+  padding: .13em .35em;
+  border: 1px solid #c5a78a;
+  border-radius: .42em;
+  background: #fff1d9;
+  color: #50382b;
+  font: 700 .73em/1.05 var(--font-brand);
+  text-align: center;
+  white-space: nowrap;
+}
+.drum-kit__piece kbd {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  box-shadow: 0 1px 1px rgb(40 22 17 / .2);
+}
+.drum-kit__piece--kick kbd { top: 56%; }
+.drum-kit__piece--pedal kbd { top: auto; bottom: -4%; }
+.drum-kit__piece--crash kbd,
+.drum-kit__piece--ride kbd,
+.drum-kit__piece--hat kbd { top: 41%; }
+@media (hover:hover) and (pointer:fine) {
+  .drum-kit__piece:hover .drum-kit__motion { filter: drop-shadow(0 3px 2px rgb(82 42 30 / .2)) brightness(1.07); }
+}
+
+.drum-studio__guide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .65rem;
+  list-style: none;
+  padding: .62rem .22rem;
+}
+.drum-studio__guide li {
+  display: inline-flex;
+  align-items: center;
+  gap: .24rem;
+  color: var(--drum-muted);
+  font-size: .74rem;
+  line-height: 1.25;
+}
+.drum-studio__guide kbd { font-size: .87em; min-width: 1.3em; }
+.drum-studio__performance,
+.drum-studio__confirm {
+  justify-content: space-between;
+  margin-top: .6rem;
+  padding: .66rem .72rem;
+  border: 1px solid var(--drum-line);
+  border-radius: .85rem;
+  background: var(--drum-panel);
+}
+.drum-studio__take { flex: 1 1 13rem; }
+.drum-studio__take p { font-size: .86rem; font-weight: 700; }
+.drum-studio__take p strong { font-family: var(--font-brand); }
+.drum-studio__take small { color: var(--drum-muted); font-size: .73rem; line-height: 1.35; }
+.drum-studio__confirm p { flex: 1 1 12rem; font-size: .87rem; }
+.drum-studio__error { color: var(--drum-accent); font-size: .85rem; padding: .5rem .15rem; }
+.drum-studio__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@supports (container-type:size) and (width:1cqh) {
+  [data-window-id="drum"] .studio-window__content { container-type: size; }
+  @container drum-studio (min-width: 620px) {
+    .drum-kit {
+      max-inline-size: max(560px,min(900px,calc((100cqh - 8.5rem) * 1.66)));
+      margin-inline: auto;
+    }
+  }
+}
+@container drum-studio (max-width: 410px) {
+  .drum-studio__header h2 { font-size: 1.45rem; }
+  .drum-studio__toolbar { gap: .38rem; }
+  .drum-studio__metro { gap: .3rem; }
+  .drum-studio__button { min-height: 44px; }
+  .drum-kit__piece kbd { font-size: .63em; }
+  .drum-kit__piece--pedal { --drum-y: 73%; }
+}
+@media (pointer:coarse) {
+  .drum-studio__button { min-height: 44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .drum-kit__hat-top { transition: none; }
+}

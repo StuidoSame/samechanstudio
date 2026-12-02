@@ -1,0 +1,207 @@
+{
+  "source": "https://github.com/sfzinstruments/virtuosity_drums",
+  "revision": "9f04cf9a734527edfbb0a4eee1f674e45bbf71bc",
+  "license": "CC0-1.0",
+  "artists": "Versilian Studios and Karoryfer Samples",
+  "performance": "Austin McMahon",
+  "files": [
+    {
+      "file": "kick-1.mp3",
+      "path": "Samples/mid/kick/mid_kick_snon_vl4_rr1.flac",
+      "originalSha256": "14b76405040ba7e6b9fca95c4f73cf99a27f36e3ec6f071050c26a46cdd3350c",
+      "sha256": "f6f69e24ccd1bc8f06d87cf9b984c4bddf0f993a79177382941559537ff46cc4",
+      "bytes": 24739,
+      "gainDb": 7.5,
+      "trimStartMs": 4,
+      "lengthSeconds": 2.1,
+      "fadeSeconds": 0.252
+    },
+    {
+      "file": "kick-2.mp3",
+      "path": "Samples/mid/kick/mid_kick_snon_vl4_rr2.flac",
+      "originalSha256": "1fde8aeb9ed8af4e90c2df124376c88a28c218de76e4db6500f3cb8f791186d7",
+      "sha256": "d2e307a797a8331f9c00cd76cd73521de1c988c30ade1d40181d16225ccf6152",
+      "bytes": 24766,
+      "gainDb": 7.4,
+      "trimStartMs": 4,
+      "lengthSeconds": 2.1,
+      "fadeSeconds": 0.252
+    },
+    {
+      "file": "snare-1.mp3",
+      "path": "Samples/mid/snare/mid_snare_center_vl27.flac",
+      "originalSha256": "ad8f6b22ce3c7cdc05189546a05a9de0cf26f637f5fd31251b72d131307c16ae",
+      "sha256": "66247698e4535654f7dc0745254dcbd9a31d1e3b633cf3e70b23bfb588b29319",
+      "bytes": 17928,
+      "gainDb": 1.5,
+      "trimStartMs": 4,
+      "lengthSeconds": 1.536,
+      "fadeSeconds": 0.1843
+    },
+    {
+      "file": "snare-2.mp3",
+      "path": "Samples/mid/snare/mid_snare_center_vl28.flac",
+      "originalSha256": "f8df18766689f44fa92ca17980555fac7e462b2f9c7afd56ef703b24bef36e03",
+      "sha256": "aea253584fb3f575aba996951f6caf69015e000c619b0eccc9ada7db4f81b61e",
+      "bytes": 20517,
+      "gainDb": 2.0,
+      "trimStartMs": 4,
+      "lengthSeconds": 1.65,
+      "fadeSeconds": 0.198
+    },
+    {
+      "file": "closed-hat-1.mp3",
+      "path": "Samples/mid/hh/mid_hh_closed_vl3_rr1.flac",
+      "originalSha256": "5a747638b0acb5dc42f2e68c61b29085a489af524bdd5da180cb1de542e1bad1",
+      "sha256": "fb751c9c24096fb3b90fadd43da54a805a0b79bbb4f85219d6863aa9a2a54886",
+      "bytes": 10920,
+      "gainDb": 22.0,
+      "trimStartMs": 4,
+      "lengthSeconds": 0.55,
+      "fadeSeconds": 0.066
+    },
+    {
+      "file": "closed-hat-2.mp3",
+      "path": "Samples/mid/hh/mid_hh_closed_vl3_rr2.flac",
+      "originalSha256": "4d4239f3050af8ec5284ee94bd914c1726a41b0c5375552c2c3f67ff5767c228",
+      "sha256": "108629573da7d0da984670741122a165dc75fcbcfa70ac0bfb2f779eddff17bd",
+      "bytes": 11102,
+      "gainDb": 22.8,
+      "trimStartMs": 4,
+      "lengthSeconds": 0.55,
+      "fadeSeconds": 0.066
+    },
+    {
+      "file": "open-hat-1.mp3",
+      "path": "Samples/mid/hh/mid_hh_open_vl3_rr1.flac",
+      "originalSha256": "58302f8eabd04050ddb00d0f6ba907edb7996a7d36ce437e98494eec3ae9da69",
+      "sha256": "ce023e5a571ec0926177dab8f4a18b742b4197c869c5d26d57f92406a0f14f7d",
+      "bytes": 81345,
+      "gainDb": 18.8,
+      "trimStartMs": 4,
+      "lengthSeconds": 4.5,
+      "fadeSeconds": 0.35
+    },
+    {
+      "file": "open-hat-2.mp3",
+      "path": "Samples/mid/hh/mid_hh_open_vl3_rr2.flac",
+      "originalSha256": "1e0a8a27ca3d93d07285b23eacc271ed720fc63efb980ee06e871ff7ffb4b66c",
+      "sha256": "ceee6f8580d60f691f3c00f3dd2484c87de5099a2c33c86e445665f20c8bbcf9",
+      "bytes": 82394,
+      "gainDb": 17.6,
+      "trimStartMs": 4,
+      "lengthSeconds": 4.5,
+      "fadeSeconds": 0.35
+    },
+    {
+      "file": "high-tom-1.mp3",
+      "path": "Samples/mid/htom/mid_htom_center_vl13.flac",
+      "originalSha256": "7479cb4430fca0b055027740be929635e8147802e00b7a758ad7ca7f52742117",
+      "sha256": "bdd98719897cb41fbd9c618afdc6ac904ddd9c5cf66ddeae7921bc4eb1507099",
+      "bytes": 15750,
+      "gainDb": -1.6,
+      "trimStartMs": 4,
+      "lengthSeconds": 1.8,
+      "fadeSeconds": 0.216
+    },
+    {
+      "file": "high-tom-2.mp3",
+      "path": "Samples/mid/htom/mid_htom_center_vl14.flac",
+      "originalSha256": "601e9e952fc42b84d584927bc2b5b1cac0352b53108becad556167f18765c195",
+      "sha256": "3ba9b7157ea81b9c7c59907a355bdadb9e4d495fdf399ca8915f3fc03c661703",
+      "bytes": 16843,
+      "gainDb": -0.8,
+      "trimStartMs": 4,
+      "lengthSeconds": 1.8,
+      "fadeSeconds": 0.216
+    },
+    {
+      "file": "mid-tom-1.mp3",
+      "path": "Samples/mid/htom/mid_htom_offcenter_vl13.flac",
+      "originalSha256": "0e3c2ee0a3a2a5a616edf237b74326168cef830f96356e3abacb24985b643497",
+      "sha256": "e2077f73eac82d64b1f9c5a5c002b67545559e5edd91ee31f0f2d11010784d28",
+      "bytes": 28910,
+      "gainDb": 10.4,
+      "trimStartMs": 4,
+      "lengthSeconds": 2.2,
+      "fadeSeconds": 0.264
+    },
+    {
+      "file": "mid-tom-2.mp3",
+      "path": "Samples/mid/htom/mid_htom_offcenter_vl14.flac",
+      "originalSha256": "afa46eab41804baedc5ef768d6bb53c7c36b301082ca53aff43db90875ad380a",
+      "sha256": "7981d84b2225ca520ff391f7dcbb6779dc05a687c5e0079c18a4e93802f34e42",
+      "bytes": 24298,
+      "gainDb": 5.3,
+      "trimStartMs": 4,
+      "lengthSeconds": 2.2,
+      "fadeSeconds": 0.264
+    },
+    {
+      "file": "floor-tom-1.mp3",
+      "path": "Samples/mid/ltom/mid_ltom_center_vl13.flac",
+      "originalSha256": "541450a5997a30b4482206c65d520817ff6a66f431de496a273916b9dc729fff",
+      "sha256": "0b388914f68f25341fdbce261a8092a1187cb362df14580c480aed6e5c9c8d5a",
+      "bytes": 27948,
+      "gainDb": 1.5,
+      "trimStartMs": 4,
+      "lengthSeconds": 3.4,
+      "fadeSeconds": 0.35
+    },
+    {
+      "file": "floor-tom-2.mp3",
+      "path": "Samples/mid/ltom/mid_ltom_center_vl14.flac",
+      "originalSha256": "2ab8978ecfa614f6daba09d55e259375f60f0716f5827f4e40c9cc23a95c40a3",
+      "sha256": "c668968f2808a58a750160947e6210ebc2753b7d0a4891f23b36688fe667550f",
+      "bytes": 24851,
+      "gainDb": -1.2,
+      "trimStartMs": 4,
+      "lengthSeconds": 3.4,
+      "fadeSeconds": 0.35
+    },
+    {
+      "file": "crash-1.mp3",
+      "path": "Samples/mid/crash/mid_crash_crash_vl3_rr1.flac",
+      "originalSha256": "0469cb31e5228e084d839e425f76efaea093bc18b23fa3fe405d26705182024d",
+      "sha256": "ff88a3d5b8d2ecf0d2e0b36d0d314792374bf45d2e2b46c4f9741a710ca1b64e",
+      "bytes": 97186,
+      "gainDb": 6.8,
+      "trimStartMs": 4,
+      "lengthSeconds": 5.8,
+      "fadeSeconds": 0.35
+    },
+    {
+      "file": "crash-2.mp3",
+      "path": "Samples/mid/crash/mid_crash_crash_vl3_rr2.flac",
+      "originalSha256": "69922376a3428e169bc88299e11051e447b1ce150fdc89d9aa2e3ff759178e69",
+      "sha256": "a503d226780431e3ffa893a286b46647f3fbb88d4324c1ce237f0d4540514f09",
+      "bytes": 96403,
+      "gainDb": 6.9,
+      "trimStartMs": 4,
+      "lengthSeconds": 5.8,
+      "fadeSeconds": 0.35
+    },
+    {
+      "file": "ride-1.mp3",
+      "path": "Samples/mid/ride/mid_ride_ride_vl3_rr1.flac",
+      "originalSha256": "3ba4ca0d97b7a4298d345af6855d4713db73ec4b748209e3857b77dc69fa641a",
+      "sha256": "d78a914c128ef429d49ea6839285791e69582315c17e2348ef48217a5c6c3ef9",
+      "bytes": 82041,
+      "gainDb": 9.6,
+      "trimStartMs": 4,
+      "lengthSeconds": 4.7,
+      "fadeSeconds": 0.35
+    },
+    {
+      "file": "ride-2.mp3",
+      "path": "Samples/mid/ride/mid_ride_ride_vl3_rr2.flac",
+      "originalSha256": "21c96c6ff845378d60ab6ffa7b6d158004a1de49d2f55bbc048479956b20a5b9",
+      "sha256": "d76ca756bfcf7e9fa95297f6869be87445efa852905aa34803178b9850b37e22",
+      "bytes": 82247,
+      "gainDb": 10.5,
+      "trimStartMs": 4,
+      "lengthSeconds": 4.7,
+      "fadeSeconds": 0.35
+    }
+  ]
+}

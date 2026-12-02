@@ -23,6 +23,10 @@ const expectedDrumAssets = [
   "assets/mp3/kick.mp3",
   "assets/mp3/snare.mp3",
 ];
+const studioInstruments = ["kick", "snare", "closed-hat", "open-hat", "high-tom", "mid-tom", "floor-tom", "crash", "ride"];
+const studioDrumAssets = studioInstruments.flatMap(instrument =>
+  [1, 2].map(take => `assets/play/drums/${instrument}-${take}.mp3`),
+);
 
 async function walk(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -54,14 +58,14 @@ test("production app has no background-audio runtime, state, UI, or translation 
     "the background-audio provider file should not exist");
 });
 
-test("only the three WatchGroup drum samples remain in public audio assets", async () => {
+test("public audio contains only the original WatchGroup effects and the licensed Drum Studio one-shots", async () => {
   const assetFiles = await walk(audioAssetRoot);
   const audioFiles = assetFiles
     .filter(path => /\.(?:mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(path))
     .map(path => relative(audioAssetRoot, path).split(sep).join("/"))
     .sort();
-  assert.deepEqual(audioFiles, expectedDrumAssets,
-    "public audio assets should retain the drum effects and contain no background track");
+  assert.deepEqual(audioFiles, [...expectedDrumAssets, ...studioDrumAssets].sort(),
+    "public audio assets should contain only the explicitly approved interactive percussion sounds");
 
   const watchGroupPath = resolve(root, "app/components/device-showcase/WatchGroup.tsx");
   const watchGroup = await readFile(watchGroupPath, "utf8");

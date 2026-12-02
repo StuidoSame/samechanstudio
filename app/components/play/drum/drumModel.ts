@@ -1,0 +1,127 @@
+import { DRUM_INSTRUMENTS, type DrumInstrument } from "../drumSamples.ts";
+
+export const DRUM_STORAGE = "same-studio-drum-studio-v1";
+export const RECORDING_MS = 120_000;
+export const RECORDING_LIMIT = 2048;
+
+export const DRUM_KEYS = [
+  ["KeyA", "A", "crash"],
+  ["KeyS", "S", "closed-hat"],
+  ["KeyD", "D", "open-hat"],
+  ["KeyF", "F", "snare"],
+  ["KeyJ", "J", "high-tom"],
+  ["KeyK", "K", "mid-tom"],
+  ["KeyL", "L", "floor-tom"],
+  ["Semicolon", ";", "ride"],
+  ["Space", "Space", "kick"],
+] as const satisfies ReadonlyArray<readonly [string, string, DrumInstrument]>;
+
+export function drumKey(event: Pick<KeyboardEvent, "code" | "repeat" | "isComposing" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey">, held: ReadonlySet<string>) {
+  if (event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || held.has(event.code)) return undefined;
+  return DRUM_KEYS.find(([code]) => code === event.code)?.[2];
+}
+
+export type DrumSettings = {
+  master: number;
+  metronome: number;
+  bpm: number;
+  muted: boolean;
+  guide: boolean;
+};
+
+export type DrumEvent = { instrument: DrumInstrument; at: number; velocity: number };
+export type Recording = { duration: number; events: DrumEvent[] };
+export type DrumSave = { version: 1; settings: DrumSettings; recording: Recording | null };
+
+export const DEFAULT_DRUM_SETTINGS: DrumSettings = { master: .82, metronome: .48, bpm: 108, muted: false, guide: true };
+
+function object(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+}
+
+function readNumber(value: unknown, low: number, high: number, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) && value >= low && value <= high ? value : fallback;
+}
+
+export function clampBpm(bpm: number) {
+  return Number.isFinite(bpm) ? Math.round(Math.max(40, Math.min(240, bpm))) : DEFAULT_DRUM_SETTINGS.bpm;
+}
+
+function validRecording(value: unknown): Recording | null {
+  const recording = object(value);
+  if (!recording || !Array.isArray(recording.events) || recording.events.length === 0 || recording.events.length > RECORDING_LIMIT) return null;
+  const duration = readNumber(recording.duration, 0, RECORDING_MS, -1);
+  if (duration < 0) return null;
+  const events: DrumEvent[] = [];
+  let last = 0;
+  for (const item of recording.events) {
+    const event = object(item);
+    if (!event || !DRUM_INSTRUMENTS.includes(event.instrument as DrumInstrument)) return null;
+    const at = readNumber(event.at, last, duration, -1);
+    const velocity = readNumber(event.velocity, .12, 1, -1);
+    if (at < 0 || velocity < 0) return null;
+    events.push({ instrument: event.instrument as DrumInstrument, at, velocity });
+    last = at;
+  }
+  return { duration, events };
+}
+
+export function parseDrumSave(raw: string | null): DrumSave {
+  const defaults: DrumSave = { version: 1, settings: { ...DEFAULT_DRUM_SETTINGS }, recording: null };
+  if (!raw || raw.length > 220_000) return defaults;
+  try {
+    const value = object(JSON.parse(raw));
+    if (value?.version !== 1) return defaults;
+    const settings = object(value.settings);
+    return {
+      version: 1,
+      settings: {
+        master: readNumber(settings?.master, 0, 1, defaults.settings.master),
+        metronome: readNumber(settings?.metronome, 0, 1, defaults.settings.metronome),
+        bpm: Math.round(readNumber(settings?.bpm, 40, 240, defaults.settings.bpm)),
+        muted: typeof settings?.muted === "boolean" ? settings.muted : defaults.settings.muted,
+        guide: typeof settings?.guide === "boolean" ? settings.guide : defaults.settings.guide,
+      },
+      recording: validRecording(value.recording),
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+export function appendDrumEvent(events: DrumEvent[], started: number, now: number, instrument: DrumInstrument, velocity: number) {
+  const at = Math.max(0, Math.round(now - started));
+  if (at > RECORDING_MS || events.length >= RECORDING_LIMIT) return false;
+  events.push({ instrument, at: Math.max(events.at(-1)?.at ?? 0, at), velocity });
+  return true;
+}
+
+export function finishDrumRecording(events: DrumEvent[], elapsed: number): Recording | null {
+  if (!events.length) return null;
+  const duration = Math.min(RECORDING_MS, Math.max(Math.round(elapsed), events.at(-1)!.at));
+  return { duration, events: [...events] };
+}
+
+export function tapTempo(taps: readonly number[]) {
+  if (taps.length < 2) return null;
+  const last = taps.slice(-5);
+  const interval = (last.at(-1)! - last[0]) / (last.length - 1);
+  return interval > 0 && interval <= 1500 ? clampBpm(60_000 / interval) : null;
+}
+
+export type MetronomeCursor = { at: number; index: number };
+
+/** Schedule only the short audio-clock horizon. A delayed callback skips elapsed beats. */
+export function planMetronome(cursor: MetronomeCursor, now: number, bpm: number, lookahead = .12) {
+  const spacing = 60 / clampBpm(bpm);
+  const missed = Math.max(0, Math.ceil((now - cursor.at) / spacing));
+  let at = cursor.at + missed * spacing;
+  let index = (cursor.index + missed) % 4;
+  const beats: MetronomeCursor[] = [];
+  while (at < now + lookahead) {
+    beats.push({ at, index });
+    at += spacing;
+    index = (index + 1) % 4;
+  }
+  return { beats, cursor: { at, index } };
+}
