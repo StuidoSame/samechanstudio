@@ -6,7 +6,7 @@ export type GameMessages = {
   launcher: Record<"label" | "choose" | "open" | "minimized" | "running" | "closed", string>;
   common: Record<"level" | "best" | "play" | "newGame" | "confirmReset" | "cancel" | "reset" | "paused" | "win" | "lose" | "continue" | "score" | "moves" | "biggest" | "controls" | "settings" | "time" | "played" | "wins" | "losses" | "winRate" | "loading", string>;
   mines: Record<"flags" | "flagMode" | "board" | "cell" | "hidden" | "flag" | "revealed" | "mine" | "wrongFlag" | "switchConfirm" | "ready" | "records" | "help" | "revealMode" | "fit" | "zoomIn" | "zoomOut" | "zoomHint" | "desktopHelp" | "touchHelp" | "playing" | "close", string>;
-  tiles: Record<"board" | "guidance" | "win" | "lost", string>;
+  tiles: Record<"board" | "guidance" | "win" | "lost" | "tagline" | "records" | "help" | "close" | "retry" | "newBest" | "goal" | "boardSummary" | "emptyCell", string>;
   rhythm: Record<"tutorial" | "instructions" | "play" | "pause" | "resume" | "retry" | "back" | "choose" | "prepare" | "audioError" | "volume" | "music" | "hits" | "mute" | "speed" | "offset" | "guide" | "accuracy" | "combo" | "bestCombo" | "progress" | "total" | "newBest" | "grade" | "perfect" | "great" | "good" | "miss" | "results" | "timeUnit" | "rank" | "missed", string>;
   levels: Record<"easy" | "normal" | "hard" | "expert", string>;
   games: Record<GameId, { name: string; description: string }>;
@@ -75,6 +75,15 @@ export const GAME_MESSAGES = {
       guidance: "Swipe or use the arrow keys or W A S D. Tiles with the same number combine.",
       win: "You made 2048!",
       lost: "No moves left",
+      tagline: "Small numbers, big fun.",
+      records: "Records",
+      help: "Help",
+      close: "Close",
+      retry: "Try again",
+      newBest: "New best",
+      goal: "Combine matching tiles to reach 2048. The game ends when no move is possible.",
+      boardSummary: "Board: {cells}",
+      emptyCell: "Empty",
     },
     rhythm: {
       tutorial: "How to play",
@@ -184,6 +193,15 @@ export const GAME_MESSAGES = {
       guidance: "스와이프하거나 방향키 또는 W A S D 키를 사용하세요. 같은 숫자는 합쳐집니다.",
       win: "2048을 만들었어요!",
       lost: "더 이상 움직일 수 없어요",
+      tagline: "작은 숫자, 큰 즐거움.",
+      records: "기록",
+      help: "도움말",
+      close: "닫기",
+      retry: "다시 하기",
+      newBest: "최고 기록 갱신",
+      goal: "같은 숫자 타일을 합쳐 2048을 만드세요. 더 이상 움직일 수 없으면 게임이 끝납니다.",
+      boardSummary: "보드: {cells}",
+      emptyCell: "빈칸",
     },
     rhythm: {
       tutorial: "플레이 방법",
@@ -293,6 +311,15 @@ export const GAME_MESSAGES = {
       guidance: "スワイプ、矢印キー、またはW A S Dキーで移動します。同じ数字は合体します。",
       win: "2048を作りました！",
       lost: "もう動かせません",
+      tagline: "小さな数字で、大きな楽しさ。",
+      records: "記録",
+      help: "遊び方",
+      close: "閉じる",
+      retry: "もう一度遊ぶ",
+      newBest: "最高記録更新",
+      goal: "同じ数字のタイルを合体させて2048を目指しましょう。動かせる手がなくなるとゲーム終了です。",
+      boardSummary: "盤面: {cells}",
+      emptyCell: "空きマス",
     },
     rhythm: {
       tutorial: "遊び方",
@@ -402,6 +429,15 @@ export const GAME_MESSAGES = {
       guidance: "滑动或使用方向键与W A S D键移动。相同数字会合并。",
       win: "你合成了2048！",
       lost: "已经无法移动",
+      tagline: "小数字，大乐趣。",
+      records: "记录",
+      help: "帮助",
+      close: "关闭",
+      retry: "再试一次",
+      newBest: "新纪录",
+      goal: "合并相同数字的方块，达到2048。没有可移动的步数时，游戏结束。",
+      boardSummary: "棋盘：{cells}",
+      emptyCell: "空格",
     },
     rhythm: {
       tutorial: "玩法",
@@ -511,6 +547,15 @@ export const GAME_MESSAGES = {
       guidance: "滑動或使用方向鍵與W A S D鍵移動。相同數字會合併。",
       win: "你合成了2048！",
       lost: "已經無法移動",
+      tagline: "小數字，大樂趣。",
+      records: "紀錄",
+      help: "說明",
+      close: "關閉",
+      retry: "再試一次",
+      newBest: "新紀錄",
+      goal: "合併相同數字的方塊，達到2048。沒有可移動的步數時，遊戲就會結束。",
+      boardSummary: "棋盤：{cells}",
+      emptyCell: "空格",
     },
     rhythm: {
       tutorial: "玩法",
