@@ -1,5 +1,12 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_GPT_6_2_SOL_MIGRATION_PARTIAL`
+
+- 프로젝트 기본/하위 기본과 Sol3역할을 `gpt-6.2-sol`의 medium/high/xhigh로 전환했다. Luna/Terra4파일·기존7역할·한도2·7계층·보안/적응형 지침·과거 보고서16파일/검색일치48건을 보존했다. 현행 실행 설정의 구형 Sol 참조0. [모델 전환 보고서](GPT_6_2_SOL_MIGRATION_REPORT.md).
+- Sol3역할 실제 호출/역할 인식/완료·세션 model/effort 일치 PASS. 모델/effort/tier override 없는 새 읽기 전용 CLI도 `gpt-6.2-sol/medium`, 선택 tier priority로 실제 응답 PASS. 현재 root는 실제 `gpt-6.1-sol/high` 유지, root/자식 제공 tier는 UNKNOWN이므로 PARTIAL이다. 전역 Fast 설정과 config hash 보존.
+- `test:models` 6/6·7역할 정적 검사, TOML8파일·CLI strict config·Graft6도구/구조 freshness PASS. 홈페이지 app/public 변경0·의존성0, Build/브라우저 QA는 범위 밖으로 SKIP했다. JSON 증거 outputs/model-migration/ 보존. 기존 loopback 미리보기는 유지한다.
+- 시작 f90987b clean/ahead9/behind0·fetch/ff-only pull 성공. 설정938fe06·정책7418a46·검증6b5a09d 및 별도 인수인계 커밋. 기록 시점 HEAD 6b5a09dca9475f8f6f64667f08d377aa2d3cdc38; 최종 HEAD는 Git 확인. Push/배포0·삭제파일0. 실제 Sol6.2 3역할/신규CLI 검증과 과거 Sol6.1 기록을 구분하며 전체 토큰/비용 UNKNOWN.
+
 2026-12-02 KST · `WEBSITE_NATIVE_WINDOW_APPEARANCE_PARTIAL` / `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`
 
 - 실제 Dock/메뉴 클릭 bounds의 창 열기·최소화·복원, 기존 닫기180ms, 최대화360ms, 12px 컨트롤/8px 간격, Aa4단계·Light/Dark/System·저장/5언어·문서별 Dark 테마를 구현했다. WebKit의 앱 최소화 scroll 손실도 수정했다. [최신 모션·외관 보고서](NATIVE_WINDOW_APPEARANCE_REPORT.md).
