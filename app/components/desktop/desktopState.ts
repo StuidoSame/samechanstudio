@@ -32,7 +32,7 @@ export type DesktopAction =
   | { type: "viewport"; width: number; height: number; workspace?: DesktopSize }
   | { type: "initialize"; width: number; height: number; workspace?: DesktopSize }
   | { type: "open-document"; id: DocumentWindowType; appId?: string }
-  | { type: "document-select"; id: DocumentWindowType; appId: string }
+  | { type: "document-select"; id: DocumentWindowType; appId: string; reading?: Partial<DocumentReadingState> }
   | { type: "document-reading"; id: DocumentWindowType; appId: string; reading: Partial<DocumentReadingState> };
 
 export const DESKTOP_TOP_BAR_HEIGHT = 38;
@@ -151,14 +151,16 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
     if (!["support", "privacy", "terms"].includes(action.id)) return state;
     const opened = desktopReducer(state, { type: "open", id: action.id });
     if (action.appId === undefined) return opened;
-    return desktopReducer(opened, { type: "document-select", id: action.id, appId: action.appId });
+    // Contextual app links open the complete document. Menu restores (no appId)
+    // retain the independent overview/reader state of the existing window.
+    return desktopReducer(opened, { type: "document-select", id: action.id, appId: action.appId, reading: { view: "reader" } });
   }
   if (action.type === "document-select" || action.type === "document-reading") {
     if (!["support", "privacy", "terms"].includes(action.id) || !action.appId || action.appId.length > 100) return state;
     const document = state.documents[action.id];
     if (action.type === "document-select") {
       const selected = document.appId === action.appId ? state : { ...state, documents: { ...state.documents, [action.id]: { ...document, appId: action.appId } } };
-      return desktopReducer(selected, { type: "document-reading", id: action.id, appId: action.appId, reading: { mobileList: false } });
+      return desktopReducer(selected, { type: "document-reading", id: action.id, appId: action.appId, reading: { mobileList: false, ...action.reading } });
     }
     const current = document.reading[action.appId] ?? { scrollTop: 0, mobileList: true };
     const reading = { ...current, ...action.reading, scrollTop: Math.max(0, finite(action.reading.scrollTop ?? current.scrollTop, current.scrollTop)) };

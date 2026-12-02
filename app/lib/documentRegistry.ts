@@ -7,6 +7,9 @@ export type DocumentType = DocumentWindowType | "delete-account";
 export type DocumentScope = "studio" | "shared" | "app-specific" | "missing";
 export type DocumentReadingState = {
   scrollTop: number;
+  /** Landing and article positions are independent and survive window restore. */
+  homeScrollTop?: number;
+  view?: "home" | "reader";
   sectionId?: string;
   query?: string;
   openFaqIndex?: number | null;
@@ -18,7 +21,7 @@ export type DocumentWindowProps = {
   type: DocumentWindowType;
   appId: string;
   readingState: DocumentReadingState;
-  onSelectApp: (appId: string) => void;
+  onSelectApp: (appId: string, reading?: Partial<DocumentReadingState>) => void;
   onReadingStateChange: (patch: Partial<DocumentReadingState>) => void;
   onOpenDocument: (type: DocumentWindowType, appId?: string) => void;
   onOpenContact: (appId?: string) => void;

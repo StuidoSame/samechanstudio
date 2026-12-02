@@ -265,9 +265,10 @@ export function DesktopExperience() {
                 </div>
                 <div className={"studio-window__content" + (isDocumentWindowType(item.id) ? " studio-window__content--document" : "")}>{isDocumentWindowType(item.id) ? win.open && <Suspense fallback={null}><DocumentWindow
                   type={item.id}
+                  visible={visible}
                   appId={state.documents[item.id].appId}
                   readingState={state.documents[item.id].reading[state.documents[item.id].appId] ?? DEFAULT_DOCUMENT_READING}
-                  onSelectApp={appId => dispatch({ type: "document-select", id: item.id as DocumentWindowType, appId: getDocumentApp(appId)?.id ?? "studio" })}
+                  onSelectApp={(appId, reading) => dispatch({ type: "document-select", id: item.id as DocumentWindowType, appId: getDocumentApp(appId)?.id ?? "studio", reading })}
                   onReadingStateChange={reading => dispatch({ type: "document-reading", id: item.id as DocumentWindowType, appId: state.documents[item.id as DocumentWindowType].appId, reading })}
                   onOpenDocument={openDocument}
                   onOpenContact={openContact}

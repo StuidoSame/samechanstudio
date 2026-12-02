@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getDocumentMessages } from "../../i18n/documentMessages";
 import { createSupportCategories, createSupportRequest, type EtcInquiryType } from "../../support/supportInquiries";
 import type { ResolvedDocument } from "../../lib/documentContentData";
-import { getDocumentUrl, type DocumentWindowType } from "../../lib/documentRegistry";
+import { getDocumentAvailability, getDocumentUrl, type DocumentWindowType } from "../../lib/documentRegistry";
 import "./document-article.css";
 
 type DocumentArticleProps = {
@@ -258,13 +258,14 @@ function TermsArticle({ document, idPrefix, onOpenDocument }: {
   );
 }
 
-function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChange, onOpenContact }: {
+function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChange, onOpenContact, onOpenDocument }: {
   document: Extract<ResolvedDocument, { type: "support"; status: "available" }>;
   idPrefix: string;
   query: string;
   openFaqIndex: number | null;
   onOpenFaqChange: (index: number | null) => void;
   onOpenContact: DocumentArticleProps["onOpenContact"];
+  onOpenDocument: DocumentArticleProps["onOpenDocument"];
 }) {
   const support = document.content;
   const copy = getDocumentMessages(document.requestedLocale);
@@ -284,6 +285,8 @@ function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChan
 
   return (
     <article className="document-article document-article--support" aria-labelledby={`${idPrefix}support-title`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {app?.icon && idPrefix && <img className="document-article__app-icon" src={app.icon} alt="" width={62} height={62} decoding="async" />}
       <ArticleHero
         id={`${idPrefix}support-title`}
         label={support.hero.label}
@@ -299,15 +302,23 @@ function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChan
           <div><h2 id={`${idPrefix}support-contact-title`}>{support.sections.contact}</h2></div>
         </div>
         <p className="document-article__selected-app">{app?.name ?? app?.id ?? "SAME STUDIO"}</p>
-        <a className="document-article__action" href={emailHref} aria-label={support.accessibility.emailSupport}>
+        {!idPrefix && <a className="document-article__action" href={emailHref} aria-label={support.accessibility.emailSupport}>
           {support.actions.emailSupport}
-        </a>
-        <a className="document-article__email" href={emailHref} aria-label={support.accessibility.emailAddress}>contact@samestudio.kr</a>
+        </a>}
         {idPrefix && (
-          <button className="document-article__secondary-action" type="button" onClick={() => onOpenContact(app?.id ?? document.appId)}>
+          <button className="document-article__action" type="button" onClick={() => onOpenContact(app?.id ?? document.appId)}>
             {copy.contact}
           </button>
         )}
+        {idPrefix ? <span className="document-article__email">contact@samestudio.kr</span> : <a className="document-article__email" href={emailHref} aria-label={support.accessibility.emailAddress}>contact@samestudio.kr</a>}
+        {idPrefix && <nav className="document-article__policy-links" aria-label={copy.navigation}>
+          {(["privacy", "terms"] as const).filter(type => getDocumentAvailability(type, app?.id ?? document.appId).available).map(type => <a key={type} href={getDocumentUrl(type, app?.id ?? document.appId)} onClick={event => {
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+            event.preventDefault();
+            onOpenDocument(type, app?.id ?? document.appId);
+          }}>{copy[type]}</a>)}
+          {getDocumentAvailability("delete-account", app?.id ?? document.appId).available && <a href={getDocumentUrl("delete-account", app?.id ?? document.appId)}>{copy.deleteAccount}</a>}
+        </nav>}
       </section>
 
       {!contactOnly && (
@@ -331,7 +342,7 @@ function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChan
             {support.responseLines.map((line, index) => <p key={`response-${index}`}>{line}</p>)}
           </aside>
 
-          <section className="document-article__section" aria-labelledby={`${idPrefix}support-faq-title`}>
+          <section className="document-article__section" id={`${idPrefix}support-faq`} aria-labelledby={`${idPrefix}support-faq-title`}>
             <div className="document-article__section-heading">
               <span className="document-article__section-number">03</span>
               <div><h2 id={`${idPrefix}support-faq-title`}>{support.sections.faq}</h2></div>
@@ -369,7 +380,7 @@ function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChan
 export function DocumentArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChange, onOpenDocument, onOpenContact }: DocumentArticleProps) {
   if (document.status === "missing") return <MissingArticle document={document} idPrefix={idPrefix} />;
   if (document.type === "support") {
-    return <SupportArticle document={document} idPrefix={idPrefix} query={query} openFaqIndex={openFaqIndex} onOpenFaqChange={onOpenFaqChange} onOpenContact={onOpenContact} />;
+    return <SupportArticle document={document} idPrefix={idPrefix} query={query} openFaqIndex={openFaqIndex} onOpenFaqChange={onOpenFaqChange} onOpenContact={onOpenContact} onOpenDocument={onOpenDocument} />;
   }
   if (document.type === "privacy") return <PrivacyArticle document={document} idPrefix={idPrefix} />;
   if (document.type === "terms") return <TermsArticle document={document} idPrefix={idPrefix} onOpenDocument={onOpenDocument} />;
