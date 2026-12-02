@@ -1,10 +1,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { existsSync } from "node:fs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const bundledBrowsers = resolve(repoRoot, "outputs/tools/dock-playwright/browsers");
+if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(bundledBrowsers)) process.env.PLAYWRIGHT_BROWSERS_PATH = bundledBrowsers;
 const dockSelector = ".studio-desktop__dock";
-const dockIds = ["mapary", "pulto", "zestoc", "apps", "about", "contact"];
+const dockIds = ["mapary", "pulto", "zestoc", "drum", "game", "apps", "about", "contact"];
 const fullViewports = [
   [320, 568], [360, 800], [375, 812], [390, 844], [430, 932], [844, 390], [360, 840],
   [720, 900], [600, 960], [768, 1024], [1024, 1366], [1024, 768], [1280, 720], [1366, 768],

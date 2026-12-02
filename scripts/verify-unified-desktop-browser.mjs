@@ -92,7 +92,7 @@ page.on("response", response => {
 });
 
 const types = ["support", "privacy", "terms"];
-const dockIds = ["mapary", "pulto", "zestoc", "apps", "about", "contact"];
+const dockIds = ["mapary", "pulto", "zestoc", "drum", "game", "apps", "about", "contact"];
 const windowFor = type => page.locator(`[data-window-id="${type}"]`);
 const check = (name, detail = {}) => report.checks.push({ name, passed: true, ...detail });
 const routeFor = (type, suffix = "") => `${base}/${type}/${suffix}`;
@@ -401,7 +401,7 @@ async function checkAdaptiveViewports() {
       assert.ok(geometry.documentOverflow <= 1, `${type} ${width}×${height}: no document horizontal overflow`);
       assert.ok(geometry.bodyOverflow <= 1, `${type} ${width}×${height}: no body horizontal overflow`);
       assert.ok(geometry.bounds.x >= -1 && geometry.bounds.y >= -1 && geometry.bounds.right <= width + 1 && geometry.bounds.bottom <= height + 1, `${type} ${width}×${height}: window fits viewport`);
-      assert.equal(geometry.dockItems.length, 6, `${type} ${width}×${height}: all six Dock actions are present`);
+      assert.equal(geometry.dockItems.length, 8, `${type} ${width}×${height}: all eight Dock actions are present`);
       assert.ok(geometry.dock.x >= -1 && geometry.dock.right <= width + 1, `${type} ${width}×${height}: Dock fits viewport`);
       assert.ok(geometry.dockItems.every(item => item.width >= 1 && item.height >= 1 && item.x >= -1 && item.right <= width + 1), `${type} ${width}×${height}: every Dock item is reachable`);
       assert.equal(geometry.controls.length, 3, `${type} ${width}×${height}: all window controls exist`);
@@ -680,6 +680,12 @@ try {
   await waitForDesktop("privacy");
   for (const id of dockIds) {
     await page.locator(`[data-dock-id="${id}"]`).click();
+    if (id === "game") {
+      await page.locator('.game-launcher [data-game-id="minesweeper"]').click();
+      await page.locator('[data-window-id="minesweeper"]').waitFor({ state:"visible" });
+      await page.locator('[data-window-id="minesweeper"] .studio-window__controls button').first().click();
+      continue;
+    }
     await page.locator(`[data-window-id="${id}"]`).waitFor({ state: "visible" });
     assert.ok(new URL(page.url()).pathname.startsWith("/privacy"), `Dock ${id}: direct document URL remains active`);
     assert.equal(await windowFor("privacy").getAttribute("data-state"), "open", `Dock ${id}: direct Privacy window remains open`);

@@ -60,7 +60,7 @@ try {
   assert.equal(new URL(page.url()).pathname, "/about/");
   assert.equal(await page.evaluate(() => window.aboutSawIntro), false);
   assert.equal(await about.count(), 1);
-  assert.deepEqual(await page.locator("[data-dock-id]").evaluateAll(items => items.map(item => item.dataset.dockId)), ["mapary", "pulto", "zestoc", "apps", "about", "contact"]);
+  assert.deepEqual(await page.locator("[data-dock-id]").evaluateAll(items => items.map(item => item.dataset.dockId)), ["mapary", "pulto", "zestoc", "drum", "game", "apps", "about", "contact"]);
   assert.equal(await panel.locator("img").getAttribute("src"), studio.logoPath);
   assert.ok(await panel.locator("img").evaluate(img => {
     const image = img.getBoundingClientRect(), header = img.parentElement.getBoundingClientRect();
@@ -179,7 +179,7 @@ try {
   await page.setViewportSize(contextOptions.viewport);
   await page.screenshot({ path: resolve(output, "about-desktop.png") });
   await context.close();
-  report.checks.push("seven CSS viewport samples keep rows and all six Dock icons reachable");
+  report.checks.push("seven CSS viewport samples keep rows and all eight Dock icons reachable");
 
   const fallbackContext = await browser.newContext({ ...contextOptions, javaScriptEnabled: false });
   const fallbackPage = await fallbackContext.newPage();

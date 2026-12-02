@@ -38,8 +38,9 @@ const fontFamilies = { ko: "NanumSquareRound", en: "Nunito", ja: "Zen Maru Gothi
 const fontSamples = { ko: "가나다", en: "SAME STUDIO", ja: "日本語、。", "zh-CN": "简体中文，。", "zh-TW": "繁體中文，。" };
 const fontSizes = ["small", "medium", "large", "extra-large"];
 const themes = ["system", "light", "dark"];
-const windowIds = ["mapary", "pulto", "zestoc", "apps", "about", "contact", "support", "privacy", "terms"];
-const dockIds = ["mapary", "pulto", "zestoc", "apps", "about", "contact"];
+const gameIds = ["minesweeper", "game-2048", "rhythm"];
+const windowIds = ["mapary", "pulto", "zestoc", "drum", ...gameIds, "apps", "about", "contact", "support", "privacy", "terms"];
+const dockIds = ["mapary", "pulto", "zestoc", "drum", "game", "apps", "about", "contact"];
 const documentButtonIndex = { support: 1, privacy: 2, terms: 3 };
 const viewportCases = [
   { width: 320, height: 568, locale: "en", font: "extra-large", theme: "dark", risk: "compact English + XL" },
@@ -308,7 +309,10 @@ async function screenshot(locator, filename) {
 }
 
 async function openWindow(page, id) {
-  if (dockIds.includes(id)) {
+  if (gameIds.includes(id)) {
+    await page.locator('[data-dock-id="game"]').click();
+    await page.locator(`.game-launcher [data-game-id="${id}"]`).click();
+  } else if (dockIds.includes(id)) {
     await page.locator(`[data-dock-id="${id}"]`).click();
   } else {
     await ensureNavigation(page);
@@ -379,7 +383,7 @@ async function measureDesktopGeometry(page, viewport) {
   });
   const [width, height] = viewport;
   const noPageOverflow = geometry.document[1] <= width + 1 && geometry.body[1] <= width + 1;
-  const allDockAccessible = geometry.dockButtons.length === 6 && geometry.dockButtons.every(item => item.visible && item.rect.right <= width + 1 && item.rect.left >= -1 && item.rect.bottom <= height + 1);
+  const allDockAccessible = geometry.dockButtons.length === 8 && geometry.dockButtons.every(item => item.visible && item.rect.right <= width + 1 && item.rect.left >= -1 && item.rect.bottom <= height + 1);
   const menuAccessible = Boolean(geometry.menu && geometry.menu.left >= -1 && geometry.menu.right <= width + 1);
   check(`viewport ${width}x${height} keeps menu, Dock and page within bounds`, noPageOverflow && allDockAccessible && menuAccessible, { viewport: [width, height], documentOverflow: geometry.document[1] - width, bodyOverflow: geometry.body[1] - width, dockVisibleCount: geometry.dockButtons.filter(item => item.visible).length, menuAccessible });
   return geometry;
@@ -614,7 +618,8 @@ async function runViewportMatrix(page, cases) {
       await assertWindowVisible(page, id, viewport);
       if (id === "contact" && item.locale === "ja" && item.width === 320) {
         const tops = await page.locator(".studio-dock .studio-desktop__dock-icon").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
-        check("Japanese compact XL Dock keeps six icons aligned", tops.length === 6 && Math.max(...tops) - Math.min(...tops) <= 1, { iconTops: tops });
+        const rows = new Set(tops.map(top => Math.round(top)));
+        check("Japanese compact XL Dock keeps all eight icons in at most two aligned rows", tops.length === 8 && rows.size <= 2, { iconTops: tops });
         await screenshot(page, "ja/contact-compact-xl-dark.png");
       }
       opened.push(id);
@@ -740,7 +745,7 @@ async function main() {
       } else {
         await runViewportMatrix(page, smokeViewportCases);
       }
-      addSkipped("all nine windows × five locale screenshots", "smoke mode");
+      addSkipped("all thirteen windows × five locale screenshots", "smoke mode");
     }
     await testExternalImageFallbacks(page);
     if (report.errors.length || report.requestFailures.length) {

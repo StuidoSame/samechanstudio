@@ -502,7 +502,7 @@ try {
   const control = (id, index) => win(id).locator(`.studio-window__controls button:nth-of-type(${index})`);
   const checkWindowCount = async () => {
     const count = await page.locator("[data-window-id]").count();
-    assert.equal(count, windowIds.length, "the desktop keeps exactly one registered window for each id");
+    assert.equal(count, windowIds.length + 4, "the desktop keeps one registered window for every legacy app and four playable apps");
   };
 
   async function waitForDesktop(type = null) {
@@ -1131,7 +1131,7 @@ try {
     assert.equal(measurement.viewport.width, width);
     assert.equal(measurement.viewport.height, height);
     addCheck(`viewport ${width}x${height} has no page-level horizontal overflow`, measurement.root.scrollWidth <= measurement.root.clientWidth + 1 && measurement.bodyScrollWidth <= width + 1, measurement);
-    addCheck(`viewport ${width}x${height} keeps six Dock targets visible and reachable`, measurement.items.length === 6 && measurement.items.every(item => item.box.left >= -1 && item.box.right <= width + 1 && item.box.top >= -1 && item.box.bottom <= height + 1 && (measurement.layout !== "single" || (item.width >= 44 && item.height >= 44))), { items: measurement.items, layout: measurement.layout });
+    addCheck(`viewport ${width}x${height} keeps eight Dock targets visible and reachable`, measurement.items.length === 8 && measurement.items.every(item => item.box.left >= -1 && item.box.right <= width + 1 && item.box.top >= -1 && item.box.bottom <= height + 1 && (measurement.layout !== "single" || (item.width >= 44 && item.height >= 44))), { items: measurement.items, layout: measurement.layout });
     if (measurement.visibleNav) addCheck(`viewport ${width}x${height} keeps navigation inside viewport`, measurement.settings.filter(item => item.visible).every(item => item.box.left >= -1 && item.box.right <= width + 1 && item.box.top >= -1 && item.box.bottom <= height + 1), { settings: measurement.settings });
     for (const item of measurement.windows) addCheck(`viewport ${width}x${height} keeps ${item.id} fully inside the usable viewport`, item.box.left >= -1 && item.box.right <= width + 1 && item.box.top >= -1 && item.box.bottom <= height + 1, item);
     report.viewports.push(measurement);
@@ -1677,7 +1677,7 @@ try {
     await closeWindow(id);
     if (width <= 430) await waitForRootClosed();
   }
-  addCheck("12 mobile, landscape, tablet, laptop and ultrawide viewports keep windows, menu popovers and all six Dock targets reachable", report.viewports.length === responsiveViewports.length, { viewports: responsiveViewports });
+  addCheck("12 mobile, landscape, tablet, laptop and ultrawide viewports keep windows, menu popovers and all eight Dock targets reachable", report.viewports.length === responsiveViewports.length, { viewports: responsiveViewports });
 
   // Reduced motion uses local opacity without a moving or deforming frame.
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -1698,7 +1698,7 @@ try {
       return ids.some(id => animationId.startsWith(`native-window:${id}:`))
         && (animation.playState === "running" || animation.playState === "pending");
     });
-    const idle = windows.length === ids.length
+    const idle = windows.length === 13
       && windows.every(element => element.dataset.state === "closed"
         && (element.dataset.windowMotion === undefined || element.dataset.windowMotion === "idle")
         && !element.hasAttribute("data-motion-source"))

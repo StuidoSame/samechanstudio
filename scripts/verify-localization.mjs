@@ -12,6 +12,8 @@ export const SUPPORTED_LOCALES = ["ko", "en", "ja", "zh-CN", "zh-TW"];
 const CATALOG_SOURCES = [
   { id: "shared-ui", file: "app/i18n/locales", localeFiles: true },
   { id: "desktop", file: "app/i18n/desktopMessages.ts", exportName: "desktopMessages" },
+  { id: "drum", file: "app/i18n/drumMessages.ts", getter: "getDrumMessages" },
+  { id: "games", file: "app/i18n/gameMessages.ts", getter: "getGameMessages" },
   { id: "desktop-appearance", file: "app/i18n/desktopMessages.ts", exportName: "DESKTOP_APPEARANCE_MESSAGES" },
   { id: "store", file: "app/i18n/storeMessages.ts", exportName: "STORE_MESSAGES" },
   { id: "document-labels", file: "app/i18n/documentMessages.ts", exportName: "DOCUMENT_MESSAGES" },
@@ -24,6 +26,8 @@ const CATALOG_SOURCES = [
 const REFERENCE_ENTRYPOINTS = {
   "shared-ui": ["getMessages", "useI18n"],
   desktop: ["getDesktopMessages"],
+  drum: ["getDrumMessages"],
+  games: ["getGameMessages"],
   "desktop-appearance": ["DESKTOP_APPEARANCE_MESSAGES"],
   store: ["getStoreMessages"],
   "document-labels": ["getDocumentMessages"],
