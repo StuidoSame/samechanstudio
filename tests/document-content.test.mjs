@@ -134,6 +134,10 @@ test("every original privacy and terms body string renders in all five locales",
 
     assertStringsRendered(privacyHtml, privacyBodyStrings(privacy.content), `privacy ${locale}`);
     assertStringsRendered(termsHtml, termsBodyStrings(terms.content), `terms ${locale}`);
+    for (const [type, html] of [["privacy", privacyHtml], ["terms", termsHtml]]) {
+      assert.match(html, new RegExp(`<article class="document-article document-article--${type}" lang="${locale}"`));
+      assert.equal(html.includes(escapeReactText(getDocumentMessages(locale).translationReviewUnknown)), locale !== "ko");
+    }
 
     const privacyMail = mailtoParams(extractMailto(privacyHtml, "document-article__action"));
     assert.equal(privacyMail.get("subject"), privacy.content.contact.subject);

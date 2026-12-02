@@ -419,7 +419,7 @@ test("renders unique page metadata, canonical URLs, and social cards", async () 
     [
       "/delete-account/",
       "계정 및 데이터 삭제 요청 | SAME STUDIO",
-      "EVRUNE 등 SAME STUDIO 앱 계정과 연결 데이터의 삭제를 요청하고 처리 절차를 확인할 수 있는 공식 페이지입니다.",
+      "EVRUNE 계정과 연결 데이터의 삭제 절차를 확인하고 요청 이메일을 작성할 수 있습니다.",
       "https://samestudio.kr/delete-account/",
     ],
   ];
@@ -726,6 +726,19 @@ test("support app query preserves app-specific mailto and limits legacy or upcom
   assert.doesNotMatch(unknown, /class="cinematic-desktop"|class="cosmic-intro"/);
 });
 
+test("ambiguous document queries render the missing scope before desktop hydration", async () => {
+  for (const type of ["privacy", "terms", "support"]) {
+    const path = `/${type}/?app=zestoc&app=mapary`;
+    const response = await render(path);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /<section class="document-fallback" lang="ko"/);
+    const fallback = extractDocumentFallback(html, path);
+    assert.match(fallback, /class="document-article document-article--missing" lang="ko"/);
+    assert.doesNotMatch(fallback, /id="pulto"|document-article__section|document-article__faq-item/);
+  }
+});
+
 test("legacy document URL aliases reach their local canonical pages with query context intact", async () => {
   for (const [alias, canonical, appId] of [
     ["/support.html", "/support/", "mapary"],
@@ -771,7 +784,8 @@ test("server-renders the public account deletion request page", async () => {
   assert.match(html, /id="deletion-login"/i);
   assert.match(html, /type="checkbox"/i);
   assert.match(html, /mailto:contact@samestudio\.kr/i);
-  assert.match(html, /href="\/privacy\/"/i);
+  assert.match(html, /<article class="archive-document deletion-document" lang="ko"/);
+  assert.match(html, /href="\/privacy\/\?app=evrune"/i);
   assert.match(html, /href="\/support\/"/i);
   const deletionLink = html.match(/<a\b(?=[^>]*href="\/delete-account\/")[^>]*>([^<]*)<\/a>/i);
   assert.equal(deletionLink?.[1], getDesktopMessages("ko").about.deleteAccount);
@@ -781,6 +795,20 @@ test("server-renders the public account deletion request page", async () => {
   const menu = html.match(/<nav id="site-menu"[\s\S]*?<\/nav>/i)?.[0] ?? "";
   assert.ok(menu, "the shared hamburger menu should be rendered");
   assert.ok(!menu.includes(getDesktopMessages("ko").about.deleteAccount));
+});
+
+test("account deletion only renders the form for Studio and EVRUNE scopes", async () => {
+  const response = await render("/delete-account/?app=evrune");
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /<option value="evrune" selected="">EVRUNE<\/option>/);
+
+  for (const query of ["app=mapary", "app=zestoc", "app=unregistered", "app=etc", "app=", "app=evrune&app=studio"]) {
+    const response = await render(`/delete-account/?${query}`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /class="document-article document-article--missing" lang="ko"/);
+    assert.doesNotMatch(html, /id="deletion-email"|value="evrune"[^>]*>EVRUNE<\/option>/);
+  }
 });
 
 test("localizes every account-deletion validation and status message", () => {

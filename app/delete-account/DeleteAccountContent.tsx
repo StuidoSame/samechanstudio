@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CosmicInteractionLayer } from "../components/CosmicInteractionLayer";
 import { SectionCosmos } from "../components/SectionCosmos";
+import { MissingDocumentArticle } from "../components/documents/DocumentArticle";
 import { useI18n } from "../i18n/I18nProvider";
+import type { Locale } from "../i18n/types";
+import { getDocumentAvailability, getDocumentUrl } from "../lib/documentRegistry";
 import { InternalTransitionLink } from "../navigation/InternalTransitionLink";
 import {
   ACCOUNT_DELETION_APPS,
+  DELETE_ACCOUNT_MAIL_MESSAGES,
   DELETE_ACCOUNT_MESSAGES,
 } from "./deleteAccountMessages";
 
@@ -27,10 +31,20 @@ function createReference() {
   return `DEL-${window.crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()}`;
 }
 
-export function DeleteAccountContent() {
+export function DeleteAccountContent({ appId }: { appId: string }) {
   const { locale } = useI18n();
+  if (!getDocumentAvailability("delete-account", appId).available) {
+    return <MissingDocumentArticle locale={locale} />;
+  }
+
+  return <DeleteAccountForm key={appId} locale={locale} initialAppId={appId === "studio" ? "" : appId} />;
+}
+
+function DeleteAccountForm({ locale, initialAppId }: { locale: Locale; initialAppId: string }) {
   const messages = DELETE_ACCOUNT_MESSAGES[locale];
-  const [appId, setAppId] = useState("");
+  const mailMessages = DELETE_ACCOUNT_MAIL_MESSAGES[locale];
+  const privacyUrl = getDocumentUrl("privacy", "evrune");
+  const [appId, setAppId] = useState(initialAppId);
   const [email, setEmail] = useState("");
   const [loginMethod, setLoginMethod] = useState("");
   const [message, setMessage] = useState("");
@@ -69,31 +83,30 @@ export function DeleteAccountContent() {
 
     submittingRef.current = true;
     setIsSubmitting(true);
-    const reference = createReference();
-    const loginName = messages.form.loginNames[loginMethod] ?? loginMethod;
-    const subject = `${messages.form.subject} · ${selectedApp.name} · ${reference}`;
-    const body = [
-      `${messages.form.app}: ${selectedApp.name}`,
-      `${messages.form.email}: ${email.trim()}`,
-      `${messages.form.login}: ${loginName}`,
-      `${messages.form.requestType}: ${messages.form.fullDeletion}`,
-      `${messages.form.reference}: ${reference}`,
-      "",
-      `${messages.form.message}:`,
-      message.trim(),
-      "",
-      messages.form.consent,
-    ].join("\n");
-    const mailto = `mailto:contact@samestudio.kr?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
     try {
-      setResult({ reference, email: maskEmail(email.trim()) });
+      const reference = createReference();
+      const loginName = messages.form.loginNames[loginMethod] ?? loginMethod;
+      const subject = `${messages.form.subject} · ${selectedApp.name} · ${reference}`;
+      const body = [
+        `${messages.form.app}: ${selectedApp.name}`,
+        `${messages.form.email}: ${email.trim()}`,
+        `${messages.form.login}: ${loginName}`,
+        `${messages.form.requestType}: ${messages.form.fullDeletion}`,
+        `${messages.form.reference}: ${reference}`,
+        "",
+        `${messages.form.message}:`,
+        message.trim(),
+        "",
+        messages.form.consent,
+      ].join("\n");
+      const mailto = `mailto:contact@samestudio.kr?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       window.location.assign(mailto);
       submitTimerRef.current = window.setTimeout(() => {
         submittingRef.current = false;
         setIsSubmitting(false);
         submitTimerRef.current = null;
       }, 1000);
+      setResult({ reference, email: maskEmail(email.trim()) });
     } catch {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -102,7 +115,7 @@ export function DeleteAccountContent() {
   };
 
   return (
-    <article className="archive-document deletion-document" aria-labelledby="delete-account-title">
+    <article className="archive-document deletion-document" lang={locale} aria-labelledby="delete-account-title">
       <CosmicInteractionLayer reducedMotion={false} />
 
       <header className="deletion-hero">
@@ -111,7 +124,7 @@ export function DeleteAccountContent() {
         <div className="deletion-kicker"><span>04</span><span>{messages.hero.label}</span><i aria-hidden="true" /></div>
         <h1 id="delete-account-title">{messages.hero.title}</h1>
         <p>{messages.hero.description}</p>
-        <InternalTransitionLink href="/privacy/" className="deletion-text-link">{messages.hero.privacy} →</InternalTransitionLink>
+        <InternalTransitionLink href={privacyUrl} className="deletion-text-link">{messages.hero.privacy} →</InternalTransitionLink>
       </header>
 
       <section className="deletion-notice-grid" aria-label={messages.hero.title}>
@@ -167,12 +180,12 @@ export function DeleteAccountContent() {
               <span>{messages.form.consent}</span>
             </label>
             {errors.consent ? <p className="deletion-error" id="deletion-consent-error">{messages.form.errors.consent}</p> : null}
-            <p className="deletion-privacy-notice" id="deletion-privacy-notice">{messages.form.privacyNotice} <InternalTransitionLink href="/privacy/">{messages.form.privacyLink}</InternalTransitionLink></p>
-            <button className="deletion-submit" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>{isSubmitting ? messages.form.submitting : messages.form.submit} <span aria-hidden="true">→</span></button>
+            <p className="deletion-privacy-notice" id="deletion-privacy-notice">{messages.form.privacyNotice} <InternalTransitionLink href={privacyUrl}>{messages.form.privacyLink}</InternalTransitionLink></p>
+            <button className="deletion-submit" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>{isSubmitting ? messages.form.submitting : mailMessages.compose} <span aria-hidden="true">→</span></button>
           </form>
           {submissionError ? (
             <div className="deletion-submit-error" role="alert">
-              <strong>{messages.form.errors.submitFailed}</strong>
+              <strong>{mailMessages.openFailed}</strong>
               <span>{messages.form.errors.retry}</span>
             </div>
           ) : null}
@@ -208,7 +221,7 @@ export function DeleteAccountContent() {
       </section>
 
       <nav className="deletion-related-links" aria-label={messages.links.ariaLabel}>
-        <InternalTransitionLink href="/privacy/">{messages.links.privacy}</InternalTransitionLink>
+        <InternalTransitionLink href={privacyUrl}>{messages.links.privacy}</InternalTransitionLink>
         <InternalTransitionLink href="/support/">{messages.links.support}</InternalTransitionLink>
         <InternalTransitionLink href="/">{messages.links.home}</InternalTransitionLink>
       </nav>

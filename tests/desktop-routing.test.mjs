@@ -39,6 +39,12 @@ for (const type of ['support', 'privacy', 'terms']) test(`${type} plain entry is
   const hostile = parseDesktopLocation(`/${type}/?app=${encodeURIComponent('<script>alert(1)</script>')}`);
   assert.equal(resolveDocument(type, hostile.appId, 'en').status, 'missing');
   assert.equal(parseDesktopLocation(`/${type}/?app=${'x'.repeat(500)}`).appId.length, 100);
+  for (const query of ['app=', 'app=zestoc&app=mapary', 'app=studio&app=studio']) {
+    const ambiguous = parseDesktopLocation(`/${type}/?${query}`);
+    assert.equal(ambiguous.appId, 'unknown');
+    assert.equal(ambiguous.view, 'reader');
+    assert.equal(resolveDocument(type, ambiguous.appId, 'en').status, 'missing');
+  }
 });
 
 test('unsupported routes/protocols are excluded and malformed hashes do not execute or select nodes', () => {

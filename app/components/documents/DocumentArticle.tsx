@@ -3,6 +3,7 @@
 import type { MouseEvent } from "react";
 import Link from "next/link";
 import { getDocumentMessages } from "../../i18n/documentMessages";
+import type { Locale } from "../../i18n/types";
 import { createSupportCategories, createSupportRequest, type EtcInquiryType } from "../../support/supportInquiries";
 import type { ResolvedDocument } from "../../lib/documentContentData";
 import { getDocumentAvailability, getDocumentUrl, type DocumentWindowType } from "../../lib/documentRegistry";
@@ -25,19 +26,23 @@ function makeMailto(subject: string, body: string) {
 
 function ArticleHero({
   id,
+  uiLocale,
   label,
   title,
   description,
   updated,
+  translationReview,
   ariaLabel,
   appName,
   scope,
 }: {
   id: string;
+  uiLocale: Locale;
   label: string;
   title: string;
   description: string;
   updated?: string;
+  translationReview?: string;
   ariaLabel?: string;
   appName?: string;
   scope?: string;
@@ -46,21 +51,22 @@ function ArticleHero({
     <header className="document-article__hero">
       <div className="document-article__hero-kicker" aria-label={ariaLabel}>
         <span>{label}</span>
-        {scope && <span className="document-article__scope">{scope}</span>}
+        {scope && <span className="document-article__scope" lang={uiLocale}>{scope}</span>}
       </div>
       {appName && <p className="document-article__app-name">{appName}</p>}
       <h1 id={id}>{title}</h1>
       <p className="document-article__description">{description}</p>
       {updated && <p className="document-article__updated">{updated}</p>}
+      {translationReview && <p className="document-article__updated" lang={uiLocale}>{translationReview}</p>}
     </header>
   );
 }
 
-function MissingArticle({ document, idPrefix }: Pick<DocumentArticleProps, "document" | "idPrefix">) {
-  const copy = getDocumentMessages(document.requestedLocale);
+export function MissingDocumentArticle({ appName, locale, idPrefix = "" }: { appName?: string; locale: Locale; idPrefix?: string }) {
+  const copy = getDocumentMessages(locale);
   return (
-    <article className="document-article document-article--missing" aria-labelledby={`${idPrefix}document-missing-title`}>
-      {document.app && <p className="document-article__app-name">{document.app.name}</p>}
+    <article className="document-article document-article--missing" lang={locale} aria-labelledby={`${idPrefix}document-missing-title`}>
+      {appName && <p className="document-article__app-name">{appName}</p>}
       <h1 id={`${idPrefix}document-missing-title`}>{copy.missingTitle}</h1>
       <p>{copy.missingDescription}</p>
     </article>
@@ -72,20 +78,23 @@ function PrivacyArticle({ document, idPrefix }: {
   idPrefix: string;
 }) {
   const { content } = document;
+  const copy = getDocumentMessages(document.requestedLocale);
   const contactMailto = makeMailto(content.contact.subject, "");
   const hasDeleteAccount = document.app?.kind === "studio" || document.app?.id === "evrune";
 
   return (
-    <article className="document-article document-article--privacy" aria-labelledby={`${idPrefix}privacy-title`}>
+    <article className="document-article document-article--privacy" lang={document.sourceLocale ?? undefined} aria-labelledby={`${idPrefix}privacy-title`}>
       <ArticleHero
         id={`${idPrefix}privacy-title`}
+        uiLocale={document.requestedLocale}
         label={content.hero.label}
         title={content.hero.title}
         description={content.hero.description}
         updated={content.hero.updated}
+        translationReview={document.requestedLocale !== "ko" ? copy.translationReviewUnknown : undefined}
         ariaLabel={content.hero.archiveAriaLabel}
         appName={document.app?.name}
-        scope={document.scope === "shared" ? getDocumentMessages(document.requestedLocale).sharedPolicy : undefined}
+        scope={document.scope === "shared" ? copy.sharedPolicy : undefined}
       />
 
       <section className="document-article__summary" aria-label={content.contents.navigationLabel}>
@@ -188,13 +197,15 @@ function TermsArticle({ document, idPrefix, onOpenDocument }: {
   };
 
   return (
-    <article className="document-article document-article--terms" aria-labelledby={`${idPrefix}terms-title`}>
+    <article className="document-article document-article--terms" lang={document.sourceLocale ?? undefined} aria-labelledby={`${idPrefix}terms-title`}>
       <ArticleHero
         id={`${idPrefix}terms-title`}
+        uiLocale={document.requestedLocale}
         label={content.hero.label}
         title={content.hero.title}
         description={content.hero.description}
         updated={content.hero.updated}
+        translationReview={document.requestedLocale !== "ko" ? copy.translationReviewUnknown : undefined}
         ariaLabel={content.hero.archiveAriaLabel}
         appName={document.app?.name}
         scope={document.scope === "shared" ? copy.sharedPolicy : undefined}
@@ -286,11 +297,12 @@ function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChan
     .filter(({ item }) => !normalizedQuery || [item.question, ...item.answer].some((value) => value.toLocaleLowerCase(document.requestedLocale).includes(normalizedQuery)));
 
   return (
-    <article className="document-article document-article--support" aria-labelledby={`${idPrefix}support-title`}>
+    <article className="document-article document-article--support" lang={document.sourceLocale ?? undefined} aria-labelledby={`${idPrefix}support-title`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {app?.icon && idPrefix && <img className="document-article__app-icon" src={app.icon} alt="" width={62} height={62} decoding="async" />}
       <ArticleHero
         id={`${idPrefix}support-title`}
+        uiLocale={document.requestedLocale}
         label={support.hero.label}
         title={support.hero.title}
         description={support.hero.description}
@@ -381,7 +393,7 @@ function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChan
 }
 
 export function DocumentArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChange, onOpenDocument, onOpenContact, staticContent }: DocumentArticleProps) {
-  if (document.status === "missing") return <MissingArticle document={document} idPrefix={idPrefix} />;
+  if (document.status === "missing") return <MissingDocumentArticle appName={document.app?.name} locale={document.requestedLocale} idPrefix={idPrefix} />;
   if (document.type === "support") {
     return <SupportArticle document={document} idPrefix={idPrefix} query={query} openFaqIndex={openFaqIndex} onOpenFaqChange={onOpenFaqChange} onOpenContact={onOpenContact} onOpenDocument={onOpenDocument} staticContent={staticContent} />;
   }

@@ -48,6 +48,13 @@ export function getDocumentApp(appId = "studio"): DocumentApp | undefined {
   return DOCUMENT_APPS.find((app) => app.id === normalized);
 }
 
+export function getRequestedDocumentAppId(query: string | readonly string[] | undefined): string {
+  if (query === undefined) return "studio";
+
+  const value = typeof query === "string" ? query : query.length === 1 ? query[0] : "";
+  return value.slice(0, 100) || "unknown";
+}
+
 export function isDocumentWindowType(value: string): value is DocumentWindowType {
   return (DOCUMENT_WINDOW_TYPES as readonly string[]).includes(value);
 }
@@ -84,7 +91,7 @@ export function getDocumentAvailability(type: DocumentType, appId = "studio"): D
   } else if (type === "terms" && app && hasPolicyReference) {
     scope = app.kind === "studio" ? "studio" : "shared";
     sourcePaths = ["app/terms/termsMessages.ts"];
-  } else if (type === "delete-account" && (app?.kind === "studio" || app?.id === "evrune")) {
+  } else if (type === "delete-account" && (appId === "studio" || app?.id === "evrune")) {
     scope = "app-specific";
     sourcePaths = ["app/delete-account/deleteAccountMessages.ts"];
   }

@@ -98,7 +98,7 @@ export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadi
     else onReadingStateChange({ view: "home", mobileList: false });
   };
 
-  return <div className={`document-window document-window--${type}`} data-view={showReader ? "reader" : "home"}>
+  return <div className={`document-window document-window--${type}`} lang={locale} data-view={showReader ? "reader" : "home"}>
     {showReader && <div className="document-window__toolbar">
       <button type="button" className="document-window__back" onClick={back}>‹ {type === "support" ? copy.backToApps : experienceCopy.backToOverview}</button>
       <strong>{copy[type]}</strong>
@@ -111,7 +111,7 @@ export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadi
       onReadingStateChange(showReader ? { scrollTop: event.currentTarget.scrollTop } : { homeScrollTop: event.currentTarget.scrollTop });
     }}>
       {showReader ? <div className="document-window__reader">
-        {sections.length > 0 && <details className="document-window__contents"><summary>{copy.contents}</summary><nav aria-label={copy.contents}><ol>{sections.map(section => <li key={section.id}><button type="button" aria-current={readingState.sectionId === section.id ? "location" : undefined} onClick={() => read(section.id)}>{section.title}</button></li>)}</ol></nav></details>}
+        {sections.length > 0 && <details className="document-window__contents"><summary>{copy.contents}</summary><nav aria-label={copy.contents}><ol lang={doc.sourceLocale ?? undefined}>{sections.map(section => <li key={section.id}><button type="button" aria-current={readingState.sectionId === section.id ? "location" : undefined} onClick={() => read(section.id)}>{section.title}</button></li>)}</ol></nav></details>}
         <DocumentArticle document={doc} idPrefix={prefix} query={readingState.query ?? ""} openFaqIndex={readingState.openFaqIndex ?? null} onOpenFaqChange={index => onReadingStateChange({ openFaqIndex: index })} onOpenDocument={onOpenDocument} onOpenContact={onOpenContact} />
       </div> : <DocumentExperience document={doc} query={readingState.query ?? ""} onQueryChange={query => onReadingStateChange({ query })} onSelectApp={selectApp} onRead={read} onOpenContact={onOpenContact} />}
     </div>

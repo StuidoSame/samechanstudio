@@ -53,7 +53,7 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
       "delete-account": {
         title: "계정 및 데이터 삭제 요청 | SAME STUDIO",
         description:
-          "EVRUNE 등 SAME STUDIO 앱 계정과 연결 데이터의 삭제를 요청하고 처리 절차를 확인할 수 있는 공식 페이지입니다.",
+          "EVRUNE 계정과 연결 데이터의 삭제 절차를 확인하고 요청 이메일을 작성할 수 있습니다.",
       },
     },
     home: {
@@ -103,7 +103,7 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
       "delete-account": {
         title: "Account & Data Deletion Request | SAME STUDIO",
         description:
-          "Use this official page to request deletion of an EVRUNE or other supported SAME STUDIO app account and linked data.",
+          "Review the deletion process and draft an email to request deletion of your EVRUNE account and linked data.",
       },
     },
     home: {
@@ -146,7 +146,7 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
       "delete-account": {
         title: "アカウントとデータの削除依頼 | SAME STUDIO",
         description:
-          "EVRUNEなど対応するSAME STUDIOアプリのアカウントと関連データの削除を依頼し、手続きを確認できる公式ページです。",
+          "EVRUNEのアカウントと関連データの削除手順を確認し、依頼メールを作成できます。",
       },
     },
     home: {
@@ -189,7 +189,7 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
       "delete-account": {
         title: "申请删除账号与数据 | SAME STUDIO",
         description:
-          "通过官方页面申请删除 EVRUNE 等受支持的 SAME STUDIO 应用账号及关联数据，并了解处理流程。",
+          "了解 EVRUNE 账号及关联数据的删除流程，并撰写删除申请邮件。",
       },
     },
     home: {
@@ -232,7 +232,7 @@ export const SEO_CONTENT: Record<Locale, SeoLocaleContent> = {
       "delete-account": {
         title: "申請刪除帳號與資料 | SAME STUDIO",
         description:
-          "透過官方頁面申請刪除 EVRUNE 等支援的 SAME STUDIO 應用程式帳號與關聯資料，並瞭解處理流程。",
+          "瞭解 EVRUNE 帳號與關聯資料的刪除流程，並撰寫刪除申請郵件。",
       },
     },
     home: {

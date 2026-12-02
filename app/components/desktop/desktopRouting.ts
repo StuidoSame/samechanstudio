@@ -1,4 +1,4 @@
-import { getDocumentApp, getDocumentUrl, isDocumentWindowType, type DocumentWindowType } from "../../lib/documentRegistry.ts";
+import { getDocumentApp, getDocumentUrl, getRequestedDocumentAppId, isDocumentWindowType, type DocumentWindowType } from "../../lib/documentRegistry.ts";
 import { createDesktopState, desktopReducer, type DesktopState } from "./desktopState.ts";
 
 export type DesktopDocumentTarget = { type: DocumentWindowType; appId: string; view: "home" | "reader"; sectionId?: string };
@@ -23,8 +23,8 @@ export function parseDesktopLocation(value: string | URL, base = "https://samest
   const type = path.slice(1);
   if (!isDocumentWindowType(type)) return null;
   const values = url.searchParams.getAll("app");
-  const requested = values.length === 1 ? values[0].slice(0, 100) : "studio";
-  const appId = getDocumentApp(requested)?.id ?? (requested || "unknown");
+  const requested = getRequestedDocumentAppId(values.length ? values : undefined);
+  const appId = getDocumentApp(requested)?.id ?? requested;
   return { kind: "document", type, appId, view: values.length > 0 || Boolean(url.hash) ? "reader" : "home", sectionId: documentSectionFromHash(url.hash) };
 }
 

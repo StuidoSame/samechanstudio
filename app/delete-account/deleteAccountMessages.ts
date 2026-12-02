@@ -164,3 +164,11 @@ export const DELETE_ACCOUNT_MESSAGES: Record<Locale, DeleteAccountMessages> = {
   "zh-CN": zhCN,
   "zh-TW": zhTW,
 };
+
+export const DELETE_ACCOUNT_MAIL_MESSAGES = {
+  ko: { compose: ko.form.submit, openFailed: "메일 앱을 열 수 없습니다." },
+  en: { compose: en.form.submit, openFailed: "Could not open your mail app." },
+  ja: { compose: ja.form.submit, openFailed: "メールアプリを開けませんでした。" },
+  "zh-CN": { compose: "撰写账号删除申请邮件", openFailed: "无法打开邮件应用。" },
+  "zh-TW": { compose: "撰寫帳號刪除申請郵件", openFailed: "無法開啟郵件應用程式。" },
+} satisfies Record<Locale, { compose: string; openFailed: string }>;
