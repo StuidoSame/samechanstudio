@@ -12,6 +12,7 @@ import { ContactForm } from "./ContactForm";
 import type { ContactRequest } from "./contactMailto";
 import { StoreWindow } from "../store/StoreWindow";
 import { DocumentLink } from "../documents/DocumentLink";
+import { STUDIO_INFORMATION } from "../../lib/studioInformation";
 
 function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
   const { locale } = useI18n();
@@ -63,23 +64,79 @@ function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
   );
 }
 
-function AboutStudio() {
+export function AboutStudio({ onOpenContact }: { onOpenContact?: () => void }) {
   const { locale, messages } = useI18n();
   const copy = getDesktopMessages(locale);
+  const [status, setStatus] = useState<"copied" | "copyFailed" | null>(null);
+  const copyAttempt = useRef(0);
+  const info = STUDIO_INFORMATION;
+  const fields = [
+    { label: messages.footer.businessNameLabel, value: info.legalBusinessName },
+    { label: messages.footer.representativeLabel, value: [info.representative, info.representativeRomanization].filter(Boolean).join(" ") },
+    { label: messages.footer.businessRegistrationLabel, value: info.registrationNumber, copyable: true },
+    { label: copy.about.businessType, value: info.businessType },
+    { label: copy.about.establishedDate, value: info.establishedDate },
+    { label: copy.about.businessAddress, value: info.businessAddress },
+    { label: copy.about.mailOrderRegistrationNumber, value: info.mailOrderRegistrationNumber },
+    { label: messages.footer.emailLabel, value: info.email, href: `mailto:${info.email}`, copyable: true },
+    { label: copy.about.website, value: info.website, href: info.website, copyable: true },
+  ];
+  async function copyValue(value: string) {
+    const attempt = ++copyAttempt.current;
+    setStatus(null);
+    try {
+      await navigator.clipboard.writeText(value);
+      if (attempt === copyAttempt.current) setStatus("copied");
+    } catch {
+      if (attempt === copyAttempt.current) setStatus("copyFailed");
+    }
+  }
+  const developer = info.developer;
   return (
     <article className="desktop-about">
-      <div className="desktop-about__graphic" aria-hidden="true"><span /><span /></div>
-      <div>
-        <p className="desktop-eyebrow">{copy.windowNames.about}</p>
-        <h2>SAME STUDIO</h2>
+      <header className="desktop-about__identity">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={info.logoPath} width={88} height={88} alt="" />
+        <h2>{info.studioName}</h2>
+        <p className="desktop-about__type">{copy.about.studioType}</p>
         <p className="desktop-about__motto">{copy.about.motto}</p>
         <p>{SEO_CONTENT[locale].home.introduction}</p>
-        <a className="desktop-text-link" href="https://github.com/StuidoSame" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <nav className="desktop-policy-links" aria-label={copy.about.policies}>
-          <DocumentLink type="support" appId="studio">{copy.menu.support}</DocumentLink><DocumentLink type="privacy" appId="studio">{copy.menu.privacy}</DocumentLink><DocumentLink type="terms" appId="studio">{copy.menu.terms}</DocumentLink><Link href="/delete-account/">{copy.about.deleteAccount}</Link>
-        </nav>
-        <details className="desktop-business"><summary>{copy.about.business}</summary><p>{messages.footer.businessNameLabel}: 세임스튜디오 (SAME STUDIO)<br />{messages.footer.businessRegistrationLabel}: 272-08-03608<br />{messages.footer.representativeLabel}: 김동찬 KIM DONGCHAN<br />{messages.footer.emailLabel}: <a href="mailto:contact@samestudio.kr">contact@samestudio.kr</a></p></details>
-      </div>
+      </header>
+      <section className="desktop-about__card" aria-label={copy.about.business}>
+        <h3>{copy.about.business}</h3>
+        <dl>
+          {fields.map(({ label, value, href, copyable }) => value && (
+            <div className="desktop-about__row" key={label}>
+              <dt>{label}</dt>
+              <dd>
+                <span>{href ? <a href={href}>{value}</a> : value}</span>
+                {copyable && onOpenContact && (
+                  <button type="button" aria-label={copy.about.copyValue.replace("{label}", label)} onClick={() => void copyValue(value)}>{copy.about.copy}</button>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {onOpenContact && <p className="desktop-about__copy-status" role="status">{status ? copy.about[status] : ""}</p>}
+      </section>
+      {developer && (developer.name || developer.role?.[locale] || developer.introduction?.[locale] || developer.githubUrl) && <section className="desktop-about__card">
+        <h3>{copy.about.developer}</h3>
+        {developer.name && <p>{developer.name}</p>}
+        {developer.role?.[locale] && <p>{developer.role[locale]}</p>}
+        {developer.introduction?.[locale] && <p>{developer.introduction[locale]}</p>}
+        {developer.githubUrl && <a href={developer.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>}
+      </section>}
+      <nav className="desktop-about__links" aria-label={copy.about.officialLinks}>
+        <a href={info.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+        {onOpenContact ? <button type="button" onClick={onOpenContact}>{copy.windowNames.contact}</button> : <a href={`mailto:${info.email}`}>{copy.windowNames.contact}</a>}
+      </nav>
+      <nav className="desktop-policy-links" aria-label={copy.about.policies}>
+        <DocumentLink type="support" appId="studio">{copy.menu.support}</DocumentLink>
+        <DocumentLink type="privacy" appId="studio">{copy.menu.privacy}</DocumentLink>
+        <DocumentLink type="terms" appId="studio">{copy.menu.terms}</DocumentLink>
+        <Link href="/delete-account/">{copy.about.deleteAccount}</Link>
+      </nav>
+      <p className="desktop-about__copyright">© {info.copyrightYear} {info.studioName}</p>
     </article>
   );
 }
@@ -87,7 +144,7 @@ function AboutStudio() {
 export function DesktopWindowContent({ id, onOpen, contactRequest }: { id: DesktopWindowId; onOpen: (id: DesktopWindowId) => void; contactRequest?: ContactRequest | null }) {
   if (id === "mapary" || id === "pulto") return <StoreWindow appId={FEATURED_APPS[id].id} />;
   if (id === "apps") return <AppsPortfolio onOpen={onOpen} />;
-  if (id === "about") return <AboutStudio />;
+  if (id === "about") return <AboutStudio onOpenContact={() => onOpen("contact")} />;
   if (id === "contact") return <ContactForm contactRequest={contactRequest} />;
   return <StoreWindow appId="zestoc" />;
 }
