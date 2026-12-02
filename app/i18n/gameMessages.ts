@@ -5,7 +5,7 @@ export type GameId = "minesweeper" | "game-2048" | "rhythm";
 export type GameMessages = {
   launcher: Record<"label" | "choose" | "open" | "minimized" | "running" | "closed", string>;
   common: Record<"level" | "best" | "play" | "newGame" | "confirmReset" | "cancel" | "reset" | "paused" | "win" | "lose" | "continue" | "score" | "moves" | "biggest" | "controls" | "settings" | "time" | "played" | "wins" | "losses" | "winRate" | "loading", string>;
-  mines: Record<"flags" | "flagMode" | "board" | "cell" | "hidden" | "flag" | "revealed" | "mine" | "wrongFlag" | "guidance" | "switchConfirm" | "ready" | "records" | "help" | "revealMode" | "fit" | "zoomIn" | "zoomOut" | "zoomHint" | "desktopHelp" | "touchHelp" | "playing" | "close", string>;
+  mines: Record<"flags" | "flagMode" | "board" | "cell" | "hidden" | "flag" | "revealed" | "mine" | "wrongFlag" | "switchConfirm" | "ready" | "records" | "help" | "revealMode" | "fit" | "zoomIn" | "zoomOut" | "zoomHint" | "desktopHelp" | "touchHelp" | "playing" | "close", string>;
   tiles: Record<"board" | "guidance" | "win" | "lost", string>;
   rhythm: Record<"tutorial" | "instructions" | "play" | "pause" | "resume" | "retry" | "back" | "choose" | "prepare" | "audioError" | "volume" | "music" | "hits" | "mute" | "speed" | "offset" | "guide" | "accuracy" | "combo" | "bestCombo" | "progress" | "total" | "newBest" | "grade" | "perfect" | "great" | "good" | "miss" | "results" | "timeUnit" | "rank" | "missed", string>;
   levels: Record<"easy" | "normal" | "hard" | "expert", string>;
@@ -56,7 +56,6 @@ export const GAME_MESSAGES = {
       revealed: "Open {count}",
       mine: "Mine",
       wrongFlag: "Incorrect flag",
-      guidance: "Reveal a square with a click. Right-click, hold, or press F to place a flag. Open numbers again to clear nearby squares when the flags match.",
       switchConfirm: "Switch difficulty? Your current board will be saved.",
       ready: "Choose a square to start",
       records: "Records",
@@ -66,7 +65,7 @@ export const GAME_MESSAGES = {
       zoomIn: "Zoom in",
       zoomOut: "Zoom out",
       zoomHint: "Zoom in to tap smaller tiles accurately.",
-      desktopHelp: "Left click or Enter/Space opens a tile. Right click or F toggles a flag. Use the arrows to move between tiles.",
+      desktopHelp: "Left click or Enter/Space opens a tile. Right click or F toggles a flag. Use the arrows to move between tiles. Open a numbered tile again to reveal its neighbors when the adjacent flags match its number.",
       touchHelp: "Tap to open a tile. Hold or use Flag mode to place or remove a flag. Pinch to zoom and drag to move around the board.",
       playing: "In progress",
       close: "Close",
@@ -166,7 +165,6 @@ export const GAME_MESSAGES = {
       revealed: "공개됨 {count}",
       mine: "지뢰",
       wrongFlag: "잘못 놓인 깃발",
-      guidance: "칸을 눌러 열고, 우클릭하거나 길게 누르거나 F 키를 눌러 깃발을 놓으세요. 주변 깃발 수가 맞으면 숫자 칸을 다시 눌러 주변을 열 수 있습니다.",
       switchConfirm: "난이도를 변경할까요? 현재 보드는 저장됩니다.",
       ready: "칸을 선택해 시작하세요",
       records: "기록",
@@ -176,7 +174,7 @@ export const GAME_MESSAGES = {
       zoomIn: "확대",
       zoomOut: "축소",
       zoomHint: "타일을 정확히 누르기 어려우면 보드를 확대하세요.",
-      desktopHelp: "마우스 왼쪽 버튼이나 Enter/Space로 칸을 엽니다. 오른쪽 버튼이나 F 키로 깃발을 표시하거나 해제합니다. 방향키로 칸 사이를 이동합니다.",
+      desktopHelp: "마우스 왼쪽 버튼이나 Enter/Space로 칸을 엽니다. 오른쪽 버튼이나 F 키로 깃발을 표시하거나 해제합니다. 방향키로 칸 사이를 이동합니다. 주변 깃발 수가 숫자와 같을 때 열린 숫자 칸을 다시 누르면 주변 칸이 열립니다.",
       touchHelp: "터치하면 칸이 열립니다. 길게 누르거나 깃발 모드를 사용해 깃발을 표시하거나 해제하세요. 두 손가락으로 확대하고 드래그해 보드를 이동합니다.",
       playing: "진행 중",
       close: "닫기",
@@ -276,7 +274,6 @@ export const GAME_MESSAGES = {
       revealed: "開いたマス {count}",
       mine: "地雷",
       wrongFlag: "誤った旗",
-      guidance: "マスを押して開きます。右クリック、長押し、またはFキーで旗を立てます。周りの旗の数が合えば、数字をもう一度押して周囲を開けます。",
       switchConfirm: "難易度を変えますか？ 現在の盤面は保存されます。",
       ready: "マスを選んで始めましょう",
       records: "記録",
@@ -286,7 +283,7 @@ export const GAME_MESSAGES = {
       zoomIn: "拡大",
       zoomOut: "縮小",
       zoomHint: "小さなマスを正確にタップするには拡大してください。",
-      desktopHelp: "左クリックまたはEnter/Spaceキーでマスを開きます。右クリックまたはFキーで旗を立てる・外すことができます。矢印キーでマスを移動します。",
+      desktopHelp: "左クリックまたはEnter/Spaceキーでマスを開きます。右クリックまたはFキーで旗を立てる・外すことができます。矢印キーでマスを移動します。周囲の旗の数が数字と一致したら、開いた数字のマスをもう一度押すと周りのマスが開きます。",
       touchHelp: "タップしてマスを開きます。長押しするか旗モードで旗を立てる・外すことができます。ピンチで拡大し、ドラッグで盤面を移動します。",
       playing: "プレイ中",
       close: "閉じる",
@@ -386,7 +383,6 @@ export const GAME_MESSAGES = {
       revealed: "已打开 {count}",
       mine: "地雷",
       wrongFlag: "错误的旗帜",
-      guidance: "点击格子打开。右键、长按或按F键插旗。周围旗帜数量正确时，再按数字格就能打开相邻格子。",
       switchConfirm: "要切换难度吗？当前棋盘会保存。",
       ready: "选择一个格子开始",
       records: "记录",
@@ -396,7 +392,7 @@ export const GAME_MESSAGES = {
       zoomIn: "放大",
       zoomOut: "缩小",
       zoomHint: "格子太小时，请放大棋盘以便准确点击。",
-      desktopHelp: "单击鼠标左键或按 Enter/Space 翻开格子。右键单击或按 F 插旗或取消旗帜。使用方向键在格子间移动。",
+      desktopHelp: "单击鼠标左键或按 Enter/Space 翻开格子。右键单击或按 F 插旗或取消旗帜。使用方向键在格子间移动。当周围旗帜数量与数字一致时，再点一次已打开的数字格即可翻开相邻格子。",
       touchHelp: "点按格子即可翻开。长按或使用插旗模式来插旗或取消旗帜。双指捏合可缩放，拖动可移动棋盘。",
       playing: "进行中",
       close: "关闭",
@@ -496,7 +492,6 @@ export const GAME_MESSAGES = {
       revealed: "已開啟 {count}",
       mine: "地雷",
       wrongFlag: "錯誤的旗幟",
-      guidance: "點選方格開啟。按右鍵、長按或按F鍵插旗。周圍旗幟數量正確時，再按數字格即可開啟相鄰方格。",
       switchConfirm: "要切換難度嗎？目前的棋盤會儲存。",
       ready: "選擇一個方格開始",
       records: "紀錄",
@@ -506,7 +501,7 @@ export const GAME_MESSAGES = {
       zoomIn: "放大",
       zoomOut: "縮小",
       zoomHint: "方格太小時，請放大棋盤以便準確點選。",
-      desktopHelp: "按滑鼠左鍵或 Enter/Space 開啟方格。按右鍵或 F 鍵插旗或移除旗幟。使用方向鍵在方格間移動。",
+      desktopHelp: "按滑鼠左鍵或 Enter/Space 開啟方格。按右鍵或 F 鍵插旗或移除旗幟。使用方向鍵在方格間移動。周圍旗幟數量與數字相符時，再按一次已開啟的數字方格即可開啟相鄰方格。",
       touchHelp: "點按方格即可開啟。長按或使用插旗模式來插旗或移除旗幟。雙指捏合可縮放，拖曳可移動棋盤。",
       playing: "進行中",
       close: "關閉",

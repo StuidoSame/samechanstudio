@@ -71,7 +71,7 @@ const INITIAL_LAYOUT: Record<DesktopWindowId, DesktopBounds> = {
   privacy: { x: 366, y: 54, width: 940, height: 650 },
   terms: { x: 366, y: 54, width: 940, height: 650 },
   drum: { x: 210, y: 25, width: 1000, height: 690 },
-  minesweeper: { x: 120, y: 35, width: 620, height: 650 },
+  minesweeper: { x: 120, y: 35, width: 500, height: 570 },
   "game-2048": { x: 630, y: 70, width: 510, height: 650 },
   rhythm: { x: 950, y: 25, width: 620, height: 710 },
 };
