@@ -1,5 +1,12 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_LOCALIZATION_5_LOCALE_PARTIAL`
+
+- 5언어 일반 UI·Dock/창·Header/Footer·인트로/a11y 라벨, cookie/Accept-Language SSR와 hydration/SEO/폰트 일치, 공식 스토어 날짜·원문 언어, 문서/삭제 app 범위를 수정했다. [현지화 감사 보고서](LOCALIZATION_REPORT.md). 승인된 디자인·브랜드·정책 원문/날짜·공식 snapshot 보존.
+- 언어당380 UI schema키/590 leaf, 누락·빈값·타입·placeholder·중복0. 기존 값23개 수정·신규9키×5언어. Unit286/286·현지화10/10+raw audit·HTML27/27·typecheck·전체lint·최종build PASS. Edge 현지화436/436(60조합·12뷰·직접20), WebKit114/114(7뷰·일본어320XL), 계정 삭제 두 엔진20/20, 기존 정상 모션147/147·통합 라우팅50/50/fallback6 PASS. 마지막 변경별 재검증 범위는 보고서에 구분했다.
+- 원어민·법적 번역 승인·일부 중국어 공식 원문 script·물리 Mac/mobile/foldable·screen reader/zoom은 UNKNOWN이므로 PARTIAL이다. legacy localStorage-only 첫 요청의 서버 언어 한계도 기록했다. 최종 loopback 미리보기 http://127.0.0.1:3002/ 유지, Push/배포0.
+- 시작11b9e9c clean/ahead13·fetch/ff-only pull 성공. 소스/검증262f28c·0d32d85·16d53e5·c94ca41·3195334 및 별도 문서 커밋. 기록 시점 HEAD3195334, 최신 HEAD는 Git 확인. 기존 키/파일 삭제0; 신규 미사용 키 커밋 전 정리·중복 폰트 함수2개 제거. 실제 root6.1SolHigh/담당Sol6.2High·xhigh/TerraMedium/Luna3역할, 제공 Fast tier·청구토큰 UNKNOWN/설정 보존. Graft6도구 freshness·RTK1.3.0 수동 사용 확인.
+
 2026-12-02 KST · `WEBSITE_GPT_6_2_SOL_MIGRATION_PARTIAL`
 
 - 프로젝트 기본/하위 기본과 Sol3역할을 `gpt-6.2-sol`의 medium/high/xhigh로 전환했다. Luna/Terra4파일·기존7역할·한도2·7계층·보안/적응형 지침·과거 보고서16파일/검색일치48건을 보존했다. 현행 실행 설정의 구형 Sol 참조0. [모델 전환 보고서](GPT_6_2_SOL_MIGRATION_REPORT.md).

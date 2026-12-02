@@ -8,6 +8,7 @@
 | 스타일 | 관련 화면·브라우저 표시·반응형 확인 |
 | 기능 | 관련 기능·단위 테스트, 빌드, 영향 범위의 화면·동작 |
 | 상태 관리 | 상태 복구와 관련 회귀 |
+| 로컬라이제이션 | `npm run test:i18n`, 정적 UI 문구·동적 키 후보 검토, 영향 화면별 browser 검사 |
 | SEO | 메타데이터, 링크, 검색 설정 |
 | 개인정보·보안 | 관련 안전성·회귀·영향 분석과 [MODEL_ROUTING](MODEL_ROUTING.md) 검토 |
 | 배포 | 프로덕션 빌드, 통합 QA, 배포 전 검증 |
@@ -54,6 +55,19 @@ npm run build
 node --test tests/rendered-html.test.mjs
 node scripts/verify-graft.mjs
 ```
+
+### 로컬라이제이션 검증
+
+`npm run test:i18n`은 현재 카탈로그의 다섯 로케일 구조·placeholder·누락/불일치·중복 key와 정적 hardcoded 문구 후보를 검사한다. 기준 비교는 `node scripts/verify-localization.mjs --ref <로컬기준SHA>`를 명시할 때 추가한다. `live-candidate`, `reviewed-brand`, `internal`, `legacy` 분류는 검토를 돕는 후보일 뿐 실제 노출 여부의 증거가 아니다. 동적 로케일 조회와 화면의 런타임 접근성은 코드 경로 및 실제 렌더링으로 별도 확인한다.
+
+로컬 서버를 실행한 뒤 다음 smoke 검사를 사용할 수 있다. 두 엔진은 각각 별도로 실행한다.
+
+```powershell
+npm run test:i18n:browser -- --engine msedge --smoke
+npm run test:i18n:browser -- --engine webkit --smoke
+```
+
+Edge 명령에서 `--smoke`를 빼면 전체 viewport·60개 설정 조합·직접 URL 집합을 검사한다. WebKit은 대표 범위만 실행한다. 결과 report와 screenshot에서 다섯 로케일, direct route, 키보드·접근성, 폰트, 저장된 locale과 레이아웃을 검토한다. 정적 후보 검사는 live/dead 구분을 확정하지 않으며, WebKit 자동화는 Safari나 실제 iOS/iPadOS 기기 검증을 대체하지 않는다. 법률 문구의 의미·날짜와 승인 상태는 코드 검증만으로 승인 처리하지 않고, 법률 담당자의 확인이 없으면 `UNKNOWN`으로 기록한다. 실제 기기·OS 미검증 범위는 `PARTIAL` 또는 `UNKNOWN`으로 남긴다. 상세 locale, cookie/localStorage 및 provider 콘텐츠 정책은 [로컬라이제이션 지침](../../app/i18n/README.md)을 따른다.
 
 `test:unit`은 package script에 등록된 app-data, carousel timing, cosmic intro/navigation, support inquiries, space flight, intro geometry/policy/motion/runtime, desktop state/viewport/runtime/contact 테스트 파일을 실행한다. 테스트는 `.ts` 직접 import를 사용한다. npm 명령은 manifest 최소 Node 22.13과의 호환성을 위해 `--experimental-strip-types`를 명시한다. package manifest의 Node 최소 요구는 `>=22.13.0`이며 공통 검증 핀은 Node 24.14.1/npm 11.11.0이다. 현재 지침에서 실제 실행된 런타임은 Node 24.14.1뿐이다. Node 22.13 및 macOS에서 실행했다고 주장하지 않는다. 공간 비행 검사는 카메라 연속성·투영·near clipping·개별 통과·별 재배치·resize 시 세계 좌표 보존·rAF 정리를 포함한다. 페이지 전환 검사는 즉시 이동 요청·최신 탐색 우선·지연/오류/취소·타이머 정리·인트로 연결·history 좌표 보존을 포함한다. `npm test`는 **빌드를 다시 수행한 후 rendered-html만** 실행한다. 이미 최신 빌드가 있으면 `node --test tests/rendered-html.test.mjs`로 불필요한 재빌드를 피한다. HTML 검사는 브라우저 hydration·WebGL·모바일 장치를 대신하지 않는다. 인트로의 개발 전용 재생과 시각 검증은 [COSMIC_INTRO](COSMIC_INTRO.md)를 따른다.
 

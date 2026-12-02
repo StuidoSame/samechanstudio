@@ -1,5 +1,11 @@
 # 다음 작업
 
+## 전체 현지화 후속
+
+1. [현지화 감사 보고서](LOCALIZATION_REPORT.md)의 자동 검사 PASS와 남은 승인을 구분한다. http://127.0.0.1:3002/ 에서 사용자 확인 후, 원어민5언어 문맥 검수와 권한자의 법적 번역 승인을 받는다. 원문/날짜·앱 범위·공식 중국어 언어 UNKNOWN을 임의 확정하지 않는다. 명시적 요청 전 Push·배포하지 않는다.
+2. 실제 macOS Safari/Chrome·iPhone/iPad·Android/foldable에서 대표 언어/XL·Dark·직접 URL·입력 보존을 확인한다. 실제 touch·회전·가상 키보드·safe area·OS/browser zoom·screen reader가 남아 Adaptive PARTIAL이다. 기존 Windows 두 엔진 결과를 실제 기기 완료로 대체하지 않는다.
+3. 신규/수정 UI는 [LOCALIZATION_FIRST](../../app/i18n/README.md)를 적용한다. `npm run test:i18n`과 필요한 `test:i18n:browser -- --engine msedge` / `--engine webkit --smoke`를 사용하며 영향 없는 전체 곱은 반복하지 않는다. 동적 키와 레거시는 자동 후보만으로 삭제하지 않는다. cookie 없는 legacy localStorage-only 첫 요청을 서버에서 알 수 있다는 가정을 추가하지 않는다.
+
 ## GPT-6.2 Sol 전환 후속
 
 1. [전환 보고서](GPT_6_2_SOL_MIGRATION_REPORT.md)의 실제 Sol3역할·새 CLI 기본값 검증은 완료했다. 현재 열린 관리 채팅은 `gpt-6.1-sol/high`가 유지되므로 후속 작업은 GPT-6.2 Sol Medium을 선택한 채팅 또는 검증된 신규 CLI 기본 세션에서 수행한다. 현재 턴이 자동 교체됐다고 보고하지 않는다. 구형 Sol 신규 호출/fallback 및 Sol Max·미승인 조합은 금지한다.
