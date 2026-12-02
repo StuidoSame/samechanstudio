@@ -1,5 +1,44 @@
 # Support · Privacy · Terms Document Center
 
+## 2026-12-02 — Three distinct document experiences
+
+최종 상태는 `WEBSITE_THREE_DOCUMENT_EXPERIENCES_PARTIAL`이다. 로컬 구현과 아래 Windows 브라우저 검사는 완료했으며, 사용자 디자인 승인과 실제 macOS·모바일 기기 검증은 남아 있다. 아래 기존 Finder 문서 센터 기록은 당시 기준선이며, 현재 내부 UI는 세 가지 테마로 대체됐다.
+
+| 항목 | 이번 작업의 결과와 근거 |
+| --- | --- |
+| Support | 민트·청록 히어로, 검색, 물음표 말풍선, 공식 Mapary/PULTO/ZESTOC 아이콘, 전체 10개 앱, 실제 FAQ 4개 분류, 독립 Contact 카드 구현. 참고 PNG의 구조·색상 방향을 실제 화면에서 비교했으며 최종 디자인 승인은 대기 |
+| Privacy | 딥 퍼플 히어로, 방패·자물쇠·궤도, 2×2 카드, 작은 적용 대상 선택, 넓은 전문 버튼 및 같은 테마의 전문 뷰어. 보호/삭제 카드는 기존 보관·삭제 조항으로 연결하며 새로운 보안 보장을 만들지 않음 |
+| Terms | 아이보리·피치 40/60 표지·Contents 분할, 영문 제목에만 시스템 세리프, 책 SVG, 서비스/결제/콘텐츠 권리 조항, 나머지 실제 목차와 전문 제공. 탐색 번호와 원문 조항 번호를 구분 |
+| 실제 날짜 | 공통 약관 `2026.07.28`, 결합 Privacy/PULTO `2026.11.11` 등 기존 데이터 그대로 사용. 확인되지 않은 시행일은 추가하지 않음 |
+| 테마 격리 | 세 창 동시 생성, 서로 다른 색상·본문 변수·컨테이너 분기 확인. 외부 라벤더 데스크톱·메뉴·Dock의 디자인 변경 없음 |
+| 일러스트·자산 | 말풍선, 방패/궤도, 책, 봉투 및 분류 아이콘을 가벼운 inline SVG/CSS로 구현. 공식 아이콘 재사용, 신규 래스터·폰트·의존성 0, 전체 참고 PNG 배포 0 |
+| 모션 | 작은 4px/6초 floating, 180ms 상태/읽기 전환과 hover 제공. reduced motion에서는 중단. 실제 반복 모션의 모든 기기 성능은 UNKNOWN |
+| 문서·번역 보존 | 원래 Support/Privacy/PULTO Privacy/Terms/Delete Account의 5개 locale 의미 해시와 모든 법률 본문 문자열 검사 PASS. 원본 데이터와 정책 적용 allowlist 미변경, 기존 법률 번역 승인 UNKNOWN |
+| 기능 | 검색/빈 결과/FAQ, 공식 3개 앱 상세, 10개 앱 목록, Contact 앱 문맥·작성 중 초안 보존, 조항 이동·heading focus, 전문·뒤로 가기, 실제 정책 선택과 missing 상태 PASS |
+| 창 상태 | 열기·중복 방지·닫기·최소화·복원·최대화/이전 크기·키보드 이동·pointer resize·읽기 위치 보존 PASS. WebKit의 숨김 시 scrollTop 0 초기화를 재현하고 가시성 복원으로 수정 |
+| 운영 URL 회귀 | 로컬 실제 브라우저 10/10 canonical·앱 선택·삭제 경로 HTTP 200, `.html` 3/3 HTTP 301과 query 보존. 전체 전문과 인트로 없음 확인. 원격 운영 URL·배포 상태 재검사/변경은 하지 않음 |
+| 5개 언어 UI | 한국어·영어·일본어·중국어 간체/번체, 열린 세 창을 유지하며 변경 PASS. 신규 UI 사전을 기존 locale provider에 연결 |
+| Desktop / Tablet / Mobile | 두 엔진 각각 12 viewport × 3창 = 36/36 PASS. 320×568, 360×800, 390×844, 430×932, 844×390, 720×900, 768×1024, 1024×768, 1280×720, 1440×900, 1920×1080, 3440×1440. 실제 개별 560px 창 resize에서도 가로 overflow 0 |
+| Windows WebKit | Playwright WebKit 27.2 / DPR 1 / mouse·keyboard automation. 기능 30/30, viewport 36/36, console/page/HTTP errors 0, 기존 지연 preload warning 4. 실제 Safari와 구분 |
+| Windows Edge | 실제 설치된 Edge 158.0.4370.45 / Playwright / DPR 1. 기능 30/30, viewport 36/36, console/page/HTTP errors 0, warning 0 |
+| 기타 플랫폼 | Firefox·Windows Chrome·macOS Safari/Chrome·실제 iPhone/iPad/Android는 UNKNOWN. CSS viewport 에뮬레이션을 실제 기기 검증으로 처리하지 않음 |
+| 접근성 | heading focus·기본 native control·내부 스크롤·가로 overflow·reduced motion 확인. 보완한 작은 글자 대비 4곳 4.88–5.38:1(선택 색상 기준). 정식 screen reader/모든 상태 대비·실제 zoom/touch/safe area/가상 키보드는 UNKNOWN |
+| 정리 | 더 이상 쓰지 않는 sidebar/main/mobile-list CSS 규칙과 Support의 중복 desktop 이메일 CTA를 제거. 공유 렌더러·원문·공식 자산 보존. 삭제 파일 0개, 파일 삭제로 회수한 용량 0 bytes |
+| 정적·단위·빌드 | typecheck, 전체 lint(오류/경고 0), unit 234/234, 최신 built HTML 24/24, production build, staged diff whitespace 검사 PASS |
+| 서버 제약 | dev3001의 기존 `504 Outdated Optimize Dep`, Windows `vinext start`의 정적 자산 경로 오류를 분리 기록. 캐시/의존성/운영 설정 미수정. 검증된 최신 빌드는 Vite preview loopback `http://127.0.0.1:3002/`에 유지 |
+| 모델 | 확인한 세션 `turn_context`: 관리자 GPT-6.1 Sol High, 디자인 GPT-6.1 Terra Medium, 통합 GPT-6.1 Sol High. 프로젝트 기본 Sol Medium과 실행 모델 구분. 두 담당 에이전트 완료 상태 확인, 재위임 없음 |
+| Fast Mode | 설정 미변경. 실제 service tier/Fast Mode 적용 여부 UNKNOWN |
+| Graft / RTK | Graft 0.18.0의 본 저장소 map·심볼 조회·재생성 및 구조 freshness OK(979 nodes / 2133 edges / 150 cards). 선택적 semantic manifest 미생성. 도구 추정 절감 상위 289,159 tokens + 통합 담당 919 tokens; 청구 절감량 아님. RTK 1.3.0 실제 수동 실행, 자동 훅/절감 지표 UNKNOWN |
+| 토큰 스냅샷 | 세 세션 로그 관측 합계 total 22,795,471 / cached input 22,320,384. 캐시·반복 컨텍스트를 포함한 중간 누적 카운터이며 최종 청구량·이번 턴의 순수 신규 토큰·실제 비용으로 해석하지 않음 |
+| Git | 시작 main/HEAD `75eb51dfb1fb2b4a4c2515d640df838e61641958`, clean. fetch·ff-only pull 성공, origin 동일. 소스 `8fb93b5`, 검증 `09efa19` 및 별도 인수인계 커밋. 기록 시점 HEAD `09efa19fb54df754e64c45aecc3a0366b65321b1`; 최종 HEAD는 Git에서 확인 |
+| Push / 배포 | 각각 0건 |
+
+최종 실제 브라우저 증거는 ignored `outputs/three-documents/webkit-complete/result.json`, `edge-complete/result.json`과 각 폴더의 PNG 13개다. 각 폴더에 세 desktop 메인·앱별 Support·Privacy/Terms 전문·세 mobile·좁은 Privacy 창이 포함된다. 세 창을 동시에 실제 이동시켜 모두 보이는 추가 증거는 `outputs/three-documents/three-visible-windows.png`다. 첨부 참고 PNG를 검증 화면으로 재사용하지 않았다.
+
+재실행은 `npm run test:documents:browser -- --url <로컬URL>` 또는 `--engine msedge`를 사용한다. 설치된 Playwright/브라우저만 재사용하며 없으면 실패를 보고한다. `--module <설치된 index.mjs>`로 다른 OS의 기존 모듈을 지정할 수 있다. 직접 URL의 전체 문서 보존은 `node --test tests/rendered-html.test.mjs`, 원문 의미 보존은 `npm run test:unit`에 포함된다.
+
+---
+
 **2026-12-01–02 KST · status: `WEBSITE_DOCUMENT_CENTER_PARTIAL`**
 
 Local implementation, automated validation and IAB interaction checks are complete. Actual macOS/mobile/native browser, touch and browser/OS zoom checks remain unverified under the existing cross-platform policy; legal translation approval is recorded separately. No production release is authorized by this report.

@@ -1,5 +1,11 @@
 # 다음 작업
 
+## 세 문서 디자인 후속
+
+1. `http://127.0.0.1:3002/`에서 기존 인트로 후 상단 Support/Privacy/Terms를 열어 사용자가 최종 디자인을 확인한다. 로컬 구현·WebKit/Edge 검증은 [최신 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--three-distinct-document-experiences)에 완료했다. 승인 전 Push·운영 배포하지 않는다.
+2. 실제 macOS Safari/Chrome, iPhone/iPad Safari, Android Chrome과 필요 시 Firefox/Windows Chrome에서 같은 빌드를 확인한다. 실제 touch·회전/fold·safe area·가상 키보드·browser/OS zoom·screen reader가 남았으며 완료 전 Adaptive PARTIAL을 유지한다.
+3. UI 변경 시 기존 `npm run test:documents:browser -- --url <로컬URL>`(WebKit) 및 `--engine msedge`를 재사용한다. 직접 URL·원문·실제 날짜/정책 적용 관계·Contact 초안과 최소화 읽기 위치 보존 회귀를 유지한다. 기존 법률 번역 승인 및 ZESTOC/PINI/PEPESNAP의 누락 정책은 실제 자료 확인 전 임의 확정하지 않는다.
+
 ## 메뉴바·Language 후속
 
 1. [메뉴바·언어 UI 보고서](MENU_BAR_LANGUAGE_REPORT.md)의 로컬 구현과 WebKit19 viewport/435검사·5 locale·Contact 초안·키보드/touch focus 검증을 반복 구현하지 않는다. 실제 macOS Safari/Chrome·iOS/iPadOS/Android의 대표 화면, 실제 touch·browser/OS zoom·safe area·회전/fold를 확인하기 전까지 Adaptive PARTIAL이다.

@@ -1,5 +1,12 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_THREE_DOCUMENT_EXPERIENCES_PARTIAL`
+
+- Support 민트 검색·공식 앱 카드·실제 FAQ·Contact, Privacy 딥 퍼플 방패/궤도·정책 카드·전문, Terms 아이보리/피치 표지·책·실제 목차·날짜를 구현했다. 5 locale UI와 기존 문서/URL/아이콘/인트로/메뉴/Dock을 보존했다. [문서 센터 최신 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--three-distinct-document-experiences).
+- Windows WebKit27.2 및 실제 Edge158 각각 기능30/30·12 viewport×3창36/36 PASS, 오류0. WebKit 최소화 scrollTop 초기화 수정, 문서별 읽기/개요 위치 복원 확인. typecheck·전체lint·unit234/234·최신 HTML24/24·build PASS. 실제 macOS/mobile·touch/zoom/safe area/키보드·사용자 디자인 승인은 남아 PARTIAL이다.
+- 최종 loopback 빌드 미리보기 `http://127.0.0.1:3002/` 유지. 실제 증거 `outputs/three-documents/{webkit-complete,edge-complete}/` 및 `three-visible-windows.png`. dev3001 optimize-dep504와 Windows vinext start 정적 자산 경로 문제는 환경 제약으로 분리하고 캐시·의존성·운영 설정을 수정하지 않았다.
+- 시작 clean main/75eb51d, origin 동기화 성공. 소스8fb93b5·검증09efa19와 별도 인수인계 커밋. 기록 시점 HEAD `09efa19fb54df754e64c45aecc3a0366b65321b1`; 최종 HEAD는 Git 확인. Push/배포0. 실제 모델 세션 Sol High·Terra Medium·Sol High 확인, Fast Mode 적용 UNKNOWN/설정 미변경, Graft 구조 OK·RTK1.3.0 실행. 상세 측정 범위는 보고서에 기록했다.
+
 2026-12-02 KST · `WEBSITE_MENU_BAR_LANGUAGE_PARTIAL`
 
 - 메뉴바에 기존 투명 orbit 512px PNG를 24 CSS px로 재사용하고 Globe/Chevron/Check SVG, 밝은 라벤더 팝오버·180/140ms 전환·닫기 DOM 유지·키보드/resize/pointer/touch 포커스 복구를 적용했다. 기존 메뉴·5개 locale·인트로 정책·Dock·Contact 및 다른 앱/정책/폰트/에셋은 보존했다. [메뉴바·언어 UI 보고서](MENU_BAR_LANGUAGE_REPORT.md).
