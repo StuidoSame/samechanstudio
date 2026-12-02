@@ -303,7 +303,7 @@ test("renders the seven-app catalog and TOCOBI without restoring removed app ent
   }
   for (const path of ["/", "/support/", "/privacy/", "/terms/", "/delete-account/"]) {
     const html = path === "/" ? home : await (await render(path)).text();
-    // Document sidebars keep text-only PINI/PEPESNAP inquiry entries on every
+    // Document selectors keep text-only PINI/PEPESNAP inquiry entries on every
     // policy route without restoring them to the public app catalog.
     const retiredNames = path === "/"
       ? /PINI|PEPESNAP|Feeloo|FEELOO|Tocklist|TOCKLIST/
@@ -591,12 +591,12 @@ test("support begins with Studio general inquiry and server-renders all original
   assert.doesNotMatch(html, /support-app-icon-button|support-faq-answer|aria-expanded="true"/);
 });
 
-test("document sidebar lists Studio, all current apps, ZESTOC and text-only legacy inquiries", async () => {
+test("compact document scope selector lists Studio, all current apps, ZESTOC and text-only legacy inquiries", async () => {
   const html = await (await render("/support/")).text();
-  const sidebar = html.match(/<aside class="document-window__sidebar"[^>]*>([\s\S]*?)<\/aside>/)?.[1] ?? "";
-  const list = sidebar.match(/<ul>([\s\S]*?)<\/ul>/)?.[1] ?? "";
-  const rows = [...list.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, row]) => row);
-  const labels = rows.map((row) => row.match(/<span>([^<]+)<\/span><\/button>/)?.[1]);
+  const scope = html.match(/<label class="document-window__scope">([\s\S]*?)<\/label>/)?.[1] ?? "";
+  const list = scope.match(/<select[^>]*>([\s\S]*?)<\/select>/)?.[1] ?? "";
+  const rows = [...list.matchAll(/<option[^>]*>([\s\S]*?)<\/option>/g)].map(([, row]) => row);
+  const labels = rows;
   const expected = ["SAME STUDIO", "Mapary", "PULTO", "EVRUNE", "TOCOBI", "SKKOO", "Teru Bozu", "WAESSEUM", "ZESTOC", "PINI", "PEPESNAP"];
   assert.equal(DOCUMENT_APPS.length, 11);
   assert.deepEqual(DOCUMENT_APPS.map(({ name }) => name), expected);
@@ -608,7 +608,7 @@ test("document sidebar lists Studio, all current apps, ZESTOC and text-only lega
   assert.equal(rows.length, 11);
   for (const name of ["PINI", "PEPESNAP"]) {
     const row = rows[labels.indexOf(name)];
-    assert.ok(row.includes(`<span>${name}</span>`));
+    assert.equal(row, name);
     assert.doesNotMatch(row, /<img\b|\.png|\.svg/);
   }
   assert.doesNotMatch(html, /support-app-icon-button|support-etc-art/);

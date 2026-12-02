@@ -235,3 +235,19 @@ test("upcoming documents stay missing without invented policy copy and FAQ marku
   assert.ok(html.includes("&lt;script&gt;"));
   assert.ok(html.includes("&lt;img src=x onerror=alert(1)&gt;"));
 });
+
+test("desktop support offers one Contact action and only linked app policies while direct URLs retain mailto", () => {
+  for (const appId of ["mapary", "evrune", "zestoc", "pini"]) {
+    const document = resolveDocument("support", appId, "en");
+    const html = render(document, { idPrefix: "support-window-" });
+    assert.equal((html.match(/class="document-article__action"/g) ?? []).length, 1);
+    assert.match(html, /<button class="document-article__action"/);
+    assert.doesNotMatch(html, /href="mailto:/);
+    assert.equal(html.includes("/privacy/"), appId === "mapary" || appId === "evrune");
+    assert.equal(html.includes("/terms/"), appId === "mapary" || appId === "evrune");
+    assert.equal(html.includes("/delete-account/"), appId === "evrune");
+    if (document.app.icon) assert.ok(html.includes(document.app.icon));
+    if (document.app.kind === "app") assert.match(html, /id="support-window-support-faq"/);
+    assert.match(render(document), /<a class="document-article__action" href="mailto:/);
+  }
+});

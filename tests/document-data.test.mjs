@@ -74,7 +74,7 @@ test("document open prevents duplicates, preserves other windows and restores mi
   assert.equal(state.zOrder.at(-1), "support");
   assert.equal(state.zOrder.filter((id) => id === "support").length, 1);
   assert.equal(state.documents.support.appId, "mapary");
-  assert.deepEqual(state.documents.support.reading.mapary, { scrollTop: 360, mobileList: false, query: "backup", openFaqIndex: 2 });
+  assert.deepEqual(state.documents.support.reading.mapary, { scrollTop: 360, mobileList: false, view: "reader", query: "backup", openFaqIndex: 2 });
   assert.equal(state.documents.privacy.appId, "studio");
 });
 
@@ -108,4 +108,28 @@ test("reading updates reject malformed window IDs and clamp invalid scroll input
   assert.strictEqual(desktopReducer(state, { type: "document-select", id: "support", appId: "" }), state);
   const updated = desktopReducer(state, { type: "document-reading", id: "support", appId: "studio", reading: { scrollTop: Infinity } });
   assert.equal(updated.documents.support.reading.studio?.scrollTop ?? 0, 0);
+});
+
+test("selecting policy scope can return to its overview without losing article bookmarks or another window", () => {
+  let state = desktopReducer(createDesktopState(1440, 900), { type: "open-document", id: "privacy", appId: "mapary" });
+  state = desktopReducer(state, { type: "document-reading", id: "privacy", appId: "mapary", reading: { view: "reader", scrollTop: 920, homeScrollTop: 120, sectionId: "rights" } });
+  state = desktopReducer(state, { type: "open-document", id: "terms", appId: "mapary" });
+  state = desktopReducer(state, { type: "document-reading", id: "terms", appId: "mapary", reading: { view: "reader", scrollTop: 460 } });
+  const terms = state.documents.terms;
+  state = desktopReducer(state, { type: "document-select", id: "privacy", appId: "runtronome", reading: { view: "home" } });
+  state = desktopReducer(state, { type: "document-select", id: "privacy", appId: "mapary", reading: { view: "home" } });
+  assert.equal(state.documents.privacy.reading.mapary.view, "home");
+  assert.equal(state.documents.privacy.reading.mapary.scrollTop, 920);
+  assert.equal(state.documents.privacy.reading.mapary.homeScrollTop, 120);
+  assert.equal(state.documents.privacy.reading.mapary.sectionId, "rights");
+  assert.strictEqual(state.documents.terms, terms);
+  state = desktopReducer(state, { type: "minimize", id: "privacy" });
+  state = desktopReducer(state, { type: "open-document", id: "privacy" });
+  assert.equal(state.documents.privacy.reading.mapary.view, "home");
+  state = desktopReducer(state, { type: "document-reading", id: "privacy", appId: "mapary", reading: { view: "reader" } });
+  assert.equal(state.documents.privacy.reading.mapary.scrollTop, 920);
+  assert.equal(state.documents.privacy.reading.mapary.homeScrollTop, 120);
+  state = desktopReducer(state, { type: "document-reading", id: "privacy", appId: "mapary", reading: { view: "home" } });
+  state = desktopReducer(state, { type: "open-document", id: "privacy", appId: "mapary" });
+  assert.equal(state.documents.privacy.reading.mapary.view, "reader", "contextual policy links open the full policy");
 });
