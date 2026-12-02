@@ -6,7 +6,7 @@ import { desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN
 import { createDesktopEntryState, createDesktopHistoryController, documentHref, parseDesktopLocation, type DesktopDocumentTarget, type DesktopHistoryController } from "./desktopRouting";
 import { useDesktopViewport } from "./useDesktopViewport";
 import "./desktop.css";
-import { captureMotionSource, createWindowMotionController, readMotionRect, type MotionPhase, type MotionRect, type MotionSource, type WindowMotionController } from "./windowMotion";
+import { captureMotionSource, createWindowMotionController, readMotionRect, type MinimizePose, type MotionPhase, type MotionRect, type MotionSource, type WindowMotionController } from "./windowMotion";
 import "./window-motion.css";
 import { DesktopMenu } from "./DesktopMenu";
 import { DesktopDock } from "./DesktopDock";
@@ -35,7 +35,7 @@ type Gesture = {
     handle: HTMLElement;
     frame: number | null;
 };
-type PendingMotion = { phase: MotionPhase; source?: MotionSource; from?: MotionRect };
+type PendingMotion = { phase: MotionPhase; source?: MotionSource; from?: MotionRect; minimizePose?: MinimizePose };
 export type DesktopExperienceProps = { initialDocument?: DesktopDocumentTarget; onReady?: () => void };
 export function DesktopExperience({ initialDocument, onReady }: DesktopExperienceProps = {}) {
     const { locale, format, messages } = useI18n();
@@ -80,6 +80,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
     const motion = useRef<WindowMotionController | null>(null);
     const pendingMotion = useRef(new Map<DesktopWindowId, PendingMotion>());
     const [motionRevision, setMotionRevision] = useState(0);
+    const [minimizing, setMinimizing] = useState<ReadonlySet<DesktopWindowId>>(() => new Set());
     const focusFrame = useRef<number | null>(null);
     const committedWindows = useRef(state.windows);
     const active = getActiveWindowId(state), mobile = isCompactDesktop(state.viewport.width, state.viewport.height);
@@ -145,7 +146,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
             const layout = readMotionRect(node);
             if (!layout) continue;
             const bounds = mobile ? { x: 0, y: 0 } : win.bounds;
-            controller.run({ id, element: node, content: node.querySelector<HTMLElement>(".studio-window__content"), phase: plan.phase, layout, from: plan.from ?? plan.source?.rect ?? layout, to: layout, base: bounds, source: plan.source, radius: getComputedStyle(node).borderRadius, reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches });
+            controller.run({ id, element: node, content: node.querySelector<HTMLElement>(".studio-window__content"), phase: plan.phase, layout, from: plan.from ?? plan.source?.rect ?? layout, to: layout, base: bounds, source: plan.source, minimizePose: plan.minimizePose, radius: getComputedStyle(node).borderRadius, reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches });
         }
     }, [state, mobile, active, motionRevision]);
     useLayoutEffect(() => {
@@ -221,10 +222,16 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         const win = stateSnapshot.current.windows[id];
         const phase = motion.current?.phase(id);
         if (win.open && !win.minimized && phase !== "minimizing" && phase !== "closing") return;
-        const interrupted = motion.current?.cancel(id, false);
         const element = windows.current[id];
+        let minimizePose: MinimizePose | undefined;
+        if (phase === "minimizing" && element && !element.hidden) {
+            const { clipPath, opacity } = getComputedStyle(element);
+            const content = contents.current[id];
+            minimizePose = { clipPath, opacity, contentOpacity: content ? getComputedStyle(content).opacity : "1" };
+        }
+        const interrupted = motion.current?.cancel(id, false);
         if (element) { element.dataset.nativeMotionManaged = "true"; element.hidden = false; }
-        pendingMotion.current.set(id, { phase: win.minimized || phase === "minimizing" ? "restoring" : "opening", source: captured, from: interrupted });
+        pendingMotion.current.set(id, { phase: win.minimized || phase === "minimizing" ? "restoring" : "opening", source: captured, from: interrupted, minimizePose });
         // Reopening an interrupted hide can leave reducer state unchanged.
         // Flush the new visual intent independently of that reducer bailout.
         setMotionRevision(value => value + 1);
@@ -269,28 +276,38 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
     };
     const hide = (id: DesktopWindowId, type: "close" | "minimize") => {
         const current = stateSnapshot.current.windows[id];
-        if (!current.open || current.minimized) return;
+        if (!current.open || current.minimized || motion.current?.phase(id) === "minimizing") return;
+        const isMinimize = type === "minimize";
+        const element = windows.current[id];
+        const captureTarget = (target: HTMLElement | null | undefined, kind: MotionSource["kind"]) => {
+            const read = () => captureMotionSource(target, kind, { width: window.innerWidth, height: window.innerHeight });
+            const source = read();
+            return source ? { source, readDestination: () => read()?.rect, launcher: target?.closest("button") } : undefined;
+        };
+        const target = !isMinimize ? undefined : isDocumentWindowType(id)
+            ? captureTarget(menu.current?.querySelector<HTMLElement>(".desktop-menu__toggle"), "menu") ?? captureTarget(documentButtons.current[id], "menu")
+            : captureTarget((docks.current[id] ?? docks.current.apps)?.querySelector<HTMLElement>(".studio-desktop__dock-icon"), "dock");
         rememberContentScroll(id);
-        const source = type === "minimize" ? launchSource(id) : undefined;
         const interrupted = motion.current?.cancel(id, false);
         pendingMotion.current.delete(id);
         cancelGesture();
         if (focusFrame.current !== null)
             cancelAnimationFrame(focusFrame.current);
         focusFrame.current = null;
-        if (type === "close") focusLauncher(id);
+        if (isMinimize && element?.contains(document.activeElement)) {
+            if (target?.launcher) target.launcher.focus({ preventScroll: true });
+            else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        } else if (!isMinimize) focusLauncher(id);
         const commit = () => {
             // The terminal WAAPI frame is transparent. Hide synchronously so a
             // batched React update cannot briefly repaint the full-size window.
             if (windows.current[id]) windows.current[id]!.hidden = true;
-            if (type === "minimize") focusLauncher(id);
             const action: DesktopAction = { type, id };
             const next = desktopReducer(stateSnapshot.current, action);
             const route = parseDesktopLocation(window.location.href);
             if (type === "close" && route?.kind === "document" && route.type === id) historyController.current?.navigate("/", next, true);
             dispatch(action);
         };
-        const element = windows.current[id];
         const from = interrupted ?? readMotionRect(element);
         if (!element || !from || !motion.current) {
             commit();
@@ -299,7 +316,20 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         element.dataset.nativeMotionManaged = "true";
         const layout = readMotionRect(element);
         if (!layout) { commit(); return; }
-        motion.current.run({ id, element, content: element.querySelector<HTMLElement>(".studio-window__content"), phase: type === "close" ? "closing" : "minimizing", layout, from, to: source?.rect ?? layout, base: mobile ? { x: 0, y: 0 } : current.bounds, source, radius: getComputedStyle(element).borderRadius, reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches, onComplete: commit });
+        if (isMinimize && !("inert" in element)) { commit(); return; }
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (isMinimize) setMinimizing(windows => new Set(windows).add(id));
+        motion.current.run({
+            id, element, content: element.querySelector<HTMLElement>(".studio-window__content"),
+            phase: isMinimize ? "minimizing" : "closing", layout, from, to: target?.source.rect ?? layout,
+            base: mobile ? { x: 0, y: 0 } : current.bounds, source: target?.source, readDestination: target?.readDestination,
+            radius: getComputedStyle(element).borderRadius, reducedMotion, onComplete: commit,
+            onSettled: isMinimize ? () => setMinimizing(windows => {
+                const next = new Set(windows);
+                next.delete(id);
+                return next;
+            }) : undefined,
+        });
     };
     const toggleMaximize = (id: DesktopWindowId) => {
         if (mobile) return;
@@ -421,7 +451,9 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
             const win = state.windows[item.id];
             // Full presentation does not change floating maximize/restore state.
             const b = mobile ? { x: 0, y: 0, ...state.workspace } : win.bounds;
-            const visible = win.open && !win.minimized && (!mobile || active === item.id);
+            const leaving = minimizing.has(item.id);
+            const visible = win.open && !win.minimized && (!mobile || active === item.id || leaving);
+            const interactive = visible && !leaving;
             return (
               <section
                 key={item.id}
@@ -431,8 +463,8 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
                 data-window-motion="idle"
                 data-state={!win.open ? "closed" : win.minimized ? "minimized" : "open"}
                 aria-label={format(copy.window.label, { name: item.label })}
-                aria-hidden={!visible || undefined}
-                inert={!visible}
+                aria-hidden={!interactive || undefined}
+                inert={!interactive}
                 hidden={!visible}
                 style={{
                   transform: "translate3d(" + b.x + "px, " + b.y + "px, 0)",

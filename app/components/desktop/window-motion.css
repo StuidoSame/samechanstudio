@@ -7,4 +7,5 @@
   transition-property: background-color, color, border-color, box-shadow;
 }
 .studio-window[data-window-motion]:not([data-window-motion="idle"]) { will-change: transform, opacity; }
+.studio-window[data-window-motion="minimizing"] { pointer-events: none; }
 .studio-desktop[data-native-window-motion="true"] .studio-desktop__workspace { overflow: visible; }

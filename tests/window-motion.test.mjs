@@ -28,6 +28,22 @@ test('minimize ends on its actual icon/menu rectangle, including magnified aspec
  assert.equal(frames.at(-1).opacity,0);
  }
 });
+test('Genie narrows the edge by the launcher before the opposite edge', () => {
+ const edges = (frame) => {
+  const points = [...frame.clipPath.matchAll(/([\d.]+)% ([\d.]+)%/g)].map(match => [Number(match[1]), Number(match[2])]);
+  const widthAt = y => { const x = points.filter(point => point[1] === y).map(point => point[0]); return Math.max(...x) - Math.min(...x); };
+  return { top: widthAt(0), bottom: widthAt(100) };
+ };
+ const dockFrames = windowMotionFrames('minimizing', layout, dock, layout, base);
+ const menuFrames = windowMotionFrames('minimizing', layout, menu, layout, base);
+ const dockEdges = edges(dockFrames.find(frame => frame.offset === .5));
+ const menuEdges = edges(menuFrames.find(frame => frame.offset === .5));
+ assert.ok(dockEdges.bottom < dockEdges.top * .7);
+ assert.ok(menuEdges.top < menuEdges.bottom * .7);
+ assert.deepEqual(edges(dockFrames[0]), { top: 100, bottom: 100 });
+ assert.deepEqual(edges(menuFrames.at(-1)), { top: 100, bottom: 100 });
+ assert.ok(dockFrames.filter(frame => frame.offset <= .97).every(frame => frame.opacity === 1));
+});
 test('an interrupted close starts at the visible in-flight rectangle and retains the 180ms centered fade',()=>{
  const from={left:800,top:560,width:310,height:200};
  const frames=windowMotionFrames('closing',from,layout,layout,base);
@@ -99,6 +115,43 @@ test('late WAAPI readiness re-arms only the remaining actual duration with one d
  assert.equal(f.timers.has(initial),false);assert.equal(f.timers.size,1);
  assert.equal([...f.timers.values()][0].ms,550-230+200);
  f.controller.cancelAll();await flush();assert.equal(f.commits,1);f.clean();
+});
+test('Dock geometry changes retarget only unplayed Genie keyframes and clean up on interruption', async () => {
+ const f = fixture();
+ const magnified = { left: dock.left - 20, top: dock.top - 44, width: dock.width + 40, height: dock.height + 40 };
+ let destinationReads = 0, settled = 0, updated;
+ f.controller.run({ ...f.request, phase: 'minimizing', from: layout, to: dock,
+  readDestination: () => { destinationReads++; return magnified; }, onSettled: () => settled++ });
+ const animation = f.element.animations[0];
+ animation.effect = { getComputedTiming: () => ({ progress: .51 }), setKeyframes: frames => { updated = frames; } };
+ animation.becomeReady();
+ await flush();
+ assert.equal(animation.options.duration, 560);
+ assert.equal(f.commits, 0);
+ assert.equal(f.content.animations[0].frames.find(frame => frame.offset === .46).opacity, 1);
+ const [firstSample, secondSample] = [...f.timers.values()].filter(timer => timer.ms < animation.options.duration);
+ firstSample.fn();
+ for (const frame of updated.filter(frame => frame.offset <= .5625)) assert.deepEqual(frame, animation.frames.find(original => frame.offset === original.offset));
+ sameRect(mapped(updated.at(-1)), magnified);
+ f.controller.cancel('mapary', false);
+ secondSample.fn();
+ await flush();
+ assert.equal(destinationReads, 1);
+ assert.equal(f.commits, 0);
+ assert.equal(settled, 1);
+ f.clean();
+});
+test('reduced minimization is a short opacity-only change with normal completion', async () => {
+ const f = fixture();
+ f.controller.run({ ...f.request, phase: 'minimizing', from: layout, to: dock, reducedMotion: true });
+ const [animation] = f.element.animations;
+ assert.equal(animation.options.duration, 100);
+ assert.deepEqual(animation.frames, [{ opacity: 1 }, { opacity: 0 }]);
+ assert.equal(f.content.animations.length, 0);
+ animation.complete();
+ await flush();
+ assert.equal(f.commits, 1);
+ f.clean();
 });
 test('history/unmount discard all old intents without committing them',async()=>{
  const f=fixture();f.controller.run({...f.request,phase:'closing'});
