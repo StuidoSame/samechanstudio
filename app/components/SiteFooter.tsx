@@ -49,9 +49,9 @@ export function SiteFooter({ currentPage = "home" }: { currentPage?: FooterPage 
         </div>
         <p className="footer-copyright">© {copyrightYear} {studioName}</p>
         <div className="footer-business">
-          {legalBusinessName && <span className="footer-business-row" key={`${locale}-business-name`}><span className="footer-business-label">{messages.footer.businessNameLabel}:</span><span className="footer-business-value">{legalBusinessName}</span></span>}
+          {legalBusinessName && <span className="footer-business-row" key={`${locale}-business-name`}><span className="footer-business-label">{messages.footer.businessNameLabel}:</span><span className="footer-business-value" lang="ko">{legalBusinessName}</span></span>}
           {registrationNumber && <span className="footer-business-row" key={`${locale}-registration-number`}><span className="footer-business-label">{messages.footer.businessRegistrationLabel}:</span><span className="footer-business-value" lang="en">{registrationNumber}</span></span>}
-          {representative && <span className="footer-business-row" key={`${locale}-representative`}><span className="footer-business-label">{messages.footer.representativeLabel}:</span><span className="footer-business-value footer-owner-value"><span className="footer-owner-name-ko">{representative}</span>{representativeRomanization && <>{" "}<span className="footer-owner-name-en" lang="en">{representativeRomanization}</span></>}</span></span>}
+          {representative && <span className="footer-business-row" key={`${locale}-representative`}><span className="footer-business-label">{messages.footer.representativeLabel}:</span><span className="footer-business-value footer-owner-value"><span className="footer-owner-name-ko" lang="ko">{representative}</span>{representativeRomanization && <>{" "}<span className="footer-owner-name-en" lang="en">{representativeRomanization}</span></>}</span></span>}
           <span className="footer-business-row" key={`${locale}-email`}><span className="footer-business-label">{messages.footer.emailLabel}:</span><a className="footer-business-value" href={`mailto:${email}`} lang="en">{email}</a></span>
         </div>
         <nav className="footer-page-navigation" aria-label={copy.menu.navigationLabel}>
