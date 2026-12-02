@@ -321,6 +321,8 @@ async function assertVisibleFallback(fallbackPage, type) {
 }
 
 async function exerciseNativeFallback(fallbackPage, type) {
+  // Measure native anchor alignment after the request-selected fonts settle.
+  await fallbackPage.evaluate(() => document.fonts.ready);
   const fallback = fallbackPage.locator("[data-document-fallback]");
   if (type === "support") {
     const firstFaq = fallback.locator(".document-article__faq-item").first();

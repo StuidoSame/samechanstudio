@@ -70,11 +70,11 @@ const localeAppearanceLabels = {
   "zh-TW": { font: "文字大小", theme: "外觀" },
 };
 const labelByLocale = {
-  ko: { apps: "Apps", support: "Support", privacy: "Privacy", terms: "Terms" },
+  ko: { apps: "앱", support: "고객지원", privacy: "개인정보", terms: "이용약관" },
   en: { apps: "Apps", support: "Support", privacy: "Privacy", terms: "Terms" },
   ja: { apps: "アプリ", support: "サポート", privacy: "プライバシー", terms: "利用規約" },
-  "zh-CN": { apps: "应用", support: "支持", privacy: "隐私", terms: "条款" },
-  "zh-TW": { apps: "應用程式", support: "支援", privacy: "隱私權", terms: "條款" },
+  "zh-CN": { apps: "应用", support: "帮助与支持", privacy: "隐私政策", terms: "服务条款" },
+  "zh-TW": { apps: "應用程式", support: "支援", privacy: "隱私權政策", terms: "服務條款" },
 };
 const responsiveViewports = [
   [320, 568], [390, 844], [430, 932], [844, 390], [360, 840], [720, 900],

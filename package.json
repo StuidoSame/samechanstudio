@@ -20,6 +20,8 @@
     "deploy:dry-run": "npm run build && node scripts/with-wrangler.mjs wrangler deploy --dry-run",
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
     "test:font-assets": "node --experimental-strip-types --test tests/font-assets.test.mjs",
+    "test:i18n": "node --experimental-strip-types --test tests/localization.test.mjs tests/localized-format.test.mjs && node scripts/verify-localization.mjs",
+    "test:i18n:browser": "node --experimental-strip-types scripts/verify-localization-browser.mjs",
     "test:favicon-assets": "node --experimental-strip-types --test tests/favicon-assets.test.mjs",
     "test:dock:browser": "node scripts/verify-dock-browser.mjs",
     "test:menu:browser": "node scripts/verify-menu-browser.mjs",
