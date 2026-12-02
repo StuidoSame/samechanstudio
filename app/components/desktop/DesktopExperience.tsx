@@ -271,7 +271,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
         } else if (active && (event.target as HTMLElement).closest("[data-window-id]")) focusLauncher(active);
       }}>
         <div className="studio-desktop__wallpaper" aria-hidden="true" />
-        <DesktopMenu menuRef={menu} onOpenApps={() => open("apps")} onOpenDocument={openDocument} documentButtonsRef={documentButtons} />
+        <DesktopMenu menuRef={menu} onOpenApps={() => open("apps")} onOpenDocument={type => openDocument(type)} documentButtonsRef={documentButtons} />
         <div ref={workspace} className="studio-desktop__workspace">
           {DESKTOP_WINDOWS.map((registration) => {
             const item = { ...registration, label: isDocumentWindowType(registration.id) ? copy.menu[registration.id] : registration.label };

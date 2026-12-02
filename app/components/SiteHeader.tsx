@@ -14,6 +14,7 @@ import {
 } from "../accessibility/types";
 import { useBackgroundAudio } from "../audio/BackgroundAudioProvider";
 import { useI18n } from "../i18n/I18nProvider";
+import { DESKTOP_APPEARANCE_MESSAGES } from "../i18n/desktopMessages";
 import type { Locale } from "../i18n/types";
 import { InternalTransitionLink } from "../navigation/InternalTransitionLink";
 import { useTheme } from "../theme/ThemeProvider";
@@ -295,6 +296,7 @@ export function SiteHeader({
   const getFontSizeLabel = (size: FontSize) => {
     if (size === "small") return messages.header.textSizeSmall;
     if (size === "large") return messages.header.textSizeLarge;
+    if (size === "extra-large") return DESKTOP_APPEARANCE_MESSAGES[locale].sizes[3];
     return messages.header.textSizeDefault;
   };
   const sectionPrefix = homePage ? "" : "/";

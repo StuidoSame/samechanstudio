@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import { FontSizeProvider } from "./accessibility/FontSizeProvider";
-import { FONT_SIZE_STORAGE_KEY } from "./accessibility/types";
+import { FONT_SIZE_STORAGE_KEY, initializeFontSize } from "./accessibility/types";
 import { BackgroundAudioProvider } from "./audio/BackgroundAudioProvider";
 import { SeoLocaleSync } from "./components/SeoLocaleSync";
 import { createCinematicIntroInitializationScript } from "./components/cinematic-intro/introPolicy";
@@ -10,51 +10,16 @@ import { LOCALE_STORAGE_KEY } from "./i18n/types";
 import { createPageMetadata, FAVICON_LINKS, ROOT_METADATA } from "./lib/seo";
 import { PageTransitionProvider } from "./navigation/PageTransitionProvider";
 import { ThemeProvider } from "./theme/ThemeProvider";
-import { THEME_STORAGE_KEY } from "./theme/types";
+import { THEME_STORAGE_KEY, initializeTheme } from "./theme/types";
 import { createFontLocaleInitializationScript } from "./typography/fontLocale";
 import "./typography/noto-sans-sc.css";
 import "./typography/fonts.css";
 import "./globals.css";
+import "./appearance.css";
 
-const themeInitializationScript = `
-  (() => {
-    const storageKey = ${JSON.stringify(THEME_STORAGE_KEY)};
-    let theme = "dark";
-    try {
-      const storedTheme = window.localStorage.getItem(storageKey);
-      if (storedTheme === "light" || storedTheme === "dark") {
-        theme = storedTheme;
-      }
-    } catch {}
+const themeInitializationScript = `(${initializeTheme.toString()})(window, ${JSON.stringify(THEME_STORAGE_KEY)});`;
 
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme;
-
-    const themeColor = document.querySelector('meta[name="theme-color"]');
-    themeColor?.setAttribute(
-      "content",
-      theme === "dark" ? "#191522" : "#f3eeff",
-    );
-  })();
-`;
-
-const fontSizeInitializationScript = `
-  (() => {
-    const storageKey = ${JSON.stringify(FONT_SIZE_STORAGE_KEY)};
-    let fontSize = "medium";
-    try {
-      const storedFontSize = window.localStorage.getItem(storageKey);
-      if (["small", "medium", "large"].includes(storedFontSize)) {
-        fontSize = storedFontSize;
-      } else if (storedFontSize !== null) {
-        window.localStorage.setItem(storageKey, fontSize);
-      }
-    } catch {}
-
-    document.documentElement.dataset.fontSize = fontSize;
-  })();
-`;
+const fontSizeInitializationScript = `(${initializeFontSize.toString()})(window, ${JSON.stringify(FONT_SIZE_STORAGE_KEY)});`;
 
 export const metadata: Metadata = {
   ...ROOT_METADATA,

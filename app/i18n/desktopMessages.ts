@@ -233,3 +233,11 @@ export const desktopMessages: Record<Locale, DesktopMessages> = {
 export function getDesktopMessages(locale: Locale): DesktopMessages {
   return desktopMessages[locale];
 }
+
+export const DESKTOP_APPEARANCE_MESSAGES: Record<Locale, { textSize: string; sizes: [string, string, string, string]; appearance: string; themes: [string, string, string] }> = {
+  ko: { textSize: "글씨 크기", sizes: ["작게", "보통", "크게", "가장 크게"], appearance: "화면 모드", themes: ["라이트 모드", "다크 모드", "시스템"] },
+  en: { textSize: "Text Size", sizes: ["Small", "Normal", "Large", "Extra Large"], appearance: "Appearance", themes: ["Light", "Dark", "System"] },
+  ja: { textSize: "文字サイズ", sizes: ["小", "標準", "大", "特大"], appearance: "外観", themes: ["ライト", "ダーク", "システム"] },
+  "zh-CN": { textSize: "文字大小", sizes: ["小", "标准", "大", "特大"], appearance: "外观", themes: ["浅色", "深色", "跟随系统"] },
+  "zh-TW": { textSize: "文字大小", sizes: ["小", "標準", "大", "特大"], appearance: "外觀", themes: ["淺色", "深色", "跟隨系統"] },
+};

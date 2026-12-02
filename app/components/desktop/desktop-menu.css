@@ -6,7 +6,8 @@
 .desktop-menu__items { display: flex; align-items: center; gap: clamp(14px, 2vw, 26px); }
 .desktop-menu__items > a,
 .desktop-menu__items > button,
-.desktop-menu__language > button {
+.desktop-menu__language > button,
+.desktop-menu__setting > button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -24,13 +25,24 @@
 }
 .desktop-menu__items > a:focus-visible,
 .desktop-menu__items > button:focus-visible,
-.desktop-menu__language > button:focus-visible { outline: 2px solid #6043cb; outline-offset: 2px; }
+.desktop-menu__language > button:focus-visible,
+.desktop-menu__setting > button:focus-visible { outline: 2px solid #6043cb; outline-offset: 2px; }
 @media (hover: hover) { .desktop-menu__items > a:hover, .desktop-menu__items button:hover { color: #714ed9; } }
 .desktop-menu__language { position: relative; }
+.desktop-menu__setting { position: relative; }
+.desktop-menu__setting > button { gap: 4px; min-width: 32px; justify-content: center; }
+.desktop-menu__setting-label { display: none; }
+.desktop-menu__setting .desktop-menu__chevron { width: 9px; }
+.desktop-menu__aa { font-weight: 700; font-size: 16px; letter-spacing: -.05em; }
+.desktop-menu__size-preview--small { font-size: .85em; }
+.desktop-menu__size-preview--medium { font-size: 1em; }
+.desktop-menu__size-preview--large { font-size: 1.12em; }
+.desktop-menu__size-preview--extra-large { font-size: 1.24em; }
+.desktop-menu__theme-option { display: inline-flex; align-items: center; gap: 9px; }
 .desktop-menu__globe, .desktop-menu__chevron { flex: none; }
 .desktop-menu__chevron { transition: transform 180ms ease; }
-.desktop-menu__language > button[aria-expanded="true"] .desktop-menu__chevron { transform: rotate(180deg); }
-.desktop-menu__language > button[aria-expanded="false"] .desktop-menu__chevron { transition-duration: 140ms; }
+:is(.desktop-menu__language, .desktop-menu__setting) > button[aria-expanded="true"] .desktop-menu__chevron { transform: rotate(180deg); }
+:is(.desktop-menu__language, .desktop-menu__setting) > button[aria-expanded="false"] .desktop-menu__chevron { transition-duration: 140ms; }
 .desktop-menu__languages {
   position: absolute;
   top: calc(100% + 7px);
@@ -111,14 +123,18 @@
 [data-desktop-layout="single"] .desktop-menu__items[data-expanded="true"] { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
 [data-desktop-layout="single"] .desktop-menu__items > a,
 [data-desktop-layout="single"] .desktop-menu__items > button,
-[data-desktop-layout="single"] .desktop-menu__language > button { display: flex; width: 100%; min-height: 44px; padding: 8px 10px; text-align: start; border-radius: 8px; }
+[data-desktop-layout="single"] .desktop-menu__language > button,
+[data-desktop-layout="single"] .desktop-menu__setting > button { display: flex; width: 100%; min-height: 44px; padding: 8px 10px; text-align: start; border-radius: 8px; }
 [data-desktop-layout="single"] .desktop-menu__languages { position: static; width: 100%; margin-top: 3px; box-shadow: none; background: #eee5f8; }
+[data-desktop-layout="single"] .desktop-menu__setting-label { display: inline; }
+[data-desktop-layout="single"] .desktop-menu__setting > button { justify-content: flex-start; }
 @media (pointer: coarse) {
   .studio-desktop .desktop-menu { min-height: calc(44px + env(safe-area-inset-top, 0px)); }
   .desktop-menu__brand { display: inline-flex; align-items: center; min-height: 44px; }
   .desktop-menu__items > a,
   .desktop-menu__items > button,
-  .desktop-menu__language > button { min-height: 44px; }
+  .desktop-menu__language > button,
+  .desktop-menu__setting > button { min-height: 44px; }
   .desktop-menu__toggle { min-height: 44px !important; }
 }
 

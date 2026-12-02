@@ -3,12 +3,14 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 import { DELETE_ACCOUNT_MESSAGES } from "../app/delete-account/deleteAccountMessages.ts";
-import { getDesktopMessages } from "../app/i18n/desktopMessages.ts";
+import { DESKTOP_APPEARANCE_MESSAGES, getDesktopMessages } from "../app/i18n/desktopMessages.ts";
 import { getDocumentMessages } from "../app/i18n/documentMessages.ts";
 import { ko } from "../app/i18n/locales/ko.ts";
 import { apps } from "../app/lib/apps.ts";
 import { DOCUMENT_APPS, getDocumentUrl } from "../app/lib/documentRegistry.ts";
 import { CONTACT_APPS } from "../app/components/desktop/contactMailto.ts";
+import { FONT_SIZE_OPTIONS } from "../app/accessibility/types.ts";
+import { THEME_PREFERENCES } from "../app/theme/types.ts";
 import { PRIVACY_MESSAGES } from "../app/privacy/privacyMessages.ts";
 import { PULTO_PRIVACY_MESSAGES } from "../app/privacy/pultoPrivacyMessages.ts";
 import { TERMS_MESSAGES } from "../app/terms/termsMessages.ts";
@@ -236,8 +238,13 @@ test("desktop registry exposes six dock actions, official assets and real store 
   const menu = html.match(/<nav\b[^>]*class="desktop-menu__items"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
   assert.ok(menu, "the desktop menu should be server rendered");
   const menuLabels = [...menu.matchAll(/<(button|a)\b[^>]*>([\s\S]*?)<\/\1>/g)]
-    .map(([, , contents]) => contents.replace(/<[^>]*>/g, "").replaceAll("⌄", "").trim());
-  assert.deepEqual(menuLabels, [copy.menu.apps, copy.menu.support, copy.menu.privacy, copy.menu.terms, copy.menu.language]);
+    .map(([, , contents]) => contents.replace(/<span\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, "").replace(/<[^>]*>/g, "").replaceAll("⌄", "").trim());
+  const appearance = DESKTOP_APPEARANCE_MESSAGES.ko;
+  assert.deepEqual(menuLabels, [copy.menu.apps, copy.menu.support, copy.menu.privacy, copy.menu.terms, appearance.textSize, appearance.appearance, copy.menu.language]);
+  assert.deepEqual(FONT_SIZE_OPTIONS, ["small", "medium", "large", "extra-large"], "text size exposes all four supported values");
+  assert.deepEqual(THEME_PREFERENCES, ["light", "dark", "system"], "appearance exposes Light, Dark, and System");
+  assert.match(menu, new RegExp(`<div class="desktop-menu__setting desktop-menu__setting--font"><button[^>]*aria-label="${appearance.textSize}"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"`));
+  assert.match(menu, new RegExp(`<div class="desktop-menu__setting desktop-menu__setting--theme"><button[^>]*aria-label="${appearance.appearance}"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"`));
   assert.match(html, /<a class="studio-desktop__wordmark desktop-menu__brand" href="\/"><img src="\/assets\/favicon\/orbit-v1\/favicon-512x512\.png" width="24" height="24" alt=""\/>SAME STUDIO<\/a>/);
   assert.match(html, new RegExp(`<nav\\b[^>]*class="desktop-menu__items"[^>]*aria-label="${escapeSSRText(copy.menu.navigationLabel)}"`));
   assert.match(html, /<button[^>]*class="desktop-menu__toggle"[^>]*aria-label="[^"]+"[^>]*aria-expanded="false"/);
@@ -782,7 +789,7 @@ test("localizes every account-deletion validation and status message", () => {
   }
 });
 
-test("initializes the pre-hydration theme from saved choice or dark", async () => {
+test("initializes the pre-paint theme from saved preference or system mode", async () => {
   const response = await render();
   const html = await response.text();
   const scriptMatch = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
@@ -793,62 +800,77 @@ test("initializes the pre-hydration theme from saved choice or dark", async () =
     html.indexOf(scriptMatch[0]) < html.indexOf("<body>"),
     "theme initialization should run before body rendering",
   );
-  assert.doesNotMatch(scriptMatch[1], /prefers-color-scheme|matchMedia/);
+  assert.match(scriptMatch[1], /prefers-color-scheme|matchMedia/, "system mode reads the browser color scheme before paint");
 
-  const executeThemeScript = (storedTheme, storageThrows = false) => {
+  const executeThemeScript = (storedPreference, systemDark = false, storageThrows = false) => {
     const root = { dataset: {}, style: {} };
+    const fixtureDocument = {
+      documentElement: root,
+      querySelector: () => ({
+        setAttribute: (name, value) => {
+          if (name === "content") themeColor = value;
+        },
+      }),
+    };
     let themeColor = "#191522";
 
     vm.runInNewContext(scriptMatch[1], {
-      document: {
-        documentElement: root,
-        querySelector: () => ({
-          setAttribute: (name, value) => {
-            if (name === "content") themeColor = value;
-          },
-        }),
-      },
       window: {
+        document: fixtureDocument,
+        matchMedia: () => ({ matches: systemDark }),
         localStorage: {
           getItem: () => {
             if (storageThrows) throw new Error("Storage unavailable");
-            return storedTheme;
+            return storedPreference;
           },
         },
       },
+      document: fixtureDocument,
     });
 
     return {
+      preference: root.dataset.themePreference,
       theme: root.dataset.theme,
       colorScheme: root.style.colorScheme,
       themeColor,
     };
   };
 
-  assert.deepEqual(executeThemeScript(null), {
-    theme: "dark",
-    colorScheme: "dark",
-    themeColor: "#191522",
-  });
-  assert.deepEqual(executeThemeScript("invalid-theme"), {
-    theme: "dark",
-    colorScheme: "dark",
-    themeColor: "#191522",
-  });
-  assert.deepEqual(executeThemeScript("dark"), {
-    theme: "dark",
-    colorScheme: "dark",
-    themeColor: "#191522",
-  });
-  assert.deepEqual(executeThemeScript("light"), {
+  assert.deepEqual(executeThemeScript(null, false), {
+    preference: "system",
     theme: "light",
     colorScheme: "light",
     themeColor: "#f3eeff",
   });
   assert.deepEqual(executeThemeScript(null, true), {
+    preference: "system",
     theme: "dark",
     colorScheme: "dark",
     themeColor: "#191522",
+  });
+  assert.deepEqual(executeThemeScript("invalid-theme", true), {
+    preference: "system",
+    theme: "dark",
+    colorScheme: "dark",
+    themeColor: "#191522",
+  });
+  assert.deepEqual(executeThemeScript("dark", false), {
+    preference: "dark",
+    theme: "dark",
+    colorScheme: "dark",
+    themeColor: "#191522",
+  });
+  assert.deepEqual(executeThemeScript("light", true), {
+    preference: "light",
+    theme: "light",
+    colorScheme: "light",
+    themeColor: "#f3eeff",
+  });
+  assert.deepEqual(executeThemeScript(null, false, true), {
+    preference: "system",
+    theme: "light",
+    colorScheme: "light",
+    themeColor: "#f3eeff",
   });
 });
 
@@ -867,11 +889,13 @@ test("initializes and validates the saved font size before hydration", async () 
 
   const executeFontSizeScript = (storedFontSize, storageThrows = false) => {
     const root = { dataset: {} };
+    const fixtureDocument = { documentElement: root };
     const persistedValues = [];
 
     vm.runInNewContext(scriptMatch[1], {
-      document: { documentElement: root },
+      document: fixtureDocument,
       window: {
+        document: fixtureDocument,
         localStorage: {
           getItem: () => {
             if (storageThrows) throw new Error("Storage unavailable");
@@ -895,6 +919,10 @@ test("initializes and validates the saved font size before hydration", async () 
   });
   assert.deepEqual(executeFontSizeScript("large"), {
     fontSize: "large",
+    persistedValues: [],
+  });
+  assert.deepEqual(executeFontSizeScript("extra-large"), {
+    fontSize: "extra-large",
     persistedValues: [],
   });
   assert.deepEqual(executeFontSizeScript("invalid-size"), {
