@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_DRUM_ARCADE_PARTIAL`
+
+- Dock을 정확히 8개로 확장하고 Drum 및 Game 선택 메뉴를 추가했다. Game은 별도 창 없이 지뢰찾기·2048·Rhythm의 독립 창을 열고 복원한다. 총 창 13개, 기존 공통 Genie를 재사용한다. Drum 9악기·실제 CC0 음원·메트로놈·이벤트 기록, 지뢰찾기 4난이도·2048·오리지널 Rhythm 4차트와 로컬 저장을 구현했다. [통합 보고서](DRUM_ARCADE_REPORT.md), [음원 출처](DRUM_AUDIO.md).
+- Unit313·i18n10·HTML28·typecheck·영향 lint·production build PASS. Edge Drum18, 4차트 게임21 및 reload21, 통합233/71 layout·홈235/73 layout PASS. WebKit 게임 UI/저장14 PASS, Drum UI8 PASS이나 Windows WebKit Web Audio 미지원이다. WebKit 통합232/233·71 layout PASS, Drum 투명 종료 extent 5.02px 오차로 전체 PARTIAL이다. 기존 9창 Edge167/167·100 animations·12 viewport PASS이다. 실제 Mac·모바일·물리 출력 지연·청음 미검증으로 Adaptive PARTIAL이다.
+- 미리보기 http://127.0.0.1:3002/ 유지. Push·원격 브랜치·배포0건. 기록 시점 HEAD `9699ce6`(이전 소스 `bc41a17`·`b0f1078`, Dock `34c4c95`); 후속 커밋·최종 HEAD는 `git log 303d859..HEAD`와 `git rev-parse HEAD`로 확인한다. Fast Mode·사용자 설정 변경 없음.
+
 2026-12-03 KST · `WEBSITE_DESKTOP_HOME_PARTIAL`
 
 - 왼쪽 로컬 시계·월 달력, 중앙 공식 로고/기존 슬로건, 라이트·다크 CSS 웨이브와 로고 floating을 기존 Desktop Shell에 통합했다. Intro 이후 순차 등장, reduced motion/숨김/배경을 가린 창의 모션 중단, 작은 화면 내부 스크롤을 적용했다. [통합 보고서](DESKTOP_HOME_REPORT.md).

@@ -30,6 +30,12 @@ Header의 LANG, Aa, theme/audio utility와 hamburger, section navigation, Footer
 
 반응형은 하나의 breakpoint 집합이 아니다. 주요 구간은 767px 이하, 768–1023px, 1024px 이상이며 359/400/420/600/680/700/900/1100/1280px 및 낮은 높이 보정도 있다. CSS 조건과 JS `getCarouselPositionAnchors` 계산을 함께 확인한다. narrow desktop browser에서 보이는 화면만으로 실제 iOS/Android 검증을 주장하지 않는다.
 
+## Drum · Game (2026-12-03)
+
+Dock은 Mapary → PULTO → ZESTOC → Drum → Game → Apps → About → Contact의 8개다. 439px 이하에서는 4×2로 전환하며 실제 Dock 높이를 작업 영역에 반영한다. 기존 9개 창에 Drum·Minesweeper·2048·Rhythm의 독립 창 4개를 추가했다. Game은 창이 아니라 아이콘 위의 3개 선택 메뉴다. 세 게임의 Genie 목적지는 모두 Game의 실제 아이콘이며 기존 공통 모션 컨트롤러를 사용한다.
+
+Drum은 코랄/크림의 독립 SVG 드럼 세트, 지뢰찾기는 민트, 2048은 살구, Rhythm은 라벤더를 사용한다. 새 창은 기존 Rounded font·5개 locale·4개 글씨 크기·Light/Dark/System을 상속한다. 큰 지뢰 보드는 자체 스크롤을 제공한다. 새 게임 코드와 드럼 음원은 창을 열 때 지연 로드하며, 소리는 명시적 연주·메트로놈·재생 또는 Rhythm 시작 이후에만 생성한다. [구현과 검증 범위](DRUM_ARCADE_REPORT.md), [음원 출처](DRUM_AUDIO.md).
+
 ## 모션·터치·접근성
 
 캐러셀에는 관성·자동 재생·타이핑·이름 강조·플랫폼/상세 노출 순서가 있다. `appCarouselTiming.ts`와 `typeRevealTiming.ts`를 타이밍 기준으로 사용한다. 페이지·archive 전환은 `navigation/` 및 `ArchivePortalTransition`이 맡는다. 시야 밖·탭 비활성·blur에서 정지하는 정책과 cleanup을 유지한다.

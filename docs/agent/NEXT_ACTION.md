@@ -1,5 +1,11 @@
 # 다음 작업
 
+## Drum · Arcade 후속
+
+1. [로컬 미리보기](http://127.0.0.1:3002/)에서 Drum 키보드/터치·음질·cold 첫 반응, Game 메뉴와 세 독립 창, 네 Rhythm 차트의 사람 기준 난이도를 검토한다. 자동 검증과 오디오 측정의 한계는 [통합 보고서](DRUM_ARCADE_REPORT.md), 출처와 manifest는 [Drum Audio](DRUM_AUDIO.md)에 있다. 연주 기록은 이벤트 저장이며 마이크 녹음/오디오 export가 아니다.
+2. 실제 macOS Safari/Chrome·iPhone/iPad·Android/태블릿/foldable에서 멀티터치·회전·safe area·가상 키보드·zoom·screen reader·오디오 resume·물리 지연을 확인한다. Windows WebKit은 Web Audio 미지원이며 실제 Safari를 대신하지 않는다. 단독 검사와 동시 브라우저 부하의 Genie 측정 차이를 구분한다. 남은 범위 전 `WEBSITE_DRUM_ARCADE_PARTIAL`을 유지한다.
+3. 승인 전 Push·운영 배포하지 않는다. 재검증은 `test:drum:browser`, `test:games:browser -- --all-charts`, `test:play:browser`, 기존 `test:native-window:browser`를 설치 엔진별로 사용한다. 모션 측정은 엔진을 단독 실행하며 기존 controller 변경 없이 재현 가능한 결과와 부하 조건을 기록한다.
+
 ## Desktop Home 후속
 
 1. [미리보기](http://127.0.0.1:3002/)에서 라이트/다크·시계/달력·중앙 로고 크기와 floating·웨이브·Dock 조화를 사용자 검토한다. [보고서](DESKTOP_HOME_REPORT.md)의 최종 Edge/WebKit235·73 layout 표본·영상·날짜/자정 검증을 재구현하지 않는다.

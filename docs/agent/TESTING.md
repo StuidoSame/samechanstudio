@@ -20,7 +20,7 @@
 변경 영향에 따라 자동 검사와 실제 브라우저 검사를 조합한다. 브라우저 automation 또는 현재 사용 가능한 도구가 있으면 재사용한다. Node geometry/SSR 검사는 브라우저 동작을 대신하지 않는다.
 
 - 선택한 크기 및 breakpoint 양쪽에서 `window.innerWidth/innerHeight`, `documentElement.clientWidth`, 실제 container bounds를 기록한다. 본문 가로 overflow, 가려진/화면 밖 control, 이미지 aspect ratio와 레이아웃 shift를 확인한다.
-- 좁은 폭에서 본문과 패널의 한 열 전환, 내부 스크롤, 메뉴 및 여섯 Dock 항목 전체 접근·실행을 확인한다. body overflow를 숨겨 콘텐츠를 잘라내지 않는지 확인한다.
+- 좁은 폭에서 본문과 패널의 한 열 전환, 내부 스크롤, 메뉴 및 여덟 Dock 항목 전체 접근·실행을 확인한다. body overflow를 숨겨 콘텐츠를 잘라내지 않는지 확인한다.
 - 확대 100%, 125%, 150%, 175%, 200%, 400%에서 콘텐츠와 텍스트가 겹치거나 잘리지 않는지 본다. 실제 브라우저 zoom, OS 글꼴 확대, CSS viewport proxy의 결과를 각각 구분해 기록한다.
 - 방향 회전과 fold/viewport 크기 변경 후 창·패널 bounds, focus, active state가 접근 가능한 위치로 회복되는지 확인한다. 실제 회전 기기와 같은 CSS viewport를 에뮬레이션한 검사를 구분한다.
 - 터치로 열기·닫기·drag·resize가 필요한 경우 실제 touch/pointer 입력을 확인한다. 동시에 키보드 Tab 및 조작 키, Escape, focus restoration과 mouse를 점검한다. hover 없는 입력에서도 기능이 남아 있어야 한다. Pointer cancel, 캡처 해제, unmount cleanup 후 stuck state가 없어야 한다.
