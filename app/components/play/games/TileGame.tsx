@@ -1,64 +1,172 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { getGameMessages } from "../../../i18n/gameMessages";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { getGameMessages, type GameMessages } from "../../../i18n/gameMessages";
 import type { Locale } from "../../../i18n/types";
-import { ConfirmGameAction, GameMetric, isGameKey, useGameActivity } from "./gameUI";
+import { isGameKey, useGameActivity } from "./gameUI";
 import { readGame, saveGame } from "./gameStorage";
-import { newTileGame, shiftTiles, TILE_SAVE, tileOutcome, validateTileSave, type TileDirection, type TileTransition } from "./tileEngine";
+import { newTileGame, shiftTiles, TILE_SAVE, tileOutcome, validateTileSave, type Tile, type TileDirection, type TileSave } from "./tileEngine";
+import { TILE_MOTION, tileSwipe, tileTransform } from "./tileMotion";
+import { useTileMotion } from "./useTileMotion";
 import "./tile-game.css";
 
 const DIRECTIONS: Record<string, TileDirection> = {
   ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
 };
+const ICONS = {
+  reset: "M4 11a8 8 0 1 1 2 7M4 5v6h6",
+  records: "M7 4h10v4a5 5 0 0 1-10 0V4ZM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 1v6m-4 0h8",
+  help: "M9.1 9a3 3 0 1 1 4.7 2.3c-1.4 1-1.8 1.4-1.8 2.8M12 17.1h.01",
+  close: "m6 6 12 12M18 6 6 18",
+  star: "m12 2.5 2.8 6 6.2.7-4.7 4.4 1.3 6.4-5.6-3.2-5.6 3.2 1.3-6.4L3 9.2l6.2-.7L12 2.5Z",
+} as const;
 
-function initialGame(): TileTransition {
-  return { state: readGame(TILE_SAVE, validateTileSave) ?? newTileGame(), merged: [], retired: [], spawned: null };
+type Panel = "records" | "help" | "confirm";
+
+function TileIcon({ name }: { name: keyof typeof ICONS }) {
+  return <svg className="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {name === "help" && <circle cx="12" cy="12" r="9"/>}
+    <path d={ICONS[name]}/>
+  </svg>;
+}
+
+const TileSlots = memo(function TileSlots() {
+  return <div className="tile-cells" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <div key={index}/>)}</div>;
+});
+
+const TilePiece = memo(function TilePiece({ id, value, cell }: Tile) {
+  return <div className="tile-piece" data-tile-id={id} data-tile-value={value} data-coordinate={cell} style={{ transform: tileTransform(cell) }} aria-hidden="true">
+    <span className="tile-face" data-rank={Math.min(12, Math.log2(value))} style={{ "--tile-digits": String(value).length } as CSSProperties}>{value}</span>
+  </div>;
+});
+
+function TileDialog({ name, title, active, close, children }: {
+  name: Panel | "won" | "lost"; title: string; active: boolean;
+  close?: { label: string; run: () => void };
+  children: ReactNode;
+}) {
+  const dialog = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useLayoutEffect(() => {
+    if (active) dialog.current?.querySelector<HTMLElement>("[data-initial-focus]")?.focus({ preventScroll: true });
+  }, [active, name]);
+  return <div className="tile-overlay" onPointerDown={event => { if (event.target === event.currentTarget) close?.run(); }}>
+    <div ref={dialog} className={name === "won" || name === "lost" ? "tile-dialog tile-result" : "tile-dialog"} data-tile-panel={name} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={event => {
+      if (event.nativeEvent.isComposing) return;
+      if (event.key === "Escape" && close) {
+        event.preventDefault();
+        event.stopPropagation();
+        close.run();
+      } else if (event.key === "Tab") {
+        const items = dialog.current?.querySelectorAll<HTMLElement>("button:not(:disabled)");
+        if (!items?.length) return;
+        const next = event.shiftKey && document.activeElement === items[0] ? items[items.length - 1]
+          : !event.shiftKey && document.activeElement === items[items.length - 1] ? items[0] : null;
+        if (next) { event.preventDefault(); next.focus(); }
+      }
+    }}>
+      <header className="tile-dialog-heading">
+        <h3 id={titleId}>{title}</h3>
+        {close && name !== "confirm" && <button type="button" className="tile-icon-button" aria-label={close.label} onClick={close.run} data-initial-focus><TileIcon name="close"/></button>}
+      </header>
+      {children}
+    </div>
+  </div>;
+}
+
+const TileCounter = memo(function TileCounter({ label, value, actual, number, active, children }: {
+  label: string; value: number; actual: number; number: Intl.NumberFormat; active: boolean; children?: ReactNode;
+}) {
+  const numeral = useRef<HTMLSpanElement>(null);
+  const shown = useRef(value);
+  const [initial] = useState(value);
+  useLayoutEffect(() => {
+    const node = numeral.current;
+    if (!node) return;
+    const paint = (next: number) => { shown.current = next; node.textContent = number.format(next); };
+    const previous = shown.current;
+    if (!active || previous >= value || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      paint(value);
+      return;
+    }
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / TILE_MOTION.score);
+      paint(previous + Math.floor((value - previous) * (1 - (1 - progress) ** 2)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [active, number, value]);
+  return <div className="tile-counter"><dt>{label}</dt><dd aria-label={number.format(actual)}><span ref={numeral} aria-hidden="true">{number.format(initial)}</span>{children}</dd></div>;
+});
+
+function TileRecords({ state, number, copy, summary = false }: { state: TileSave; number: Intl.NumberFormat; copy: GameMessages["common"]; summary?: boolean }) {
+  const values: [string, number][] = [[copy.score, state.score], [copy.best, state.best]];
+  if (!summary) values.push([copy.moves, state.moves], [copy.biggest, Math.max(...state.tiles.map(tile => tile.value))]);
+  return <dl className="tile-records">{values.map(([label, amount]) => <div key={label}><dt>{label}</dt><dd>{number.format(amount)}</dd></div>)}</dl>;
 }
 
 export function TileGame({ active, locale }: { active: boolean; locale: Locale }) {
-  const copy = getGameMessages(locale);
+  const { common, tiles: copy } = getGameMessages(locale);
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const [data, setData] = useState(initialGame);
-  const [confirm, setConfirm] = useState(false);
-  const [gained, setGained] = useState(0);
-  const live = useRef(data);
-  const clear = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [state, setState] = useState(() => readGame(TILE_SAVE, validateTileSave) ?? newTileGame());
+  const latest = useRef(state);
+  const [panel, setPanel] = useState<Panel | null>(null);
   const board = useRef<HTMLDivElement>(null);
-  const reset = useRef<HTMLButtonElement>(null);
-  const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const focusReturn = useRef<HTMLElement | null>(null);
+  const pointer = useRef<{ id: number; x: number; y: number; size: number } | null>(null);
+  const summaryId = useId();
   const playable = useGameActivity(active);
-  const status = tileOutcome(data.state);
-  useEffect(() => {
-    saveGame(TILE_SAVE, live.current.state);
-    return () => clearTimeout(clear.current);
-  }, []);
-  useEffect(() => () => { pointer.current = null; }, [playable]);
+  const { scene, pending, full, play, settle } = useTileMotion(state, latest, layer, playable);
+  const status = tileOutcome(state);
+  const result = scene.phase === "sliding" ? "playing" : tileOutcome(scene.state);
+  const modal = panel ?? (result === "playing" ? null : result);
 
-  function commit(next: TileTransition) {
-    const difference = next.state.score - live.current.state.score;
-    live.current = next;
-    setData(next);
-    setGained(Math.max(0, difference));
-    saveGame(TILE_SAVE, next.state);
-    clearTimeout(clear.current);
-    clear.current = setTimeout(() => {
-      if (live.current !== next) return;
-      const settled = { state: next.state, merged: [], retired: [], spawned: null };
-      live.current = settled;
-      setData(settled);
-      setGained(0);
-    }, 230);
+  useEffect(() => { saveGame(TILE_SAVE, latest.current); }, []);
+  const clearPointer = useCallback(() => {
+    const id = pointer.current?.id;
+    pointer.current = null;
+    if (id !== undefined && board.current?.hasPointerCapture?.(id)) board.current.releasePointerCapture(id);
+  }, []);
+  useEffect(() => {
+    window.addEventListener("resize", clearPointer);
+    window.addEventListener("orientationchange", clearPointer);
+    window.visualViewport?.addEventListener("resize", clearPointer);
+    return () => {
+      window.removeEventListener("resize", clearPointer);
+      window.removeEventListener("orientationchange", clearPointer);
+      window.visualViewport?.removeEventListener("resize", clearPointer);
+      clearPointer();
+    };
+  }, [clearPointer]);
+  useLayoutEffect(() => {
+    if (!playable || modal) clearPointer();
+    if (!modal && playable && focusReturn.current) {
+      focusReturn.current.focus({ preventScroll: true });
+      focusReturn.current = null;
+    }
+  }, [clearPointer, modal, playable]);
+
+  function commit(next: TileSave) {
+    latest.current = next;
+    saveGame(TILE_SAVE, next);
+    setState(next);
   }
 
-  function move(direction: TileDirection, pointerInput = false) {
-    if ((!playable && !pointerInput) || confirm || document.hidden || tileOutcome(live.current.state) !== "playing") return;
-    const next = shiftTiles(live.current.state, direction);
-    if (next.state !== live.current.state) commit(next);
+  function move(direction: TileDirection) {
+    if (!playable || modal || document.hidden || tileOutcome(latest.current) !== "playing" || full()) return;
+    const previous = latest.current;
+    const next = shiftTiles(previous, direction);
+    if (next.state === previous) return;
+    commit(next.state);
+    play(previous, next);
   }
 
   function key(event: KeyboardEvent<HTMLDivElement>) {
-    if (!playable || !isGameKey(event)) return;
+    if (!playable || modal || !isGameKey(event)) return;
     const direction = DIRECTIONS[event.code] ?? DIRECTIONS[event.key];
     if (!direction) return;
     event.preventDefault();
@@ -66,67 +174,113 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   }
 
   function start(event: PointerEvent<HTMLDivElement>) {
-    if (confirm || !event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (modal || document.hidden) return;
+    if (!event.isPrimary) { clearPointer(); return; }
+    if (event.button !== 0 || pointer.current) return;
     event.currentTarget.focus({ preventScroll: true });
-    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, size: event.currentTarget.clientWidth };
+    if (event.currentTarget.setPointerCapture) {
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Canceled or synthetic pointers cannot be captured. */ }
+    }
   }
 
-  function finish(event: PointerEvent<HTMLDivElement>) {
-    if (pointer.current?.id !== event.pointerId) return;
-    const { x, y } = pointer.current;
+  function end(event: PointerEvent<HTMLDivElement>) {
+    const start = pointer.current;
+    if (!start || start.id !== event.pointerId) return;
     pointer.current = null;
-    const horizontal = event.clientX - x;
-    const vertical = event.clientY - y;
-    if (Math.max(Math.abs(horizontal), Math.abs(vertical)) < 22) return;
-    move(Math.abs(horizontal) > Math.abs(vertical) ? (horizontal > 0 ? "right" : "left") : (vertical > 0 ? "down" : "up"), true);
+    if (start.size !== event.currentTarget.clientWidth) return;
+    const direction = tileSwipe(event.clientX - start.x, event.clientY - start.y, start.size);
+    if (direction) move(direction);
   }
 
-  function beginOver() {
-    const state = newTileGame(live.current.state.best);
-    commit({ state, merged: [], retired: [], spawned: null });
-    setConfirm(false);
+  function cancelPointer(event: PointerEvent<HTMLDivElement>) {
+    if (pointer.current?.id === event.pointerId) pointer.current = null;
+  }
+
+  function openPanel(name: Panel, trigger: HTMLElement) {
+    settle(latest.current);
+    focusReturn.current = trigger;
+    setPanel(name);
+  }
+
+  function reset(trigger: HTMLElement) {
+    if (latest.current.moves > 0 && tileOutcome(latest.current) !== "lost") openPanel("confirm", trigger);
+    else beginOver();
+  }
+
+  function replace(next: TileSave) {
+    commit(next);
+    settle(next);
+    focusReturn.current = board.current;
+    setPanel(null);
+    // The board is already interactive when there was no dialog to close.
     board.current?.focus({ preventScroll: true });
   }
 
-  const biggest = Math.max(...data.state.tiles.map(tile => tile.value));
-  return <article className="arcade-game tile-game" data-arcade="game-2048" data-state={status} data-moves={data.state.moves}>
-    <header className="arcade-title tile-title"><div><h2>2048</h2><p>{copy.games["game-2048"].description}</p></div><button ref={reset} type="button" onClick={() => {
-      if (live.current.state.moves > 0 && tileOutcome(live.current.state) !== "lost") setConfirm(true);
-      else beginOver();
-    }}>{copy.common.newGame}</button></header>
-    {confirm && <ConfirmGameAction copy={copy.common} onConfirm={beginOver} onCancel={() => { setConfirm(false); reset.current?.focus(); }}>{copy.common.confirmReset}</ConfirmGameAction>}
-    <dl className="arcade-metrics tile-metrics">
-      <GameMetric label={copy.common.score}>{number.format(data.state.score)}{gained > 0 && <small className="tile-score-change" key={data.state.moves} aria-hidden="true">+{number.format(gained)}</small>}</GameMetric>
-      <GameMetric label={copy.common.best}>{number.format(data.state.best)}</GameMetric>
-      <GameMetric label={copy.common.moves}>{number.format(data.state.moves)}</GameMetric>
-      <GameMetric label={copy.common.biggest}>{number.format(biggest)}</GameMetric>
-    </dl>
-    <div className="tile-play">
-      <div className="tile-board" aria-label={`${copy.tiles.board}. ${copy.tiles.guidance}`} role="group" tabIndex={0} ref={board} onKeyDown={key}
-        onPointerDown={start} onPointerUp={finish} onPointerCancel={() => { pointer.current = null; }} onLostPointerCapture={() => { pointer.current = null; }}>
-        <div className="tile-cells" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <div key={index}/>)}</div>
-        <div className="tile-pieces">
-          {[...data.retired, ...data.state.tiles].map(tile => {
-            const retired = data.retired.some(item => item.id === tile.id);
-            return <div key={tile.id} className="tile-piece" data-retired={retired || undefined} data-tile-value={tile.value} data-coordinate={tile.cell} aria-hidden={retired || undefined}
-              style={{ "--tile-column": tile.cell % 4, "--tile-row": Math.floor(tile.cell / 4) } as CSSProperties}>
-              <span className="tile-face" data-rank={Math.min(11, Math.log2(tile.value))} data-long={tile.value >= 1024 || undefined}>
-                <span key={tile.value} data-merged={data.merged.includes(tile.id) || undefined} data-spawned={data.spawned === tile.id || undefined}>{tile.value}</span>
-              </span>
-            </div>;
-          })}
+  function beginOver() { replace(newTileGame(latest.current.best)); }
+
+  const tileValues = new Map(scene.state.tiles.map(tile => [tile.cell, tile.value]));
+  const boardText = Array.from({ length: 4 }, (_, row) => Array.from({ length: 4 }, (_, column) => {
+    const value = tileValues.get(row * 4 + column);
+    return value === undefined ? copy.emptyCell : number.format(value);
+  }).join(", ")).join(". ");
+  const feedback = scene.phase === "contact" ? scene.plan : undefined;
+  const record = Boolean(feedback && feedback.after.best > feedback.before.best);
+  const close = { label: copy.close, run: () => setPanel(null) };
+  const dialogTitle = modal === "records" ? copy.records : modal === "help" ? copy.help : modal === "confirm" ? common.newGame : modal === "won" ? copy.win : copy.lost;
+
+  return <article className="arcade-game tile-game" data-arcade="game-2048" data-state={status} data-moves={state.moves} data-score={state.score} data-motion={scene.phase} data-pending={pending}>
+    <div className="tile-layout" inert={Boolean(modal)}>
+      <header className="tile-header">
+        <div className="tile-heading"><h2>2048</h2><p>{copy.tagline}</p></div>
+        <button type="button" className="tile-primary tile-reset" data-tile-action="reset" onClick={event => reset(event.currentTarget)}><TileIcon name="reset"/>{common.newGame}</button>
+      </header>
+      <dl className="tile-scores">
+        <TileCounter label={common.score} value={scene.state.score} actual={state.score} number={number} active={playable}/>
+        <TileCounter label={common.best} value={scene.state.best} actual={state.best} number={number} active={playable}>
+          {record && <span className="tile-best-rise" role="status" key={scene.state.moves}><TileIcon name="star"/><span className="tile-sr-only">{copy.newBest}</span></span>}
+        </TileCounter>
+      </dl>
+      <div className="tile-play">
+        <div className="tile-board" aria-label={copy.board} aria-describedby={summaryId} role="group" tabIndex={0} ref={board} onKeyDown={key}
+          onPointerDown={start} onPointerUp={end} onPointerCancel={cancelPointer} onLostPointerCapture={cancelPointer}>
+          <span className="tile-sr-only" id={summaryId}>{copy.boardSummary.replace("{cells}", boardText)}</span>
+          <TileSlots/>
+          <div className="tile-pieces" ref={layer}>
+            {scene.state.tiles.map(tile => <TilePiece key={tile.id} {...tile}/>)}
+            {feedback?.mergeEffects.map(tile => <div key={`score:${scene.state.moves}:${tile.id}`} className="tile-piece tile-burst" data-gain={tile.value} aria-hidden="true" style={{ transform: tileTransform(tile.cell) }}>
+              <span>+{number.format(tile.value)}</span>
+            </div>)}
+          </div>
         </div>
       </div>
-      {status !== "playing" && <div className="tile-result">
-        <p role="status">{status === "won" ? copy.tiles.win : copy.tiles.lost}</p>
-        <button type="button" className="arcade-primary" onClick={() => {
-          if (status === "lost") { beginOver(); return; }
-          commit({ state: { ...data.state, continued: true }, merged: [], retired: [], spawned: null });
-          board.current?.focus({ preventScroll: true });
-        }}>{status === "won" ? copy.common.continue : copy.common.reset}</button>
-      </div>}
+      <div className="tile-footer">
+        <button type="button" data-tile-action="records" aria-haspopup="dialog" onClick={event => openPanel("records", event.currentTarget)}><TileIcon name="records"/>{copy.records}</button>
+        <button type="button" data-tile-action="help" className="tile-icon-button" aria-label={copy.help} aria-haspopup="dialog" onClick={event => openPanel("help", event.currentTarget)}><TileIcon name="help"/></button>
+      </div>
     </div>
-    <details className="arcade-details"><summary>{copy.common.controls}</summary><p>{copy.tiles.guidance}</p></details>
+    {modal && <TileDialog name={modal} title={dialogTitle} active={active} close={panel ? close : undefined}>
+      {modal === "records" && <TileRecords state={state} number={number} copy={common}/>}
+      {modal === "help" && <div className="tile-help"><p>{copy.guidance}</p><p>{copy.goal}</p></div>}
+      {modal === "confirm" && <>
+        <p>{common.confirmReset}</p>
+        <div className="tile-dialog-actions">
+          <button type="button" data-initial-focus onClick={close.run}>{common.cancel}</button>
+          <button type="button" className="tile-primary" data-tile-action="confirm" onClick={beginOver}>{common.newGame}</button>
+        </div>
+      </>}
+      {modal === "won" && <>
+        <div className="tile-win-mark" aria-hidden="true"><TileIcon name="star"/><strong>2048</strong><TileIcon name="star"/></div>
+        <TileRecords state={state} number={number} copy={common} summary/>
+        <div className="tile-dialog-actions">
+          <button type="button" data-tile-action="new-game" onClick={event => reset(event.currentTarget)}>{common.newGame}</button>
+          <button type="button" className="tile-primary" data-tile-action="continue" data-initial-focus onClick={() => replace({ ...latest.current, continued: true })}>{common.continue}</button>
+        </div>
+      </>}
+      {modal === "lost" && <>
+        <TileRecords state={state} number={number} copy={common}/>
+        <div className="tile-dialog-actions"><button type="button" className="tile-primary" data-tile-action="retry" data-initial-focus onClick={beginOver}>{copy.retry}</button></div>
+      </>}
+    </TileDialog>}
   </article>;
 }
