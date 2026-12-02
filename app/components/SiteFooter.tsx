@@ -2,13 +2,8 @@
 
 import { getDesktopMessages } from "../i18n/desktopMessages";
 import { useI18n } from "../i18n/I18nProvider";
+import { STUDIO_INFORMATION } from "../lib/studioInformation";
 import { InternalTransitionLink } from "../navigation/InternalTransitionLink";
-
-const FOOTER_BUSINESS_VALUES = {
-  businessName: "세임스튜디오 (SAME STUDIO)",
-  registrationNumber: "272-08-03608",
-  email: "contact@samestudio.kr",
-} as const;
 
 const FOOTER_NAVIGATION = [
   { id: "support", label: "SUPPORT", href: "/support/" },
@@ -40,23 +35,24 @@ function SocialIcon({
 export function SiteFooter({ currentPage = "home" }: { currentPage?: FooterPage }) {
   const { locale, messages } = useI18n();
   const copy = getDesktopMessages(locale);
+  const { studioName, copyrightYear, githubUrl, legalBusinessName, registrationNumber, representative, representativeRomanization, email } = STUDIO_INFORMATION;
   const labels: Record<FooterPage, string> = { support: copy.menu.support, home: messages.navigation.home, privacy: copy.menu.privacy, terms: copy.menu.terms, "delete-account": copy.about.deleteAccount };
 
   return (
     <footer>
       <div className="footer-inner">
         <div className="footer-social">
-          <a href="https://github.com/StuidoSame" target="_blank" rel="noopener noreferrer" aria-label="SAME STUDIO GitHub"><SocialIcon platform="github" /></a>
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${studioName} GitHub`}><SocialIcon platform="github" /></a>
           <a href="https://x.com/samechan0412" target="_blank" rel="noopener noreferrer" aria-label="SAME STUDIO X"><SocialIcon platform="x" /></a>
           <a href="https://www.instagram.com/do.ob0909" target="_blank" rel="noopener noreferrer" aria-label="SAME STUDIO Instagram"><SocialIcon platform="instagram" /></a>
           <a href="https://www.threads.com/@do.ob0909?hl=ko" target="_blank" rel="noopener noreferrer" aria-label="SAME STUDIO Threads"><SocialIcon platform="threads" /></a>
         </div>
-        <p className="footer-copyright">© 2026 SAME STUDIO</p>
+        <p className="footer-copyright">© {copyrightYear} {studioName}</p>
         <div className="footer-business">
-          <span className="footer-business-row" key={`${locale}-business-name`}><span className="footer-business-label">{messages.footer.businessNameLabel}:</span><span className="footer-business-value">{FOOTER_BUSINESS_VALUES.businessName}</span></span>
-          <span className="footer-business-row" key={`${locale}-registration-number`}><span className="footer-business-label">{messages.footer.businessRegistrationLabel}:</span><span className="footer-business-value" lang="en">{FOOTER_BUSINESS_VALUES.registrationNumber}</span></span>
-          <span className="footer-business-row" key={`${locale}-representative`}><span className="footer-business-label">{messages.footer.representativeLabel}:</span><span className="footer-business-value footer-owner-value"><span className="footer-owner-name-ko">김동찬</span>{" "}<span className="footer-owner-name-en" lang="en">KIM DONGCHAN</span></span></span>
-          <span className="footer-business-row" key={`${locale}-email`}><span className="footer-business-label">{messages.footer.emailLabel}:</span><a className="footer-business-value" href={`mailto:${FOOTER_BUSINESS_VALUES.email}`} lang="en">{FOOTER_BUSINESS_VALUES.email}</a></span>
+          {legalBusinessName && <span className="footer-business-row" key={`${locale}-business-name`}><span className="footer-business-label">{messages.footer.businessNameLabel}:</span><span className="footer-business-value">{legalBusinessName}</span></span>}
+          {registrationNumber && <span className="footer-business-row" key={`${locale}-registration-number`}><span className="footer-business-label">{messages.footer.businessRegistrationLabel}:</span><span className="footer-business-value" lang="en">{registrationNumber}</span></span>}
+          {representative && <span className="footer-business-row" key={`${locale}-representative`}><span className="footer-business-label">{messages.footer.representativeLabel}:</span><span className="footer-business-value footer-owner-value"><span className="footer-owner-name-ko">{representative}</span>{representativeRomanization && <>{" "}<span className="footer-owner-name-en" lang="en">{representativeRomanization}</span></>}</span></span>}
+          <span className="footer-business-row" key={`${locale}-email`}><span className="footer-business-label">{messages.footer.emailLabel}:</span><a className="footer-business-value" href={`mailto:${email}`} lang="en">{email}</a></span>
         </div>
         <nav className="footer-page-navigation" aria-label={copy.menu.navigationLabel}>
           {FOOTER_NAVIGATION.map((item) => (

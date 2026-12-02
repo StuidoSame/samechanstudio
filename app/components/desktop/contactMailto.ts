@@ -1,8 +1,9 @@
 import { DOCUMENT_APPS, getDocumentApp } from "../../lib/documentRegistry.ts";
+import { STUDIO_INFORMATION } from "../../lib/studioInformation.ts";
 
 export type ContactDraft = { appId: string; subject: string; email: string; message: string };
 export type ContactRequest = { appId: string; sequence: number };
-export const CONTACT_RECIPIENT = "contact@samestudio.kr";
+export const CONTACT_RECIPIENT = STUDIO_INFORMATION.email;
 export const CONTACT_APPS = DOCUMENT_APPS.filter((app) => app.kind !== "studio");
 
 type ContactLabels = { application: string; replyEmail: string; message: string; subject: string; etc?: string };
