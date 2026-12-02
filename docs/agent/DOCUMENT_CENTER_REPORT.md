@@ -1,5 +1,37 @@
 # Support · Privacy · Terms Document Center
 
+## 2026-12-02 — Direct page unfold transition
+
+상태: `WEBSITE_DIRECT_PAGE_UNFOLD_PARTIAL`. 직접 문서 진입의 로컬 구현과 Windows의 아래 검증을 완료했다. 실제 macOS·모바일 기기, 실제 zoom·safe area·screen reader 및 사용자 모션 승인은 남아 있다. 최종 미리보기는 `http://127.0.0.1:3002/privacy/`이며 `/support/`, `/terms/`도 동일한 공통 전환을 사용한다.
+
+| 항목 | 실제 결과 |
+| --- | --- |
+| 전환 범위 | 직접 URL의 `DocumentPage`만 새 `DirectPageTransition`으로 감쌌다. 기존 전문·헤더·각 테마·문서 레이아웃은 유지하며 홈페이지로 리디렉션하지 않는다. Delete Account에는 적용하지 않았다 |
+| 모션 | 라벤더 → 중앙의 작은 창 → 가로/세로 확장 → 전체 viewport. 실제 최종 크기의 HTML을 clip-path로 드러낸다. 본문 transform·프레임별 본문 width/height 변경·스크린샷 확대·새 이미지/폰트/라이브러리는 사용하지 않는다 |
+| 실제 시간·동기화 | 세 페이지 × 두 엔진 모두 CSS duration 1000ms와 실제 `animationend` 종료를 기록했다. 프레임별 실제 본문/장식 테두리 animation currentTime 차이 0ms. 작은 창 12–30%, 확장 30–85%, 종료 100%로 구성 |
+| 스트리밍·실패 복구 | 실제 본문과 chrome이 파싱된 뒤 한 번의 준비 신호로 세 CSS 시계를 함께 시작한다. 준비 대기 CSS도 유한하고 기본 스타일은 완전히 열린 상태다. 준비 누락·지연·시작 이벤트 누락·오류 시 watchdog으로 종료하며 실제 primary animationstart에서 한 번만 남은 시간을 보정한다 |
+| 접근 우선 | pointer·keyboard·wheel·focus·viewport 변경·이탈 시 즉시 문서를 공개하고 이벤트/타이머를 정리한다. 초기 unchanged WebKit visualViewport 이벤트는 실제 크기 변경과 구분한다. 확대·축소 동작 자체를 새로 구현하지 않았다 |
+| Reduced Motion / JS 실패 | 두 엔진의 실제 Reduced Motion, JavaScript 비활성화 상태의 3개 전체 문서/앵커, 외부 hydration JS 차단 후 문서 접근 PASS. CSS는 JS 완료를 기다려 문서를 영구적으로 숨기지 않는다 |
+| 읽기 상태·앵커 | 새 hash는 scoped reader로 이동하고 초기 locale 적용에도 유지된다. 뒤로 가기는 선택 앱과 scrollTop만 해당 history entry에 저장·복원하며 URL/query/hash 및 기존 router state는 보존한다. 검색어/문의 내용은 저장하지 않는다. 두 엔진에서 PULTO/660px 복원 PASS(관측 복원 544ms WebKit / 183ms Edge, DOMContentLoaded 포함) |
+| WebKit history 원인·수정 | 실제 뒤로 가기에서 outgoing pagehide가 이미 incoming history.state를 보던 문제를 재현했다. outgoing entry가 유효한 beforeunload에 최신 위치를 저장하며 preventDefault나 대화상자는 사용하지 않는다. 같은 종류/다른 종류 문서 사이 복원도 실제 WebKit에서 PASS. Firefox의 BFCache 유지 여부 및 beforeunload 영향은 미검증으로 남긴다 |
+| 중복 재생 | 새 직접 진입·새로고침은 재생. locale·resize·동일 document 재마운트/Strict Mode는 재생하지 않는다. hash·back/forward·Reduced Motion은 생략한다. 오래 걸린 hydration이나 누락된 애니메이션 이벤트가 무한 대기를 만들지 않는다 |
+| 정렬·선명도 | 정상 재생 중 실제 본문 box는 1280×800으로 고정되고 transform none. 320×568, 390×844, 844×390, 768×1024, 1280×720, 1920×1080, 3440×1440에서 최종 viewport bounds 오차 1px 이내·가로 overflow 0 PASS. 실제 HTML/폰트를 그대로 사용하며 영상 압축과 원본 텍스트 렌더링을 구분한다 |
+| Windows Edge | 실제 설치된 Edge 158.0.4370.45 / Playwright / DPR1 / mouse·keyboard, 직접 진입 23/23 PASS, console/page/HTTP errors 0, warnings 0. 모션 시간 검사는 다른 브라우저의 부하와 분리해 실행 |
+| Windows WebKit | Playwright WebKit 27.2 / DPR1 / mouse·keyboard, 직접 진입 23/23 PASS, errors 0, 기존 preload warnings 5. 실제 macOS/iOS Safari를 검증한 것은 아님 |
+| 기존 기능·URL | 원문·날짜·적용 정책·5 locale·공식 아이콘·스토어·Contact·루트 iMac 및 내부 Window System 보존. 기존 WebKit 문서 회귀 기능30/30·viewport36/36·로컬 URL13/13 PASS. 원격 운영 상태 확인/배포는 하지 않음. 직접 페이지의 불필요한 HOME RSC prefetch만 껐으며 기존 href는 유지 |
+| 정적·단위·빌드 | typecheck·전체 lint(오류/경고0)·production build PASS. 새 transition/history 39개 포함 unit273/273, 최신 built HTML24/24 PASS. 기존 5 locale 문서 의미 해시·법적 본문 검사 PASS |
+| 실제 영상 | 정상 속도 `outputs/direct-unfold/privacy-unfold.webm`(220,025 bytes), `demo-evidence.json`, `privacy-arrived.png`, 영상에서 추출한 `demo-*.png`. 영상의 actual animationend와 세 시작 이벤트를 확인했다. 프레임만으로 자연스러운 움직임이 확정됐다고 주장하지 않으며 사용자 모션 승인은 대기 |
+| 상세 증거 | `outputs/direct-unfold/{webkit-verified,edge-verified}/result.json`, 각 normal-speed 전체 실행 영상, `desktop-regression/result.json`, `outputs/direct-unfold-history-check.json`. 초기 WebKit viewport 취소, history 덮어쓰기, streaming 시계 불일치 및 이른 watchdog 사례는 별도 실패 폴더에 보존 |
+| 정리 | direct 경로에서 기존 reader-enter 중복 등장 효과를 비활성화하고 한 유한 watchdog으로 정리했다. desktop 효과는 보존. 삭제한 추적 파일 0개 / 삭제로 회수한 용량 0 bytes, 신규 배포용 래스터·의존성 0 |
+| 모델·Fast Mode | 세션 turn_context로 관리자 Sol High, 구현 Sol High, UI/모션 검토 Terra Medium 확인. 프로젝트 기본 Sol Medium과 실제 실행 구분. Fast Mode/Codex 설정 미변경, service tier 적용 UNKNOWN |
+| Graft / RTK / 사용량 | Graft 0.18.0 본 저장소 구조 재생성·freshness OK(1041 nodes / 2255 edges / 156 cards), 선택적 semantic manifest 미생성. 이번 상위 조회의 추정 절감3262 tokens는 청구 절감량 아님. RTK1.3.0 수동 실행; 자동 훅·실제 비용·이번 작업의 청구 토큰은 UNKNOWN |
+| Git | 시작 clean main/HEAD `c23384461056bdf8a1e201fd6c7e8a13f8a29530`, 기존 로컬3개 보존. fetch·ff-only pull 성공, ahead3/behind0. 신규 구현/단위 `386e754`, 브라우저 검증 `166541f` 및 별도 인수인계 커밋. 기록 시점 HEAD `166541feb84422bd87889129fa77afc20f2e85fb`; 최신 HEAD는 Git 확인 |
+| Push / 배포 | 각각 0건. 명시적 요청 전 실행하지 않음 |
+
+재검증: `npm run test:direct-unfold:browser -- --url <로컬URL>` 또는 `--engine msedge`. 설치된 Playwright와 브라우저만 사용하고 자동 설치하지 않는다. 직접 경로의 실제 모션 및 input/error/resize/hash/history/no-JS/hydration 실패를 검사하며 `--module`로 기존 다른 OS의 모듈을 지정할 수 있다. 실제 Mac/휴대폰·touch·주소창/키보드·회전/fold·browser/OS zoom·screen reader와 Firefox BFCache는 출시 전 QA로 남긴다.
+
+---
+
 ## 2026-12-02 — Three distinct document experiences
 
 최종 상태는 `WEBSITE_THREE_DOCUMENT_EXPERIENCES_PARTIAL`이다. 로컬 구현과 아래 Windows 브라우저 검사는 완료했으며, 사용자 디자인 승인과 실제 macOS·모바일 기기 검증은 남아 있다. 아래 기존 Finder 문서 센터 기록은 당시 기준선이며, 현재 내부 UI는 세 가지 테마로 대체됐다.

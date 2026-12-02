@@ -1,5 +1,11 @@
 # 다음 작업
 
+## 직접 페이지 펼침 후속
+
+1. `http://127.0.0.1:3002/privacy/`·`/support/`·`/terms/`를 직접 열거나 새로고침해 사용자 모션을 확인한다. 정상 속도 영상 `outputs/direct-unfold/privacy-unfold.webm` 및 [최신 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--direct-page-unfold-transition)를 제공했다. 로컬 QA 완료이며 명시적 요청 전 Push·배포하지 않는다.
+2. 실제 macOS Safari/Chrome·iPhone/iPad·Android, touch·주소창·가상 키보드·회전/fold·browser/OS zoom·screen reader를 확인한다. beforeunload의 Firefox BFCache 유지 영향은 미검증이므로 Firefox도 확인한다. 실제 환경이 남아 Adaptive PARTIAL이다.
+3. 전환 변경 시 `npm run test:direct-unfold:browser -- --url <로컬URL>`와 `--engine msedge`를 순차 실행해 모션 측정의 부하를 분리한다. 공통 준비 시계, actual animationstart/end, 초기 viewport 이벤트, 입력/오류 즉시 공개, 앵커/locale, 서로 다른/같은 종류 history entry 및 기존 창 동작을 유지한다.
+
 ## 세 문서 디자인 후속
 
 1. `http://127.0.0.1:3002/`에서 기존 인트로 후 상단 Support/Privacy/Terms를 열어 사용자가 최종 디자인을 확인한다. 로컬 구현·WebKit/Edge 검증은 [최신 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--three-distinct-document-experiences)에 완료했다. 승인 전 Push·운영 배포하지 않는다.

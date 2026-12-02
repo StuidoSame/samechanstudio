@@ -1,5 +1,12 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_DIRECT_PAGE_UNFOLD_PARTIAL`
+
+- 직접 `/privacy/`·`/support/`·`/terms/`에 최종 크기의 실제 문서를 중앙 창에서 전체 viewport로 펼치는 공통 1000ms 전환을 적용했다. SSR·원문·테마·기존 루트 iMac/내부 창·Delete Account는 보존했다. [직접 진입 최신 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--direct-page-unfold-transition).
+- Windows 실제 Edge158 및 Playwright WebKit27.2 각각 직접 진입23/23·7 viewport·오류0 PASS, 본문/테두리 actual animation currentTime 차이0ms·actual animationend 확인. 기존 desktop 기능30/30·화면36/36·로컬 URL13/13, unit273/273·HTML24/24·typecheck·lint·build PASS. 앵커·history 앱/660px 복원·reduced motion·no-JS/JS 실패 접근을 검증했다.
+- 정상 속도 영상 `outputs/direct-unfold/privacy-unfold.webm`과 전체 증거 `{webkit-verified,edge-verified}/`를 저장했다. 최신 loopback 미리보기 `http://127.0.0.1:3002/privacy/` 유지. 실제 macOS/mobile·touch·실제 zoom/safe area/키보드·screen reader·Firefox BFCache·사용자 모션 승인은 남아 PARTIAL이다.
+- 시작 c233844/ahead3/clean에서 기존 커밋 보존·fetch/ff-only pull 성공. 소스386e754·브라우저 검증166541f와 별도 인수인계 커밋. 기록 시점 HEAD `166541feb84422bd87889129fa77afc20f2e85fb`, 최종 HEAD는 Git 확인. Push/배포0. 실제 모델 Sol High/Sol High/Terra Medium 확인, Fast Mode 적용 UNKNOWN/미변경, Graft 구조OK·RTK1.3.0 실행.
+
 2026-12-02 KST · `WEBSITE_THREE_DOCUMENT_EXPERIENCES_PARTIAL`
 
 - Support 민트 검색·공식 앱 카드·실제 FAQ·Contact, Privacy 딥 퍼플 방패/궤도·정책 카드·전문, Terms 아이보리/피치 표지·책·실제 목차·날짜를 구현했다. 5 locale UI와 기존 문서/URL/아이콘/인트로/메뉴/Dock을 보존했다. [문서 센터 최신 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--three-distinct-document-experiences).
