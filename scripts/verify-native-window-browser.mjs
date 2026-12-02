@@ -4,7 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
-// Exercises an already installed browser against a local build. This runner
+// Exercises an installed browser against a local build or the approved live site. This runner
 // never installs packages, downloads browsers, or changes application source.
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -13,7 +13,11 @@ const option = (name, fallback) => {
 };
 const base = option("--url", "http://127.0.0.1:3002").replace(/\/$/, "");
 const baseUrl = new URL(base);
-assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(baseUrl.hostname), "Use a local preview URL");
+const live = args.includes("--live");
+assert.ok(live ? base === "https://samestudio.kr" : ["localhost", "127.0.0.1", "[::1]"].includes(baseUrl.hostname),
+  "Use a local preview URL or explicitly select --live --url https://samestudio.kr/");
+const motion = option("--motion", "no-preference");
+assert.ok(["system", "no-preference"].includes(motion), "Use --motion system or --motion no-preference");
 const engine = option("--engine", "webkit");
 assert.ok(["webkit", "msedge", "chrome", "chromium"].includes(engine), `Unsupported browser engine: ${engine}`);
 const output = resolve(option("--output", `outputs/native-window-qa/${engine}`));
@@ -36,6 +40,8 @@ const report = {
   status: "RUNNING",
   startedAt: new Date().toISOString(),
   engine,
+  motionProfile: motion,
+  systemBaseline: null,
   target: `${baseUrl.origin}/`,
   checks: [],
   failures: [],
@@ -128,7 +134,8 @@ try {
     locale: "ko-KR",
     timezoneId: "Asia/Seoul",
     viewport: { width: 1440, height: 900 },
-    reducedMotion: "no-preference",
+    // null tells Playwright to leave the platform media preference in effect.
+    reducedMotion: motion === "system" ? null : "no-preference",
     recordVideo: { dir: resolve(output, "videos"), size: { width: 1440, height: 900 } },
   });
   context.setDefaultTimeout(12_000);
@@ -303,6 +310,7 @@ try {
         sourceSelector: target.dataset.windowMotionSource ?? target.dataset.motionSource ?? null,
         destinationSelector: target.dataset.windowMotionDestination ?? target.dataset.motionDestination ?? null,
         frameTimes: [],
+        motionFrames: target === this ? [] : null,
         outcome: null,
         cancelledBox: null,
         cancelledAt: null,
@@ -319,11 +327,19 @@ try {
         record.firstFrameTransform = getComputedStyle(target).transform;
         record.firstFrameBox = box(target);
         record.firstFrameAt = performance.now();
+        record.motionFrames?.push({ checkpoint: 0, capture: "keyframe", currentTime: 0, bounds: record.firstFrameBox,
+          transform: record.firstFrameTransform, opacity: +getComputedStyle(target).opacity });
         animation.play();
       } catch { /* The keyframe list remains available if this browser disallows sampling. */ }
       const originalCancel = animation.cancel.bind(animation);
       animation.cancel = (...cancelArgs) => {
         record.cancelledBox = box(target);
+        if (record.motionFrames) {
+          const style = getComputedStyle(target);
+          record.motionFrames.push({ checkpoint: animation.playState === "finished" ? 1 : null, capture: "terminal",
+            currentTime: animation.currentTime, bounds: record.cancelledBox,
+            transform: style.transform, opacity: +style.opacity, clipPath: style.clipPath });
+        }
         if (record.genie) {
           record.genie.destinationEnd = minimizeTarget(target.dataset.windowId);
           const style = getComputedStyle(target);
@@ -348,6 +364,12 @@ try {
           for (const item of active) {
             item.frameTimes.push(time);
             const progress = item.animation.currentTime / item.durationMs;
+            const checkpoint = [.25, .5, .75][(item.motionFrames?.length ?? 0) - 1];
+            if (item.motionFrames && progress >= checkpoint) {
+              const style = getComputedStyle(item.target);
+              item.motionFrames.push({ checkpoint, capture: "render-frame", currentTime: item.animation.currentTime, bounds: box(item.target),
+                transform: style.transform, opacity: +style.opacity, clipPath: style.clipPath });
+            }
             if (!item.genie || !(progress >= [.16, .43, .76][item.genie.samples.length])) continue;
             const style = getComputedStyle(item.target);
             item.genie.samples.push({ progress, clipPath: style.clipPath, opacity: +style.opacity,
@@ -563,6 +585,7 @@ try {
         sourceSelector: record.sourceSelector,
         destinationSelector: record.destinationSelector,
         genie: record.genie,
+        motionFrames: record.motionFrames,
         frameTimes: [...record.frameTimes],
       };
     }, { expectedId: id, floor: sequenceFloor });
@@ -1145,6 +1168,55 @@ try {
   addCheck("direct route gives a stable desktop test entry and internal close returns to root without replaying intro", true);
   await checkWindowCount();
 
+  async function verifyReducedLifecycle(id) {
+    const launch = async () => {
+      if (!dockIds.includes(id)) markNavigationIntent(openRoute(id), "menu:" + id);
+      await (await openLauncher(id)).click();
+      await waitMotionIdle(id);
+    };
+    const floor = await motionCount(id);
+    await launch();
+    const originalBounds = await readBounds(id);
+    assert.equal(await motionCount(id), floor, id + ": reduced-motion open creates no travel animation");
+
+    await control(id, 2).click();
+    await waitMinimized(id);
+    const minimized = await waitMotionOutcome(id, floor);
+    assert.equal(minimized.animationId, "native-window:" + id + ":minimizing");
+    assert.equal(minimized.outcome, "finished");
+    assert.equal(minimized.durationMs, 100);
+    assert.deepEqual(minimized.keyframes, [{ opacity: 1 }, { opacity: 0 }]);
+    assert.equal(await win(id).evaluate(node => node.hidden && node.inert), true);
+
+    await launch();
+    assert.equal(await motionCount(id), minimized.sequence, id + ": reduced-motion restore creates no travel animation");
+    assert.deepEqual(await readBounds(id), originalBounds, id + ": reduced-motion restore retains window bounds");
+    await closeWindow(id, { motionExpected: false });
+    addCheck(id + " respects the reduced-motion lifecycle", true, { metrics: primaryMotionMetrics(minimized) });
+    return { id, opening: "immediate", minimizing: { ...primaryMotionMetrics(minimized), frames: minimized.motionFrames },
+      restoring: "immediate", closing: "immediate" };
+  }
+
+  if (motion === "system") {
+    const observed = await page.evaluate(() => ({
+      reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      noPreference: matchMedia("(prefers-reduced-motion: no-preference)").matches,
+      width: innerWidth,
+      height: innerHeight,
+      dpr: devicePixelRatio,
+      visibility: document.visibilityState,
+    }));
+    report.systemBaseline = { ...observed, windows: [] };
+    assert.notEqual(observed.reduced, observed.noPreference, "system context must expose one motion preference");
+    if (observed.reduced) {
+      for (const id of windowIds) report.systemBaseline.windows.push(await verifyReducedLifecycle(id));
+      // Record the native result before explicitly enabling the full QA matrix.
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+    }
+    report.normalMatrixMotion = observed.reduced ? "explicit-no-preference" : "system-no-preference";
+    addCheck("system motion preference was observed before the normal matrix", true, { reduced: observed.reduced, normalMatrixMotion: report.normalMatrixMotion });
+  } else report.normalMatrixMotion = "explicit-no-preference";
+
   const rootAppearance = await captureComputedAppearance("fresh system-mode baseline");
   assert.equal(rootAppearance.fontSize, "medium", "normal text size is the fresh-user default");
   assert.equal(rootAppearance.themePreference, "system", "new users follow the system appearance by default");
@@ -1609,26 +1681,8 @@ try {
 
   // Reduced motion uses local opacity without a moving or deforming frame.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const reducedFloor = await motionCount("about");
-  const reducedLauncher = await dockIcon("about").boundingBox();
-  assert.ok(reducedLauncher);
-  await page.mouse.click(reducedLauncher.x + reducedLauncher.width / 2, reducedLauncher.y + reducedLauncher.height / 2);
-  await page.waitForFunction(() => document.querySelector('[data-window-id="about"]')?.dataset.state === "open");
-  await waitMotionIdle("about");
-  assert.equal(await motionCount("about"), reducedFloor, "reduced-motion opening skips long WAAPI effects");
-  await control("about", 2).click();
-  await waitMinimized("about");
-  const reducedMinimize = await waitMotionOutcome("about", reducedFloor);
-  assert.equal(reducedMinimize.outcome, "finished");
-  assert.equal(reducedMinimize.durationMs, 100);
-  assert.deepEqual(reducedMinimize.keyframes, [{ opacity: 1 }, { opacity: 0 }]);
-  await dock("about").click();
-  await waitMotionIdle("about");
-  assert.equal(await win("about").getAttribute("data-state"), "open");
-  assert.equal(await motionCount("about"), reducedMinimize.sequence, "reduced-motion restore skips the long transition");
-  await closeWindow("about", { motionExpected: false });
+  report.explicitReducedMotion = await verifyReducedLifecycle("about");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  addCheck("reduced motion minimizes with a 100ms local fade and opens/restores without travel", true);
 
   // Final clean-state assertions and the persistent browser/video artifacts.
   assert.equal(await page.locator('[data-window-id][data-state="open"]').count(), 0, "all QA windows are closed at the end of the run");
