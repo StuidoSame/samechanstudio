@@ -2,7 +2,8 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { DESKTOP_WINDOWS, type DesktopWindowId } from "./desktopRegistry";
 import { DesktopWindowContent } from "./DesktopWindowContent";
-import { desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN_BOUNDS, type DesktopAction } from "./desktopState";
+import { desktopReducer, getActiveWindowId, getWindowDockId, isGameWindow, isCompactDesktop, DESKTOP_WINDOW_MIN_BOUNDS, type DesktopAction, type DesktopDockId } from "./desktopState";
+import { getGameMessages } from "../../i18n/gameMessages";
 import { createDesktopEntryState, createDesktopHistoryController, documentHref, parseDesktopLocation, type DesktopEntryTarget, type DesktopHistoryController } from "./desktopRouting";
 import { useDesktopViewport } from "./useDesktopViewport";
 import "./desktop.css";
@@ -18,6 +19,8 @@ import { DesktopDocumentContext } from "../documents/DesktopDocumentContext";
 import { normalizeContactApp, type ContactRequest } from "./contactMailto";
 
 const DocumentWindow = lazy(() => import("../documents/DocumentWindow").then(module => ({ default: module.DocumentWindow })));
+const DrumStudio = lazy(() => import("../play/drum/DrumStudio").then(module => ({ default: module.DrumStudio })));
+const GameWindow = lazy(() => import("../play/games/GameWindow").then(module => ({ default: module.GameWindow })));
 type Bounds = {
     x: number;
     y: number;
@@ -42,8 +45,9 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
     const initialDocument = initialTarget?.type === "about" ? undefined : initialTarget;
     const { locale, format, messages } = useI18n();
     const copy = getDesktopMessages(locale);
-    const itemLabel = (id: DesktopWindowId, fallback: string) =>
-        id === "apps" || id === "about" || id === "contact" ? copy.windowNames[id] : isDocumentWindowType(id) ? copy.menu[id] : fallback;
+    const gameCopy = getGameMessages(locale);
+    const itemLabel = (id: DesktopWindowId | DesktopDockId, fallback: string) =>
+        isGameWindow(id) ? gameCopy.games[id].name : id === "apps" || id === "about" || id === "contact" ? copy.windowNames[id] : isDocumentWindowType(id) ? copy.menu[id] : fallback;
     const [state, rawDispatch] = useReducer(desktopReducer, initialTarget, createDesktopEntryState);
     const stateSnapshot = useRef(state);
     const historyController = useRef<DesktopHistoryController | null>(null);
@@ -75,7 +79,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
     const workspace = useRef<HTMLDivElement>(null);
     const menu = useRef<HTMLElement>(null);
     const dock = useRef<HTMLElement>(null);
-    const docks = useRef<Partial<Record<DesktopWindowId, HTMLButtonElement | null>>>({});
+    const docks = useRef<Partial<Record<DesktopDockId, HTMLButtonElement | null>>>({});
     const documentButtons = useRef<Partial<Record<DocumentWindowType, HTMLButtonElement | null>>>({});
     const titles = useRef<Partial<Record<DesktopWindowId, HTMLDivElement | null>>>({});
     const windows = useRef<Partial<Record<DesktopWindowId, HTMLElement | null>>>({});
@@ -226,7 +230,8 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
         const captured = captureMotionSource(source, selectedKind, viewport);
         if (captured) return captured;
         if (isDocumentWindowType(id)) return captureMotionSource(documentButtons.current[id], "menu", viewport) ?? captureMotionSource(menu.current?.querySelector<HTMLElement>(".desktop-menu__toggle"), "menu", viewport);
-        return captureMotionSource(docks.current[id]?.querySelector<HTMLElement>(".studio-desktop__dock-icon"), "dock", viewport);
+        const dockId = getWindowDockId(id);
+        return captureMotionSource(dockId ? docks.current[dockId]?.querySelector<HTMLElement>(".studio-desktop__dock-icon") : undefined, "dock", viewport);
     }, []);
     const prepareOpening = useCallback((id: DesktopWindowId, source?: HTMLElement, kind?: MotionSource["kind"]) => {
         const captured = launchSource(id, source, kind);
@@ -282,7 +287,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
     const focusLauncher = (id: DesktopWindowId) => {
         const launcher = isDocumentWindowType(id)
           ? mobile ? menu.current?.querySelector<HTMLButtonElement>(".desktop-menu__toggle") : documentButtons.current[id]
-          : docks.current[id];
+          : docks.current[getWindowDockId(id) ?? "apps"];
         launcher?.focus({ preventScroll: true });
     };
     const hide = (id: DesktopWindowId, type: "close" | "minimize") => {
@@ -297,7 +302,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
         };
         const target = !isMinimize ? undefined : isDocumentWindowType(id)
             ? captureTarget(menu.current?.querySelector<HTMLElement>(".desktop-menu__toggle"), "menu") ?? captureTarget(documentButtons.current[id], "menu")
-            : captureTarget((docks.current[id] ?? docks.current.apps)?.querySelector<HTMLElement>(".studio-desktop__dock-icon"), "dock");
+            : captureTarget((docks.current[getWindowDockId(id) ?? "apps"] ?? docks.current.apps)?.querySelector<HTMLElement>(".studio-desktop__dock-icon"), "dock");
         rememberContentScroll(id);
         const interrupted = motion.current?.cancel(id, false);
         pendingMotion.current.delete(id);
@@ -519,7 +524,9 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
                   onReadingStateChange={reading => updateDocumentReading(item.id as DocumentWindowType, reading)}
                   onOpenDocument={openDocument}
                   onOpenContact={openContact}
-                /></Suspense> : <DesktopWindowContent id={item.id} onOpen={open} contactRequest={contactRequest} />}</div>
+                /></Suspense> : item.id === "drum" ? win.open && <Suspense fallback={<p role="status">{item.label}…</p>}><DrumStudio active={active === item.id && interactive} locale={locale}/></Suspense>
+                : isGameWindow(item.id) ? win.open && <Suspense fallback={<p role="status">{item.label}…</p>}><GameWindow id={item.id} active={active === item.id && interactive} locale={locale}/></Suspense>
+                : <DesktopWindowContent id={item.id} onOpen={open} contactRequest={contactRequest} />}</div>
                 <button
                   type="button"
                   hidden={mobile || win.maximized}
@@ -536,7 +543,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
             );
           })}
         </div>
-        <DesktopDock windows={state.windows} onOpen={open} dockRef={dock} buttonsRef={docks} label={copy.dock.label} itemLabel={itemLabel} openLabel={name => format(copy.dock.openWindow, { name })} />
+        <DesktopDock locale={locale} windows={state.windows} onOpen={open} dockRef={dock} buttonsRef={docks} label={copy.dock.label} itemLabel={itemLabel} openLabel={name => format(copy.dock.openWindow, { name })} />
       </main></DesktopDocumentContext.Provider>
     );
 }

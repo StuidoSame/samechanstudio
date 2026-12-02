@@ -1,0 +1,18 @@
+.game-launcher { position:fixed; z-index:100; box-sizing:border-box; visibility:hidden; width:min(320px,calc(100vw - 20px)); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow:auto; padding:10px; color:#443451; background:rgba(253,249,255,.97); border:1px solid #e4d9f0; border-radius:22px; box-shadow:0 18px 55px #38224a40,0 2px 8px #38224a14; backdrop-filter:blur(18px); font-family:var(--font-ui); animation:game-launcher-in .18s ease-out; }
+.game-launcher__brand { margin:5px 10px 9px; font:700 .7rem/1.4 var(--font-brand); letter-spacing:.08em; color:#7a678b; }
+.game-launcher > button { display:flex; gap:12px; align-items:center; width:100%; min-height:76px; padding:10px; border:0; border-radius:14px; text-align:start; color:inherit; background:transparent; font:inherit; cursor:pointer; }
+.game-launcher > button:is(:hover,:focus-visible) { background:#eee5fa; outline:2px solid #8a68b7; outline-offset:-2px; }
+.game-launcher__icon { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:13px; background:#d5ede3; color:#3d796a; font:700 .8rem var(--font-brand); }
+.game-launcher__icon--1 { color:#a76332; background:#ffdfb9; }
+.game-launcher__icon--2 { color:#7a559b; background:#e9d6f9; }
+.game-launcher__icon svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
+.game-launcher__copy { display:grid; min-width:0; gap:2px; flex:1; overflow-wrap:anywhere; }
+.game-launcher__copy strong { font-size:.95rem; font-weight:700; }
+.game-launcher__copy > span { font-size:.79rem; line-height:1.35; }
+.game-launcher__copy small { font-size:.69rem; color:#796585; }
+.game-launcher__chevron { width:15px; height:15px; flex:none; fill:none; stroke:currentColor; stroke-width:1.5; }
+html[data-theme="dark"] .game-launcher { background:rgba(45,35,59,.98); border-color:#6a537e; color:#f4e9ff; box-shadow:0 18px 55px #0a061e80; }
+html[data-theme="dark"] .game-launcher__brand, html[data-theme="dark"] .game-launcher__copy small { color:#cbb8dc; }
+html[data-theme="dark"] .game-launcher > button:is(:hover,:focus-visible) { background:#59436e; outline-color:#c9a7ef; }
+@keyframes game-launcher-in { from { opacity:0; transform:translateY(7px) scale(.98); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { .game-launcher { animation:none; } }

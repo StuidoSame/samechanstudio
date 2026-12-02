@@ -43,9 +43,10 @@ for (const locale of ["ko", "en", "ja", "zh-CN", "zh-TW"]) {
   });
 }
 
-test("document window registration is independent from six Dock launchers and starts completely closed", () => {
-  assert.deepEqual(DESKTOP_DOCK_IDS, ["mapary", "pulto", "zestoc", "apps", "about", "contact"]);
-  assert.equal(DESKTOP_WINDOW_IDS.length, 9);
+test("document registration is independent from eight Dock launchers and thirteen windows", () => {
+  assert.deepEqual(DESKTOP_DOCK_IDS, ["mapary", "pulto", "zestoc", "drum", "game", "apps", "about", "contact"]);
+  assert.equal(DESKTOP_WINDOW_IDS.length, 13);
+  assert.ok(!DESKTOP_WINDOW_IDS.includes("game"));
   const state = createDesktopState(1672, 941);
   for (const type of DOCUMENT_WINDOW_TYPES) {
     assert.equal(state.windows[type].open, false);

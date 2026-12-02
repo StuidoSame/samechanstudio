@@ -107,7 +107,7 @@ function extractDocumentFallback(html, label) {
   return fallback;
 }
 
-test("server-renders the six-window SAME STUDIO desktop with preserved metadata", async () => {
+test("server-renders the SAME STUDIO desktop with preserved metadata", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -219,15 +219,16 @@ test("every direct route emits one edge-to-edge viewport without restricting zoo
   }
 });
 
-test("desktop registry exposes six dock actions, official assets and real store links", async () => {
+test("desktop registry exposes eight dock actions and independent game windows", async () => {
   const html = await (await render()).text();
   const copy = getDesktopMessages("ko");
   const items = [
     ["mapary", "Mapary"], ["pulto", "PULTO"], ["zestoc", "ZESTOC"],
+    ["drum", "Drum"], ["game", "Game"],
     ["apps", copy.windowNames.apps], ["about", copy.windowNames.about], ["contact", copy.windowNames.contact],
   ];
   const ids = items.map(([id]) => id);
-  const windowIds = [...ids, "support", "privacy", "terms"];
+  const windowIds = [...ids.filter(id => id !== "game"), "minesweeper", "game-2048", "rhythm", "support", "privacy", "terms"];
   assert.deepEqual([...html.matchAll(/data-dock-id="([^"]+)"/g)].map(match => match[1]), ids);
   assert.deepEqual([...html.matchAll(/<section[^>]*data-window-id="([^"]+)"/g)].map(match => match[1]), windowIds);
   const windows = [...html.matchAll(/<section\b[^>]*data-window-id="([^"]+)"[^>]*>/g)];
@@ -241,6 +242,7 @@ test("desktop registry exposes six dock actions, official assets and real store 
   }
   assert.doesNotMatch(html, /class="document-window|class="document-article|document-article__faq-item/, "closed document windows do not eagerly render document bodies");
   for (const [id, name] of items) {
+    if (id === "game") { assert.match(html, /data-dock-id="game"[^>]*aria-haspopup="menu"/); continue; }
     const withName = template => template.replace("{name}", name);
     for (const template of [
       copy.dock.openWindow, copy.window.close, copy.window.minimize, copy.window.maximize,

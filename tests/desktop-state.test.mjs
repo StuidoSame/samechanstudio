@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DESKTOP_WINDOW_IDS, DESKTOP_WINDOW_MIN_BOUNDS, createDesktopState, desktopReducer,
-  getActiveWindowId, isCompactDesktop,
+  getActiveWindowId, isCompactDesktop, GAME_WINDOW_IDS, getWindowDockId,
 } from "../app/components/desktop/desktopState.ts";
 
 const viewportMatrix = [
@@ -57,7 +57,7 @@ function freezeDeep(value) {
   return value;
 }
 
-test("the six fixed windows start closed with no active window and dock space reserved", () => {
+test("all registered windows start closed with no active window and dock space reserved", () => {
   const state = createDesktopState(1672, 941);
   assert.deepEqual(state.workspace, { width: 1672, height: 758 });
   assert.equal(getActiveWindowId(state), null);
@@ -68,6 +68,20 @@ test("the six fixed windows start closed with no active window and dock space re
   }
   assert.deepEqual(state.windows.mapary.bounds, { x: 110, y: 96, width: 468, height: 310 });
   assert.deepEqual(state.windows.about.bounds, { x: 546, y: 104, width: 580, height: 550 });
+  assertInvariants(state);
+});
+
+test("three independent games share the Game launcher and preserve sibling state", () => {
+  let state = createDesktopState(1440, 900);
+  for (const id of GAME_WINDOW_IDS) { assert.equal(getWindowDockId(id), "game"); state = desktopReducer(state, { type: "open", id }); }
+  assert.equal(getWindowDockId("drum"), "drum");
+  state = desktopReducer(state, { type: "minimize", id: "minesweeper" });
+  assert.equal(state.windows.minesweeper.minimized, true);
+  assert.equal(state.windows["game-2048"].minimized, false);
+  assert.equal(state.windows.rhythm.minimized, false);
+  state = desktopReducer(state, { type: "open", id: "minesweeper" });
+  assert.equal(getActiveWindowId(state), "minesweeper");
+  assert.equal(state.zOrder.filter(id => id === "minesweeper").length, 1);
   assertInvariants(state);
 });
 
@@ -216,7 +230,7 @@ test("viewport clamps current bounds but preserves preferred restore geometry, i
   assert.equal(desktopReducer(state, { type: "viewport", width: 1920, height: 1080 }), state);
 });
 
-test("compact layouts keep model bounds valid and preserve all six window states", () => {
+test("compact layouts keep model bounds valid and preserve all registered window states", () => {
   for (const [width, height] of [[390, 844], [320, 568], [844, 390], [1280, 480], [240, 300], [1, 1]]) {
     let state = openAllDesktopWindows(createDesktopState(width, height));
     for (const window of Object.values(state.windows)) assertContained(window.bounds, state.workspace);

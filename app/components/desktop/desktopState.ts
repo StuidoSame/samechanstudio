@@ -1,7 +1,14 @@
 import { isDocumentWindowType, type DocumentReadingState, type DocumentWindowType } from "../../lib/documentRegistry.ts";
 
-export const DESKTOP_DOCK_IDS = ["mapary", "pulto", "zestoc", "apps", "about", "contact"] as const;
-export const DESKTOP_WINDOW_IDS = [...DESKTOP_DOCK_IDS, "support", "privacy", "terms"] as const;
+export const DESKTOP_DOCK_IDS = ["mapary", "pulto", "zestoc", "drum", "game", "apps", "about", "contact"] as const;
+export const GAME_WINDOW_IDS = ["minesweeper", "game-2048", "rhythm"] as const;
+export const DESKTOP_WINDOW_IDS = ["mapary", "pulto", "zestoc", "drum", ...GAME_WINDOW_IDS, "apps", "about", "contact", "support", "privacy", "terms"] as const;
+export type DesktopDockId = (typeof DESKTOP_DOCK_IDS)[number];
+export type GameWindowId = (typeof GAME_WINDOW_IDS)[number];
+export function isGameWindow(id: string): id is GameWindowId { return GAME_WINDOW_IDS.some(game => game === id); }
+export function getWindowDockId(id: DesktopWindowId): DesktopDockId | null {
+  return isGameWindow(id) ? "game" : DESKTOP_DOCK_IDS.find(dock => dock === id) ?? null;
+}
 
 export type DesktopWindowId = (typeof DESKTOP_WINDOW_IDS)[number];
 export type DesktopBounds = { x: number; y: number; width: number; height: number };
@@ -45,6 +52,8 @@ export const DESKTOP_WINDOW_MIN_BOUNDS: Record<DesktopWindowId, DesktopSize> = {
   zestoc: { width: 300, height: 220 }, apps: { width: 340, height: 260 },
   about: { width: 520, height: 300 }, contact: { width: 340, height: 280 },
   support: { width: 560, height: 380 }, privacy: { width: 560, height: 380 }, terms: { width: 560, height: 380 },
+  drum: { width: 560, height: 400 }, minesweeper: { width: 360, height: 380 },
+  "game-2048": { width: 340, height: 400 }, rhythm: { width: 420, height: 480 },
 };
 
 export function isCompactDesktop(width: number, height: number) {
@@ -61,6 +70,10 @@ const INITIAL_LAYOUT: Record<DesktopWindowId, DesktopBounds> = {
   support: { x: 366, y: 54, width: 940, height: 650 },
   privacy: { x: 366, y: 54, width: 940, height: 650 },
   terms: { x: 366, y: 54, width: 940, height: 650 },
+  drum: { x: 210, y: 25, width: 1000, height: 690 },
+  minesweeper: { x: 120, y: 35, width: 620, height: 650 },
+  "game-2048": { x: 630, y: 70, width: 510, height: 650 },
+  rhythm: { x: 950, y: 25, width: 620, height: 710 },
 };
 
 function finite(value: number, fallback: number): number {
@@ -138,7 +151,7 @@ export function createDesktopState(width: number, height: number, measuredWorksp
   })) as Record<DesktopWindowId, DesktopWindowState>;
   return {
     viewport, viewportInitialized: false, workspace, windows,
-    zOrder: ["support", "privacy", "terms", "mapary", "pulto", "zestoc", "apps", "contact", "about"],
+    zOrder: ["support", "privacy", "terms", "mapary", "pulto", "zestoc", "drum", ...GAME_WINDOW_IDS, "apps", "contact", "about"],
     documents: {
       support: { appId: "studio", reading: {} },
       privacy: { appId: "studio", reading: {} },
