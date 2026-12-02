@@ -43,10 +43,23 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
     const [state, rawDispatch] = useReducer(desktopReducer, initialDocument, createDesktopEntryState);
     const stateSnapshot = useRef(state);
     const historyController = useRef<DesktopHistoryController | null>(null);
+    const contents = useRef<Partial<Record<DesktopWindowId, HTMLDivElement | null>>>({});
+    const contentScroll = useRef(new Map<DesktopWindowId, { top: number; left: number }>());
+    const visibleContents = useRef(new Set<DesktopWindowId>());
+    const rememberContentScroll = useCallback((id: DesktopWindowId) => {
+        const node = contents.current[id];
+        // Documents manage their own reader/overview positions. A hidden
+        // WebKit scroller can emit zero after display:none; never save that.
+        if (isDocumentWindowType(id) || !visibleContents.current.has(id) || !node || !node.clientHeight || node.closest<HTMLElement>("[data-window-id]")?.hidden) return;
+        contentScroll.current.set(id, { top: node.scrollTop, left: node.scrollLeft });
+    }, []);
     const dispatch = useCallback((action: DesktopAction) => {
+        if (action.type === "open" || action.type === "open-document" || action.type === "focus" || action.type === "restore") {
+            for (const { id } of DESKTOP_WINDOWS) rememberContentScroll(id);
+        }
         stateSnapshot.current = desktopReducer(stateSnapshot.current, action);
         rawDispatch(action);
-    }, []);
+    }, [rememberContentScroll]);
     const [restorationKey, setRestorationKey] = useState(0);
     const [routeNavigation, setRouteNavigation] = useState<Partial<Record<DocumentWindowType, { key: number; sectionId?: string }>>>(() => initialDocument ? { [initialDocument.type]: { key: 0, sectionId: initialDocument.sectionId } } : {});
     const [readyDocuments, setReadyDocuments] = useState<Partial<Record<DocumentWindowType, boolean>>>({});
@@ -102,6 +115,23 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
     }, []);
     const beforeMeasure = useCallback(() => { cancelGesture(); cancelMotions(); }, [cancelGesture, cancelMotions]);
     useDesktopViewport({ root, workspace, menu, dock }, dispatch, beforeMeasure);
+    useLayoutEffect(() => {
+        const nextVisible = new Set<DesktopWindowId>();
+        for (const { id } of DESKTOP_WINDOWS) {
+            if (isDocumentWindowType(id)) continue;
+            const win = state.windows[id], node = contents.current[id];
+            if (!node || !win.open || win.minimized || (mobile && active !== id)) continue;
+            nextVisible.add(id);
+            const saved = contentScroll.current.get(id);
+            if (!visibleContents.current.has(id) && saved) {
+                node.scrollTop = saved.top;
+                node.scrollLeft = saved.left;
+            }
+        }
+        // Restore only on visibility changes, preserving app-driven tab/detail
+        // navigation while the window remains visible.
+        visibleContents.current = nextVisible;
+    }, [state, mobile, active]);
     useLayoutEffect(() => {
         const controller = motion.current;
         if (!controller || !state.viewportInitialized) return;
@@ -238,6 +268,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
     const hide = (id: DesktopWindowId, type: "close" | "minimize") => {
         const current = stateSnapshot.current.windows[id];
         if (!current.open || current.minimized) return;
+        rememberContentScroll(id);
         const source = type === "minimize" ? launchSource(id) : undefined;
         const interrupted = motion.current?.cancel(id, false);
         pendingMotion.current.delete(id);
@@ -430,7 +461,7 @@ export function DesktopExperience({ initialDocument, onReady }: DesktopExperienc
                   </div>
                   <span className="studio-window__title">{item.label}</span>
                 </div>
-                <div className={"studio-window__content" + (isDocumentWindowType(item.id) ? " studio-window__content--document" : "")}>{isDocumentWindowType(item.id) ? win.open && <Suspense fallback={null}><DocumentWindow
+                <div ref={node => { contents.current[item.id] = node; }} onScroll={() => rememberContentScroll(item.id)} className={"studio-window__content" + (isDocumentWindowType(item.id) ? " studio-window__content--document" : "")}>{isDocumentWindowType(item.id) ? win.open && <Suspense fallback={null}><DocumentWindow
                   type={item.id}
                   visible={visible}
                   restorationKey={restorationKey}

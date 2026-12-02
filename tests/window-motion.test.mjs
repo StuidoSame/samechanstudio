@@ -176,3 +176,65 @@ test('unmount cancels a deferred blur check without committing old motions', () 
  assert.equal(f.frames.size, 1); f.cleanup(); f.flush();
  assert.equal(f.motions, 0);
 });
+
+let rememberScrollCallback, contentVisibilityEffect;
+function findScrollRuntime(node) {
+ if (ts.isVariableDeclaration(node) && node.name.getText(desktopSource) === 'rememberContentScroll') rememberScrollCallback = node.initializer.arguments[0];
+ if (ts.isCallExpression(node) && node.expression.getText(desktopSource) === 'useLayoutEffect' && node.arguments[0]?.getText(desktopSource).includes('visibleContents.current = nextVisible')) contentVisibilityEffect = node.arguments[0];
+ ts.forEachChild(node, findScrollRuntime);
+}
+findScrollRuntime(desktopSource);
+assert.ok(rememberScrollCallback && contentVisibilityEffect);
+function scrollFixture() {
+ const ids = ['mapary', 'apps', 'contact', 'privacy'];
+ const nodes = Object.fromEntries(ids.map(id => {
+  const section = { hidden: false };
+  return [id, { scrollTop: 0, scrollLeft: 0, clientHeight: 300, section, closest: () => section }];
+ }));
+ const context = {
+  contents: { current: nodes }, contentScroll: { current: new Map() }, visibleContents: { current: new Set() },
+  DESKTOP_WINDOWS: ids.map(id => ({ id })), isDocumentWindowType: id => id === 'privacy',
+  state: { windows: Object.fromEntries(ids.map(id => [id, { open: true, minimized: false }])) }, mobile: false, active: 'mapary',
+ };
+ const compile = callback => ts.transpileModule(`return (${callback.getText(desktopSource)});`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+ const remember = new Function(...Object.keys(context), compile(rememberScrollCallback))(...Object.values(context));
+ const commitVisibility = () => new Function(...Object.keys(context), compile(contentVisibilityEffect))(...Object.values(context))();
+ commitVisibility();
+ return { context, nodes, remember, commitVisibility };
+}
+test('generic window restoration retains independent scroll positions despite hidden WebKit zero events', () => {
+ const f = scrollFixture();
+ for (const [id, top] of [['mapary', 140], ['apps', 260], ['contact', 85]]) {
+  f.nodes[id].scrollTop = top; f.nodes[id].scrollLeft = 12; f.remember(id);
+  f.context.state.windows[id].minimized = true; f.nodes[id].section.hidden = true;
+ }
+ f.commitVisibility();
+ for (const id of ['mapary', 'apps', 'contact']) {
+  f.nodes[id].clientHeight = 0; f.nodes[id].scrollTop = 0; f.remember(id);
+  f.nodes[id].clientHeight = 300; f.nodes[id].section.hidden = false;
+  f.remember(id); // prepareOpening may unhide before the committed visibility effect.
+  f.context.state.windows[id].minimized = false;
+ }
+ f.commitVisibility();
+ assert.equal(f.nodes.mapary.scrollTop, 140);
+ assert.equal(f.nodes.apps.scrollTop, 260);
+ assert.equal(f.nodes.contact.scrollTop, 85);
+ assert.equal(f.nodes.mapary.scrollLeft, 12);
+ f.nodes.mapary.scrollTop = 0; f.commitVisibility();
+ assert.equal(f.nodes.mapary.scrollTop, 0, 'visible app tab/detail navigation must remain in control');
+ f.nodes.privacy.scrollTop = 320; f.remember('privacy');
+ assert.equal(f.context.contentScroll.current.has('privacy'), false, 'document reading state remains exclusively owned by DocumentWindow');
+});
+test('single-window active switches restore generic content before the next visible paint', () => {
+ const f = scrollFixture();
+ f.context.mobile = true; f.commitVisibility();
+ f.nodes.mapary.scrollTop = 140; f.remember('mapary');
+ f.context.active = 'contact'; f.commitVisibility();
+ f.nodes.mapary.scrollTop = 0; f.remember('mapary');
+ f.nodes.contact.scrollTop = 90; f.remember('contact');
+ f.context.active = 'mapary'; f.commitVisibility();
+ assert.equal(f.nodes.mapary.scrollTop, 140);
+ f.nodes.contact.scrollTop = 0; f.remember('contact');
+ f.context.active = 'contact'; f.commitVisibility();
+ assert.equal(f.nodes.contact.scrollTop, 90);
+});
