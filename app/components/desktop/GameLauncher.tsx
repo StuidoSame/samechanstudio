@@ -51,9 +51,15 @@ export function GameLauncher({ locale, windows, buttonRef, onOpen, open, onToggl
     if (!open) return;
     const outside = (event: PointerEvent) => { if (event.target instanceof Node && !menu.current?.contains(event.target) && !buttonRef.current?.contains(event.target)) onToggle(false); };
     const blur = () => onToggle(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault(); event.stopPropagation(); onToggle(false);
+      buttonRef.current?.focus({ preventScroll: true });
+    };
     document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", escape, true);
     window.addEventListener("blur", blur);
-    return () => { document.removeEventListener("pointerdown", outside, true); window.removeEventListener("blur", blur); };
+    return () => { document.removeEventListener("keydown", escape, true); document.removeEventListener("pointerdown", outside, true); window.removeEventListener("blur", blur); };
   }, [open, buttonRef, onToggle]);
   return <>
     <button ref={buttonRef} type="button" data-dock-id="game" aria-haspopup="menu" aria-expanded={open} aria-controls={menuId} aria-label={copy.launcher.choose} onClick={() => onToggle(!open)} onKeyDown={event => {

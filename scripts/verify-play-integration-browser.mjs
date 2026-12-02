@@ -79,7 +79,7 @@ try{
   }
   for(const [width,height,locale]of[[320,568,'en'],[390,844,'ja'],[430,932,'zh-TW'],[844,390,'zh-CN'],[720,900,'ko'],[768,1024,'zh-TW'],[800,680,'en'],[1024,768,'ja'],[1280,720,'ko'],[1920,1080,'ko'],[3440,1440,'zh-CN']]){
     await page.setViewportSize({width,height});await page.waitForFunction(layout=>document.querySelector('.studio-desktop')?.dataset.desktopLayout===layout,isCompactDesktop(width,height)?'single':'floating');await page.waitForTimeout(100);await setting('locale',locale);await setting('font','extra-large');await setting('theme','dark');await layout(`${width}x${height}-XL`);
-    await trigger.click();await popupGeometry(`${width}x${height}-XL`);await shot(`popover-${width}x${height}`);await page.keyboard.press('Escape');
+    await trigger.click();await popupGeometry(`${width}x${height}-XL`);await shot(`popover-${width}x${height}`);await page.keyboard.press('Escape');await page.locator('.game-launcher').waitFor({state:'detached'});
     for(const id of all){await open(id);const controls=await win(id).evaluate(el=>{const r=el.getBoundingClientRect();return[...el.querySelectorAll('button,input,select')].filter(b=>!b.closest('.mine-grid')&&!b.closest('.mine-board')&&!b.closest('.drum-kit')&&b.getClientRects().length).filter(b=>{const a=b.getBoundingClientRect();return a.left<r.left-2||a.right>r.right+2;}).map(b=>b.className);});check(`${width}x${height}-${id}: controls do not overflow window horizontally`,controls.length===0,{controls});if([320,390,768].includes(width))await shot(`${id}-${width}x${height}`);await hide(id);}
   }
   check('no page or local HTTP errors',report.errors.length===0,{errors:report.errors});report.status='PASS';
