@@ -1,5 +1,11 @@
 # 다음 작업
 
+## 창 모션·외관 설정 후속
+
+1. http://127.0.0.1:3002/ 에서 사용자가 실제 Dock/메뉴 실행·최소화·복원·최대화·닫기, Aa4단계와 화면 모드3단계를 확인한다. [최신 보고서](NATIVE_WINDOW_APPEARANCE_REPORT.md)의 두 엔진147검사·12뷰·282unit·24HTML을 반복 구현하지 않는다. 기존 root 인트로/직접 URL/SSR fallback과 앱·정책 데이터를 유지하며 요청 전 Push·배포하지 않는다.
+2. 실제 macOS Safari/Chrome, iPhone/iPad, Android/foldable에서 동일 빌드를 확인한다. 실제 touch·zoom·회전·safe area·주소창·가상 키보드·screen reader, Firefox와 사용자 체감은 미검증이다. 특히 Windows WebKit 녹화 중 프레임 지연과 실제 Mac 체감을 구분해 프로파일링하고, 확인 전 Adaptive PARTIAL을 유지한다.
+3. 변경 시 `npm run test:native-window:browser -- --url <로컬URL> --engine msedge` 및 `--engine webkit`을 순차 실행한다. 같은 설치된 브라우저를 사용하고 클릭 순간 실제 source/1.5px·정상 finished·scroll/Contact/store 상태·4글씨/3테마/5언어·prepaint·reduced motion·네트워크 실패 검사를 유지한다. 직접 라우팅은 아래 기존 명령을 재사용한다. `outputs/native-appearance/`의 영상/JSON은 로컬 증거이며 Git에 포함하지 않는다.
+
 ## 데스크톱 직접 라우팅 후속
 
 1. http://127.0.0.1:3002/privacy/·/support/·/terms/와 root를 열어 사용자가 기존 디자인 및 자연스러운 창 진입을 확인한다. [최신 통합 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--unified-desktop-routing-and-direct-window-access)의 Windows 두 엔진 QA는 완료했다. Direct Page Unfold는 제거됐으며 아래 과거 문서의 전환 명령을 다시 실행하지 않는다. 명시적 요청 전 Push·배포하지 않는다.

@@ -1,5 +1,12 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_NATIVE_WINDOW_APPEARANCE_PARTIAL` / `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`
+
+- 실제 Dock/메뉴 클릭 bounds의 창 열기·최소화·복원, 기존 닫기180ms, 최대화360ms, 12px 컨트롤/8px 간격, Aa4단계·Light/Dark/System·저장/5언어·문서별 Dark 테마를 구현했다. WebKit의 앱 최소화 scroll 손실도 수정했다. [최신 모션·외관 보고서](NATIVE_WINDOW_APPEARANCE_REPORT.md).
+- 최종 Windows Edge158.0.4370.45·Playwright WebKit27.2 각각147/147·12 viewport·93모션 기록·예상 밖 오류0 PASS. Unit282/282·HTML24/24·typecheck·전체lint·build PASS. 기존 직접 라우팅 Edge50/50·27뷰·fallback6/6, 두 엔진 touch 에뮬레이션, 인트로 워드마크 보존도 확인했다.
+- 정상 속도 영상·JSON·PNG는 outputs/native-appearance/{edge-accepted-final,webkit-verified}/ 및 supplemental/performance-probe 자료에 보존했다. 미녹화 예열 앱 rAF median/p95: Edge8.3/8.4ms, WebKit16/33ms. 전체 녹화에서 더 큰 지연도 관찰해 보고서에 기록했다. 물리 Mac/mobile·zoom/safe area/키보드·screen reader·사용자 체감 확인은 남아 PARTIAL이다.
+- 시작13d882f clean/ahead4/behind0·fetch/ff-only pull 성공. 설정6fd007c·모션3bff3fb·scroll86071bd·검증bd6ec35 및 별도 인수인계 커밋. 기록 시점 HEAD bd6ec358a7e0e7fa0ee2e09e75e6c73a9175cd60; 최신 HEAD는 Git 확인. 파일 삭제0/0bytes·미사용CSS/중복 초기화 정리, Push/배포0. loopback 미리보기 http://127.0.0.1:3002/ 유지. 실제 Sol High/Sol High/Terra Medium/Luna Max, Fast·청구 토큰 UNKNOWN/설정 미변경, Graft6도구·구조OK/RTK1.3.0 확인.
+
 2026-12-02 KST · `WEBSITE_UNIFIED_DESKTOP_ROUTING_PARTIAL` / `WEBSITE_CROSS_PLATFORM_ADAPTIVE_PARTIAL`
 
 - /privacy/·/support/·/terms/ 직접 진입을 기존 Desktop Shell·일반 창으로 통합했다. 기본 메인/명시 app·hash 전문, fresh root 인트로, 내부 close root/no-intro, URL/history·Contact 초안·reading 복원·SEO 및 native SSR fallback을 구현했다. [최신 통합 보고서](DOCUMENT_CENTER_REPORT.md#2026-12-02--unified-desktop-routing-and-direct-window-access). 이전 Direct Unfold는 역사 기록이며 현재 미사용이다.
