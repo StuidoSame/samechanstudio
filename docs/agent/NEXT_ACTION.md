@@ -1,5 +1,11 @@
 # 다음 작업
 
+## Desktop Home 후속
+
+1. [미리보기](http://127.0.0.1:3002/)에서 라이트/다크·시계/달력·중앙 로고 크기와 floating·웨이브·Dock 조화를 사용자 검토한다. [보고서](DESKTOP_HOME_REPORT.md)의 최종 Edge/WebKit235·73 layout 표본·영상·날짜/자정 검증을 재구현하지 않는다.
+2. 실제 macOS Safari/Chrome·iPhone/iPad/Android·foldable에서 touch·회전·safe area·가상 키보드·zoom·screen reader·탭 복귀와 시스템 시간대 변경을 확인한다. Synthetic lifecycle 및 viewport 검사를 실기기 PASS로 바꾸지 않으며 완료 전 `WEBSITE_DESKTOP_HOME_PARTIAL`을 유지한다.
+3. 운영 배포는 사용자 디자인 승인과 별도 명시적 요청 후 기존 Cloudflare 방식으로 진행한다. 이번 작업 Push·배포0건. 재검증은 `npm run test:desktop-home:browser -- --engine msedge`/`--engine webkit`와 기존 Window Motion runner를 재사용한다. 기록 HEAD `b4bfdea` 이후 최종 HEAD는 Git에서 확인한다.
+
 ## Rounded Typography 후속
 
 1. [통합 보고서](ROUNDED_TYPOGRAPHY_REPORT.md)의 로컬 구현과 최종 Edge456/WebKit114·unit294·HTML28·모션167·글리프 검증을 재구현하지 않는다. http://127.0.0.1:3002/ 에서 사용자 디자인 검토 후 실제 macOS Safari/Chrome·iPhone/iPad/Android·폴더블, 실제 zoom·safe area·가상 키보드·지역 한자 형태를 확인한다. 완료 전 `WEBSITE_ROUNDED_TYPOGRAPHY_PARTIAL`을 유지한다.

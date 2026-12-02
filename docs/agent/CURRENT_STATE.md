@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_DESKTOP_HOME_PARTIAL`
+
+- 왼쪽 로컬 시계·월 달력, 중앙 공식 로고/기존 슬로건, 라이트·다크 CSS 웨이브와 로고 floating을 기존 Desktop Shell에 통합했다. Intro 이후 순차 등장, reduced motion/숨김/배경을 가린 창의 모션 중단, 작은 화면 내부 스크롤을 적용했다. [통합 보고서](DESKTOP_HOME_REPORT.md).
+- 최종 Edge/WebKit 각235/235·60 설정 조합 포함73 layout 표본·20 screenshots PASS. Unit297·i18n10·폰트5·HTML28·typecheck·영향 lint·build PASS(로컬 img lint 경고1). 기존 창 모션 Edge167/167·100 animations·12viewport, 정상 intro→홈·theme·Genie 영상 PASS. 실제 Mac/모바일은 미검증이다.
+- 미리보기 http://127.0.0.1:3002/ . Push·배포0건,사용자 디자인 검토와 실기기 QA 대기. 기록 시점 HEAD `b4bfdeae5b9b9c3a702d28b1214264333942c2bb`,최종 HEAD는 Git으로 확인한다. 설정/Fast Mode 변경 없음.
+
 2026-12-02 KST · `WEBSITE_ROUNDED_TYPOGRAPHY_PARTIAL`
 
 - 다섯 공식 Rounded 글꼴·공통 Nunito Latin·400/700·자체 호스팅 WOFF2를 적용했다. 원본 지역 문자 범위를 보존한 93개 파일 33,908,772 bytes이며 이전 LINE Seed/Noto 배포 파일을 제거했다. 전체 측정·삭제 목록은 [통합 보고서](ROUNDED_TYPOGRAPHY_REPORT.md), 라이선스·재생성은 [출처](FONT_SOURCES.md)를 따른다.

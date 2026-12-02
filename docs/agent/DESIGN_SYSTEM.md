@@ -22,6 +22,8 @@
 
 ## 레이아웃·컴포넌트
 
+현재 루트의 가상 데스크톱 홈(2026-12-03)은 `DesktopExperience`에 통합된 `DesktopHome`·`DesktopWallpaper`가 담당한다. 왼쪽 시계/현재 월 달력, 전체 작업 영역 중앙의 공식 브랜드, 라이트·다크 SVG 웨이브를 제공한다. 작은 화면은 시계→브랜드→달력 및 안전한 내부 스크롤을 사용하며 기존 메뉴/Dock/Window Manager는 유지한다. 날짜는 사용자 기기의 로컬 Date/Intl이며 새 프레임 타이머나 외부 API를 추가하지 않는다. [현재 구현·검증](DESKTOP_HOME_REPORT.md). 아래 HomeExperience 설명은 기존 구성의 관찰 기록이다.
+
 메인은 전체 높이 앱 hero → ABOUT → DEVICES의 Phone/Pad/Watch → CONTACT → Footer 흐름이다. 카드 궤도와 3D depth는 DOM transform과 HomeExperience 수치 계산을 사용한다. JellyCanvas만 별도 WebGL shader다. 이미지 중심 카드는 앱별 accent, 선택 상태와 플랫폼 표시를 가진다. `VIEW DETAIL`은 pill 형태로 상세 overlay를 연다.
 
 Header의 LANG, Aa, theme/audio utility와 hamburger, section navigation, Footer는 여러 화면에서 공유된다. 법적·지원 화면은 `PolicyPageLayout`, archive card/목차·장식과 `app/policy-pages.css`를 사용하며 계정 삭제 화면은 전용 CSS도 사용한다.
