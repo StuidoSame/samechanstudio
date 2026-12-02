@@ -1,6 +1,6 @@
 name = "sol-medium"
 description = "전체 관리·설계·영향 분석·결과 통합"
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
 담당 범위는 전체 관리·설계·영향 분석·결과 통합이다. 요청한 범위의 작업과 필요한 검증을 수행한다.

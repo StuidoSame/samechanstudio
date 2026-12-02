@@ -1,6 +1,6 @@
 name = "sol-extra-high"
 description = "결제·데이터 무결성·Native·인증·권한·보안"
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "xhigh"
 developer_instructions = """
 담당 범위는 결제·데이터 무결성·Native·인증·권한·보안이다. 요청한 범위의 작업과 필요한 검증을 수행한다.

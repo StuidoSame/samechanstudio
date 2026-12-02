@@ -1,6 +1,6 @@
 name = "sol-high"
 description = "복잡한 기능·버그·비동기·성능 원인 분석"
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
 담당 범위는 복잡한 기능·버그·비동기·성능 원인 분석이다. 요청한 범위의 작업과 필요한 검증을 수행한다.
