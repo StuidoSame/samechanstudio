@@ -226,11 +226,16 @@ try {
     assert.equal(response.status(),200,route);
     assert.equal(await page.locator(".cinematic-layer").count(),0);
     if (!route.includes("delete-account")) {
-      await page.locator(".document-article").waitFor();
-      assert.equal(await page.locator(".document-window").getAttribute("data-view"),"reader");
+      await page.locator('[data-desktop-enhancement="ready"]').waitFor();
+      const type = new URL(route,base).pathname.split("/")[1];
+      const target = win(type);
+      const reader = new URL(route,base).searchParams.has("app") || new URL(route,base).hash.length > 0;
+      await target.locator(reader ? ".document-article" : `.document-experience--${type}`).waitFor();
+      assert.equal(await target.locator(".document-window").getAttribute("data-view"),reader ? "reader" : "home");
+      assert.equal(await page.locator('[data-window-id][data-state="open"]').count(),1);
     }
   }
-  check("10 direct routes full document without intro");
+  check("10 direct routes share desktop; explicit app links retain reader access without intro");
   for (const type of ["support","privacy","terms"]) {
     const response = await context.request.get(`${base}/${type}.html?app=mapary`,{ maxRedirects:0 });
     assert.equal(response.status(),301);

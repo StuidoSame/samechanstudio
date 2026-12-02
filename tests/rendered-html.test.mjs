@@ -74,6 +74,35 @@ function assertSourceTextSurvives(html, values, label) {
   }
 }
 
+function extractDocumentFallback(html, label) {
+  const openingTags = [...html.matchAll(/<([a-z][\w:-]*)\b[^>]*\bdata-document-fallback(?:\s|=|>)[^>]*>/gi)];
+  assert.equal(openingTags.length, 1, `${label}: exactly one complete SSR fallback is emitted`);
+  const [opening, tagName] = openingTags[0];
+  const openingIndex = openingTags[0].index;
+  const openingEnd = openingIndex + opening.length;
+  assert.doesNotMatch(opening, /\shidden(?:="")?(?=\s|>)/i, `${label}: fallback is not hidden`);
+  assert.doesNotMatch(opening, /\sinert(?:="")?(?=\s|>)/i, `${label}: fallback is not inert`);
+  assert.doesNotMatch(opening, /\baria-hidden="true"/i, `${label}: fallback is not aria-hidden`);
+  assert.doesNotMatch(opening, /display\s*:\s*none|visibility\s*:\s*hidden/i, `${label}: fallback is not visually suppressed`);
+
+  const sameTag = new RegExp(`<\\/?${tagName}\\b[^>]*>`, "gi");
+  sameTag.lastIndex = openingEnd;
+  let depth = 1;
+  let closingEnd = -1;
+  for (const match of html.matchAll(sameTag)) {
+    if (match[0].startsWith("</")) depth -= 1;
+    else if (!/\/\s*>$/.test(match[0])) depth += 1;
+    if (depth === 0) {
+      closingEnd = match.index + match[0].length;
+      break;
+    }
+  }
+  assert.ok(closingEnd > openingEnd, `${label}: fallback wrapper is complete`);
+  const fallback = html.slice(openingEnd, closingEnd - tagName.length - 3);
+  assert.match(fallback, /class="document-article\b/, `${label}: fallback contains the actual document renderer`);
+  return fallback;
+}
+
 test("server-renders the six-window SAME STUDIO desktop with preserved metadata", async () => {
   const response = await render();
   assert.equal(response.status, 200);
@@ -419,7 +448,7 @@ test("builds crawlable robots, sitemap, and manifest assets", async () => {
   ]);
 });
 
-test("direct document routes use the lighter branded header and preserve public navigation", async () => {
+test("direct document routes keep a visible full-document SSR fallback under progressive desktop enhancement", async () => {
   const policyPages = [
     ["/support/", "SUPPORT"],
     ["/privacy/", "PRIVACY"],
@@ -431,16 +460,25 @@ test("direct document routes use the lighter branded header and preserve public 
     const response = await render(pathname);
     assert.equal(response.status, 200);
     const html = await response.text();
+    const fallback = extractDocumentFallback(html, pathname);
 
-    assert.match(html, new RegExp(`<h1[^>]*>${title}</h1>`, "i"));
-    assert.match(html, /class="document-page__header"/);
-    assert.match(html, /<a href="\/">SAME STUDIO<\/a>/);
-    const navigation = html.match(/<nav aria-label="[^"]+">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    assert.match(html, /data-desktop-enhancement="loading"/);
+    assert.match(fallback, new RegExp(`<h1[^>]*>${title}</h1>`, "i"));
+    assert.match(fallback, /class="document-fallback__navigation"/);
+    assert.match(fallback, /<a href="\/">SAME STUDIO<\/a>/);
+    const navigation = fallback.match(/<nav\b[^>]*aria-label="[^"]+"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
     assert.ok(navigation, `${pathname}: public document navigation should be server rendered`);
     for (const label of [copy.support, copy.privacy, copy.terms]) assert.ok(navigation.includes(`>${label}</a>`), `${pathname}: ${label}`);
-    assert.match(html, /<select[^>]*>[\s\S]*?<option value="ko"/);
-    assert.doesNotMatch(html, /Footer navigation|>HOME<|class="cosmic-header"|class="cosmic-footer"/);
-    assert.doesNotMatch(html, /class="cosmic-intro"|class="cosmic-intro-scenery"|\/assets\/cosmic-planets\//);
+    assert.match(fallback, /class="document-fallback__applications"/);
+    for (const app of DOCUMENT_APPS) assert.ok(fallback.includes(`>${app.name}</a>`), `${pathname}: fallback app link ${app.id}`);
+    assert.doesNotMatch(fallback, /Footer navigation|>HOME<|class="cosmic-header"|class="cosmic-footer"/);
+    assert.doesNotMatch(fallback, /class="cosmic-intro"|class="cosmic-intro-scenery"|\/assets\/cosmic-planets\//);
+    if (pathname.includes("support")) {
+      assert.ok((fallback.match(/<details\b/g) ?? []).length >= 10, "Support fallback has the native FAQ details");
+      assert.ok(fallback.includes("contact@samestudio.kr"), "Support fallback keeps its actual contact route");
+    }
+    if (pathname.includes("privacy")) assert.match(fallback, /id="(?:document-[^"]+)?information"/);
+    if (pathname.includes("terms")) assert.match(fallback, /id="(?:document-[^"]+)?using-service"/);
   }
 });
 
@@ -458,7 +496,8 @@ test("direct privacy preserves complete source content, dates, and app-scoped PU
 
   const response = await render("/privacy/");
   assert.equal(response.status, 200);
-  const html = await response.text();
+  const responseHtml = await response.text();
+  const html = extractDocumentFallback(responseHtml, "/privacy/");
   const ids = [...html.matchAll(/<section class="document-article__section" id="([^"]+)" aria-labelledby=/g)].map(([, id]) => id);
   assert.deepEqual(ids, [...commonIds, "pulto"]);
   assert.match(html, /class="document-window__contents"/);
@@ -493,39 +532,45 @@ test("direct privacy preserves complete source content, dates, and app-scoped PU
   ], "PULTO privacy annex");
   assert.ok(html.includes('href="/delete-account/"'), "Studio policy links to the existing account deletion request");
 
-  const mapary = await (await render("/privacy/?app=mapary")).text();
+  const maparyHtml = await (await render("/privacy/?app=mapary")).text();
+  const mapary = extractDocumentFallback(maparyHtml, "/privacy/?app=mapary");
   const maparyIds = [...mapary.matchAll(/<section class="document-article__section" id="([^"]+)" aria-labelledby=/g)].map(([, id]) => id);
   assert.deepEqual(maparyIds, commonIds);
   assert.ok(mapary.includes(PRIVACY_MESSAGES.ko.hero.updated));
   assert.ok(!mapary.includes("pulto-title"));
   assert.ok(!mapary.includes(PULTO_PRIVACY_MESSAGES.ko.updated));
   assert.ok(!mapary.includes('href="/delete-account/"'), "shared app policies do not claim Studio account deletion applies");
-  assert.ok(mapary.includes('<link rel="canonical" href="https://samestudio.kr/privacy/"'));
+  assert.ok(maparyHtml.includes('<link rel="canonical" href="https://samestudio.kr/privacy/"'));
 
-  const pultoApp = await (await render("/privacy/?app=runtronome")).text();
+  const pultoHtml = await (await render("/privacy/?app=runtronome")).text();
+  const pultoApp = extractDocumentFallback(pultoHtml, "/privacy/?app=runtronome");
   assert.deepEqual([...pultoApp.matchAll(/<section class="document-article__section" id="([^"]+)" aria-labelledby=/g)].map(([, id]) => id), [...commonIds, "pulto"]);
   assert.match(pultoApp, /<a href="\/privacy\/\?app=runtronome#pulto"/);
   assert.ok(pultoApp.includes(PULTO_PRIVACY_MESSAGES.ko.updated));
-  assert.ok(pultoApp.includes('<link rel="canonical" href="https://samestudio.kr/privacy/"'));
+  assert.ok(pultoHtml.includes('<link rel="canonical" href="https://samestudio.kr/privacy/"'));
   assert.ok(pultoApp.includes('<a href="/support/?app=runtronome">'));
   assert.ok(pultoApp.includes('<a href="/terms/?app=runtronome">'));
 
-  const evrune = await (await render("/privacy/?app=evrune")).text();
+  const evruneHtml = await (await render("/privacy/?app=evrune")).text();
+  const evrune = extractDocumentFallback(evruneHtml, "/privacy/?app=evrune");
   assert.ok(evrune.includes('href="/delete-account/"'), "the existing EVRUNE deletion request remains available");
   assert.doesNotMatch(evrune, /id="pulto"/);
 
-  const upcoming = await (await render("/privacy/?app=zestoc")).text();
+  const upcomingHtml = await (await render("/privacy/?app=zestoc")).text();
+  const upcoming = extractDocumentFallback(upcomingHtml, "/privacy/?app=zestoc");
   assert.match(upcoming, /class="document-article document-article--missing"/);
   assert.doesNotMatch(upcoming, /id="(?:information|pulto)"|PULTO — 운동 및 건강 데이터 처리 안내/);
 
-  const legacy = await (await render("/privacy/?app=pepesnap")).text();
+  const legacyHtml = await (await render("/privacy/?app=pepesnap")).text();
+  const legacy = extractDocumentFallback(legacyHtml, "/privacy/?app=pepesnap");
   assert.match(legacy, /class="document-article document-article--missing"/);
   assert.doesNotMatch(legacy, /id="(?:information|pulto)"|PULTO — 운동 및 건강 데이터 처리 안내/);
 });
 
 test("direct terms preserves original policy text, quote order, links, and source date", async () => {
   const content = TERMS_MESSAGES.ko;
-  const html = await (await render("/terms/")).text();
+  const termsHtml = await (await render("/terms/")).text();
+  const html = extractDocumentFallback(termsHtml, "/terms/");
   assert.match(html, /class="document-article document-article--terms"/);
   assert.ok(html.includes(content.hero.updated));
   assertSourceTextSurvives(html, [
@@ -546,21 +591,25 @@ test("direct terms preserves original policy text, quote order, links, and sourc
   assert.ok(html.includes(`subject=${encodeURIComponent(content.actions.emailSubject)}`));
   assert.ok(html.includes(`body=${encodeURIComponent(content.actions.emailBody)}`));
 
-  const legacy = await (await render("/terms/?app=pini")).text();
+  const legacyHtml = await (await render("/terms/?app=pini")).text();
+  const legacy = extractDocumentFallback(legacyHtml, "/terms/?app=pini");
   assert.match(legacy, /class="document-article document-article--missing"/);
   assert.doesNotMatch(legacy, /<h1[^>]*>TERMS<\/h1>|id="using-service"/);
 
-  const appTerms = await (await render("/terms/?app=runtronome")).text();
+  const appTermsHtml = await (await render("/terms/?app=runtronome")).text();
+  const appTerms = extractDocumentFallback(appTermsHtml, "/terms/?app=runtronome");
   assert.ok(appTerms.includes('href="/privacy/?app=runtronome#pulto"'), "the PULTO terms privacy link preserves app context and fragment");
   assert.ok(appTerms.includes("PULTO"));
-  const sharedTerms = await (await render("/terms/?app=mapary")).text();
+  const sharedTermsHtml = await (await render("/terms/?app=mapary")).text();
+  const sharedTerms = extractDocumentFallback(sharedTermsHtml, "/terms/?app=mapary");
   assert.ok(sharedTerms.includes('href="/privacy/?app=mapary"'), "shared app terms privacy link preserves app context");
 });
 
 test("support begins with Studio general inquiry and server-renders all original FAQ answers", async () => {
   const response = await render("/support/");
   assert.equal(response.status, 200);
-  const html = await response.text();
+  const responseHtml = await response.text();
+  const html = extractDocumentFallback(responseHtml, "/support/");
 
   assert.match(html, /class="document-article document-article--support"/);
   assert.match(html, />SAME STUDIO<\/p>/);
@@ -578,25 +627,25 @@ test("support begins with Studio general inquiry and server-renders all original
   assert.match(html, />contact@samestudio\.kr<\/a>/);
   assert.ok(html.includes(`body=${encodeURIComponent(ko.support.email.body.replaceAll("{app}", ko.support.etc.other))}`));
   assert.equal(ko.support.faq.length, 12, "the original twelve FAQ entries remain available");
-  assert.equal((html.match(/class="document-article__faq-item"/g) ?? []).length, ko.support.faq.length);
+  const faqDetails = [...html.matchAll(/<details\b[^>]*class="document-article__faq-item"[^>]*>([\s\S]*?)<\/details>/g)].map(([, details]) => details);
+  assert.equal(faqDetails.length, ko.support.faq.length, "the fallback keeps all FAQ entries as native details");
   let previousQuestion = -1;
   for (const [index, { question, answer }] of ko.support.faq.entries()) {
     const position = html.indexOf(escapeSSRText(question));
     assert.ok(position > previousQuestion, question);
     previousQuestion = position;
-    assert.match(html, new RegExp(`id="support-faq-question-${index}"[^>]*aria-expanded="false" aria-controls="support-faq-panel-${index}"`));
-    assert.match(html, new RegExp(`id="support-faq-panel-${index}"[^>]*role="region" aria-labelledby="support-faq-question-${index}"[^>]*hidden=""`));
-    assert.ok(answer.every((paragraph) => html.includes(escapeSSRText(paragraph))), question);
+    assert.ok(faqDetails[index].includes(escapeSSRText(question)), `${question}: native summary remains available`);
+    assert.ok(answer.every((paragraph) => faqDetails[index].includes(escapeSSRText(paragraph))), `${question}: its full answer is server rendered`);
   }
-  assert.doesNotMatch(html, /support-app-icon-button|support-faq-answer|aria-expanded="true"/);
+  assert.doesNotMatch(html, /support-app-icon-button/);
 });
 
-test("compact document scope selector lists Studio, all current apps, ZESTOC and text-only legacy inquiries", async () => {
-  const html = await (await render("/support/")).text();
-  const scope = html.match(/<label class="document-window__scope">([\s\S]*?)<\/label>/)?.[1] ?? "";
-  const list = scope.match(/<select[^>]*>([\s\S]*?)<\/select>/)?.[1] ?? "";
-  const rows = [...list.matchAll(/<option[^>]*>([\s\S]*?)<\/option>/g)].map(([, row]) => row);
-  const labels = rows;
+test("document fallback links Studio, all current apps, ZESTOC and text-only legacy inquiries", async () => {
+  const supportHtml = await (await render("/support/")).text();
+  const html = extractDocumentFallback(supportHtml, "/support/");
+  const list = html.match(/<details\b[^>]*class="document-fallback__applications"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? "";
+  const rows = [...list.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, href, label]) => ({ href, label }));
+  const labels = rows.map(row => row.label);
   const expected = ["SAME STUDIO", "Mapary", "PULTO", "EVRUNE", "TOCOBI", "SKKOO", "Teru Bozu", "WAESSEUM", "ZESTOC", "PINI", "PEPESNAP"];
   assert.equal(DOCUMENT_APPS.length, 11);
   assert.deepEqual(DOCUMENT_APPS.map(({ name }) => name), expected);
@@ -606,37 +655,42 @@ test("compact document scope selector lists Studio, all current apps, ZESTOC and
   assert.equal(getDocumentUrl("support", "pini"), "/support/?app=pini");
   assert.deepEqual(labels, expected);
   assert.equal(rows.length, 11);
+  assert.deepEqual(rows.map(row => row.href), DOCUMENT_APPS.map(app => getDocumentUrl("support", app.id)));
   for (const name of ["PINI", "PEPESNAP"]) {
     const row = rows[labels.indexOf(name)];
-    assert.equal(row, name);
-    assert.doesNotMatch(row, /<img\b|\.png|\.svg/);
+    assert.equal(row.label, name);
+    assert.doesNotMatch(row.href, /\.png|\.svg/);
   }
-  assert.doesNotMatch(html, /support-app-icon-button|support-etc-art/);
+  assert.doesNotMatch(html, /document-window__scope|support-app-icon-button|support-etc-art/);
 });
 
 test("support app query preserves app-specific mailto and limits legacy or upcoming entries to contact", async () => {
   for (const { id, name } of apps) {
-    const html = await (await render(`/support/?app=${id}`)).text();
+    const supportHtml = await (await render(`/support/?app=${id}`)).text();
+    const html = extractDocumentFallback(supportHtml, `/support/?app=${id}`);
     const displayName = DOCUMENT_APPS.find((app) => app.id === id)?.name ?? name;
     assert.ok(html.includes(`subject=${encodeURIComponent(ko.support.email.subject)}`), id);
     assert.ok(html.includes(`body=${encodeURIComponent(ko.support.email.body.replaceAll("{app}", displayName))}`), id);
     assert.ok(html.includes(escapeSSRText(ko.support.fields.appName)), `${id}: app-name field label`);
     assert.ok(html.includes(escapeSSRText(ko.support.examples.appName)), `${id}: app-name example`);
-    assert.equal((html.match(/class="document-article__faq-item"/g) ?? []).length, ko.support.faq.length, id);
+    assert.equal((html.match(/<details\b[^>]*class="document-article__faq-item"/g) ?? []).length, ko.support.faq.length, id);
   }
 
   for (const [appId, subject] of [["pini", "PINI%20Support"], ["pepesnap", "PEPESNAP%20Support"], ["zestoc", "Support"]]) {
-    const html = await (await render(`/support/?app=${appId}`)).text();
+    const supportHtml = await (await render(`/support/?app=${appId}`)).text();
+    const html = extractDocumentFallback(supportHtml, `/support/?app=${appId}`);
     assert.match(html, new RegExp(`mailto:contact@samestudio\\.kr\\?subject=%5BSAME%20STUDIO%5D%20${subject}`), appId);
     assert.match(html, /contact@samestudio\.kr/);
     assert.doesNotMatch(html, /document-article__faq-item|document-article__support-details/, appId);
   }
 
-  const legacyTerms = await (await render("/terms/?app=pepesnap")).text();
+  const legacyTermsHtml = await (await render("/terms/?app=pepesnap")).text();
+  const legacyTerms = extractDocumentFallback(legacyTermsHtml, "/terms/?app=pepesnap");
   assert.match(legacyTerms, /document-article--missing/);
   assert.doesNotMatch(legacyTerms, /id="using-service"|USING THE SERVICE/);
 
-  const unknown = await (await render("/support/?app=%3Cscript%3Ealert(1)%3C%2Fscript%3E")).text();
+  const unknownHtml = await (await render("/support/?app=%3Cscript%3Ealert(1)%3C%2Fscript%3E")).text();
+  const unknown = extractDocumentFallback(unknownHtml, "/support/?app=<script>");
   assert.match(unknown, /document-article--missing/);
   assert.doesNotMatch(unknown, /<script>alert\(1\)<\/script>|document-article__faq-item|SAME STUDIO 앱 사용 중 문제가/i);
   assert.ok(unknown.includes("app=%3Cscript%3Ealert%281%29%3C%2Fscript%3E"), "unknown app text stays URL-encoded in navigation");
@@ -669,8 +723,8 @@ test("legacy document URL aliases reach their local canonical pages with query c
     assert.equal(new URL(current, "http://localhost").pathname, canonical, alias);
     assert.equal(new URL(current, "http://localhost").searchParams.get("app"), appId, alias);
     const html = await response.text();
-    assert.match(html, /class="document-page"/);
-    if (appId === "runtronome") assert.match(html, /id="pulto"/);
+    const fallback = extractDocumentFallback(html, `${alias}?app=${appId}`);
+    if (appId === "runtronome") assert.match(fallback, /id="pulto"/);
   }
 });
 
