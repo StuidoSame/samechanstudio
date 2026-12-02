@@ -26,6 +26,7 @@ export type DesktopState = {
   documents: Record<DocumentWindowType, { appId: string; reading: Record<string, DocumentReadingState> }>;
 };
 export type DesktopAction =
+  | { type: "restore"; state: DesktopState }
   | { type: "focus" | "open" | "close" | "minimize" | "toggle-maximize"; id: DesktopWindowId }
   | { type: "move"; id: DesktopWindowId; x: number; y: number }
   | { type: "resize"; id: DesktopWindowId; width: number; height: number }
@@ -147,6 +148,7 @@ export function createDesktopState(width: number, height: number, measuredWorksp
 }
 
 export function desktopReducer(state: DesktopState, action: DesktopAction): DesktopState {
+  if (action.type === "restore") return action.state;
   if (action.type === "open-document") {
     if (!["support", "privacy", "terms"].includes(action.id)) return state;
     const opened = desktopReducer(state, { type: "open", id: action.id });
@@ -169,7 +171,11 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
   }
   if (action.type === "initialize") {
     if (state.viewportInitialized) return state;
-    return { ...createDesktopState(action.width, action.height, action.workspace), viewportInitialized: true };
+    const measured = createDesktopState(action.width, action.height, action.workspace);
+    for (const id of DESKTOP_WINDOW_IDS) {
+      measured.windows[id] = { ...measured.windows[id], open: state.windows[id].open, minimized: state.windows[id].minimized };
+    }
+    return { ...measured, viewportInitialized: true, documents: state.documents, zOrder: state.zOrder };
   }
   if (action.type === "viewport") {
     const viewport = viewportSize(action.width, action.height, state.viewport);

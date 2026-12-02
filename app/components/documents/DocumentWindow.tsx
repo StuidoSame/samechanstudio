@@ -5,25 +5,25 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { getDocumentMessages } from "../../i18n/documentMessages";
 import { getDocumentExperienceMessages } from "../../i18n/documentExperienceMessages";
 import { resolveDocument } from "../../lib/documentContentData";
-import { DOCUMENT_APPS, type DocumentWindowProps } from "../../lib/documentRegistry";
+import { DOCUMENT_APPS, type DocumentWindowProps, type DocumentWindowType } from "../../lib/documentRegistry";
 import { DocumentArticle } from "./DocumentArticle";
 import { DocumentExperience } from "./DocumentExperience";
-import { directDocumentAnchor } from "./directDocumentHistory";
 import "./document-window.css";
 
-export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadingStateChange, onOpenDocument, onOpenContact, direct = false, visible = true, restorationKey = 0 }: DocumentWindowProps & { direct?: boolean; visible?: boolean; restorationKey?: number }) {
+export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadingStateChange, onOpenDocument, onOpenContact, visible = true, restorationKey = 0, navigation, onReady }: DocumentWindowProps & { visible?: boolean; restorationKey?: number; navigation?: { key: number; sectionId?: string }; onReady?: (type: DocumentWindowType) => void }) {
   const { locale } = useI18n();
   const copy = getDocumentMessages(locale);
   const experienceCopy = getDocumentExperienceMessages(locale);
   const doc = resolveDocument(type, appId, locale);
   const id = useId().replace(/:/g, "");
-  const prefix = direct ? "" : `document-${id}-`;
+  const prefix = `document-${id}-`;
   const scroller = useRef<HTMLDivElement>(null);
-  const firstRender = useRef(true);
+  const appliedNavigation = useRef<number | undefined>(undefined);
+  const appliedRestoration = useRef(restorationKey);
   const directAnchor = useRef<{ id: string; appId: string; scrollTop: number } | null>(null);
   // null restores a saved position; an empty string intentionally opens the top.
   const pendingNavigation = useRef<string | null>(null);
-  const showReader = direct || readingState.view === "reader" || (readingState.view === undefined && appId !== "studio");
+  const showReader = readingState.view === "reader" || (readingState.view === undefined && appId !== "studio");
   const sections = doc.status === "available" && (doc.type === "privacy" || doc.type === "terms") ? doc.content.sections : [];
 
   const navigateReader = (sectionId: string) => {
@@ -44,15 +44,17 @@ export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadi
   useLayoutEffect(() => {
     const node = scroller.current;
     if (!node || !visible) return;
-    if (direct && firstRender.current && restorationKey === 0) {
-      const anchor = directDocumentAnchor(window.location.hash);
-      if (anchor) directAnchor.current = { id: anchor, appId, scrollTop: 0 };
+    if (navigation && navigation.key !== appliedNavigation.current) {
+      directAnchor.current = navigation.sectionId ? { id: navigation.sectionId, appId, scrollTop: 0 } : null;
+      appliedNavigation.current = navigation.key;
     }
-    firstRender.current = false;
-    if (restorationKey > 0) directAnchor.current = null;
+    if (restorationKey !== appliedRestoration.current) {
+      directAnchor.current = null;
+      appliedRestoration.current = restorationKey;
+    }
     const anchor = directAnchor.current;
-    if (direct && anchor && anchor.appId === appId) {
-      const target = document.getElementById(anchor.id);
+    if (anchor && anchor.appId === appId) {
+      const target = document.getElementById(`${prefix}${anchor.id}`);
       if (target && node.contains(target)) {
         node.scrollTop = Math.max(0, target.getBoundingClientRect().top - node.getBoundingClientRect().top + node.scrollTop - 16);
         anchor.scrollTop = node.scrollTop;
@@ -76,7 +78,8 @@ export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadi
     // WebKit resets a display:none scroller to zero. Restore its saved position
     // before the first visible scroll event, including single-window switches.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appId, locale, type, showReader, visible, restorationKey]);
+  }, [appId, locale, type, showReader, visible, restorationKey, navigation?.key]);
+  useLayoutEffect(() => { onReady?.(type); }, [onReady, type, appId, locale, showReader]);
 
   const read = (sectionId = "") => {
     directAnchor.current = null;
@@ -95,11 +98,11 @@ export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadi
     else onReadingStateChange({ view: "home", mobileList: false });
   };
 
-  return <div className={`document-window document-window--${type}`} data-view={showReader ? "reader" : "home"} data-direct={direct || undefined}>
+  return <div className={`document-window document-window--${type}`} data-view={showReader ? "reader" : "home"}>
     {showReader && <div className="document-window__toolbar">
-      {!direct && <button type="button" className="document-window__back" onClick={back}>‹ {type === "support" ? copy.backToApps : experienceCopy.backToOverview}</button>}
+      <button type="button" className="document-window__back" onClick={back}>‹ {type === "support" ? copy.backToApps : experienceCopy.backToOverview}</button>
       <strong>{copy[type]}</strong>
-      <label className="document-window__scope"><span>{experienceCopy.scope}</span><select value={doc.app?.id ?? appId} onChange={event => selectApp(event.target.value)}>{!doc.app && <option value={appId}>{appId}</option>}{DOCUMENT_APPS.map(app => <option key={app.id} value={app.id}>{app.name}</option>)}</select></label>
+      <label className="document-window__scope"><span>{experienceCopy.scope}</span><select value={doc.app?.id ?? appId} onChange={event => selectApp(event.target.value)}>{!doc.app && <option value={appId}>{copy.missingTitle}</option>}{DOCUMENT_APPS.map(app => <option key={app.id} value={app.id}>{app.name}</option>)}</select></label>
       {type === "support" && doc.status === "available" && doc.app?.kind !== "legacy" && doc.app?.kind !== "upcoming" && <label className="document-window__search"><span className="document-window__sr-only">{copy.search}</span><input type="search" value={readingState.query ?? ""} placeholder={experienceCopy.search} onChange={event => onReadingStateChange({ query: event.target.value })} /></label>}
     </div>}
     <div ref={scroller} className="document-window__scroll" tabIndex={0} onScroll={event => {

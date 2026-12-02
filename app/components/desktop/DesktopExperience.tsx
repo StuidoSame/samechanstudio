@@ -2,14 +2,15 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { DESKTOP_WINDOWS, type DesktopWindowId } from "./desktopRegistry";
 import { DesktopWindowContent } from "./DesktopWindowContent";
-import { createDesktopState, desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN_BOUNDS } from "./desktopState";
+import { desktopReducer, getActiveWindowId, isCompactDesktop, DESKTOP_WINDOW_MIN_BOUNDS, type DesktopAction } from "./desktopState";
+import { createDesktopEntryState, createDesktopHistoryController, documentHref, parseDesktopLocation, type DesktopDocumentTarget, type DesktopHistoryController } from "./desktopRouting";
 import { useDesktopViewport } from "./useDesktopViewport";
 import "./desktop.css";
 import { DesktopMenu } from "./DesktopMenu";
 import { DesktopDock } from "./DesktopDock";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getDesktopMessages } from "../../i18n/desktopMessages";
-import { DEFAULT_DOCUMENT_READING, getDocumentApp, isDocumentWindowType, type DocumentWindowType } from "../../lib/documentRegistry";
+import { DEFAULT_DOCUMENT_READING, getDocumentApp, isDocumentWindowType, type DocumentWindowType, type DocumentReadingState } from "../../lib/documentRegistry";
 import { DesktopDocumentContext } from "../documents/DesktopDocumentContext";
 import { normalizeContactApp, type ContactRequest } from "./contactMailto";
 
@@ -32,10 +33,22 @@ type Gesture = {
     handle: HTMLElement;
     frame: number | null;
 };
-export function DesktopExperience() {
+export type DesktopExperienceProps = { initialDocument?: DesktopDocumentTarget; onReady?: () => void };
+export function DesktopExperience({ initialDocument, onReady }: DesktopExperienceProps = {}) {
     const { locale, format } = useI18n();
     const copy = getDesktopMessages(locale);
-    const [state, dispatch] = useReducer(desktopReducer, undefined, () => createDesktopState(1440, 900));
+    const [state, rawDispatch] = useReducer(desktopReducer, initialDocument, createDesktopEntryState);
+    const stateSnapshot = useRef(state);
+    const historyController = useRef<DesktopHistoryController | null>(null);
+    const dispatch = useCallback((action: DesktopAction) => {
+        stateSnapshot.current = desktopReducer(stateSnapshot.current, action);
+        rawDispatch(action);
+    }, []);
+    const [restorationKey, setRestorationKey] = useState(0);
+    const [routeNavigation, setRouteNavigation] = useState<Partial<Record<DocumentWindowType, { key: number; sectionId?: string }>>>(() => initialDocument ? { [initialDocument.type]: { key: 0, sectionId: initialDocument.sectionId } } : {});
+    const [readyDocuments, setReadyDocuments] = useState<Partial<Record<DocumentWindowType, boolean>>>({});
+    const readySent = useRef(false);
+    const documentReady = useCallback((type: DocumentWindowType) => setReadyDocuments(current => current[type] ? current : { ...current, [type]: true }), []);
     const [contactRequest, setContactRequest] = useState<ContactRequest | null>(null);
     const gesture = useRef<Gesture | null>(null);
     const root = useRef<HTMLElement>(null);
@@ -51,8 +64,10 @@ export function DesktopExperience() {
     const committedWindows = useRef(state.windows);
     const active = getActiveWindowId(state), mobile = isCompactDesktop(state.viewport.width, state.viewport.height);
     useLayoutEffect(() => {
+        stateSnapshot.current = state;
         committedWindows.current = state.windows;
-    }, [state.windows]);
+        historyController.current?.capture(state);
+    }, [state]);
     const cancelGesture = useCallback(() => {
         const g = gesture.current;
         if (!g)
@@ -69,10 +84,25 @@ export function DesktopExperience() {
         g.element.style.height = bounds.height + "px";
     }, []);
     useDesktopViewport({ root, workspace, menu, dock }, dispatch, cancelGesture);
+    useLayoutEffect(() => {
+        if (!state.viewportInitialized) return;
+        const controller = createDesktopHistoryController(window, () => stateSnapshot.current, next => {
+            cancelGesture();
+            dispatch({ type: "restore", state: next });
+            setRestorationKey(value => value + 1);
+        });
+        historyController.current = controller;
+        return () => { controller.dispose(); historyController.current = null; };
+    }, [state.viewportInitialized, cancelGesture, dispatch]);
+    useLayoutEffect(() => {
+        if (readySent.current || !state.viewportInitialized || (initialDocument && !readyDocuments[initialDocument.type])) return;
+        readySent.current = true;
+        onReady?.();
+    }, [state.viewportInitialized, initialDocument, readyDocuments, onReady]);
     useEffect(() => {
         window.addEventListener("blur", cancelGesture);
         return () => window.removeEventListener("blur", cancelGesture);
-    }, [cancelGesture]);
+    }, [cancelGesture, dispatch]);
     useEffect(() => () => {
         cancelGesture();
         if (focusFrame.current !== null)
@@ -90,19 +120,23 @@ export function DesktopExperience() {
             focusFrame.current = null;
             titles.current[id]?.focus();
         });
-    }, [cancelGesture]);
+    }, [cancelGesture, dispatch]);
     const openDocument = useCallback((type: DocumentWindowType, appId?: string) => {
-        const selectedApp = appId === undefined ? undefined : getDocumentApp(appId)?.id;
+        const selectedApp = appId === undefined ? undefined : getDocumentApp(appId)?.id ?? (appId.slice(0, 100) || "unknown");
         cancelGesture();
         animations.current[type]?.cancel();
         delete animations.current[type];
-        dispatch({ type: "open-document", id: type, appId: selectedApp });
+        const action: DesktopAction = { type: "open-document", id: type, appId: selectedApp };
+        const next = desktopReducer(stateSnapshot.current, action);
+        historyController.current?.navigate(documentHref(next, type), next);
+        dispatch(action);
+        setRouteNavigation(current => ({ ...current, [type]: { key: (current[type]?.key ?? 0) + 1 } }));
         if (focusFrame.current !== null) cancelAnimationFrame(focusFrame.current);
         focusFrame.current = requestAnimationFrame(() => {
             focusFrame.current = null;
             titles.current[type]?.focus({ preventScroll: true });
         });
-    }, [cancelGesture]);
+    }, [cancelGesture, dispatch]);
     const openContact = useCallback((appId?: string) => {
         const selected = appId === undefined ? "" : normalizeContactApp(appId);
         if (selected) setContactRequest(current => ({ appId: selected, sequence: (current?.sequence ?? 0) + 1 }));
@@ -123,9 +157,16 @@ export function DesktopExperience() {
             cancelAnimationFrame(focusFrame.current);
         focusFrame.current = null;
         focusLauncher(id);
+        const commit = () => {
+            const action: DesktopAction = { type, id };
+            const next = desktopReducer(stateSnapshot.current, action);
+            const route = parseDesktopLocation(window.location.href);
+            if (type === "close" && route?.kind === "document" && route.type === id) historyController.current?.navigate("/", next, true);
+            dispatch(action);
+        };
         const element = windows.current[id];
         if (!element || typeof element.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            dispatch({ type, id });
+            commit();
             return;
         }
         try {
@@ -133,9 +174,9 @@ export function DesktopExperience() {
             animations.current[id] = animation;
             animation.onfinish = () => {
                 if (animations.current[id] !== animation) return;
-                dispatch({ type, id });
+                commit();
             };
-        } catch { dispatch({ type, id }); }
+        } catch { commit(); }
     };
     const start = (e: PointerEvent<HTMLElement>, id: DesktopWindowId, kind: "move" | "resize") => {
         if (mobile || gesture.current || !e.isPrimary || state.windows[id].maximized || e.button !== 0 || (kind === "move" && (e.target as HTMLElement).closest("button")))
@@ -204,6 +245,21 @@ export function DesktopExperience() {
         else
             dispatch({ type: "resize", id, width: b.width + d[0] * step, height: b.height + d[1] * step });
     };
+    const selectDocumentApp = (type: DocumentWindowType, appId: string, reading?: Partial<DocumentReadingState>) => {
+        const action: DesktopAction = { type: "document-select", id: type, appId: getDocumentApp(appId)?.id ?? (appId.slice(0, 100) || "unknown"), reading };
+        const next = desktopReducer(stateSnapshot.current, action);
+        const route = parseDesktopLocation(window.location.href);
+        if (route?.kind === "document" && route.type === type) historyController.current?.navigate(documentHref(next, type), next, true);
+        dispatch(action);
+        setRouteNavigation(current => ({ ...current, [type]: { key: (current[type]?.key ?? 0) + 1 } }));
+    };
+    const updateDocumentReading = (type: DocumentWindowType, reading: Partial<DocumentReadingState>) => {
+        const action: DesktopAction = { type: "document-reading", id: type, appId: stateSnapshot.current.documents[type].appId, reading };
+        const next = desktopReducer(stateSnapshot.current, action);
+        const route = parseDesktopLocation(window.location.href);
+        if (route?.kind === "document" && route.type === type && ("view" in reading || "sectionId" in reading)) historyController.current?.navigate(documentHref(next, type), next, true);
+        dispatch(action);
+    };
     return (
       <DesktopDocumentContext.Provider value={documentNavigation}><main ref={root} className="studio-desktop" data-desktop-layout={mobile ? "single" : "floating"} aria-label="SAME STUDIO desktop" onKeyDown={event => {
         if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
@@ -266,10 +322,13 @@ export function DesktopExperience() {
                 <div className={"studio-window__content" + (isDocumentWindowType(item.id) ? " studio-window__content--document" : "")}>{isDocumentWindowType(item.id) ? win.open && <Suspense fallback={null}><DocumentWindow
                   type={item.id}
                   visible={visible}
+                  restorationKey={restorationKey}
+                  navigation={routeNavigation[item.id]}
+                  onReady={documentReady}
                   appId={state.documents[item.id].appId}
                   readingState={state.documents[item.id].reading[state.documents[item.id].appId] ?? DEFAULT_DOCUMENT_READING}
-                  onSelectApp={(appId, reading) => dispatch({ type: "document-select", id: item.id as DocumentWindowType, appId: getDocumentApp(appId)?.id ?? "studio", reading })}
-                  onReadingStateChange={reading => dispatch({ type: "document-reading", id: item.id as DocumentWindowType, appId: state.documents[item.id as DocumentWindowType].appId, reading })}
+                  onSelectApp={(appId, reading) => selectDocumentApp(item.id as DocumentWindowType, appId, reading)}
+                  onReadingStateChange={reading => updateDocumentReading(item.id as DocumentWindowType, reading)}
                   onOpenDocument={openDocument}
                   onOpenContact={openContact}
                 /></Suspense> : <DesktopWindowContent id={item.id} onOpen={open} contactRequest={contactRequest} />}</div>

@@ -208,6 +208,9 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     if (lastPathRef.current === pathname) return;
     lastPathRef.current = pathname;
     if (lifecycle.active) return;
+    // Same-document desktop routing focuses its own active window. Focusing the
+    // first DOM heading here would raise a different, previously opened window.
+    if (window.__sameStudioDesktopRouting?.suppressIntro && document.querySelector(".studio-desktop")) return;
     // History keeps browser scroll restoration; focus must not reset that position.
     const frame = window.requestAnimationFrame(() => {
       focusWithoutScrolling(document.querySelector<HTMLElement>("main h1, main [data-focus-target]")

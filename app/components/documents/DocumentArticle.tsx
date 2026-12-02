@@ -9,6 +9,7 @@ import { getDocumentAvailability, getDocumentUrl, type DocumentWindowType } from
 import "./document-article.css";
 
 type DocumentArticleProps = {
+  staticContent?: boolean;
   document: ResolvedDocument;
   idPrefix: string;
   query: string;
@@ -258,7 +259,8 @@ function TermsArticle({ document, idPrefix, onOpenDocument }: {
   );
 }
 
-function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChange, onOpenContact, onOpenDocument }: {
+function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChange, onOpenContact, onOpenDocument, staticContent = false }: {
+  staticContent?: boolean;
   document: Extract<ResolvedDocument, { type: "support"; status: "available" }>;
   idPrefix: string;
   query: string;
@@ -355,6 +357,7 @@ function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChan
                   const open = openFaqIndex === index;
                   const questionId = `${idPrefix}support-faq-question-${index}`;
                   const panelId = `${idPrefix}support-faq-panel-${index}`;
+                  if (staticContent) return <details className="document-article__faq-item" key={item.question}><summary id={questionId}>{item.question}</summary><div>{item.answer.map((paragraph, answerIndex) => <p key={answerIndex}>{paragraph}</p>)}</div></details>;
                   return (
                     <section className="document-article__faq-item" key={item.question}>
                       <h3>
@@ -377,10 +380,10 @@ function SupportArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChan
   );
 }
 
-export function DocumentArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChange, onOpenDocument, onOpenContact }: DocumentArticleProps) {
+export function DocumentArticle({ document, idPrefix, query, openFaqIndex, onOpenFaqChange, onOpenDocument, onOpenContact, staticContent }: DocumentArticleProps) {
   if (document.status === "missing") return <MissingArticle document={document} idPrefix={idPrefix} />;
   if (document.type === "support") {
-    return <SupportArticle document={document} idPrefix={idPrefix} query={query} openFaqIndex={openFaqIndex} onOpenFaqChange={onOpenFaqChange} onOpenContact={onOpenContact} onOpenDocument={onOpenDocument} />;
+    return <SupportArticle document={document} idPrefix={idPrefix} query={query} openFaqIndex={openFaqIndex} onOpenFaqChange={onOpenFaqChange} onOpenContact={onOpenContact} onOpenDocument={onOpenDocument} staticContent={staticContent} />;
   }
   if (document.type === "privacy") return <PrivacyArticle document={document} idPrefix={idPrefix} />;
   if (document.type === "terms") return <TermsArticle document={document} idPrefix={idPrefix} onOpenDocument={onOpenDocument} />;

@@ -1,0 +1,19 @@
+.document-desktop-entry { min-height: 100vh; min-height: 100dvh; }
+.document-desktop-host { visibility: hidden; }
+.document-desktop-host[data-ready="true"] { visibility: visible; }
+.document-fallback { box-sizing: border-box; height: 100vh; height: 100dvh; overflow: auto; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); color: #292438; background: #fff; }
+.document-fallback[hidden] { display: none; }
+.document-fallback__navigation { display: flex; flex-wrap: wrap; gap: 12px 22px; max-width: 780px; margin: 0 auto 18px; }
+.document-fallback a { color: #60438c; text-underline-offset: 3px; }
+.document-fallback a:focus-visible, .document-fallback summary:focus-visible { outline: 3px solid #8565ba; outline-offset: 3px; }
+.document-fallback__applications { max-width: 780px; margin: 0 auto 24px; }
+.document-fallback__applications summary { min-height: 36px; cursor: pointer; }
+.document-fallback__applications ul { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0; list-style: none; }
+.document-fallback main { max-width: 780px; margin: 0 auto; }
+.document-fallback .document-window__contents { margin-bottom: 24px; }
+.document-fallback .document-article__faq-item summary { min-height: 44px; padding: 14px 0; cursor: pointer; font-weight: 700; }
+.document-fallback .document-article__faq-item > div { padding: 0 0 14px; }
+.document-desktop-cover { position: fixed; inset: 0; z-index: 100; visibility: hidden; opacity: 0; pointer-events: none; background: #c9b5f2 url('/assets/cinematic-intro/lavender-display.svg#safe') center / cover no-repeat; }
+html[data-desktop-entry-cover="pending"] .document-desktop-cover { animation: document-desktop-cover 1200ms linear; }
+@keyframes document-desktop-cover { 0%, 90% { visibility: visible; opacity: 1; } 100% { visibility: hidden; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-desktop-entry-cover="pending"] .document-desktop-cover { animation-duration: 600ms; } }
