@@ -18,7 +18,7 @@ const HIT_GAIN: Record<PlayInstrument, number> = {
 };
 
 type Voice = {
-  instrument: PlayInstrument | "tone";
+  instrument: PlayInstrument;
   at: number;
   until: number;
   strength: number;
@@ -100,23 +100,6 @@ function synthesize(context: AudioContext, instrument: PlayInstrument) {
   return buffer;
 }
 
-function toneBuffer(context: AudioContext, frequency: number, duration: number, style: "bass" | "bell") {
-  const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
-  const samples = buffer.getChannelData(0);
-  const step = 2 * Math.PI * frequency / context.sampleRate;
-  for (let i = 0; i < samples.length; i++) {
-    const t = i / context.sampleRate;
-    const attack = Math.min(1, t * 120);
-    const release = Math.pow(1 - i / samples.length, style === "bell" ? 3 : 1.8);
-    const phase = i * step;
-    const modulation = style === "bell"
-      ? .7 * Math.sin(phase * 2.76) * release
-      : .19 * Math.sin(phase * 2);
-    samples[i] = Math.sin(phase + modulation) * attack * release * .5;
-  }
-  return buffer;
-}
-
 export class PlayAudio {
   readonly context: AudioContext;
   private limiter: DynamicsCompressorNode;
@@ -126,7 +109,6 @@ export class PlayAudio {
   private decoding = new Map<string, Promise<void>>();
   private sampleCounts = new Map<PlayInstrument, number>();
   private synthesized = new Map<PlayInstrument, AudioBuffer>();
-  private tones = new Map<string, AudioBuffer>();
   private resumePromise: Promise<boolean> | null = null;
 
   constructor(context: AudioContext) {
@@ -258,23 +240,6 @@ export class PlayAudio {
     const rate = (acoustic?.rate ?? 1) * (isAcoustic(instrument) ? Math.pow(2, ((count % 5) - 2) * .00375) : 1);
     const strength = HIT_GAIN[instrument] * between(velocity, .12, 1, .84);
     this.startVoice(owner, instrument, buffer, rate, strength, time);
-  }
-
-  tone(owner: string, frequency: number, duration: number, velocity: number, at: number, style: "bass" | "bell" = "bass") {
-    if (this.context.state === "closed") return;
-    const hz = between(Math.round(frequency), 36, 2200, 220);
-    const seconds = between(Math.round(duration * 1000) / 1000, .03, 2, .2);
-    const key = `${hz}:${seconds}:${style}`;
-    let buffer = this.tones.get(key);
-    if (!buffer) {
-      buffer = toneBuffer(this.context, hz, seconds, style);
-      if (this.tones.size >= 32) {
-        const oldest = this.tones.keys().next().value;
-        if (oldest !== undefined) this.tones.delete(oldest);
-      }
-      this.tones.set(key, buffer);
-    }
-    this.startVoice(owner, "tone", buffer, 1, between(velocity, 0, .70), Number.isFinite(at) ? at : this.context.currentTime);
   }
 
   stop(owner: string) {

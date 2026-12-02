@@ -1,138 +1,191 @@
-import { gameInt, gameObject } from "./gameStorage.ts";
-import { GAME_LEVELS, type GameLevel } from "./minesEngine.ts";
-
 export type Lane = 0 | 1 | 2 | 3;
-export type RhythmNote = { id: number; lane: Lane; time: number };
+export type RhythmNote = { id: number; lane: Lane; time: number; endTime?: number };
 export type Judgment = "perfect" | "great" | "good" | "miss";
-export const RHYTHM_POINTS: Record<Judgment, number> = { perfect: 100, great: 75, good: 40, miss: 0 };
+type Hit = Exclude<Judgment, "miss">;
+export type RhythmGrade = "S" | "A" | "B" | "C" | "D";
+export type RhythmScore = { points: number; combo: number; best: number; counts: Record<Judgment, number> };
+export type RhythmJudgmentEvent = { kind: Judgment; lane: Lane; noteId: number; stage: "tap" | "hold-start" | "hold-end" };
+export type VisibleRhythmNote = RhythmNote & { holding: boolean };
+
+export const RHYTHM_POINTS: Readonly<Record<Judgment, number>> = { perfect: 100, great: 75, good: 40, miss: 0 };
 export const RHYTHM_WINDOWS = { perfect: .045, great: .09, good: .14 };
-export const RHYTHM_VERSION = 1;
-
-// Authored one-bar call and response patterns on a sixteenth-note grid.
-// A token with multiple lane numbers is a chord. A dot is a rest.
-const PHRASING: Record<GameLevel, { bpm: number; phrases: string[]; form: number[] }> = {
-  easy: {
-    bpm: 90,
-    phrases: [
-      "1 . . . 2 . . . 3 . . . 4 . . .",
-      "4 . . . 3 . . . 2 . 3 . 1 . . .",
-      "1 . . . 3 . . . 2 . . . 4 . 3 .",
-      "2 . . . 1 . . . 4 . . . . . . .",
-    ],
-    form: [0, 1, 0, 2, 1, 2, 0, 3, 2, 1, 0, 3],
-  },
-  normal: {
-    bpm: 120,
-    phrases: [
-      "1 . 2 . 3 . 4 . 14 . 3 . 2 . 4 .",
-      "2 . 4 . 1 . 3 . 23 . 1 . 4 . . .",
-      "3 . 1 . 4 . 2 . 13 . 2 . 24 . 3 .",
-      "14 . . . 2 . 3 . 24 . 1 . . . . .",
-    ],
-    form: [0, 1, 0, 2, 1, 2, 0, 3, 2, 1, 0, 2, 0, 1, 2, 3],
-  },
-  hard: {
-    bpm: 150,
-    phrases: [
-      "14 . 2 3 1 . 4 . 23 . 4 2 3 . 1 .",
-      "24 1 3 . 2 . 14 . 3 1 4 . 2 . . .",
-      "13 . 4 2 3 1 24 . 1 . 2 4 3 . 14 .",
-      "23 . 4 . 12 3 4 . 14 . 2 . . . . .",
-    ],
-    form: [0, 1, 0, 2, 1, 2, 0, 3, 2, 1, 0, 2, 0, 1, 2, 3, 0, 2, 1, 3],
-  },
-  expert: {
-    bpm: 180,
-    phrases: [
-      "14 2 3 1 24 3 1 . 13 4 2 3 14 2 4 .",
-      "23 1 4 2 34 1 3 . 24 1 3 2 13 4 2 .",
-      "124 3 1 4 23 1 4 2 134 2 3 1 24 3 1 .",
-      "13 2 4 . 124 3 2 4 23 1 4 . 14 . . .",
-    ],
-    form: [0, 1, 0, 2, 1, 2, 0, 3, 2, 1, 0, 2, 0, 1, 2, 3, 0, 2, 1, 2, 1, 0, 2, 3],
-  },
-};
-
-export function rhythmChart(level: GameLevel) {
-  const { bpm, phrases, form } = PHRASING[level];
-  const step = 60 / bpm / 4;
-  const notes: RhythmNote[] = [];
-  // One musical bar precedes the chart so the first pattern is visible before it arrives.
-  for (const [bar, phrase] of form.entries()) {
-    for (const [beat, token] of phrases[phrase].split(" ").entries()) {
-      if (token === ".") continue;
-      for (const lane of token) notes.push({ id: notes.length, lane: (Number(lane) - 1) as Lane, time: ((bar + 1) * 16 + beat) * step });
-    }
-  }
-  return { level, bpm, notes, step, duration: (form.length + 1) * 16 * step };
-}
+export const RHYTHM_HOLD_RELEASE = .075;
+export const RHYTHM_REGRIP = .18;
+export const RHYTHM_SCORING_VERSION = 1;
+const EPSILON = 1e-7;
 
 export function rhythmJudgment(delta: number): Judgment {
   const absolute = Math.abs(delta);
-  // Sub-microsecond precision avoids binary float noise around exact boundaries.
-  if (absolute <= RHYTHM_WINDOWS.perfect + 1e-7) return "perfect";
-  if (absolute <= RHYTHM_WINDOWS.great + 1e-7) return "great";
-  return absolute <= RHYTHM_WINDOWS.good + 1e-7 ? "good" : "miss";
+  if (absolute <= RHYTHM_WINDOWS.perfect + EPSILON) return "perfect";
+  if (absolute <= RHYTHM_WINDOWS.great + EPSILON) return "great";
+  return absolute <= RHYTHM_WINDOWS.good + EPSILON ? "good" : "miss";
 }
 
-export function rhythmMatch(lane: Lane, time: number, notes: RhythmNote[], judged: ReadonlyMap<number, Judgment>) {
-  let nearest: RhythmNote | undefined;
-  let distance = RHYTHM_WINDOWS.good + 1e-7;
-  for (const note of notes) {
-    if (note.time > time + RHYTHM_WINDOWS.good + 1e-7) break;
-    const delta = Math.abs(note.time - time);
-    if (note.lane === lane && !judged.has(note.id) && delta <= distance && (!nearest || delta < distance)) {
-      nearest = note;
-      distance = delta;
-    }
-  }
-  return nearest;
-}
-
-export type RhythmScore = { points: number; combo: number; best: number; counts: Record<Judgment, number> };
-export function emptyRhythmScore(): RhythmScore {
-  return { points: 0, combo: 0, best: 0, counts: { perfect: 0, great: 0, good: 0, miss: 0 } };
-}
-
-export function addJudgment(score: RhythmScore, judgment: Judgment, note = true): RhythmScore {
-  const combo = judgment === "miss" ? 0 : score.combo + 1;
-  return { points: score.points + RHYTHM_POINTS[judgment], combo, best: Math.max(score.best, combo), counts: note ? { ...score.counts, [judgment]: score.counts[judgment] + 1 } : score.counts };
-}
-
-export function rhythmGrade(percentage: number) {
+export function rhythmGrade(percentage: number): RhythmGrade {
   if (percentage >= 95) return "S";
   if (percentage >= 90) return "A";
   if (percentage >= 80) return "B";
   return percentage >= 70 ? "C" : "D";
 }
 
-type RhythmRecord = { points: number; accuracy: number; combo: number; plays: number; grade: string };
-export type RhythmSave = {
-  version: 1; chartVersion: 1; level: GameLevel;
-  settings: { volume: number; music: number; hits: number; muted: boolean; speed: number; offset: number; guide: boolean };
-  records: Record<GameLevel, RhythmRecord>;
-};
-export const RHYTHM_SAVE = "same-studio-rhythm-v1";
-
-export function newRhythmSave(): RhythmSave {
-  const records = Object.fromEntries(GAME_LEVELS.map(level => [level, { points: 0, accuracy: 0, combo: 0, plays: 0, grade: "D" }])) as RhythmSave["records"];
-  return { version: 1, chartVersion: RHYTHM_VERSION, level: "easy", settings: { volume: 70, music: 64, hits: 50, muted: false, speed: 2, offset: 0, guide: true }, records };
+export function rhythmTravel(speed: number) {
+  return 1.92 / speed;
 }
 
-export function validateRhythmSave(value: unknown): RhythmSave | null {
-  if (!gameObject(value) || value.version !== 1 || !GAME_LEVELS.includes(value.level as GameLevel) || !gameObject(value.settings) || !gameObject(value.records)) return null;
-  const { volume, music, hits, muted, speed, offset, guide } = value.settings;
-  if (!gameInt(volume, 0, 100) || !gameInt(music, 0, 100) || !gameInt(hits, 0, 100) || typeof muted !== "boolean" || !gameInt(speed, 1, 4) || !gameInt(offset, -150, 150) || typeof guide !== "boolean") return null;
-  const clean = { ...newRhythmSave(), level: value.level as GameLevel, settings: { volume, music, hits, muted, speed, offset, guide } };
-  if (value.chartVersion !== RHYTHM_VERSION) return clean;
-  for (const level of GAME_LEVELS) {
-    const record = value.records[level];
-    const count = rhythmChart(level).notes.length;
-    if (!gameObject(record) || !gameInt(record.points, 0, count * 100) || !gameInt(record.combo, 0, count) || !gameInt(record.plays, 0, 1_000_000) || typeof record.accuracy !== "number" || !Number.isFinite(record.accuracy)) return null;
-    if (record.points % 5 || record.combo * 40 > record.points || (record.plays === 0 && record.points > 0)) return null;
-    const accuracy = record.points / (count * 100) * 100;
-    if (Math.abs(record.accuracy - accuracy) > 1e-7 || record.grade !== rhythmGrade(accuracy)) return null;
-    clean.records[level] = { points: record.points, combo: record.combo, plays: record.plays, accuracy: record.accuracy, grade: rhythmGrade(record.accuracy) };
+export function emptyRhythmScore(): RhythmScore {
+  return { points: 0, combo: 0, best: 0, counts: { perfect: 0, great: 0, good: 0, miss: 0 } };
+}
+
+type Hold = { note: RhythmNote & { endTime: number }; kind: Hit; regripUntil: number | null };
+const resolveAt = (note: RhythmNote) => note.endTime ?? note.time;
+
+function lowerBound(notes: readonly RhythmNote[], time: number) {
+  let low = 0;
+  let high = notes.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (notes[mid].time < time) low = mid + 1;
+    else high = mid;
   }
-  return clean;
+  return low;
+}
+
+/** A hold gets one score and combo judgment on completion, using its head grade. */
+export class RhythmRun {
+  private readonly notes: readonly RhythmNote[];
+  private readonly comboOrder: readonly RhythmNote[];
+  private readonly outcomes = new Map<number, Judgment>();
+  private readonly holds = new Map<Lane, Hold>();
+  private expire = 0;
+  private comboCursor = 0;
+  private weighted = 0;
+  score = emptyRhythmScore();
+
+  constructor(notes: readonly RhythmNote[]) {
+    this.notes = notes;
+    this.comboOrder = [...notes].sort((left, right) => resolveAt(left) - resolveAt(right) || left.id - right.id);
+  }
+
+  get complete() { return this.outcomes.size === this.notes.length; }
+  get accuracy() { return this.outcomes.size ? this.weighted / this.outcomes.size : 100; }
+
+  private resolve(note: RhythmNote, kind: Judgment, stage: RhythmJudgmentEvent["stage"]): RhythmJudgmentEvent {
+    this.outcomes.set(note.id, kind);
+    this.weighted += RHYTHM_POINTS[kind];
+    let { combo, best } = this.score;
+    // Resolve in musical order even if keys in a chord arrive in the opposite
+    // order. A chord contributes its successful hits before applying its miss.
+    while (this.comboCursor < this.comboOrder.length) {
+      const time = resolveAt(this.comboOrder[this.comboCursor]);
+      let end = this.comboCursor;
+      let hits = 0;
+      let misses = 0;
+      for (; end < this.comboOrder.length && resolveAt(this.comboOrder[end]) === time; end++) {
+        const outcome = this.outcomes.get(this.comboOrder[end].id);
+        if (outcome === undefined) break;
+        if (outcome === "miss") misses++;
+        else hits++;
+      }
+      if (end < this.comboOrder.length && resolveAt(this.comboOrder[end]) === time) break;
+      combo += hits;
+      best = Math.max(best, combo);
+      if (misses) combo = 0;
+      this.comboCursor = end;
+    }
+    this.score = {
+      points: Math.round(1000 * this.weighted / this.notes.length),
+      counts: { ...this.score.counts, [kind]: this.score.counts[kind] + 1 },
+      combo,
+      best,
+    };
+    return { kind, lane: note.lane, noteId: note.id, stage };
+  }
+
+  private resolveHold(hold: Hold, kind: Judgment) {
+    this.holds.delete(hold.note.lane);
+    return this.resolve(hold.note, kind, "hold-end");
+  }
+
+  advance(time: number): RhythmJudgmentEvent[] {
+    const events: RhythmJudgmentEvent[] = [];
+    for (const hold of this.holds.values()) {
+      if (hold.regripUntil !== null) {
+        if (time > hold.regripUntil + EPSILON) events.push(this.resolveHold(hold, "miss"));
+      } else if (time + EPSILON >= hold.note.endTime) events.push(this.resolveHold(hold, hold.kind));
+    }
+    const earliest = time - RHYTHM_WINDOWS.good - EPSILON;
+    while (this.expire < this.notes.length && this.notes[this.expire].time < earliest) {
+      const note = this.notes[this.expire++];
+      if (this.outcomes.has(note.id) || this.holds.get(note.lane)?.note.id === note.id) continue;
+      events.push(this.resolve(note, "miss", note.endTime === undefined ? "tap" : "hold-end"));
+    }
+    return events;
+  }
+
+  press(lane: Lane, time: number): RhythmJudgmentEvent[] {
+    const events = this.advance(time);
+    const hold = this.holds.get(lane);
+    if (hold) {
+      if (hold.regripUntil !== null) {
+        hold.regripUntil = null;
+        events.push(...this.advance(time));
+      }
+      return events;
+    }
+    const window = RHYTHM_WINDOWS.good + EPSILON;
+    let match: RhythmNote | undefined;
+    let nearest = Infinity;
+    for (let i = lowerBound(this.notes, time - window); i < this.notes.length; i++) {
+      const note = this.notes[i];
+      if (note.time > time + window) break;
+      const distance = Math.abs(note.time - time);
+      if (note.lane === lane && !this.outcomes.has(note.id) && distance < nearest) {
+        match = note;
+        nearest = distance;
+      }
+    }
+    if (!match) return events;
+    const kind = rhythmJudgment(time - match.time);
+    if (kind === "miss") return events;
+    if (match.endTime === undefined) events.push(this.resolve(match, kind, "tap"));
+    else {
+      this.holds.set(lane, { note: { ...match, endTime: match.endTime }, kind, regripUntil: null });
+      events.push({ kind, lane, noteId: match.id, stage: "hold-start" });
+    }
+    return events;
+  }
+
+  release(lane: Lane, time: number, cancelled = false): RhythmJudgmentEvent[] {
+    const events = this.advance(time);
+    const hold = this.holds.get(lane);
+    if (hold && hold.regripUntil === null) {
+      const complete = !cancelled && time + RHYTHM_HOLD_RELEASE + EPSILON >= hold.note.endTime;
+      events.push(this.resolveHold(hold, complete ? hold.kind : "miss"));
+    }
+    return events;
+  }
+
+  suspend() {
+    for (const hold of this.holds.values()) hold.regripUntil = Infinity;
+  }
+
+  resume(time: number) {
+    for (const hold of this.holds.values()) {
+      if (hold.regripUntil !== null) hold.regripUntil = time + RHYTHM_REGRIP;
+    }
+  }
+
+  visible(time: number, travel: number): VisibleRhythmNote[] {
+    const notes: VisibleRhythmNote[] = [];
+    // A held tail can outlive the ordinary visible head range.
+    for (const { note } of this.holds.values()) notes.push({ ...note, holding: true });
+    for (let i = this.expire; i < this.notes.length; i++) {
+      const note = this.notes[i];
+      if (note.time > time + travel + .06) break;
+      if (!this.outcomes.has(note.id) && this.holds.get(note.lane)?.note.id !== note.id) {
+        notes.push({ ...note, holding: false });
+      }
+    }
+    return notes;
+  }
 }

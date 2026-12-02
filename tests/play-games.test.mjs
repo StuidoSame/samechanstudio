@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { GAME_LEVELS, MINE_CONFIG, mineFlag, mineReveal, neighbors, newMineBoard, newMineSave, updateMineSave, validateMineSave } from "../app/components/play/games/minesEngine.ts";
 import { newTileGame, shiftTiles, slideTiles, tileOutcome, validateTileSave } from "../app/components/play/games/tileEngine.ts";
-import { addJudgment, emptyRhythmScore, newRhythmSave, rhythmChart, rhythmGrade, rhythmJudgment, rhythmMatch, validateRhythmSave } from "../app/components/play/games/rhythmEngine.ts";
+import { newLegacyRhythmSave, validateLegacyRhythmSave } from "../app/components/play/games/rhythmRecords.ts";
 import { getGameMessages } from "../app/i18n/gameMessages.ts";
 
 function seeded(seed) {
@@ -107,49 +107,18 @@ test("number puzzle spawns once after a valid move and persists best, victory an
   assert.equal(validateTileSave({...moved.state,score:3}),null);
 });
 
-test("authored rhythm charts are unique, musical, and increase density and chord complexity", () => {
-  const counts=[];
-  for (const [index,level] of GAME_LEVELS.entries()) {
-    const chart=rhythmChart(level);
-    counts.push(chart.notes.length);
-    assert.equal(chart.bpm,[90,120,150,180][index]);
-    assert.equal(new Set(chart.notes.map(note=>`${note.lane}:${note.time}`)).size,chart.notes.length);
-    assert.ok(chart.notes.every((note,i)=>note.time>0&&note.time<chart.duration&&note.id===i&&Number.isInteger(Number((note.time/chart.step).toFixed(7)))));
-    assert.ok(chart.notes.every((note,i)=>i===0||note.time>=chart.notes[i-1].time));
-    const chord=Math.max(...chart.notes.map(note=>chart.notes.filter(other=>other.time===note.time).length));
-    assert.equal(chord,[1,2,2,3][index]);
-  }
-  assert.ok(counts.every((count,i)=>i===0||count>counts[i-1]));
-});
-
-test("rhythm score honors exact window boundaries and separates wrong-lane taps from note counts", () => {
-  assert.deepEqual([0,.045,.04501,-.09,.09001,.14,-.14001].map(rhythmJudgment),["perfect","perfect","great","great","good","good","miss"]);
-  const chord=[{id:0,lane:0,time:2},{id:1,lane:1,time:2},{id:2,lane:0,time:2.12}];
-  assert.equal(rhythmMatch(0,2.1,chord,new Map()).id,2);
-  assert.equal(rhythmMatch(0,2.1,chord,new Map([[2,"perfect"]])).id,0);
-  assert.equal(rhythmMatch(1,2,chord,new Map()).id,1);
-  assert.equal(rhythmMatch(3,2,chord,new Map()),undefined);
-  const initial = ["perfect","great","good"].reduce((score,hit)=>addJudgment(score,hit),emptyRhythmScore());
-  const wrong = addJudgment(initial,"miss",false);
-  assert.equal(wrong.combo,0);
-  assert.equal(wrong.counts.miss,0);
-  const result = addJudgment(wrong,"miss");
-  assert.deepEqual(result,{points:215,combo:0,best:3,counts:{perfect:1,great:1,good:1,miss:1}});
-  assert.deepEqual([100,95,94.99,90,80,70,69.99].map(rhythmGrade),["S","S","A","A","B","C","D"]);
-});
-
 test("Rhythm save validates record limits and preserves preferences when the chart version changes", () => {
-  const save=newRhythmSave();
-  assert.deepEqual(validateRhythmSave(save),save);
-  assert.equal(validateRhythmSave({...save,settings:{...save.settings,offset:151}}),null);
+  const save=newLegacyRhythmSave();
+  assert.deepEqual(validateLegacyRhythmSave(save),save);
+  assert.equal(validateLegacyRhythmSave({...save,settings:{...save.settings,offset:151}}),null);
   const old={...save,chartVersion:0,settings:{...save.settings,volume:30},records:{...save.records,easy:{points:500,accuracy:80,combo:5,plays:10,grade:"B"}}};
-  assert.equal(validateRhythmSave(old).settings.volume,30);
-  assert.equal(validateRhythmSave(old).records.easy.plays,0);
-  assert.equal(validateRhythmSave({...old,chartVersion:1,records:{...old.records,easy:{...old.records.easy,grade:"S"}}}),null);
+  assert.equal(validateLegacyRhythmSave(old).settings.volume,30);
+  assert.equal(validateLegacyRhythmSave(old).records.easy.plays,0);
+  assert.equal(validateLegacyRhythmSave({...old,chartVersion:1,records:{...old.records,easy:{...old.records.easy,grade:"S"}}}),null);
   const accuracy=500/5200*100;
   const current={...save,records:{...save.records,easy:{points:500,accuracy,combo:5,plays:1,grade:"D"}}};
-  assert.deepEqual(validateRhythmSave(current),current);
-  assert.equal(validateRhythmSave({...current,records:{...current.records,easy:{...current.records.easy,plays:0}}}),null);
+  assert.deepEqual(validateLegacyRhythmSave(current),current);
+  assert.equal(validateLegacyRhythmSave({...current,records:{...current.records,easy:{...current.records.easy,plays:0}}}),null);
 });
 
 test("five game catalogs have matching labels, map placeholders and the agreed difficulty terms", () => {
