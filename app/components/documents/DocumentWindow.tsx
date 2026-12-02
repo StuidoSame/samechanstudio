@@ -8,9 +8,10 @@ import { resolveDocument } from "../../lib/documentContentData";
 import { DOCUMENT_APPS, type DocumentWindowProps } from "../../lib/documentRegistry";
 import { DocumentArticle } from "./DocumentArticle";
 import { DocumentExperience } from "./DocumentExperience";
+import { directDocumentAnchor } from "./directDocumentHistory";
 import "./document-window.css";
 
-export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadingStateChange, onOpenDocument, onOpenContact, direct = false, visible = true }: DocumentWindowProps & { direct?: boolean; visible?: boolean }) {
+export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadingStateChange, onOpenDocument, onOpenContact, direct = false, visible = true, restorationKey = 0 }: DocumentWindowProps & { direct?: boolean; visible?: boolean; restorationKey?: number }) {
   const { locale } = useI18n();
   const copy = getDocumentMessages(locale);
   const experienceCopy = getDocumentExperienceMessages(locale);
@@ -19,6 +20,7 @@ export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadi
   const prefix = direct ? "" : `document-${id}-`;
   const scroller = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
+  const directAnchor = useRef<{ id: string; appId: string; scrollTop: number } | null>(null);
   // null restores a saved position; an empty string intentionally opens the top.
   const pendingNavigation = useRef<string | null>(null);
   const showReader = direct || readingState.view === "reader" || (readingState.view === undefined && appId !== "studio");
@@ -42,11 +44,21 @@ export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadi
   useLayoutEffect(() => {
     const node = scroller.current;
     if (!node || !visible) return;
-    if (direct && firstRender.current && window.location.hash) {
-      firstRender.current = false;
-      return;
+    if (direct && firstRender.current && restorationKey === 0) {
+      const anchor = directDocumentAnchor(window.location.hash);
+      if (anchor) directAnchor.current = { id: anchor, appId, scrollTop: 0 };
     }
     firstRender.current = false;
+    if (restorationKey > 0) directAnchor.current = null;
+    const anchor = directAnchor.current;
+    if (direct && anchor && anchor.appId === appId) {
+      const target = document.getElementById(anchor.id);
+      if (target && node.contains(target)) {
+        node.scrollTop = Math.max(0, target.getBoundingClientRect().top - node.getBoundingClientRect().top + node.scrollTop - 16);
+        anchor.scrollTop = node.scrollTop;
+        return;
+      }
+    }
     if (pendingNavigation.current !== null && showReader) {
       navigateReader(pendingNavigation.current);
       pendingNavigation.current = null;
@@ -64,14 +76,16 @@ export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadi
     // WebKit resets a display:none scroller to zero. Restore its saved position
     // before the first visible scroll event, including single-window switches.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appId, locale, type, showReader, visible]);
+  }, [appId, locale, type, showReader, visible, restorationKey]);
 
   const read = (sectionId = "") => {
+    directAnchor.current = null;
     if (showReader) navigateReader(sectionId);
     else pendingNavigation.current = sectionId;
     onReadingStateChange({ view: "reader", sectionId: sectionId || undefined, mobileList: false });
   };
   const selectApp = (selected: string) => {
+    directAnchor.current = null;
     pendingNavigation.current = null;
     onSelectApp(selected, { view: type === "support" || showReader ? "reader" : "home", mobileList: false });
   };
@@ -90,6 +104,7 @@ export function DocumentWindow({ type, appId, readingState, onSelectApp, onReadi
     </div>}
     <div ref={scroller} className="document-window__scroll" tabIndex={0} onScroll={event => {
       if (!visible || event.currentTarget.clientHeight === 0) return;
+      if (directAnchor.current && Math.abs(event.currentTarget.scrollTop - directAnchor.current.scrollTop) > 2) directAnchor.current = null;
       onReadingStateChange(showReader ? { scrollTop: event.currentTarget.scrollTop } : { homeScrollTop: event.currentTarget.scrollTop });
     }}>
       {showReader ? <div className="document-window__reader">
