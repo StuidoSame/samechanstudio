@@ -1,5 +1,10 @@
 # 다음 작업
 
+## Genie 운영 후속
+
+1. Wrangler 재인증 후 예상 Cloudflare 계정, `same-studio-interactive-portfolio` 활성 배포, `samestudio.kr` 도메인 연결, 현재 Worker 버전과 복구 버전을 확인한다. 배포 후보 Git SHA와 운영 메타데이터를 대조해 필요한 경우 검증된 빌드로 운영 배포한다.
+2. 실제 운영 Edge의 전체 검사는 완료됐다. 배포 시 배포·Worker ID를 기록하고 새 브라우저 세션에서 자산 지문과 9개 창을 재확인한다. 실제 macOS Safari/Chrome과 물리 휴대폰·태블릿의 실행 기록은 별도로 확보한다. [운영 검증 보고서](GENIE_PRODUCTION_REPORT.md).
+
 ## Genie 최소화 후속
 
 1. 최신 production 미리보기 http://127.0.0.1:3012/ 에서 실제 사용자 체감을 확인한다. [Genie 보고서](GENIE_MINIMIZE_REPORT.md)의 Edge/WebKit 각167검사·Firefox9창·dev11집중 검사는 완료했으며 기존 열기/닫기·BGM 제거·Dock6개를 보존한다. 정상 속도 영상은 outputs/genie-minimize/에 있다. 명시적 요청 전 Push·배포하지 않는다.

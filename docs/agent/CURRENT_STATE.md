@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_GENIE_MINIMIZE_PRODUCTION_PARTIAL`
+
+- 원격과 로컬 `cda7f70`를 동기화했다. 첫 운영 조회에서 새 560ms Genie 코드가 이미 제공됐다. 실제 samestudio.kr Windows Edge에서 9개 창의 최소화·복원과 기존 열기·닫기·최대화를 포함해 167/167·12개 뷰포트가 통과했다. 운영 HTML 참조 에셋 22개와 직접 경로 4개 HTTP 200, 새 인트로 이후 BGM 생성·재생·요청 0건. [운영 검증 보고서](GENIE_PRODUCTION_REPORT.md).
+- Windows WebKit 두 실행은 각각 167개 개별 검사·12개 뷰포트·100개 모션을 통과했으나 네트워크 종료 검사에서 폰트 및 Cloudflare RUM 요청 취소가 각각 1건 보고돼 전체 PARTIAL이다.
+- 새 production build·dry-run·typecheck·관련 lint·unit291·HTML27·Graft 구조 freshness가 통과했다. Wrangler OAuth 갱신 HTTP 400으로 활성 배포·버전 ID·배포 시각·복구 버전은 미확인이다. 이번 작업의 새 운영 배포·Push·캐시 갱신은 0건이며, 기록 시점의 배포 후보 HEAD는 `cda7f70`이다.
+
 2026-12-02 KST · `WEBSITE_GENIE_MINIMIZE_PARTIAL`
 
 - 노란 최소화만 560ms 목적지 방향 Genie 윤곽/transform으로 수정했다. 6개 Dock·3개 문서 메뉴/compact toggle, 진행 중 Dock 좌표 보정·재실행·취소·inert·Reduced Motion100ms와 기존 콘텐츠/스크롤/최대화 상태를 보존한다. 기존 열기550ms·닫기180ms·최대화360ms 유지. [Genie 보고서](GENIE_MINIMIZE_REPORT.md).
