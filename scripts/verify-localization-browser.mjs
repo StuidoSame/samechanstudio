@@ -34,8 +34,8 @@ async function loadPlaywright() {
 }
 
 const locales = [...SUPPORTED_LOCALES];
-const fontFamilies = { ko: "LINE Seed KR", en: "LINE Seed Sans", ja: "LINE Seed JP", "zh-CN": "Noto Sans SC", "zh-TW": "LINE Seed TW" };
-const fontSamples = { ko: "가나다", en: "SAME STUDIO", ja: "日本語", "zh-CN": "简体中文", "zh-TW": "繁體中文" };
+const fontFamilies = { ko: "NanumSquareRound", en: "Nunito", ja: "Zen Maru Gothic", "zh-CN": "Resource Han Rounded CN", "zh-TW": "Chiron GoRound TC" };
+const fontSamples = { ko: "가나다", en: "SAME STUDIO", ja: "日本語、。", "zh-CN": "简体中文，。", "zh-TW": "繁體中文，。" };
 const fontSizes = ["small", "medium", "large", "extra-large"];
 const themes = ["system", "light", "dark"];
 const windowIds = ["mapary", "pulto", "zestoc", "apps", "about", "contact", "support", "privacy", "terms"];
@@ -224,12 +224,12 @@ async function selectAppearance(page, setting, value) {
 async function checkFonts(page, locale) {
   const family = fontFamilies[locale];
   const result = await page.evaluate(async ({ family, sample }) => {
-    await document.fonts.load(`400 16px "${family}"`, sample);
-    await document.fonts.load(`700 16px "${family}"`, sample);
+    const regular = await document.fonts.load(`400 16px "${family}"`, sample);
+    const bold = await document.fonts.load(`700 16px "${family}"`, sample);
     return {
       family,
-      regularLoaded: document.fonts.check(`400 16px "${family}"`, sample),
-      boldLoaded: document.fonts.check(`700 16px "${family}"`, sample),
+      regularLoaded: regular.length > 0 && regular.every(face => face.status === "loaded"),
+      boldLoaded: bold.length > 0 && bold.every(face => face.status === "loaded"),
       fontLocale: document.documentElement.dataset.fontLocale,
       sampleLength: Array.from(sample).length,
     };
@@ -238,7 +238,7 @@ async function checkFonts(page, locale) {
   return result;
 }
 
-async function capturePlatformFonts(page, locale, target = ".desktop-menu__items > button:nth-child(2)") {
+async function capturePlatformFonts(page, locale, target = ".desktop-menu__items > button:nth-child(2)", sampleLabel) {
   if (engine !== "msedge") return { status: "SKIP", reason: "Chromium CDP is available only in the Edge run" };
   const session = await page.context().newCDPSession(page);
   try {
@@ -250,17 +250,53 @@ async function capturePlatformFonts(page, locale, target = ".desktop-menu__items
     const result = await session.send("CSS.getPlatformFontsForNode", { nodeId });
     const fonts = (result.fonts ?? []).map(font => ({ familyName: font.familyName, isCustomFont: font.isCustomFont, glyphCount: font.glyphCount }));
     const expectedFamily = fontFamilies[locale];
-    // CDP reports the vendor name table, which differs from our CSS alias.
-    // These KO/EN names were checked against the unchanged bundled WOFF2 files.
-    const internalFamily = locale === "ko" ? "LINE Seed Sans KR" : locale === "en" ? ".\u007f" : expectedFamily;
-    const localeGlyphsUseExpectedFace = fonts.some(font => font.isCustomFont && font.glyphCount > 0 && font.familyName.startsWith(internalFamily));
-    check(`${locale} localized menu glyphs use the expected bundled font`, localeGlyphsUseExpectedFace, { locale, expectedFamily, internalFamily, actualFamilies: fonts.map(font => font.familyName) });
+    // The official font name table can add a subfamily suffix.
+    const matches = font => font.isCustomFont && font.glyphCount > 0 && font.familyName.startsWith(expectedFamily);
+    const localeGlyphsUseExpectedFace = sampleLabel ? fonts.length > 0 && fonts.every(matches) : fonts.some(matches);
+    const label = sampleLabel ?? `${locale} localized menu glyphs`;
+    check(`${label} use the expected bundled font`, localeGlyphsUseExpectedFace, { locale, expectedFamily, actualFamilies: fonts.map(font => font.familyName) });
     return { status: localeGlyphsUseExpectedFace ? "PASS" : "FAIL", target, fonts };
   } catch (error) {
     if (report.failures.some(item => error.message.startsWith(item.name))) throw error;
     return { status: "UNKNOWN", reason: safeText(error.message) };
   } finally {
     await session.detach();
+  }
+}
+
+async function capturePlatformFontSamples(page, locale) {
+  if (engine !== "msedge") return { status: "SKIP", reason: "Chromium CDP is available only in the Edge run" };
+  const weights = [400, 700];
+  await page.evaluate(async ({ locale, sample, weights }) => {
+    const probe = document.createElement("div");
+    probe.id = "font-rendering-probe";
+    probe.lang = locale;
+    probe.setAttribute("aria-hidden", "true");
+    Object.assign(probe.style, { position: "fixed", clipPath: "inset(50%)", pointerEvents: "none" });
+    for (const weight of weights) {
+      for (const [kind, text] of [["local", sample], ["latin", "Mapary PULTO ZESTOC 0123"]]) {
+        const span = document.createElement("span");
+        span.id = `font-rendering-${kind}-${weight}`;
+        span.style.fontWeight = String(weight);
+        span.textContent = text;
+        probe.append(span);
+      }
+    }
+    document.body.append(probe);
+    probe.getBoundingClientRect();
+    await document.fonts.ready;
+  }, { locale, sample: fontSamples[locale], weights });
+  try {
+    const samples = [];
+    for (const weight of weights) {
+      for (const [kind, sampleLocale] of [["local", locale], ["latin", "en"]]) {
+        const target = `#font-rendering-${kind}-${weight}`;
+        samples.push({ weight, kind, ...await capturePlatformFonts(page, sampleLocale, target, `${locale} ${weight} ${kind} sample glyphs`) });
+      }
+    }
+    return samples;
+  } finally {
+    await page.locator("#font-rendering-probe").evaluate(node => node.remove());
   }
 }
 
@@ -472,7 +508,8 @@ async function testFullLocaleScreenshots(page) {
     await testLanguageMenu(page, locale);
     const family = await checkFonts(page, locale);
     const platformFonts = await capturePlatformFonts(page, locale);
-    report.localeSnapshots.push({ locale, fonts: family, platformFonts });
+    const samples = await capturePlatformFontSamples(page, locale);
+    report.localeSnapshots.push({ locale, fonts: family, platformFonts, samples });
     for (const id of windowIds) {
       if (id === "pulto" && await page.locator('[data-window-id="pulto"]').getAttribute("data-state") === "minimized") await page.locator('[data-dock-id="pulto"]').click();
       const windowNode = await openWindow(page, id);

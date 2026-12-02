@@ -143,7 +143,7 @@ html:is([lang="ja"], [lang="zh-CN"], [lang="zh-TW"])
     .footer-business,
     .page-section-navigation-tooltip
   ) {
-  font-family: var(--localized-font-stack);
+  font-family: var(--font-ui);
   font-synthesis: none;
 }
 

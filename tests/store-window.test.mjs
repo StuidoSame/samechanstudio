@@ -47,6 +47,12 @@ test("store window renders both accessible platform tabs in the shared app windo
   }
 });
 
+test("store copy preserves the provider language and tags explicitly named languages", () => {
+  const html = render(React.createElement(StoreWindow, { appId: "mapary" }));
+  assert.match(html, /class="store-window__text" lang="ko" data-source-locale="ko"/);
+  assert.match(html, /한국어, <span lang="en">English<\/span>, <span lang="ja">日本語<\/span>, <span lang="zh-CN">简体中文<\/span>, <span lang="zh-TW">繁體中文<\/span> 지원/);
+});
+
 test("download links use the official URL in the current browsing context", () => {
   const listing = getStoreListing("mapary", "apple", "ko");
   const html = render(React.createElement(DesktopWindowContent, { id: "mapary", onOpen() {} }));

@@ -10,7 +10,7 @@ import { createPageMetadata, FAVICON_LINKS, ROOT_METADATA } from "./lib/seo";
 import { PageTransitionProvider } from "./navigation/PageTransitionProvider";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { THEME_STORAGE_KEY, initializeTheme } from "./theme/types";
-import "./typography/noto-sans-sc.css";
+import "./typography/font-faces.css";
 import "./typography/fonts.css";
 import "./globals.css";
 import "./appearance.css";
@@ -37,7 +37,7 @@ export default async function RootLayout({
 }>) {
   const initialLocale = await getRequestLocale();
   // React owns this hint; an explicit font link is hoisted twice by Vinext 0.0.50.
-  preload("/fonts/line-seed/en/LINESeedSans_W_Bd.woff2?v=5f11153e44c4", {
+  preload("/fonts/rounded/nunito/latin-ba344451eab2.woff2", {
     as: "font", type: "font/woff2", crossOrigin: "anonymous",
   });
   return (

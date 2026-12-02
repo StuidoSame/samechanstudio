@@ -6,7 +6,7 @@
 .document-experience svg { display: block; flex: none; }
 .document-experience p, .document-experience h1, .document-experience h2 { margin: 0; }
 .document-experience__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.document-experience__brand { font-size: .88rem; font-weight: 800; letter-spacing: .12em; }
+.document-experience__brand { font-size: .88rem; font-weight: 700; letter-spacing: .12em; }
 .document-experience__scope { display: flex; gap: .65rem; align-items: center; flex-wrap: wrap; font-size: .85rem; font-weight: 700; }
 .document-experience__scope select { max-width: 100%; min-height: 40px; border: 1px solid currentColor; border-radius: .6rem; padding: .45rem 2rem .45rem .7rem; color: inherit; background: transparent; }
 .document-experience__scope option { color: #282332; background: white; }
@@ -72,13 +72,13 @@
 .document-experience--terms .document-experience__terms-layout { display: grid; grid-template-columns: 40% 60%; min-height: 100%; }
 .document-experience--terms .document-experience__terms-cover { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.5rem,5cqw,3.5rem); background: radial-gradient(ellipse at 20% 10%,#fff4e9,#efdbcb 70%); }
 .document-experience--terms .document-experience__brand { margin: 1rem 0 2.3rem; color: #76503d; }
-.document-experience--terms h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(2.6rem,5.8cqw,4.6rem); line-height: .98; letter-spacing: -.04em; }
+.document-experience--terms h1 { font-weight: 700; font-size: clamp(2.6rem,5.8cqw,4.6rem); line-height: .98; letter-spacing: -.04em; }
 .document-experience--terms .document-experience__cover-rule { width: 48px; height: 6px; margin: 1.5rem 0 1rem; border-radius: 9px; background: #e6a48d; }
 .document-experience--terms .document-experience__terms-cover > p:last-of-type { font-size: 1rem; line-height: 1.5; }
 .document-experience--terms .document-experience__book { width: 100%; height: auto; margin-top: auto; padding-top: 3rem; }
 .document-experience--terms .document-experience__terms-content { min-width: 0; padding: clamp(1.5rem,4.5cqw,3.5rem); }
 .document-experience--terms .document-experience__terms-content header { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.6rem; }
-.document-experience--terms .document-experience__terms-content header h2 { font-family: Georgia,serif; font-size: clamp(2rem,4.5cqw,3.25rem); font-weight: 500; }
+.document-experience--terms .document-experience__terms-content header h2 { font-size: clamp(2rem,4.5cqw,3.25rem); font-weight: 700; }
 .document-experience--terms .document-experience__terms-content header p { margin-top: .35rem; color: #786052; line-height: 1.5; }
 .document-experience--terms .document-experience__terms-file { display: grid; place-items: center; width: 70px; height: 70px; flex: none; border-radius: 1rem; color: #bf7156; background: #f8dfd0; }
 .document-experience--terms .document-experience__terms-file svg { width: 35px; }
@@ -120,7 +120,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .document-experience--support .document-experience__bubble, .document-experience--privacy .document-experience__shield { animation: none; } .document-experience button { transition: none; } }
 .document-experience--support h1, .document-experience--support h2 { font-weight: 700; }
-.document-experience--privacy h1 { font-weight: 750; }
+.document-experience--privacy h1 { font-weight: 700; }
 .document-experience--privacy .document-experience__privacy-full-copy { flex: 1; min-width: 0; }
 .document-experience--privacy .document-experience__privacy-full-copy strong, .document-experience--privacy .document-experience__privacy-full-copy small { display: block; }
 .document-experience--privacy .document-experience__privacy-full-copy small { margin-top: .35rem; color: #f3eafe; line-height: 1.4; }

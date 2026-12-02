@@ -7,7 +7,7 @@ import { getIntroGeometry, getIntroDisplayProjection, getIntroTextureProjection,
 import { INTRO_TIMELINE, INTRO_WORDMARK, getIntroMotion, getIntroWordmarkOpacity, interpolateLogIntroCamera, introSmootherstep, type IntroMotionStage } from "./introMotion";
 import { getIntroDiagnosticTime } from "./introDiagnostics";
 import { getDesktopViewportMetrics } from "../desktop/desktopViewport";
-import { prepareIntroBrandFont } from "../../typography/introFont";
+import { INTRO_BRAND_FONT_STACK, prepareIntroBrandFont } from "../../typography/introFont";
 
 type CinematicIntroProps = { onSkip: () => void; onDesktopReady?: () => void; onComplete?: () => void };
 type CameraCorrection = { start: number; end: number; delta: IntroCamera; velocity: IntroCamera };
@@ -222,7 +222,7 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
       if (!active || fontState === "cancelled") return;
       // Keep the fallback fixed for this playback if the soft font deadline won.
       // A late webfont must not change the width of a running typewriter.
-      wordmark.style.fontFamily = fontState === "loaded" ? '"LINE Seed Sans", system-ui, sans-serif' : "system-ui, sans-serif";
+      wordmark.style.fontFamily = fontState === "loaded" ? INTRO_BRAND_FONT_STACK : "system-ui, sans-serif";
       wordmark.style.fontWeight = "700";
       if (development) intro.dataset.fontState = fontState;
       decoded = true;

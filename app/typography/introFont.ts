@@ -1,4 +1,6 @@
-export const INTRO_BRAND_FONT = '700 38px "LINE Seed Sans"';
+const INTRO_BRAND_FAMILY = '"Nunito"';
+export const INTRO_BRAND_FONT = `700 38px ${INTRO_BRAND_FAMILY}`;
+export const INTRO_BRAND_FONT_STACK = `${INTRO_BRAND_FAMILY}, system-ui, sans-serif`;
 export const INTRO_BRAND_SAMPLE = "SAME STUDIO";
 export const INTRO_FONT_WAIT_MS = 2000;
 

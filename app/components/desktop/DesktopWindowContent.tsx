@@ -71,8 +71,8 @@ export function AboutStudio({ onOpenContact }: { onOpenContact?: () => void }) {
   const copyAttempt = useRef(0);
   const info = STUDIO_INFORMATION;
   const fields = [
-    { label: messages.footer.businessNameLabel, value: info.legalBusinessName },
-    { label: messages.footer.representativeLabel, value: [info.representative, info.representativeRomanization].filter(Boolean).join(" ") },
+    { label: messages.footer.businessNameLabel, value: info.legalBusinessName, lang: "ko" },
+    { label: messages.footer.representativeLabel, value: [info.representative, info.representativeRomanization].filter(Boolean).join(" "), lang: "ko" },
     { label: messages.footer.businessRegistrationLabel, value: info.registrationNumber, copyable: true },
     { label: copy.about.businessType, value: info.businessType },
     { label: copy.about.establishedDate, value: info.establishedDate },
@@ -105,11 +105,11 @@ export function AboutStudio({ onOpenContact }: { onOpenContact?: () => void }) {
       <section className="desktop-about__card" aria-label={copy.about.business}>
         <h3>{copy.about.business}</h3>
         <dl>
-          {fields.map(({ label, value, href, copyable }) => value && (
+          {fields.map(({ label, value, href, copyable, lang }) => value && (
             <div className="desktop-about__row" key={label}>
               <dt>{label}</dt>
               <dd>
-                <span>{href ? <a href={href}>{value}</a> : value}</span>
+                <span lang={lang}>{href ? <a href={href}>{value}</a> : value}</span>
                 {copyable && onOpenContact && (
                   <button type="button" aria-label={copy.about.copyValue.replace("{label}", label)} onClick={() => void copyValue(value)}>{copy.about.copy}</button>
                 )}

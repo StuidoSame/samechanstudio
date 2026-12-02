@@ -1,85 +1,42 @@
-@font-face {
-  font-family: "LINE Seed Sans";
-  src: url("/fonts/line-seed/en/LINESeedSans_W_Rg.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LINE Seed Sans";
-  src: url("/fonts/line-seed/en/LINESeedSans_W_Bd.woff2?v=5f11153e44c4") format("woff2");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LINE Seed KR";
-  src: url("/fonts/line-seed/ko/LINESeedKR-Rg.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LINE Seed KR";
-  src: url("/fonts/line-seed/ko/LINESeedKR-Bd.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LINE Seed JP";
-  src: url("/fonts/line-seed/ja/LINESeedJP_OTF_Rg.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LINE Seed JP";
-  src: url("/fonts/line-seed/ja/LINESeedJP_OTF_Bd.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LINE Seed TW";
-  src: url("/fonts/line-seed/zh-hant/LINESeedTW_OTF_Rg.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LINE Seed TW";
-  src: url("/fonts/line-seed/zh-hant/LINESeedTW_OTF_Bd.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-/* The locale attribute is set before paint and updated with the UI locale. */
+/* The locale attribute is set during SSR and updated with the UI locale. */
 :root {
   --font-weight-regular: 400;
   --font-weight-bold: 700;
-  --font-brand: "LINE Seed Sans", system-ui, sans-serif;
-  --font-ui: "LINE Seed Sans", system-ui, sans-serif;
-  --localized-font-stack: var(--font-ui);
+  --font-latin: "Nunito";
+  --font-brand: var(--font-latin), system-ui, sans-serif;
+  --font-ui: var(--font-brand);
   font-synthesis: none;
 }
-:root[data-font-locale="ko"] { --font-ui: "LINE Seed Sans", "LINE Seed KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-:root[data-font-locale="en"] { --font-ui: "LINE Seed Sans", system-ui, sans-serif; }
-:root[data-font-locale="ja"] { --font-ui: "LINE Seed Sans", "LINE Seed JP", "Hiragino Sans", "Yu Gothic", sans-serif; }
-:root[data-font-locale="zh-CN"] { --font-ui: "LINE Seed Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
-:root[data-font-locale="zh-TW"] { --font-ui: "LINE Seed Sans", "LINE Seed TW", "PingFang TC", "Microsoft JhengHei", sans-serif; }
 
-/* Inactive language names use local fonts, so opening a menu does not fetch other CJK fonts. */
-:is(.language-option[aria-checked="false"] .language-label, .desktop-menu__languages button[aria-checked="false"])[lang="ko"] { font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-:is(.language-option[aria-checked="false"] .language-label, .desktop-menu__languages button[aria-checked="false"])[lang="en"] { font-family: var(--font-brand); }
-:is(.language-option[aria-checked="false"] .language-label, .desktop-menu__languages button[aria-checked="false"])[lang="ja"] { font-family: "Hiragino Sans", "Yu Gothic", sans-serif; }
-:is(.language-option[aria-checked="false"] .language-label, .desktop-menu__languages button[aria-checked="false"])[lang="zh-CN"] { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
-:is(.language-option[aria-checked="false"] .language-label, .desktop-menu__languages button[aria-checked="false"])[lang="zh-TW"] { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
+:root[data-font-locale="ko"], :where([lang="ko"]:not(html)) {
+  --font-native: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-ui: var(--font-latin), "NanumSquareRound", var(--font-native);
+}
+
+:root[data-font-locale="en"], :where([lang="en"]:not(html)) {
+  --font-native: system-ui, sans-serif;
+  --font-ui: var(--font-brand);
+}
+
+:root[data-font-locale="ja"], :where([lang="ja"]:not(html)) {
+  --font-native: "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-ui: var(--font-latin), "Zen Maru Gothic", var(--font-native);
+}
+
+:root[data-font-locale="zh-CN"], :where([lang="zh-CN"]:not(html)) {
+  --font-native: "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-ui: var(--font-latin), "Resource Han Rounded CN", var(--font-native);
+}
+
+:root[data-font-locale="zh-TW"], :where([lang="zh-TW"]:not(html)) {
+  --font-native: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-ui: var(--font-latin), "Chiron GoRound TC", var(--font-native);
+}
+
+/* A store listing or a passage can have a known language distinct from the UI. */
+:where([lang]:not(html)) { font-family: var(--font-ui); }
+
+/* Listing language choices uses system CJK without loading four extra families. */
+:is(.language-option[aria-checked="false"] .language-label, .desktop-menu__languages button[aria-checked="false"])[lang] {
+  font-family: var(--font-latin), var(--font-native);
+}

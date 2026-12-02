@@ -3,7 +3,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getStoreMessages } from "../../i18n/storeMessages";
+import { getMessages } from "../../i18n/messages";
 import { formatContentLanguage, formatSourceDate } from "../../i18n/formatters";
+import type { Locale } from "../../i18n/types";
 import { getStoreListing, type StorePlatform } from "../../lib/storeCatalog";
 import { getDocumentAvailability } from "../../lib/documentRegistry";
 import { getDocumentMessages } from "../../i18n/documentMessages";
@@ -11,6 +13,18 @@ import { DocumentLink } from "../documents/DocumentLink";
 import "./store-window.css";
 
 const PLATFORMS: StorePlatform[] = ["apple", "google"];
+const languageNames = new Map(Object.entries(getMessages("ko").header.languageNames).map(([lang, name]) => [name, lang]));
+const escapedLanguageNames = [...languageNames.keys()].map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+const languageNamesPattern = new RegExp("(" + escapedLanguageNames.join("|") + ")", "u");
+
+function StoreText({ text, locale }: { text: string; locale: Locale | null }) {
+  return <p className="store-window__text" lang={locale ?? ""} data-source-locale={locale ?? "unknown"}>
+    {text.split(languageNamesPattern).map((part, index) => {
+      const lang = languageNames.get(part);
+      return lang && lang !== locale ? <span key={index} lang={lang}>{part}</span> : part;
+    })}
+  </p>;
+}
 
 function StoreImage({ src, alt, className, width, height, errorLabel, eager = false }: {
   src: string; alt: string; className: string; width?: number; height?: number; errorLabel: string; eager?: boolean;
@@ -66,6 +80,7 @@ export function StoreWindow({ appId }: { appId: string }) {
   };
   if (!listing) return null;
   const source = listing.source === "apple-lookup" ? copy.sourceApple : listing.source === "google-public" ? copy.sourceGoogle : listing.source === "local" ? copy.sourceLocal : null;
+  const description = listing.description || listing.shortDescription;
   const formatDate = (value: string) => formatSourceDate(value, locale);
   const screenshot = zoom === null ? undefined : listing.screenshots[zoom];
 
@@ -93,9 +108,8 @@ export function StoreWindow({ appId }: { appId: string }) {
             {listing.screenshots.map((shot, index) => <button type="button" key={`${shot.src}-${index}`} aria-label={`${copy.openScreenshot} ${index + 1}`} onClick={(event) => { openerRef.current = event.currentTarget; setZoom(index); }}><StoreImage key={shot.src} className="store-window__thumbnail" src={shot.src} alt={`${copy.screenshotAlt} ${index + 1}`} width={shot.width} height={shot.height} errorLabel={copy.imageUnavailable} /></button>)}
           </div>
         </section>}
-        {listing.description && <section className="store-window__section"><h3>{copy.description}</h3><p className="store-window__text" lang={listing.sourceLocale ?? ""} data-source-locale={listing.sourceLocale ?? "unknown"}>{listing.description}</p></section>}
-        {!listing.description && listing.shortDescription && <section className="store-window__section"><h3>{copy.description}</h3><p className="store-window__text" lang={listing.sourceLocale ?? ""} data-source-locale={listing.sourceLocale ?? "unknown"}>{listing.shortDescription}</p></section>}
-        {listing.releaseNotes && <section className="store-window__section"><h3>{copy.whatsNew}</h3><p className="store-window__text" lang={listing.sourceLocale ?? ""} data-source-locale={listing.sourceLocale ?? "unknown"}>{listing.releaseNotes}</p></section>}
+        {description && <section className="store-window__section"><h3>{copy.description}</h3><StoreText text={description} locale={listing.sourceLocale}/></section>}
+        {listing.releaseNotes && <section className="store-window__section"><h3>{copy.whatsNew}</h3><StoreText text={listing.releaseNotes} locale={listing.sourceLocale}/></section>}
         <nav className="store-window__links">
           {getDocumentAvailability("support", appId).available && <DocumentLink type="support" appId={appId}>{copy.support}</DocumentLink>}
           {getDocumentAvailability("privacy", appId).available && <DocumentLink type="privacy" appId={appId}>{copy.privacy}</DocumentLink>}

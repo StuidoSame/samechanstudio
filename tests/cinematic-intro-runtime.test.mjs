@@ -336,12 +336,12 @@ test("typing and width measurement wait for the actual English brand font and de
     assert.equal(intro.frames.size, 0);
     assert.equal(intro.wordMeasurements, 0);
     assert.equal(intro.characters, undefined);
-    assert.deepEqual(intro.fontRequests, [{ description: '700 38px "LINE Seed Sans"', sample: "SAME STUDIO" }]);
+    assert.deepEqual(intro.fontRequests, [{ description: '700 38px "Nunito"', sample: "SAME STUDIO" }]);
     await intro.resolveFont();
     assert.ok(intro.wordMeasurements > 0);
     assert.equal(intro.introElement.dataset.fontState, "loaded");
     assert.equal(intro.wordmark.style.fontWeight, "700");
-    assert.equal(intro.wordmark.style.fontFamily, '"LINE Seed Sans", system-ui, sans-serif');
+    assert.equal(intro.wordmark.style.fontFamily, '"Nunito", system-ui, sans-serif');
     intro.advanceTo(2300);
     assert.ok(intro.characters > 0, "typing starts on its own clock after readiness");
   } finally { intro.assertClean(); }
@@ -447,9 +447,9 @@ test("locale choice survives either storage API failing and falls back when both
 });
 
 test("development font diagnostics report existing faces and transfers and release all observers", async () => {
-  const face = { family: "LINE Seed Sans", weight: "700", status: "loaded" };
+  const face = { family: "Nunito", weight: "400 700", status: "loaded" };
   const fonts = Object.assign(new Set([face]), eventTarget(), { status: "loaded", ready: Promise.resolve() });
-  const resources = [{ name: "http://localhost/fonts/line-seed/en/LINESeedSans_W_Bd.woff2", transferSize: 14128, encodedBodySize: 13828, decodedBodySize: 13828 },
+  const resources = [{ name: "http://localhost/fonts/rounded/nunito/latin-ba344451eab2.woff2", transferSize: 39428, encodedBodySize: 39128, decodedBodySize: 39128 },
     { name: "http://localhost/assets/scene.webp" }];
   const window = Object.assign(eventTarget(), {
     location: { href: "http://localhost/" }, performance: { getEntriesByType: () => resources },
@@ -460,7 +460,7 @@ test("development font diagnostics report existing faces and transfers and relea
   const report = JSON.parse(document.documentElement.dataset.typography);
   assert.equal(report.locale, "ja");
   assert.deepEqual(report.faces, [face]);
-  assert.deepEqual(report.resources, [{ pathname: "/fonts/line-seed/en/LINESeedSans_W_Bd.woff2", transferSize: 14128, encodedBodySize: 13828, decodedBodySize: 13828 }]);
+  assert.deepEqual(report.resources, [{ pathname: "/fonts/rounded/nunito/latin-ba344451eab2.woff2", transferSize: 39428, encodedBodySize: 39128, decodedBodySize: 39128 }]);
   face.status = "error";
   fonts.emit("loadingerror");
   assert.equal(JSON.parse(document.documentElement.dataset.typography).faces[0].status, "error");

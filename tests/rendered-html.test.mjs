@@ -194,17 +194,16 @@ test("initial HTML, font locale and metadata follow each request without a share
   assert.match(invalid, /<html lang="ja" data-font-locale="ja"/);
 });
 
-test("every route head preloads English Bold once without preloading any CJK font", async () => {
+test("every route head preloads common Nunito Latin once without preloading any CJK font", async () => {
   for (const path of ["/", "/support/", "/privacy/", "/terms/", "/delete-account/"]) {
     const html = await (await render(path)).text();
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
     const fonts = [...head.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => tag)
       .filter(tag => /\brel="preload"/.test(tag) && /\bas="font"/.test(tag));
     assert.equal(fonts.length, 1, `${path}: exactly one font preload`);
-    assert.match(fonts[0], /\bhref="\/fonts\/line-seed\/en\/LINESeedSans_W_Bd\.woff2\?v=5f11153e44c4"/);
+    assert.match(fonts[0], /\bhref="\/fonts\/rounded\/nunito\/latin-[0-9a-f]{12}\.woff2"/);
     assert.match(fonts[0], /\btype="font\/woff2"/);
     assert.match(fonts[0], /\bcrossorigin="(?:anonymous)?"/);
-    assert.doesNotMatch(fonts.join(""), /\/ko\/|\/ja\/|\/zh-hant\/|noto-sans-sc/);
   }
 });
 

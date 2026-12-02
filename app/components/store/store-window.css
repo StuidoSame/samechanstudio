@@ -28,11 +28,6 @@
 .store-window__image-error { display: grid; place-items: center; min-width: 88px; min-height: 88px; padding: 12px; color: #746d80; background: #f2eff7; font-size: .8rem; text-align: center; }
 .store-window__text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; font-size: .92rem; }
 /* Official source text may differ from the interface language. */
-.store-window [data-source-locale="ko"] { font-family: "LINE Seed Sans", "LINE Seed KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-.store-window [data-source-locale="en"] { font-family: "LINE Seed Sans", system-ui, sans-serif; }
-.store-window [data-source-locale="ja"] { font-family: "LINE Seed Sans", "LINE Seed JP", "Hiragino Sans", "Yu Gothic", sans-serif; }
-.store-window [data-source-locale="zh-CN"] { font-family: "LINE Seed Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
-.store-window [data-source-locale="zh-TW"] { font-family: "LINE Seed Sans", "LINE Seed TW", "PingFang TC", "Microsoft JhengHei", sans-serif; }
 .store-window__links { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 24px; }
 .store-window__links a { color: #7050ae; }
 .store-window__provenance { margin: 10px 0 0; color: #7a7383; font-size: .74rem; line-height: 1.5; overflow-wrap: anywhere; }
