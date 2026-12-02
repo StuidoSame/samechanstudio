@@ -54,7 +54,14 @@ npm run test:unit
 npm run build
 node --test tests/rendered-html.test.mjs
 node scripts/verify-graft.mjs
+npm run test:audio
+npm run test:audio:browser -- --url http://127.0.0.1:3002 --engine msedge
+npm run test:audio:browser -- --url http://127.0.0.1:3002 --engine webkit
 ```
+
+`test:audio`는 웹사이트 BGM의 provider·제어·상태·자산 참조가 제거되었는지와 WatchGroup kick/snare/hi-hat 오디오가 유지되는지 확인한다. `test:audio:browser`는 이미 실행 중인 로컬 서버에 연결해 지정된 설치 브라우저에서 BGM 객체·재생 시도·요청과 UI가 없는지 검사한다. 오디오 API는 계측하면서 원래 동작을 그대로 호출한다. 현재 데스크톱에서 노출되지 않는 Watch 데모의 실제 효과음 재생은 이 브라우저 검사의 대상이 아니며, 효과음 보존은 정적 검사와 자산 해시로 구분한다. Edge와 WebKit을 각각 실행하며 서버 및 브라우저 설치가 선행 조건이다. WebKit 자동화는 macOS Safari를 대신하지 않으며, 실제 macOS·모바일 OS·기기 확인은 별도로 수행해 기록한다. 실행하지 않은 환경은 `UNKNOWN` 또는 `PARTIAL`로 남기고 인증된 플랫폼으로 표기하지 않는다.
+
+headless에서 두 탭이 계속 visible로 보고되면 백그라운드 복귀는 UNKNOWN, 전체는 PARTIAL(종료 코드1)로 남긴다. 실제 창을 표시할 수 있는 환경에서는 같은 명령에 `--headed`를 추가해 탭 전환을 검증한다. BGM 실패와 관측 불가를 report의 failures/errors 및 backgroundVisibility로 구분한다.
 
 ### 로컬라이제이션 검증
 

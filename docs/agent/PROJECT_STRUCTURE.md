@@ -4,6 +4,8 @@
 
 Support에는 마지막 ETC 카테고리에서 PINI·PEPESNAP·Other 문의를 받을 수 있다. 메인 홍보 목록과 별개인 지원 정책·구현·검증은 [SUPPORT_ETC](SUPPORT_ETC.md)를 따른다.
 
+> **2026-12-02 현재 기준 — WEBSITE_BGM = DISABLED.** 배경음악 provider·재생 제어·음원을 제거했다. BGM을 음소거 상태로 남기거나 사용자 승인 없이 재도입하지 않는다. 이는 Watch 드럼 데모의 kick/snare/hi-hat 샘플과 Web Audio 등 앱 기능에 필요한 오디오에는 적용되지 않는다. 아래의 2026-10-29 기준선에 기록된 provider·음악·저장 preference 설명은 당시의 역사적 관찰이며 현재 구조를 나타내지 않는다.
+
 조사일: 2026-10-29. 기준 HEAD: `df3fd9f32b9783f9034249a21e2bd48d6fbc9406`. 코드·설정을 우선하고 [공식 홈페이지](https://samestudio.kr/)의 실제 메뉴·10개 앱·지원 및 정책 링크를 대조했다. 아래 상태는 코드 존재와 이번 검증 범위를 뜻하며 서비스 전체의 무결성을 보증하지 않는다.
 
 ## 기술 스택
@@ -24,7 +26,7 @@ Support에는 마지막 ETC 카테고리에서 PINI·PEPESNAP·Other 문의를 �
 
 ## 진입점과 모듈 관계
 
-- `app/layout.tsx:91` RootLayout: 배경 오디오 → 페이지 전환 → 테마 → 글자 크기 → 다국어 Provider를 구성한다. hydration 전 테마·글자 크기 초기화 script와 `SeoLocaleSync`도 담당한다.
+- `app/layout.tsx` RootLayout: 페이지 전환 → 테마 → 글자 크기 → 다국어 Provider를 구성한다. hydration 전 테마·글자 크기 초기화 script와 `SeoLocaleSync`도 담당한다. (오디오 provider는 제거됨.)
 - `app/page.tsx:8` Home: JSON-LD `HomeStructuredData`와 `HomeExperience`를 렌더링한다.
 - `app/components/HomeExperience.tsx:550`은 캐러셀·로더·스크롤·자동 재생·상세 overlay와 HOME의 여러 section을 조정한다. 약 2,578줄의 결합도가 높은 중심 모듈이다. 분해는 이번 작업 범위가 아니다.
 - `app/lib/apps.ts`의 앱 데이터가 캐러셀과 support 목록의 원천이다. `appScreenshots.ts`는 생성된 파일 목록에서 Phone·Pad·Watch 지원 범위와 로케일 fallback을 결정한다. `appDetailCapabilities.ts`는 플랫폼 배지와 스토어 링크를 결정한다.
@@ -62,7 +64,8 @@ Support에는 마지막 ETC 카테고리에서 PINI·PEPESNAP·Other 문의를 �
 | 앱 전환·스크롤·드래그·터치·방향키 | IMPLEMENTED | `HomeExperience.tsx:1877-2001`; 자동 재생 타이밍은 `appCarouselTiming.ts` |
 | 다국어 | IMPLEMENTED | `ko/en/ja/zh-CN/zh-TW`; `I18nProvider.tsx:29-76`, `locale.ts`, `messages.ts`의 Korean fallback. URL별 locale route는 없음 |
 | 글자 크기 | IMPLEMENTED | small/medium/large; `FontSizeProvider.tsx:29`, `SiteHeader.tsx:38`; 브라우저에서 변경 확인 |
-| 테마·배경음악 | IMPLEMENTED | light/dark, mute, 사용자 제스처 재생; `ThemeProvider`, `BackgroundAudioProvider` |
+| 테마 | IMPLEMENTED | `ThemeProvider`로 구현. |
+| 웹사이트 BGM | REMOVED | provider·재생 제어·음원 제거. 재도입은 사용자 승인 필요. |
 | 반응형·모션 | IMPLEMENTED | 전역 CSS의 viewport/hover/coarse pointer/reduced-motion 분기; `JellyCanvas`는 dynamic import |
 | 키보드·dialog·접근성 | PARTIAL | ARIA 이름·키 입력·focus 처리·reduced motion 존재. 정식 WCAG·screen reader·대비·모든 크기 QA는 미실행. 기존 HTML 테스트는 홈 h1 부재를 기대하므로 변경 시 검토 필요 |
 | 스토어·외부 링크 | IMPLEMENTED | `apps.ts`의 선택적 App Store/Google Play URL. 표시 platform만으로 URL 존재를 추정하지 않음 |
@@ -70,9 +73,9 @@ Support에는 마지막 ETC 카테고리에서 PINI·PEPESNAP·Other 문의를 �
 
 ## 자산과 상태
 
-`public/assets/`는 앱 icons, 로케일·기기별 screenshot, BMJUA 폰트, 배경음악 및 archive 자산을 보존한다. 스크린샷의 현재 경로·생성 매니페스트·fallback은 [스크린샷 자산 가이드](SCREENSHOTS.md)를 따른다. 기존 제품 ID(`runtronome`의 표시명 Pulto 등)는 보존한다. `public/assets/archive/archive.js` 등은 정적 legacy 자산이다.
+`public/assets/`는 앱 icons, 로케일·기기별 screenshot, BMJUA 폰트, Watch 드럼 데모 샘플 및 archive 자산을 보존한다. 스크린샷의 현재 경로·생성 매니페스트·fallback은 [스크린샷 자산 가이드](SCREENSHOTS.md)를 따른다. 기존 제품 ID(`runtronome`의 표시명 Pulto 등)는 보존한다. `public/assets/archive/archive.js` 등은 정적 legacy 자산이다.
 
-저장 키는 `same-studio-locale-v1`, `same-studio-theme-v1`, `same-studio-font-size`와 device demo의 `same-studio-daily-question-v1`, `same-studio-daily-puzzle-v1`이다. 메모리 state와 refs로 animation을 관리하며 저장 형식·사용자 답변을 지우지 않는다. 배경음악 preference도 별도 provider가 보존한다.
+저장 키는 `same-studio-locale-v1`, `same-studio-theme-v1`, `same-studio-font-size`와 device demo의 `same-studio-daily-question-v1`, `same-studio-daily-puzzle-v1`이다. 메모리 state와 refs로 animation을 관리하며 저장 형식·사용자 답변을 지우지 않는다.
 
 ## 환경변수·빌드·검증 구조
 

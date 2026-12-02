@@ -1,5 +1,12 @@
 # 현재 작업 상태
 
+2026-12-02 KST · `WEBSITE_BGM_REMOVAL_PARTIAL`
+
+- 웹사이트 BGM Provider·재생/입력 재시도·이벤트/타이머·헤더 음악 제어/CSS·5언어 전용2키(10값)·main.mp3 원본/빌드 사본을 실제 제거했다. 드럼 효과음3개와 전체 디자인·시각 모션·문서·앱 데이터는 보존했다. [BGM 제거 보고서](BGM_REMOVAL_REPORT.md), AGENTS의 WEBSITE_BGM = DISABLED 적용.
+- 같은 Edge 정상 인트로→Dock 절차에서 BGM 객체/반복 play/요청1→0, 본문1,578,240→0bytes. dist 총량1,593,115bytes 감소. 두 엔진 각각57 assertion PASS·BGM/AudioContext/play/요청/예상 밖 오류0; hidden 상태는 headless/별도 headed에서도 관측되지 않아1항목 UNKNOWN/전체PARTIAL이다. 실제 reload 두 엔진·기존 BGM값false와 환경 설정 복원 PASS.
+- 전체unit288/288·오디오2/2·현지화10/10+raw·HTML27/27·typecheck·전체lint·build·Graft6도구 freshness PASS. 기존 정상 모션 Edge147/147·12뷰·93모션 및 공유 Header/계정 삭제 두 엔진20/20 PASS. 음원은4→3(필요 효과음만), BGM은1→0. 현재 언어당UI키378/leaf588, 키 불일치0. 실제 Mac/mobile·물리 회전·hidden 복귀 검증은 남아 있다.
+- 시작199fa4c clean/ahead19, fetch/ff-only pull 성공. 소스/검증3c614af·8b935cc·9a3506d·e87ddd4 및 별도 문서 커밋, 기록 시점 HEADe87ddd4. Push/배포0, 미리보기 http://127.0.0.1:3002/ 유지. 실제 기존 root6.1SolHigh·담당6.2SolHigh/LunaMedium/Max 확인; Fast 설정 보존·제공tier/청구토큰 UNKNOWN, RTK1.3.0 수동 사용.
+
 2026-12-02 KST · `WEBSITE_LOCALIZATION_5_LOCALE_PARTIAL`
 
 - 5언어 일반 UI·Dock/창·Header/Footer·인트로/a11y 라벨, cookie/Accept-Language SSR와 hydration/SEO/폰트 일치, 공식 스토어 날짜·원문 언어, 문서/삭제 app 범위를 수정했다. [현지화 감사 보고서](LOCALIZATION_REPORT.md). 승인된 디자인·브랜드·정책 원문/날짜·공식 snapshot 보존.
