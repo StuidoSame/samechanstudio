@@ -251,7 +251,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
         const selectedApp = appId === undefined ? undefined : getDocumentApp(appId)?.id ?? (appId.slice(0, 100) || "unknown");
         cancelGesture();
         dispatch({ type: "open-document", id: type, appId: selectedApp }, next => {
-            historyController.current?.navigate(documentHref(next, type), next);
+            historyController.current?.navigate(documentHref(next, type, window.location.href), next);
         });
         setRouteNavigation(current => ({ ...current, [type]: { key: (current[type]?.key ?? 0) + 1 } }));
         scheduleTitleFocus(type, { preventScroll: true });
@@ -338,14 +338,14 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
     const selectDocumentApp = (type: DocumentWindowType, appId: string, reading?: Partial<DocumentReadingState>) => {
         dispatch({ type: "document-select", id: type, appId: getDocumentApp(appId)?.id ?? (appId.slice(0, 100) || "unknown"), reading }, next => {
             const route = parseDesktopLocation(window.location.href);
-            if (route?.kind === "document" && route.type === type) historyController.current?.navigate(documentHref(next, type), next, true);
+            if (route?.kind === "document" && route.type === type) historyController.current?.navigate(documentHref(next, type, window.location.href), next, true);
         });
         setRouteNavigation(current => ({ ...current, [type]: { key: (current[type]?.key ?? 0) + 1 } }));
     };
     const updateDocumentReading = (type: DocumentWindowType, reading: Partial<DocumentReadingState>) => {
         dispatch({ type: "document-reading", id: type, appId: stateSnapshot.current.documents[type].appId, reading }, next => {
             const route = parseDesktopLocation(window.location.href);
-            if (route?.kind === "document" && route.type === type && ("view" in reading || "sectionId" in reading)) historyController.current?.navigate(documentHref(next, type), next, true);
+            if (route?.kind === "document" && route.type === type && ("view" in reading || "sectionId" in reading)) historyController.current?.navigate(documentHref(next, type, window.location.href), next, true);
         });
     };
     return (

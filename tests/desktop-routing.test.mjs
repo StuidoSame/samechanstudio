@@ -94,6 +94,15 @@ test('reader URLs preserve actual app URLs and make Studio full-reader reloads e
   assert.equal(documentHref(state,'privacy'),'/privacy/?app=runtronome#pulto');
 });
 
+test('the same document retains other query bytes on reopen and scope change', () => {
+  const href = '/privacy/?source=a+b&%61pp=studio&x=%2f&x=2&?app=literal';
+  const studio = createDesktopEntryState(parseDesktopLocation(href));
+  assert.equal(documentHref(studio, 'privacy', href), href);
+  const mapary = desktopReducer(studio, { type: 'document-select', id: 'privacy', appId: 'mapary' });
+  assert.equal(documentHref(mapary, 'privacy', href), '/privacy/?app=mapary&source=a+b&x=%2f&x=2&?app=literal');
+  assert.equal(documentHref(createDesktopEntryState(parseDesktopLocation('/support/')), 'support', href), '/support/');
+});
+
 test('owned history keeps the desktop mounted, restores reading state, and never serializes support drafts', () => {
   const host = browser(); let state = createDesktopEntryState(); const restored = [];
   const controller = createDesktopHistoryController(host,()=>state,(next,route)=>{state=next;restored.push(route);});

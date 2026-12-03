@@ -40,12 +40,22 @@ export function createDesktopEntryState(target?: DesktopEntryTarget): DesktopSta
   return desktopReducer(state, { type: "document-reading", id: target.type, appId: target.appId, reading: { view: target.view, sectionId: target.sectionId, scrollTop: 0, mobileList: false } });
 }
 
-export function documentHref(state: DesktopState, type: DocumentWindowType): string {
+export function documentHref(state: DesktopState, type: DocumentWindowType, currentHref?: string): string {
   const selected = state.documents[type];
   const reading = selected.reading[selected.appId];
   const url = new URL(getDocumentUrl(type, selected.appId), "https://samestudio.kr");
   if (reading?.view === "reader" && selected.appId === "studio") url.searchParams.set("app", "studio");
   if (reading?.view === "reader" && reading.sectionId) url.hash = reading.sectionId;
+  const current = currentHref ? new URL(currentHref, url.origin) : undefined;
+  const route = current && parseDesktopLocation(current);
+  if (current && route?.kind === "document" && route.type === type) {
+    // The reader owns `app`. Retain other parameters in their original encoding.
+    const other = current.search.slice(1).split("&").filter(part => part && !new URLSearchParams(`&${part}`).has("app"));
+    if (other.length) {
+      const sameApp = JSON.stringify(current.searchParams.getAll("app")) === JSON.stringify(url.searchParams.getAll("app"));
+      url.search = sameApp ? current.search : [url.search.slice(1), ...other].filter(Boolean).join("&");
+    }
+  }
   return url.pathname + url.search + url.hash;
 }
 
