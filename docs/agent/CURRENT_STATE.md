@@ -1,5 +1,12 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_7_PARTIAL`
+
+- 창 크기 조절 도중 최소화할 때 Genie가 화면에 보이는 경계에서 시작하도록 수정했다. 위젯 위치는 시계·달력과 레이아웃별로 독립 기록한다. 기존 위치 데이터는 복구에 계속 사용한다. [Phase 7 보고서](FINAL_STABILIZATION_PHASE_7.md).
+- 최종 후보 제품 소스 `ccd2d3b`의 Edge 창 181/181·현지화 513/513, Windows WebKit 메뉴 435/435, Firefox Rhythm 54/54를 기록했다. 최종 대표 콜드 전송량은 모두 2MB 이하였다. [최종 로컬 미리보기](http://127.0.0.1:3019/).
+- 같은 프로필의 두 탭이 정확히 겹쳐 쓸 때 2048·Minesweeper·Rhythm·Drum의 복합 저장이 유실되는 조건을 재현했다. Web Locks만으로는 브라우저 렌더러의 저장 캐시를 맞출 수 없었다. 잔여 동시 쓰기와 실제 macOS·물리 모바일·스크린 리더 검증이 남아 있다. [macOS 인수인계](PHASE_7_MAC_HANDOFF.md).
+- 운영은 `PRODUCTION_RELEASE_BLOCKED`다. Phase 8은 별도 승인 대기다. Phase 7 Git push·운영 배포 0회.
+
 2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_6_PARTIAL`
 
 - 다섯 언어의 정책 제목과 문서 직접 진입을 확인했다. CJK 첫 화면 폰트 분할과 인트로 글꼴 요청을 조정했다. Contact와 메뉴, Rhythm의 접근성 포커스를 수정했다. [Phase 6 보고서](FINAL_STABILIZATION_PHASE_6.md).

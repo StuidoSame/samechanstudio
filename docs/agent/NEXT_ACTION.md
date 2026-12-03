@@ -6,11 +6,14 @@
 2. 운영 기준 SHA가 확인되면 최소 Contact 및 실제 영향받는 RSC·Next 패치를 격리해 준비한다. apex HTTPS는 별도 엣지 규칙으로 검토한다. 운영 배포와 Cloudflare 설정 변경에 각각 승인이 필요하다. [릴리스 조건](FINAL_STABILIZATION_PHASE_4_1.md#h2-최소-보안-릴리스-조건).
 3. Watch Pad의 권리 증빙을 확인하거나 원본을 유지하는 공개 제외안에 승인받는다. 웹사이트의 로그·메일 정책과 [다섯 언어 개인정보 고지](WEBSITE_PRIVACY_NOTICE_DRAFT.md#공개-승인-항목)를 공개 전에 확정한다. 개발 Moderate 7행은 해당 도구나 기능 사용이 달라지면 재검토한다.
 
-## Phase 7 — 전체 통합 QA · 승인 대기
+## Phase 7 — 잔여 통합 QA
 
-1. 승인 후 동일 후보로 실제 Windows·macOS와 iPhone·Android·태블릿·폴더블에서 홈 인트로, Window System, Dock, 위젯, 모든 앱·게임과 실제 오디오를 통합 검증한다.
-2. 다섯 언어, 네 글씨 크기, 테마·Reduced Motion, 실제 확대와 스크린 리더, 회전·폴더블·가상 키보드, 초기 전송 및 메모리를 확인한다. [Phase 6 보고서와 QA 매트릭스](FINAL_STABILIZATION_PHASE_6.md#e-phase-7-인수인계와-배포-조건).
-3. [Phase 5 저장 복구](FINAL_STABILIZATION_PHASE_5.md) 테스트를 재사용하고 동일 Origin 동시 쓰기 위험과 운영 문서·보안 차단 상태를 확인한다. Phase 4.2의 운영 증거와 별도 승인 상태는 계속 관리한다.
+1. 같은 프로필의 두 탭·창에서 2048·Minesweeper·Rhythm·Drum의 복합 저장을 보존할 설계를 검증한다. 실제 브라우저가 같은 값을 읽는 겹침과 앱 실행 경로의 회귀를 모두 확인한다. [동시 저장 재현과 범위](FINAL_STABILIZATION_PHASE_7.md#d-이전-단계-잔여-항목).
+2. Windows에서 확인한 후보와 같은 소스로 실제 macOS Safari·Chrome·Firefox, iPhone·Android·태블릿·폴더블, Narrator·VoiceOver·TalkBack을 검증한다. 실제 터치·회전·소프트 키보드·발화·스피커 결과를 별도로 기록한다. [기기와 macOS 인수인계](PHASE_7_MAC_HANDOFF.md).
+
+## Phase 8 — SEO 및 운영 URL · 승인 대기
+
+별도 요청이 오면 정규 도메인·리다이렉트, SEO 메타와 canonical, sitemap·robots, 소셜 카드·파비콘, 앱 스토어·정책 URL과 404를 점검한다. 운영 변경은 Phase 4.2 승인 범위에 따른다. [Phase 7 보고서](FINAL_STABILIZATION_PHASE_7.md).
 
 ## 데스크톱 위젯 배치 후속
 

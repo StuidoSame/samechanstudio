@@ -1,0 +1,67 @@
+# Phase 7 · macOS 및 물리 기기 인수인계
+
+macOS Safari·Chrome·Firefox, 물리 iPhone·Android·태블릿·폴더블, VoiceOver·TalkBack은 `NOT_TESTED`다. Windows WebKit 27.2와 CSS 뷰포트·터치 에뮬레이션의 결과는 [Phase 7 보고서](FINAL_STABILIZATION_PHASE_7.md)에 있다.
+
+## 동일 소스에서 시작
+
+Windows에서 빌드한 제품 커밋은 `ccd2d3bc5cd419213608aaf2c8f63a3b208a3300`이다. 최종 QA 러너는 같은 제품 소스를 포함한 전달 커밋으로 실행한다. Windows의 `origin/main` 기준 SHA는 `4a6bf68b780d3277d6d7adf495fb11223b1d3ece`다. 테스트 SHA를 `git cat-file -t`와 `git rev-parse HEAD`로 확인한다. 원격 브랜치에 해당 객체가 없으면 승인된 방법으로 커밋을 전달받은 뒤 동일 소스로 검증한다. Git bundle을 사용하려면 소스 전달을 별도로 승인받는다. [Phase 7 기준 및 전달 기록](FINAL_STABILIZATION_PHASE_7.md).
+
+기준 도구는 Node `24.14.1`, npm `11.11.0`, Vinext `0.0.50`, Vite `8.1.6`, Wrangler `4.92.0`이다. 작업 시작 시 시스템·브라우저 버전, lockfile SHA-256 `8a51fe9571d04d3f3a8074a9870b70d92a98d5aec9f0db1c5d4b4cad7ee846bd`, 에셋 파일 상태를 확인한다.
+
+```sh
+git status --short --branch
+git rev-parse HEAD
+shasum -a 256 package-lock.json
+node --version
+npm --version
+npm ci
+npm run build
+node scripts/with-wrangler.mjs vite preview --host 127.0.0.1 --port 3018 --strictPort
+```
+
+설치 후 로컬 [미리보기](http://127.0.0.1:3019/)를 연다. 사내 인증 정보·환경 파일·브라우저 사용자 프로필은 전달 대상에서 제외한다. 브라우저마다 격리된 테스트 프로필을 쓴다. 문서의 실제 링크를 읽기 전용으로 확인하고 Contact 테스트는 발송 전 단계에서 끝낸다.
+
+## 재사용할 자동 검사
+
+아래 명령은 위 미리보기 실행 후 별도 터미널에서 수행한다. WebKit 자동화는 설치된 Playwright 러너를 이용하고 실제 Safari에서 같은 핵심 경로를 반복한다. `--module` 지원 여부는 각 러너의 인자를 확인한다. 저장소 기존 도구 위치 `outputs/tools/dock-playwright`도 사용할 수 있다. 브라우저 실행 환경과 수집한 증거 경로를 결과에 남긴다.
+
+```sh
+npm run typecheck -- --incremental false
+npm run lint
+npm run test:unit
+node --test tests/rendered-html.test.mjs
+npm run test:i18n
+npm run test:font-assets
+npm run test:audio
+node scripts/verify-unified-desktop-browser.mjs --url http://127.0.0.1:3019/ --engine webkit --no-screenshots --output outputs/stabilization-phase7/mac-unified
+node scripts/verify-native-window-browser.mjs --url http://127.0.0.1:3019/ --engine webkit --no-screenshots --no-video --output outputs/stabilization-phase7/mac-window
+node scripts/verify-desktop-widgets-browser.mjs --url http://127.0.0.1:3019/ --engine webkit --output outputs/stabilization-phase7/mac-widgets
+node scripts/verify-menu-browser.mjs --url http://127.0.0.1:3019/ --no-screenshots --output outputs/stabilization-phase7/mac-menu
+node scripts/verify-documents-browser.mjs --url http://127.0.0.1:3019 --engine webkit --no-screenshots --output outputs/stabilization-phase7/mac-documents
+node scripts/verify-localization-browser.mjs --url http://127.0.0.1:3019 --engine webkit --smoke --no-screenshots --output outputs/stabilization-phase7/mac-localization
+node scripts/verify-drum-browser.mjs --url http://127.0.0.1:3019/ --engine webkit --output outputs/stabilization-phase7/mac-drum
+node scripts/verify-games-browser.mjs --url http://127.0.0.1:3019 --engine webkit --output outputs/stabilization-phase7/mac-games
+node scripts/verify-2048-browser.mjs --url http://127.0.0.1:3019 --engine webkit --no-video --output outputs/stabilization-phase7/mac-2048
+node scripts/verify-rhythm-firefox.mjs --url http://127.0.0.1:3019 --output outputs/stabilization-phase7/mac-rhythm-firefox
+node scripts/audit-stabilization-browser.mjs --url http://127.0.0.1:3019/ --mode performance --engine chrome --profile mobile --locale ko --runs 1 --output outputs/stabilization-phase7/mac-performance-ko-mobile
+```
+
+## 실제 macOS 비교와 예상 결과
+
+| 재현 조건 | 예상 결과 |
+| --- | --- |
+| 1440×900, 브라우저 확대 100%, `ko`, 보통 글씨, 다크 및 라이트. 정상·감소 모션에서 홈 접속과 새로고침 | 정상에서 타이핑·확대·인수인계가 약 6.9초이며 확대 중 대상과 레터박스 경계가 이어진다. 감소 모션에서는 빠르게 Desktop에 진입한다. 문서 직접 경로는 인트로 없이 문서 제목과 본문을 제공한다. |
+| 포인터로 Dock을 끝에서 끝까지 이동하고 아이콘을 열고 최소화·복원. 제목 막대를 옮기고 크기 조절 중 최소화 | 아이콘 확대가 포인터를 따라간다. Genie의 첫 프레임은 실제 보이는 창 경계에서 시작하며 해당 Dock/메뉴 대상으로 수렴한다. 복원 후 마지막으로 확정한 창 위치와 크기를 확인한다. |
+| 위젯 롱프레스·드래그, 다섯 언어와 글씨 가장 크게, 세 외관과 System 외관, 브라우저 확대 | 시계·달력이 독립 이동하고 한 번 확정한 위치를 새로고침 뒤 복원한다. 메뉴·Dock·필수 컨트롤과 창 조작 영역을 사용할 수 있다. |
+| 같은 Origin과 프로필에서 시계·달력 이동 또는 같은 2048 보드 갱신. 완료 후 브라우저 닫고 다시 실행 | 각각의 저장이 끝났을 때 독립 위치와 유효 게임 진행·최고 기록을 보존한다. 동일 프로필의 실제 창과 탭 결과를 각각 적는다. 별도 프로필에서는 독립 저장소를 확인한다. |
+| Rhythm 실제 플레이, Drum 사용자 입력·메트로놈·녹음 재생·탭 전환 | 초기 배경음과 게임 메뉴 자동 재생이 없고 사용자가 실행한 소리를 들을 수 있다. Rhythm의 노트·판정선과 재생의 정렬, 누르는 동안 레인 강조, 일시정지 후 명시적 재개, Drum과 Rhythm 닫기 후 무음을 확인한다. 물리 스피커·디스플레이를 사용한 관찰인지 기록한다. |
+| Safari와 Chrome에서 Mapary·PULTO·ZESTOC·Apps, Contact와 지원·개인정보·약관, 뒤로/앞으로 | 앱 이미지와 각 링크, 스크롤·창 상태·쿼리를 확인한다. Contact 필드 오류·IME·복사·메일 작성 화면을 확인하고 폼 개인정보가 브라우저 주소에 들어가지 않는지 확인한다. |
+
+Windows 기준 화면은 `outputs/stabilization-phase7/` 아래의 창·위젯·문서·게임 스크린샷을 [증거 표](FINAL_STABILIZATION_PHASE_7.md#h-전달과-증거)에서 고른다. 같은 CSS 뷰포트, 로케일, 테마, 글씨 크기, 날짜·시각, 게임 상태를 맞추고 DPR을 각각 적는다. OS 글꼴 안티앨리어싱과 스크롤바의 차이는 별도로 기록한다. 애니메이션은 정상 속도 화면 녹화와 시작·중간·완료 프레임, 실제 재생 시간으로 비교한다. 시스템 설정을 확인하고 OS 설정 변경은 소유자에게 맡긴다.
+
+## 물리 기기 및 보조 기술
+
+- iPhone Safari, Android Chrome, iPad Safari, Android 태블릿과 접근 가능한 폴더블에서 기기·OS·브라우저 버전, CSS 뷰포트·DPR, 입력 방식과 회전을 기록한다. 주소 표시줄 확장·축소, Safe Area, 소프트 키보드, 단일 활성 창, Dock, 롱프레스와 스크롤을 실제로 조작한다. 폴더블은 접힘과 펼침을 각각 검증한다.
+- 지뢰찾기 매우 어려움의 36×24 타일, 탭·Long Press·핀치·확대 후 같은 타일의 재입력을 확인한다. 2048 스와이프·빠른 역방향·회전 및 중간 새로고침을 검증한다. Drum과 Rhythm은 실제 멀티터치와 음성을 확인한다.
+- macOS·iPhone VoiceOver, Android TalkBack에서 메뉴바·Dock·창 제목과 컨트롤·Contact 오류·문서 읽기·Dialogs·게임 설정·결과의 실제 발화와 다음 포커스 위치를 기록한다. Windows에 검증자가 있다면 같은 체크리스트를 Narrator에 적용한다. 브라우저 접근성 트리 검사와 실제 발화 결과를 각각 기록한다.
+- 물리 모바일에 동일 빌드를 제공하려면 장치와 네트워크 접근 범위를 확인한다. 루프백 미리보기의 외부 공개와 방화벽 변경에는 별도 승인이 필요하다.
