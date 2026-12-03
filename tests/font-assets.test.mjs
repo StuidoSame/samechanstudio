@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { loadCatalogData } from "../scripts/verify-localization.mjs";
+import { getDesktopMessages } from "../app/i18n/desktopMessages.ts";
 import { applyFontLocale } from "../app/typography/fontLocale.ts";
 import { PRIVACY_MESSAGES } from "../app/privacy/privacyMessages.ts";
 import { PULTO_PRIVACY_MESSAGES } from "../app/privacy/pultoPrivacyMessages.ts";
@@ -324,6 +325,26 @@ const samples = {
   "zh-CN": "SAME STUDIO — 让每一天更加美好。计算机，王磊，龘",
   "zh-TW": "SAME STUDIO — 讓每一天更加美好。臺灣，林𠮷祥，龘",
 };
+
+test("the first desktop fonts cover CJK weekdays, month captions and widget instructions", () => {
+  const locales = ["ja", "zh-CN", "zh-TW"];
+  const latin = manifest.assets.filter(asset => asset.locale === "en");
+  for (const locale of locales) {
+    const clock = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", calendar: "gregory", timeZone: "UTC" });
+    const month = new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", calendar: "gregory", timeZone: "UTC" });
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: locale.startsWith("zh") ? "narrow" : "short", timeZone: "UTC" });
+    const clockLabels = Array.from({ length: 7 }, (_, day) => clock.format(new Date(Date.UTC(2028, 1, day + 1))));
+    const weekdays = Array.from({ length: 7 }, (_, day) => weekday.format(new Date(Date.UTC(2028, 1, day + 1))));
+    const months = Array.from({ length: 12 }, (_, index) => month.format(new Date(Date.UTC(2028, index, 1))));
+    const labels = { 400: [...clockLabels, getDesktopMessages(locale).home.widgetInstructions], 700: [...weekdays, ...months] };
+    for (const weight of [400, 700]) {
+      const desktop = manifest.assets.filter(asset => asset.locale === locale && asset.subset === `desktop-${weight}`);
+      const supported = new Set([...latin, ...desktop].flatMap(asset => [...rangesToSet(asset.ranges.split(", "))]));
+      const missing = [...new Set(labels[weight].join(""))].filter(character => !/\s/u.test(character) && !supported.has(character.codePointAt(0)));
+      assert.deepEqual(missing, [], `${locale} / ${weight} should not request extended fonts on the closed desktop`);
+    }
+  }
+});
 
 test("the inspected cmap covers the five static UI, policy and store corpora", async t => {
   const { catalogs } = loadCatalogData({ root });

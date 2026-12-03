@@ -27,6 +27,11 @@ FACE_GROUPS = (
     ("zh-CN", "resource-han-rounded-cn", "Resource Han Rounded CN"),
     ("zh-TW", "chiron-goround-tc", "Chiron GoRound TC"),
 )
+DESKTOP_DATE_GLYPHS = {
+    "ja": "年月日月火水木金土曜日",
+    "zh-CN": "年月日星期周一二三四五六七八九十零天",
+    "zh-TW": "年月日星期週一二三四五六七八九十零天",
+}
 
 
 def unicode_ranges(points):
@@ -70,7 +75,8 @@ def desktop_characters(locale):
     if locale == "ja":
         punctuation.update(range(0x3040, 0x3100))
         punctuation.update(range(0x31F0, 0x3200))
-    return characters(menu + appearance) | punctuation
+    # Date and weekday glyphs come from Intl rather than the source catalogs.
+    return characters(menu + appearance + DESKTOP_DATE_GLYPHS[locale]) | punctuation
 
 
 def regional_shards(coverage, desktop, site):
