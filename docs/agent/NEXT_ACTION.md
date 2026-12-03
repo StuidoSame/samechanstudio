@@ -1,5 +1,11 @@
 # 다음 작업
 
+## Phase 1 — UNUSED CODE & ASSET CLEANUP · 승인 대기
+
+1. 별도 사용자 승인 후 [Phase 0 기준선](FINAL_STABILIZATION_BASELINE.md)과 `outputs/stabilization-baseline/phase1-candidates.json`에서 `SAFE_CANDIDATE` 7개의 동적 import, 공개 URL, 빌드, SSR, 테스트, 매니페스트 참조를 다시 확인한다. 143,554 B는 해당 파일의 크기 합이다.
+2. `NEEDS_REVIEW` 10개의 외부 링크·CSS 계약·출처를 확인하고, `PROTECTED` 548개와 기존 사용자 변경을 보존한다. 목록에 없는 파일은 개별 증거와 승인 범위를 확인한다.
+3. Phase 0과 비교할 증거는 `outputs/stabilization-baseline/`에 있다. 인트로 CLS와 초기 이미지 크기는 Phase 3, Next 감사 경고의 운영 도달성은 Phase 4의 우선 검토 항목이다.
+
 ## 데스크톱 위젯 배치 후속
 
 1. 로컬 미리보기 http://127.0.0.1:3002/ 에서 시계와 달력을 길게 눌러 이동하고, 우클릭 또는 터치로 길게 누른 뒤 손을 떼어 개별·전체 초기화를 확인한다. 키보드는 위젯에 포커스한 뒤 Enter 또는 Space로 조작 메뉴를 열 수 있다.
