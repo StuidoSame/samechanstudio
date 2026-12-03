@@ -2562,8 +2562,6 @@ a.app-detail-store-button:focus-visible {
 
 .section-cosmos-orbit i {
   position: absolute;
-  top: -2px;
-  left: 56%;
   width: 4px;
   height: 4px;
   border-radius: 50%;
@@ -2627,7 +2625,6 @@ a.app-detail-store-button:focus-visible {
 }
 
 .section-cosmos--hero {
-  --star-one-x: 10%;
   --star-one-y: 18%;
   --star-two-x: 87%;
   --star-two-y: 29%;
@@ -2660,7 +2657,6 @@ a.app-detail-store-button:focus-visible {
   --star-two-y: 63%;
   --star-three-x: 61%;
   --star-three-y: 12%;
-  --dot-one-x: 4%;
   --dot-one-y: 74%;
   --dot-two-x: 83%;
   --dot-two-y: 22%;
@@ -2689,8 +2685,6 @@ a.app-detail-store-button:focus-visible {
   --star-two-y: 62%;
   --star-three-x: 37%;
   --star-three-y: 9%;
-  --dot-one-x: 96%;
-  --dot-one-y: 72%;
   --dot-two-x: 17%;
   --dot-two-y: 19%;
   --dot-three-x: 28%;
@@ -2713,12 +2707,10 @@ a.app-detail-store-button:focus-visible {
 
 .section-cosmos--watch {
   --star-one-x: 12%;
-  --star-one-y: 23%;
   --star-two-x: 88%;
   --star-two-y: 74%;
   --star-three-x: 73%;
   --star-three-y: 13%;
-  --dot-one-x: 5%;
   --dot-one-y: 62%;
   --dot-two-x: 94%;
   --dot-two-y: 29%;
@@ -2767,36 +2759,6 @@ a.app-detail-store-button:focus-visible {
   right: 13%;
   bottom: 12%;
   transform: rotate(22deg);
-}
-
-.section-cosmos-star--one {
-  top: var(--star-one-y);
-  left: var(--star-one-x);
-}
-
-.section-cosmos-star--two {
-  top: var(--star-two-y);
-  left: var(--star-two-x);
-}
-
-.section-cosmos-star--three {
-  top: var(--star-three-y);
-  left: var(--star-three-x);
-}
-
-.section-cosmos-dot--one {
-  top: var(--dot-one-y);
-  left: var(--dot-one-x);
-}
-
-.section-cosmos-dot--two {
-  top: var(--dot-two-y);
-  left: var(--dot-two-x);
-}
-
-.section-cosmos-dot--three {
-  top: var(--dot-three-y);
-  left: var(--dot-three-x);
 }
 
 .section-cosmos-diamond {
