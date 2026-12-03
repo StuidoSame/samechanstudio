@@ -38,7 +38,7 @@ export function PolicyPageLayout({
       </div>
       <div className="archive-shell policy-page-layout" data-cosmic-archive={cosmicArchive}>
         <SiteHeader selectedArchiveTitle={title} />
-        <main className="archive-main policy-page-content">{children}</main>
+        <main className="archive-main policy-page-content" data-studio-route={`/${page}`}>{children}</main>
         <SiteFooter currentPage={page} />
       </div>
     </>

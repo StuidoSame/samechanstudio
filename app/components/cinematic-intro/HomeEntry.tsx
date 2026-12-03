@@ -6,7 +6,7 @@ import CinematicIntro from "./CinematicIntro";
 import { shouldPlayCinematicIntro } from "./introPolicy";
 import "./home-entry.css";
 
-export function HomeEntry({ children }: { children: ReactNode }) {
+export function HomeEntry({ children, home = false }: { children: ReactNode; home?: boolean }) {
   const [active, setActive] = useState(false);
   const [departing, setDeparting] = useState(false);
   const [entryEpoch, setEntryEpoch] = useState(0);
@@ -153,7 +153,7 @@ export function HomeEntry({ children }: { children: ReactNode }) {
   return (
     <>
       {active && <div ref={layer} className="cinematic-layer" data-departing={departing} aria-hidden={departing || undefined} inert={departing}><CinematicIntro key={entryEpoch} onSkip={release} onDesktopReady={desktopReady} onComplete={complete} /></div>}
-      <div ref={desktop} className="cinematic-desktop" inert={active} aria-hidden={active || undefined}>
+      <div ref={desktop} className="cinematic-desktop" data-studio-route={home ? "/" : undefined} inert={active} aria-hidden={active || undefined}>
         <Fragment key={entryEpoch}>{children}</Fragment>
       </div>
     </>

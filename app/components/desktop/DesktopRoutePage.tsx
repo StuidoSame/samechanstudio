@@ -70,7 +70,7 @@ export function DesktopRoutePage({ type, initialAppId = "studio" }: { type: Docu
       window.removeEventListener("unhandledrejection", fail);
     };
   }, [fail]);
-  return <div className="document-desktop-entry" data-desktop-enhancement={failed ? "failed" : enhanced ? "ready" : "loading"}>
+  return <div className="document-desktop-entry" data-studio-route={`/${fallback.type}`} data-desktop-enhancement={failed ? "failed" : enhanced ? "ready" : "loading"}>
     <script dangerouslySetInnerHTML={{ __html: createDesktopEntryCoverScript() }} />
     {fallback.type === "about" ? <AboutFallback hidden={usable} /> : <DocumentFallback type={fallback.type} appId={fallback.appId} hidden={usable} />}
     <div className="document-desktop-host" data-desktop-host="" data-ready={usable} inert={!usable} aria-hidden={!usable || undefined}>

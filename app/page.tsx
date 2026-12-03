@@ -14,7 +14,7 @@ export default function Home() {
     <>
       <link rel="preload" as="image" href="/assets/cinematic-intro/lavender-desktop.webp?v=1" />
       <HomeStructuredData />
-      <HomeEntry><DesktopExperience /></HomeEntry>
+      <HomeEntry home><DesktopExperience /></HomeEntry>
     </>
   );
 }

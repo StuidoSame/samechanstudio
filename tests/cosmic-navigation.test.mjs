@@ -1,10 +1,38 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWarpLifecycle, getWarpTiming, navigationKind, warpPreviewEnabled } from "../app/navigation/cosmicNavigation.ts";
+import { createWarpLifecycle, getWarpTiming, navigationKind, routeContentIsReady, warpPreviewEnabled } from "../app/navigation/cosmicNavigation.ts";
 import { createScrollRecorder, persistRouterScroll } from "../app/navigation/routerScrollPosition.ts";
 
 const activation = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, target: "", download: false };
 const origin = new URL("https://samestudio.kr/");
+
+test("route readiness waits for the matching home, desktop or policy content after the URL changes", () => {
+  let route = "/delete-account";
+  const document = {
+    querySelector: selector => selector === "[data-studio-route]" ? { dataset: { studioRoute: route } } : {},
+    getElementById: () => null,
+  };
+  for (const path of ["/", "/support/", "/privacy/", "/terms/", "/about/"]) {
+    const destination = new URL(path, origin);
+    assert.equal(routeContentIsReady(document, destination, destination), false, `previous page cannot settle ${path}`);
+    route = path === "/" ? path : path.slice(0, -1);
+    assert.equal(routeContentIsReady(document, destination, destination), true);
+  }
+});
+
+test("route readiness preserves query, anchor and main-content requirements", () => {
+  let main = null;
+  const document = {
+    querySelector: selector => selector === "[data-studio-route]" ? { dataset: { studioRoute: "/privacy" } } : main,
+    getElementById: id => id === "app policy" ? {} : null,
+  };
+  const url = new URL("/privacy/?app=pulto#app%20policy", origin);
+  assert.equal(routeContentIsReady(document, url, url), false);
+  main = {};
+  assert.equal(routeContentIsReady(document, new URL("/privacy/?app=studio", origin), url), false);
+  assert.equal(routeContentIsReady(document, url, new URL("#missing", url)), false);
+  assert.equal(routeContentIsReady(document, url, url), true);
+});
 
 test("latest history scroll coordinates preserve router metadata without adding an entry", () => {
   const original = { previousNextUrl: "/privacy/", custom: "retained", __vinext_scrollY: 2200 };

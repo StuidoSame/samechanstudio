@@ -16,7 +16,7 @@ import {
   type PageTransitionState,
 } from "../components/archive/ArchivePortalTransition";
 import { getCosmicIntroDecision } from "../components/cosmic-intro/introLifecycle";
-import { createWarpLifecycle, getWarpTiming, navigationKind, routePath, warpPreviewEnabled } from "./cosmicNavigation";
+import { createWarpLifecycle, getWarpTiming, navigationKind, routeContentIsReady, routePath, warpPreviewEnabled } from "./cosmicNavigation";
 import { createScrollRecorder, persistRouterScroll } from "./routerScrollPosition";
 import { PageTransitionContext } from "./PageTransitionContext";
 import "./cosmic-navigation.css";
@@ -87,19 +87,8 @@ function settleDestination(href: string) {
 }
 
 function destinationIsReady(href: string) {
-  const url = new URL(href, window.location.href);
-  const routeMatches =
-    routePath(window.location.pathname) === routePath(url.pathname) &&
-    window.location.search === url.search;
-  if (!routeMatches) return false;
-  if (routePath(url.pathname) === "/" && !document.querySelector(".site-shell")) return false;
-  const archivePage = routePath(url.pathname).slice(1);
-  if (["support", "privacy", "terms", "delete-account"].includes(archivePage)
-    && document.body.dataset.archiveDocument !== archivePage) return false;
-  if (!document.querySelector("main")) return false;
-  return !url.hash || Boolean(
-    document.getElementById(decodeURIComponent(url.hash.slice(1))),
-  );
+  const current = new URL(window.location.href);
+  return routeContentIsReady(document, current, new URL(href, current));
 }
 
 export function consumeInternalHomeNavigation() {

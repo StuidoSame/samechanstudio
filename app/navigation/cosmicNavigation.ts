@@ -24,6 +24,19 @@ type LinkActivation = {
 
 export const routePath = (pathname: string) => pathname.replace(/\/+$/, "") || "/";
 
+const studioRoutes = new Set(["/", "/about", "/support", "/privacy", "/terms", "/delete-account"]);
+
+export function routeContentIsReady(content: Pick<Document, "querySelector" | "getElementById">, current: URL, destination: URL) {
+  const path = routePath(destination.pathname);
+  if (routePath(current.pathname) !== path || current.search !== destination.search) return false;
+  // The router can update the URL before committing the matching page. Both
+  // the document fallback and its enhanced desktop share the route marker.
+  if (studioRoutes.has(path)
+    && content.querySelector<HTMLElement>("[data-studio-route]")?.dataset.studioRoute !== path) return false;
+  if (!content.querySelector("main")) return false;
+  return !destination.hash || Boolean(content.getElementById(decodeURIComponent(destination.hash.slice(1))));
+}
+
 export function warpPreviewEnabled(search: string, development: boolean, previous: boolean) {
   if (!development) return false;
   const preview = new URLSearchParams(search).get("warp");
