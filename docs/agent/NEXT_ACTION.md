@@ -1,10 +1,10 @@
 # 다음 작업
 
-## Phase 4.1 운영 및 권리 확인 · 별도 승인 대기
+## Phase 4.2 운영 증거 및 별도 승인 대기
 
-1. 운영 도메인의 실제 Worker와 활성 버전·트래픽·배포 SHA·lockfile을 읽기 전용으로 연결한다. Wrangler는 기존 인증 없음으로 종료했다. [Phase 4.1 릴리스 차단 목록](FINAL_STABILIZATION_PHASE_4_1.md#f-릴리스-차단-목록).
-2. 공개 HTTP의 apex HTTPS 전환과 운영 Contact의 기본 GET 보호 결손을 좁은 범위에서 해결한다. 실제 Cloudflare 규칙 적용과 배포는 별도 승인 대상이다. [HTTPS 적용 계획](FINAL_STABILIZATION_PHASE_4_1.md#적용-계획--cloudflare-변경-승인-대기).
-3. 공개 Watch Pad MP3 세 개의 권리 증빙 또는 안전한 공개 제외·대체 승인과, 운영 설정에 근거한 [5개 언어 웹사이트 개인정보 고지](WEBSITE_PRIVACY_NOTICE_DRAFT.md)의 공개 승인을 받는다. Moderate 개발 그래프 7행의 기능·도구 사용 방식 변경 시 도달성을 다시 검토한다.
+1. Dashboard에서 `samestudio.kr` 연결 Worker와 활성 버전별 트래픽·배포 시각을 확인하고 배포 SHA·lockfile 또는 검증 가능한 빌드 기록에 연결한다. Wrangler에는 로그인이 없다. 토큰이나 실제 사용자 로그 없이 Dashboard 증거를 받는다. [조회 범위](FINAL_STABILIZATION_PHASE_4_1.md#h1-cloudflare-조회에-필요한-증거).
+2. 운영 기준 SHA가 확인되면 최소 Contact 및 실제 영향받는 RSC·Next 패치를 격리해 준비한다. apex HTTPS는 별도 엣지 규칙으로 검토한다. 운영 배포와 Cloudflare 설정 변경에 각각 승인이 필요하다. [릴리스 조건](FINAL_STABILIZATION_PHASE_4_1.md#h2-최소-보안-릴리스-조건).
+3. Watch Pad의 권리 증빙을 확인하거나 원본을 유지하는 공개 제외안에 승인받는다. 웹사이트의 로그·메일 정책과 [다섯 언어 개인정보 고지](WEBSITE_PRIVACY_NOTICE_DRAFT.md#공개-승인-항목)를 공개 전에 확정한다. 개발 Moderate 7행은 해당 도구나 기능 사용이 달라지면 재검토한다.
 
 ## Phase 5 — 사용자 데이터와 상태 복구 · 승인 대기
 

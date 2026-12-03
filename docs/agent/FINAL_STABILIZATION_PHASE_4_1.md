@@ -117,4 +117,67 @@ Windows Next 라우터, 네이티브 AVIF·SVG, Node `ImageResponse`, Cache Comp
 | `58254ed` | 웹사이트 개인정보 고지 다섯 언어 검토안 |
 | 이 보고서의 커밋 | 실제 운영 응답 비교, 배포 차단 목록과 인수인계 |
 
-역할은 `sol-high` 의존성 검증, `luna-medium` 음원 조사, `sol-extra-high` 독립 개인정보·보안 검토를 호출했다. 관리자 쪽 실제 제공자 추론·Fast Mode·청구 토큰은 `UNKNOWN`이며 사용자 설정 변경은 0회다. Graft 구조 검사는 6/6이고 확인된 읽기 절감 추정은 15,243토큰이다. RTK `1.3.0`으로 Git 상태를 확인했다. 최종 HEAD는 이 보고서를 남긴 커밋이다. Git Push·운영 배포·Cloudflare 운영 설정 변경 0회. Phase 5는 `NOT_STARTED`다.
+역할은 `sol-high` 의존성 검증, `luna-medium` 음원 조사, `sol-extra-high` 독립 개인정보·보안 검토를 호출했다. 관리자 쪽 실제 제공자 추론·Fast Mode·청구 토큰은 `UNKNOWN`이며 사용자 설정 변경은 0회다. Graft 구조 검사는 6/6이고 확인된 읽기 절감 추정은 15,243토큰이다. RTK `1.3.0`으로 Git 상태를 확인했다. Phase 4.1 종료 HEAD는 `96f83a0`이다. Git Push·운영 배포·Cloudflare 운영 설정 변경 0회. Phase 5는 `NOT_STARTED`다.
+
+## H. Phase 4.2 실행 준비
+
+2026-12-03 KST · `WEBSITE_PHASE_4_2_USER_ACTION_REQUIRED`. 시작 `main` `96f83a09ca4ae040ab7045d5259c65e2d5e358ae`, 작업 트리 깨끗함. fetch 후 `origin/main` `04146b6c8a5e51756bb9138091cfef47397ab0c8` 대비 54개 앞섬·0개 뒤처짐. 로컬이 앞서 있어 pull을 적용할 원격 커밋이 없었다.
+
+### H.1. Cloudflare 조회에 필요한 증거
+
+저장소 래퍼로 Wrangler `4.92.0`의 `whoami --json`, `login --help`, `login --scopes-list`와 `deployments status --json`, `versions view --json` 지원을 확인했다. 인증 상태는 `not-authenticated`였다. OAuth 목록에서 Worker 메타데이터 조회에 필요한 `workers_scripts:read`·`workers_routes:read` 범위는 확인되지 않고 해당 쓰기 범위가 제공된다. `account:read`·`user:read`·`zone:read`만으로는 Worker 배포를 조회할 권한을 확보하지 못한다. 별도로 Cloudflare API와 Dashboard 계정 역할에는 Workers Metadata Read-Only 등 읽기 권한이 있다. 이번에는 Dashboard 증거 제공을 요청했으며 로그인이나 토큰 발급을 실행하지 않았다. [Wrangler OAuth 옵션](https://developers.cloudflare.com/workers/wrangler/commands/general/#login) · [Workers 접근 권한](https://developers.cloudflare.com/workers/authorization/workers/) · [배포 조회 권한](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/list/).
+
+1. 사이트 운영 권한이 있는 계정으로 [Workers & Pages Dashboard](https://dash.cloudflare.com/)에 로그인한다. **Settings → Domains & Routes**에서 `samestudio.kr`에 연결된 Worker 이름·환경·경로를 확인한다. 로컬 `wrangler.jsonc`의 `same-studio-interactive-portfolio`는 검색 단서다.
+2. 해당 Worker의 **Deployments**에서 현재 Deployment ID, Version ID별 트래픽 비율, 배포 시각을 확인한다. 버전 상세에 Git SHA가 없으면 해당 배포의 CI 빌드 기록이나 배포 메모에서 SHA와 lockfile 또는 산출물 해시를 찾는다. 운영 Worker 소스와 연결할 수 있는 범위만 공유한다. 계정 식별 정보·토큰·고객 로그·문의 내용은 가린다. [Cloudflare 버전과 배포](https://developers.cloudflare.com/workers/versions-and-deployments/).
+3. 이미 적절한 조회 권한이 있는 CLI 세션이 준비된 경우, 확인된 Worker 이름과 환경을 사용해 프로젝트 래퍼로 `deployments status --json` 및 `versions view <version-id> --json`을 조회한다. 환경을 추정하지 않고 확인된 곳에만 `--env`를 쓴다. 이번 세션에서 운영 계정·Worker·환경·Route·Deployment·Version ID·비율·시각·SHA는 확인되지 않아 `PRODUCTION_UNKNOWN`이다.
+
+초기 상태는 Phase 4.1의 공개 응답을 기준으로 한다. 당시 apex HTTP가 200을 반환했고 HTTPS Contact에도 기본 GET 직렬화 가능 필드 4개가 있었으며, 공개 클라이언트 React 표식은 `19.2.6`이었다. 초기 Contact는 닫혀 있고 `inert` 상태였다. 제출 핸들러가 작동하지 않는 채로 폼이 사용 가능해지는 경우에 보호가 부족하다. 실제 고객 데이터 유출이나 서버 RSC 영향은 입증되지 않았다.
+
+작업 도중 원격 `main`이 `96f83a0`으로 변경됐다. `origin/main` reflog에 `update by push`가 기록됐고 `ls-remote`에서 같은 SHA를 재확인했다. 이번 작업에서 실행한 Push는 0회다. GitHub에서 해당 SHA의 push 워크플로 실행과 결합 상태 항목은 각각 0개였다. 원격 갱신 뒤 홈페이지 HTTP HEAD와 HTTPS GET만 추가 확인했다. HTTP는 여전히 `200` 및 `Location` 없음, HTTPS 홈은 CSP 없이 기본 GET 직렬화 가능 Contact 필드 4개를 반환했다. 활성 Worker와 소스의 연결은 여전히 Dashboard 증거가 필요하다. `remote-change.json`, `public-check-after-remote-change.json`.
+
+### H.2. 최소 보안 릴리스 조건
+
+운영 기준 SHA와 활성 버전의 대응이 확인되면 그 SHA에서만 별도 로컬 worktree를 준비한다. 이번에는 기준 SHA가 없어 브랜치·worktree·운영 패치 커밋을 만들지 않았다. 로컬 `main`의 54개 선행 커밋 전체를 릴리스 대상으로 잡지 않는다.
+
+| 범위 | 재사용할 근거와 예상 파일 | 적용 게이트 |
+| --- | --- | --- |
+| Contact 우선 보호 | `6f210e1`의 `app/components/desktop/ContactForm.tsx`, `app/i18n/desktopMessages.ts` 및 해당 검증 선택자. 기존 `contactMailto.ts`의 고정 수신자, 제목 제어문자 제거와 subject/body 개별 인코딩을 재사용한다. 네 필드의 `name`을 제거하고 ID·레이블과 긴 초안 복사를 유지한다. | 배포 기준의 컴포넌트·번역 구조를 매핑한다. 합성 데이터로 비활성 JS 직렬화 키 0, URL·요청·영구 저장에 개인 입력 없음, 5개 언어 인코딩과 기존 mailto/전체 복사 동작을 검증한다. 실제 메일은 보낸 횟수 0회다. |
+| Next 및 React RSC | `5f6cdab`의 `package.json`·lockfile에서 실제 적용되는 수정판만 선별한다. 로컬 확인 기준은 Next `16.5.0`, React RSC `19.2.9`, Vite RSC 플러그인 `0.5.38` 및 수정된 내장 사본이다. | 실제 서버 패키지·peer graph를 확인하고 클린 설치, 배포 방식과 같은 빌드, Worker의 실행 RSC 모듈 버전 및 SSR을 검증한다. `6ab279e`의 개발 도구 패치는 긴급 런타임 범위에서 별도 평가한다. |
+| CSP·프레이밍 | `3332dbd`의 `worker/index.ts`, `worker/security-policy.ts`, `public/_headers`, SSR 초기 스크립트 경로를 대조한다. nonce CSP를 택하면 `e7947d8`의 같은 출처 manifest 규칙도 포함한다. | 기준 버전이 지원하는 메서드와 인라인 스크립트를 먼저 확인한다. 전역 GET/HEAD 제한은 활성 API가 없는 것이 확인된 경우에만 적용한다. 반복 응답 nonce 일치와 캐시·프레이밍·manifest·정적 파일·404를 검증한다. |
+| 내부 빌드 파일 | `ce8b810`의 `public/.assetsignore`에서 `/.vite/`와 내부 README 3개를 제외하는 규칙을 실제 빌드 입구에서 확인한다. | 배포 후보에서 제외 파일은 404이고 앱 정적 파일은 정상 응답인지 확인한다. 현재 배포 트리가 다르면 실제 공개되는 경로만 제외한다. |
+| HTTPS | 아래 apex 엣지 규칙으로 별도 진행 가능하다. Worker만으로는 asset-first 경로 전체에 적용할 수 없다. | 기존 리다이렉트 우선순위, TLS, 별칭·쿼리 보존을 확인하고 개별 승인으로 진행한다. |
+
+운영 RSC·Next의 Critical 영향이 확인되면 전체 리뉴얼의 출시 일정과 별도로 대응한다. 승인 요청에는 운영 버전과 SHA·lockfile, 실제 바뀐 파일·버전·릴리스 커밋, 검증 결과, 예상 영향과 이전 활성 버전을 포함한다. 배포 후 정상 GET·HEAD로 도메인, 활성 버전, SSR/nonce, 별칭·앱별 정책·계정 삭제와 정적 파일을 확인한다. 문제 발생 시 검증된 이전 활성 버전과 정적 청크 호환성을 확인해 복구하고, 복귀로 다시 열린 보안 결손을 기록한다. 운영 SHA를 확보하기 전에는 실제 패치 파일 목록·목표 커밋·배포 승인 요청이 확정되지 않는다. [Worker 롤백과 자산 버전 불일치](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
+
+### H.3. apex HTTPS 전환 승인안
+
+기존 프록시 DNS, TLS 인증서와 모드, 현재 Redirect Rules 우선순위를 확인한 뒤 `samestudio.kr`에 한정해 Single Redirect의 초안을 준비한다. 검토된 조건은 `(http.host eq "samestudio.kr" and not ssl)`, 대상은 `concat("https://samestudio.kr", http.request.uri.path)`, 쿼리 보존은 켜기다. 승인된 시험은 307로 시작한다. 홈·정적 자산·지원·앱별 정책·약관·계정 삭제·별칭이 경로와 중복 쿼리를 보존하며 HTTPS 최종 주소에 도달하면 308을 검토한다. 리다이렉트 루프나 경로 유실이 발생하면 추가한 규칙만 비활성화한다. zone-wide Always Use HTTPS 및 광범위한 HSTS는 적용 대상으로 잡지 않았다. [Cloudflare 규칙 설정](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/settings/) · [asset-first](https://developers.cloudflare.com/workers/static-assets/binding/#run_worker_first).
+
+### H.4. Watch Pad 공개 제외 승인안
+
+Phase 4.1 기준 공개 응답으로 `hihat.mp3`, `kick.mp3`, `snare.mp3`의 전송과 원본 일치를 확인했다. 당시 활성 UI 호출자는 발견되지 않았고 세 파일의 권리 증빙은 없었다. 별도 권리 자료가 제공되지 않으면 원본을 그대로 둔 채 공개 배포 목록에서 세 경로만 제외하는 방안을 적용 후보로 삼는다.
+
+- 승인 후 실제 릴리스의 `public/.assetsignore` 또는 배포 자산 루트의 같은 규칙에 `/assets/mp3/hihat.mp3`, `/assets/mp3/kick.mp3`, `/assets/mp3/snare.mp3`를 각각 추가한다. 이전 단계에서 실제 앱 호출자를 찾지 못했으므로 UI 변경은 기본 범위에서 제외한다. 릴리스 기준 소스에서 Watch 사용이 발견되면 기존 합성 폴백 등 권리 의존을 없앤 동작을 별도 검토·승인한다.
+- 업로드할 자산 목록과 세 직접 URL의 GET·HEAD가 404 또는 승인된 차단 응답을 반환하는지 격리 검증한다. Drum CC0 음원, Rhythm 코드·차트, Watch 원본 파일과 Git 이력의 보존을 확인한다. 운영 전환 후에도 구버전에 트래픽이 있거나 다른 공개 도메인·버전 주소에서 접근 가능하면 해당 경로를 함께 확인한다. asset-first에서 Worker 가드만으로는 기존 정적 파일을 차단할 수 없다.
+- 권리 보류 중인 파일이 운영 캐시에서 계속 응답하면 적용된 키·호스트·변형 URL을 확인해 별도 승인으로 해당 URL만 무효화한다. 기존 브라우저 캐시와 이미 받은 사본은 회수할 수 없다. 버전 롤백 시 파일이 다시 공개되지 않도록 별도 승인한 엣지 차단을 유지하거나, 동일 제외를 포함한 복구 빌드를 사용한다. [정적 자산 제외 규칙](https://developers.cloudflare.com/workers/static-assets/binding/#ignoring-assets) · [Cloudflare 단일 파일 캐시 제거](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-single-file/).
+
+읽기 전용 로컬 검증에서 Wrangler 4.92.0과 같은 제외 매처를 Phase 4.1 빌드 자산 643개에 적용했다. 기존 제외 7개에서 후보 10개가 됐고 새 제외 목록은 지정한 MP3 세 개와 정확히 같았다. 합성 자산의 매처 검증도 6/6 통과했다. 같은 후보 규칙을 격리 Worker에 적용해 GET·HEAD 12/12를 확인했다. 제외한 세 경로는 404, 보존 대상으로 만든 Watch 원본·Drum·Rhythm 대조 파일은 200이었다. 테스트 Worker는 종료했다. 결과는 `outputs/stabilization-phase4-2/audio/manifest-inventory-verification.json`과 `fixture-runtime.json`에 있다. 운영 자산을 공개 목록에서 제외하는 변경은 승인 대기다.
+
+### H.5. 개인정보 고지 승인 및 잔여 경고
+
+[기존 다섯 언어 검토안](WEBSITE_PRIVACY_NOTICE_DRAFT.md#공개-승인-항목)의 한국어 기준 문안과 번역을 유지하고, 게시 전 확인할 정책과 실제 적용 범위를 추가했다. 적용 후보는 `/privacy/`의 Studio 범위다. Cloudflare 운영 로그 항목·샘플링·보관·접근·내보내기, 메일 수신 후 처리·보관·삭제 절차, 운영 주체·시행일과 최종 문구를 별도로 확정한다. 기존 앱별 정책과 PULTO의 정책 링크·앵커는 그대로 유지한다. 적용 시 다섯 언어의 SSR과 향상 화면에서 Studio에만 나타나는지 검증한다.
+
+Phase 4.1에서 감사·빌드한 잠금 파일 SHA-256 `8a51fe9571d04d3f3a8074a9870b70d92a98d5aec9f0db1c5d4b4cad7ee846bd`가 현재와 같다. 기존 감사 결과를 재사용해 전체 Critical·High 0, 개발 Moderate 7행, 운영 그래프 0행을 기록했다. `esbuild 0.18.20`의 잔여 경고와 상위 Drizzle 로더 3행은 개발 서버를 실제 호출하지 않는 경로로 평가했다. `satori 0.16.0`, `@vercel/og 0.8.6`, `vinext 0.0.50`의 3행은 앱에 OG 진입점이 없고 선택적 개발 트리에서 상속한 경고다. 공식 수정 가능 범위와 현재 고정 조건은 [Phase 4.1 감사표](#c-남은-개발-의존성-권고)에 있다. 개발·CI에서 두 기능을 사용하기 시작하면 도달성을 다시 판단한다. 위험 수용은 별도 승인 대기이며 새 강제 업데이트는 0건이다.
+
+### H.6. 최종 릴리스 차단 목록
+
+| 범주 | 실제 증거와 상태 | 다음 행동·차단 조건 |
+| --- | --- | --- |
+| `LOCAL_RESOLVED` | 같은 lockfile의 클린 설치·Worker RSC `19.2.9`, SSR 32/32·집중 단위 14/14·루프백 10/10, 로컬 Contact 직렬화 0과 긴 초안 전체 복사 증거 재사용. | 새 운영 SHA에서 해당 범위를 다시 검증한다. |
+| `PRODUCTION_ACTION_REQUIRED` | Wrangler 인증 없음, 활성 Worker·운영 기준 SHA `PRODUCTION_UNKNOWN`. 기존 공개 HTTP 미전환 및 Contact 보호 결손. | 사용자 Dashboard 증거 확보 후 필수 패치를 분리한다. apex HTTPS 적용과 실제 보안 배포는 각각 별도 승인한다. |
+| `USER_APPROVAL_REQUIRED` | Watch Pad 권리 미확인, 고지 초안 5개 언어, 실제 운영 로그·문의 보관 미확정. | 권리 증빙 또는 원본 보존형 공개 제외 승인, 고지 사실·문안·게시 승인. 이 항목은 최종 공개 릴리스의 차단 조건이다. |
+| `VERIFIED_RESIDUAL_RISK` | 개발 Moderate 7행. 현행 사용 경로와 완화 근거 있음. | 위험 수용은 승인 대기. 사용 방식이 바뀌거나 호환 패치가 나오면 재평가한다. |
+
+설치된 Wrangler의 기능과 인증을 새로 확인하고, 현재 잠금 파일을 기존 검증본과 대조했다. 제품 소스에 변경이 없어 전체 빌드나 전체 통합 QA는 반복하지 않았다. 증거는 `outputs/stabilization-phase4-2/wrangler-readiness.json`, `evidence-reuse.json`과 기존 Phase 4.1 자료에 있다. 호출 역할은 `sol-high` 최소 릴리스 설계, `luna-max` 음원 제외 검증, `sol-extra-high` 개인정보·인증 독립 검토다. 관리자 실제 제공자 추론·Fast Mode·청구 토큰은 `UNKNOWN`이며 설정 변경은 0회다. RTK 1.3.0, Graft 구조 확인 및 위임 검토에서 확인된 읽기 절감 추정 14,804토큰을 기록했다. Git Push·운영 배포·Cloudflare 설정 변경 0회, Phase 5 `NOT_STARTED`.
+
+로컬 커밋 `715a517`은 개인정보 승인표다. 이 보고서와 상태 문서는 별도 커밋으로 기록한다. 최종 HEAD는 Git에서 확인한다.
