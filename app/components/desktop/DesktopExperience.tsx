@@ -282,7 +282,9 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
             ? captureTarget(menu.current?.querySelector<HTMLElement>(".desktop-menu__toggle"), "menu") ?? captureTarget(documentButtons.current[id], "menu")
             : captureTarget((docks.current[getWindowDockId(id) ?? "apps"] ?? docks.current.apps)?.querySelector<HTMLElement>(".studio-desktop__dock-icon"), "dock");
         rememberContentScroll(id);
-        const interrupted = motion.current?.cancel(id, false);
+        // An interrupted pointer resize rolls back to committed layout. Start
+        // the new motion from the visible preview before release resets it.
+        const from = motion.current?.cancel(id, false) ?? readMotionRect(element);
         pendingMotion.current.delete(id);
         cancelGesture();
         cancelScheduledFocus();
@@ -299,7 +301,6 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
                 if (type === "close" && route && route.kind !== "home" && route.type === id) historyController.current?.navigate("/", next, true);
             });
         };
-        const from = interrupted ?? readMotionRect(element);
         if (!element || !from || !motion.current) {
             commit();
             return;
