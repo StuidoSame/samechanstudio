@@ -64,7 +64,7 @@ export function Rhythm({ locale, active }: { locale: Locale; active: boolean }) 
   const inFlight = phase === "countdown" || phase === "playing";
   const playingView = inFlight || phase === "paused";
 
-  function showPanel(value: Panel) { returnFocus.current = document.activeElement as HTMLElement; setPanel(value); }
+  function showPanel(value: Panel, trigger: HTMLButtonElement) { returnFocus.current = trigger; setPanel(value); }
   function closePanel() { setPanel(null); requestAnimationFrame(() => { returnFocus.current?.focus({ preventScroll: true }); returnFocus.current = null; }); }
   function selectRelative(delta: number) { setDirection(delta); game.selectSong(RHYTHM_SONGS[(songIndex + delta + RHYTHM_SONGS.length) % RHYTHM_SONGS.length].id); }
   useEffect(() => {
@@ -128,7 +128,7 @@ export function Rhythm({ locale, active }: { locale: Locale; active: boolean }) 
   return <article className="arcade-game rhythm-game" data-arcade="rhythm" data-phase={phase} data-level={save.level} data-song={song.id} data-score={score.points} data-combo={score.combo}>
     <div className="rhythm-shell" inert={panel ? true : undefined}>
       {!playingView && <header className="rhythm-header"><div className="rhythm-brand"><small>SAME STUDIO ARCADE</small><h2>RHYTHM <span>POP</span></h2></div><div className="rhythm-tools">
-        {(["records", "help", "settings"] as const).map(name => <button key={name} type="button" className="rhythm-icon-button" data-rhythm-action={name} aria-label={name === "settings" ? copy.common.settings : text[name]} onClick={() => showPanel(name)}><Icon name={name}/></button>)}
+        {(["records", "help", "settings"] as const).map(name => <button key={name} type="button" className="rhythm-icon-button" data-rhythm-action={name} aria-label={name === "settings" ? copy.common.settings : text[name]} onClick={event => showPanel(name,event.currentTarget)}><Icon name={name}/></button>)}
       </div></header>}
       {(phase === "menu" || phase === "loading") && <div className="rhythm-menu">
         <div className="rhythm-selection" onPointerDown={event => { if (event.pointerType === "touch") swipe.current = { id: event.pointerId, x: event.clientX, y: event.clientY }; }} onPointerUp={event => {
