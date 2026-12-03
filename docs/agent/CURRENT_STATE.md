@@ -1,10 +1,17 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_6_PARTIAL`
+
+- 다섯 언어의 정책 제목과 문서 직접 진입을 확인했다. CJK 첫 화면 폰트 분할과 인트로 글꼴 요청을 조정했다. Contact와 메뉴, Rhythm의 접근성 포커스를 수정했다. [Phase 6 보고서](FINAL_STABILIZATION_PHASE_6.md).
+- 집중 단위 210/210, SSR 32/32, Edge 510/510과 60개 설정 조합, 최종 인트로 Edge 146/146, Windows Firefox Rhythm 54/54, Windows WebKit 대표 검사 143/143을 확인했다. 제품·테스트 확인 HEAD `b8ec3fe`. 실제 보조 기술과 물리 기기 검증은 Phase 7에 남긴다. [로컬 미리보기](http://127.0.0.1:3017/).
+- 동일 최종 빌드의 다섯 언어 데스크톱·제한 모바일 첫 로드 10개가 모두 2MB 이하였다. 가장 큰 표본은 한국어 제한 모바일 1,913,738 B였다.
+- Phase 7 통합 QA는 사용자 승인 대기다. Phase 4.2 운영 차단과 Phase 5 동일 키 동시 쓰기 제한이 남아 있다. Phase 6 Push·운영 배포 0회.
+
 2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_5_PARTIAL`
 
 - 사용자 저장 10개 키와 임시 창·문의 수명주기를 조사했다. 위젯과 게임·Drum 기록을 보존하고 저장 실패 및 오래된 탭에 대한 보호를 추가했다. 서로 다른 프로세스가 같은 키에 동시에 쓰는 동작의 원자성은 보장되지 않는다. [Phase 5 보고서](FINAL_STABILIZATION_PHASE_5.md).
 - 집중 단위 160/160, SSR 32/32, 최종 Edge 복구 9/9 및 위젯 55/55를 통과했다. 제품 빌드 소스 `1864b7f`. [로컬 미리보기](http://127.0.0.1:3016/).
-- Phase 6 다국어·접근성 검증은 사용자 승인 대기다. Phase 4.2 운영 증거와 승인 항목도 계속 대기 중이다. Phase 5 Push·운영 배포 0회.
+- Phase 4.2 운영 증거와 승인 항목은 계속 대기 중이다. Phase 5 Push·운영 배포 0회.
 
 2026-12-03 KST · `WEBSITE_PHASE_4_2_USER_ACTION_REQUIRED`
 

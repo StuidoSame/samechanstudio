@@ -6,11 +6,11 @@
 2. 운영 기준 SHA가 확인되면 최소 Contact 및 실제 영향받는 RSC·Next 패치를 격리해 준비한다. apex HTTPS는 별도 엣지 규칙으로 검토한다. 운영 배포와 Cloudflare 설정 변경에 각각 승인이 필요하다. [릴리스 조건](FINAL_STABILIZATION_PHASE_4_1.md#h2-최소-보안-릴리스-조건).
 3. Watch Pad의 권리 증빙을 확인하거나 원본을 유지하는 공개 제외안에 승인받는다. 웹사이트의 로그·메일 정책과 [다섯 언어 개인정보 고지](WEBSITE_PRIVACY_NOTICE_DRAFT.md#공개-승인-항목)를 공개 전에 확정한다. 개발 Moderate 7행은 해당 도구나 기능 사용이 달라지면 재검토한다.
 
-## Phase 6 — 다국어와 접근성 · 승인 대기
+## Phase 7 — 전체 통합 QA · 승인 대기
 
-1. 승인 후 다섯 언어의 번역·문자 혼용·글리프·폰트 fallback·전송량과 글씨 크기 4단계를 확인한다.
-2. 키보드 탐색, 접근성 이름, 색 대비, Reduced Motion과 터치 영역을 검증한다. 개인정보 고지 번역은 별도 운영 승인 상태를 유지한다.
-3. [Phase 5 보고서](FINAL_STABILIZATION_PHASE_5.md)의 합성 저장 데이터와 로케일·위젯 복원 결과를 재사용한다. 같은 키의 동시 쓰기와 실기기 검사는 보고서에 남아 있다.
+1. 승인 후 동일 후보로 실제 Windows·macOS와 iPhone·Android·태블릿·폴더블에서 홈 인트로, Window System, Dock, 위젯, 모든 앱·게임과 실제 오디오를 통합 검증한다.
+2. 다섯 언어, 네 글씨 크기, 테마·Reduced Motion, 실제 확대와 스크린 리더, 회전·폴더블·가상 키보드, 초기 전송 및 메모리를 확인한다. [Phase 6 보고서와 QA 매트릭스](FINAL_STABILIZATION_PHASE_6.md#e-phase-7-인수인계와-배포-조건).
+3. [Phase 5 저장 복구](FINAL_STABILIZATION_PHASE_5.md) 테스트를 재사용하고 동일 Origin 동시 쓰기 위험과 운영 문서·보안 차단 상태를 확인한다. Phase 4.2의 운영 증거와 별도 승인 상태는 계속 관리한다.
 
 ## 데스크톱 위젯 배치 후속
 
