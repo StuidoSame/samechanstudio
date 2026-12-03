@@ -462,7 +462,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
         <DesktopWallpaper />
         <DesktopMenu menuRef={menu} onOpenApps={source => open("apps", source, "menu")} onOpenDocument={(type, source) => openDocument(type, undefined, source)} documentButtonsRef={documentButtons} />
         <div ref={workspace} className="studio-desktop__workspace">
-          <DesktopHome locale={locale} copy={copy.home} motto={copy.about.motto} covered={homeCovered} />
+          <DesktopHome locale={locale} copy={copy.home} motto={copy.about.motto} covered={homeCovered} activeWindow={active} />
           {DESKTOP_WINDOWS.map((registration) => {
             const item = { ...registration, label: itemLabel(registration.id, registration.label) };
             const win = state.windows[item.id];

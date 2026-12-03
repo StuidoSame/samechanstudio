@@ -122,7 +122,7 @@ html[data-cinematic-intro] .cinematic-desktop .desktop-home { visibility: hidden
 }
 
 .desktop-home__widget {
-  width: min(100%, var(--home-widget-width));
+  width: 100%;
   min-width: 0;
   padding: var(--home-widget-pad);
   border: 1px solid var(--home-card-edge);
@@ -131,6 +131,88 @@ html[data-cinematic-intro] .cinematic-desktop .desktop-home { visibility: hidden
   box-shadow: 0 8px 24px var(--home-card-shadow);
   backdrop-filter: blur(10px);
   transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease, box-shadow 260ms ease;
+}
+
+.desktop-home__widget-anchor {
+  width: min(100%, var(--home-widget-width));
+  min-width: 0;
+  pointer-events: none;
+}
+
+.desktop-home__widget-position {
+  position: relative;
+  z-index: 1;
+  transform: translate3d(var(--widget-x, 0px), var(--widget-y, 0px), 0);
+  touch-action: pan-y pinch-zoom;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  border-radius: 23px;
+}
+
+.desktop-home__widget-position:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.desktop-home__widget-position[data-widget-phase="dragging"] {
+  cursor: grabbing;
+  z-index: 2;
+}
+
+.desktop-home__widget-position[data-widget-phase="settling"] {
+  transition: transform 210ms ease-out;
+}
+
+.desktop-home__widget-lift {
+  border-radius: inherit;
+  outline: 1px solid transparent;
+  transform-origin: var(--widget-grab-x, 50%) var(--widget-grab-y, 50%);
+  transition: transform 210ms ease-out, outline-color 210ms ease-out, box-shadow 210ms ease-out;
+}
+
+[data-widget-phase="dragging"] > .desktop-home__widget-lift {
+  transform: scale(1.04);
+  outline-color: #b096e9;
+  box-shadow: 0 14px 28px rgb(55 29 93 / .22);
+  transition-duration: 150ms;
+}
+
+.desktop-home__widget-actions {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  gap: 2px;
+  inline-size: max-content;
+  max-inline-size: 19rem;
+  padding: 5px;
+  overflow: auto;
+  color: var(--home-text);
+  background: var(--home-card);
+  border: 1px solid var(--home-card-edge);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px var(--home-card-shadow);
+  backdrop-filter: blur(18px);
+}
+
+.desktop-home__widget-actions button {
+  min-block-size: 44px;
+  padding: 7px 10px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.desktop-home__widget-actions button:is(:hover, :focus-visible) {
+  background: var(--home-today);
+  color: var(--home-today-text);
+  outline-offset: -2px;
 }
 
 .desktop-home__clock {
@@ -246,8 +328,8 @@ html[data-cinematic-intro] .cinematic-desktop .desktop-home { visibility: hidden
     align-items: start;
   }
   .desktop-home__brand { grid-column: 1 / -1; grid-row: 1; margin-bottom: .65rem; }
-  .desktop-home__clock { grid-column: 1; grid-row: 2; }
-  .desktop-home__calendar { grid-column: 2; grid-row: 2; }
+  .desktop-home__clock-anchor { grid-column: 1; grid-row: 2; }
+  .desktop-home__calendar-anchor { grid-column: 2; grid-row: 2; }
 }
 
 @media (min-width: 900px) {
@@ -256,8 +338,8 @@ html[data-cinematic-intro] .cinematic-desktop .desktop-home { visibility: hidden
     grid-template-rows: auto auto minmax(0, 1fr);
     justify-items: start;
   }
-  .desktop-home__clock { grid-column: 1; grid-row: 1; }
-  .desktop-home__calendar { grid-column: 1; grid-row: 2; }
+  .desktop-home__clock-anchor { grid-column: 1; grid-row: 1; }
+  .desktop-home__calendar-anchor { grid-column: 1; grid-row: 2; }
   .desktop-home__brand { grid-column: 2; grid-row: 1 / -1; place-self: center; }
   .desktop-home__logo-wrap { width: min(100%, clamp(164px, 15vw, 232px)); }
 }
@@ -329,5 +411,8 @@ html[data-cinematic-intro] .desktop-home__wave,
   .desktop-home__wave,
   .desktop-home__wave stop,
   .desktop-home__wave-ribbon,
+  .desktop-home__widget-position[data-widget-phase="settling"],
+  .desktop-home__widget-lift,
   .desktop-home__widget { transition: none; }
+  [data-widget-phase="dragging"] > .desktop-home__widget-lift { transform: none; box-shadow: none; }
 }

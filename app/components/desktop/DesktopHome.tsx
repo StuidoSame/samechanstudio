@@ -1,14 +1,22 @@
 "use client";
 
-import { memo, useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DesktopMessages } from "../../i18n/desktopMessages";
 import type { Locale } from "../../i18n/types";
 import { STUDIO_INFORMATION } from "../../lib/studioInformation";
 import { desktopCalendarMonth, desktopDateId, nextDesktopMinute } from "./desktopHomeDate";
+import { useDesktopWidgetDrag, type WidgetOutcome } from "./useDesktopWidgetDrag";
 import "./desktop-home.css";
 
 type LocalTime = { date: Date; timeZone: string };
 type WidgetCopy = DesktopMessages["home"];
+type WidgetDrag = ReturnType<typeof useDesktopWidgetDrag>;
+const outcomeMessage = {
+  saved: "widgetSaved",
+  cancelled: "widgetCancelled",
+  reset: "widgetResetDone",
+  resetAll: "widgetsResetDone",
+} as const;
 
 function useDesktopTime() {
   const [now, setNow] = useState<LocalTime | null>(null);
@@ -80,7 +88,9 @@ const DesktopCalendar = memo(function DesktopCalendar({ locale, label, year, mon
   );
 });
 
-function DesktopWidgets({ locale, copy, children }: { locale: Locale; copy: WidgetCopy; children: ReactNode }) {
+function DesktopWidgets({ locale, copy, setClockAnchor, setCalendarAnchor, setClockWidget, setCalendarWidget, clockBindings, calendarBindings, instructions, children }: {
+  locale: Locale; copy: WidgetCopy; instructions: string; children: ReactNode;
+} & Pick<WidgetDrag, "setClockAnchor" | "setCalendarAnchor" | "setClockWidget" | "setCalendarWidget" | "clockBindings" | "calendarBindings">) {
   const now = useDesktopTime();
   const year = now?.date.getFullYear();
   const month = now?.date.getMonth();
@@ -88,10 +98,76 @@ function DesktopWidgets({ locale, copy, children }: { locale: Locale; copy: Widg
   const dateId = year === undefined || month === undefined || day === undefined ? undefined : desktopDateId(year, month, day);
   return (
     <>
-      <DesktopClock now={now} dateId={dateId} locale={locale} label={copy.clock} />
+      <div className="desktop-home__widget-anchor desktop-home__clock-anchor" ref={setClockAnchor}>
+        <div className="desktop-home__widget-position" data-widget="clock" ref={setClockWidget}
+          role="group" aria-label={copy.clock} aria-describedby={instructions} aria-keyshortcuts="Enter Space Shift+F10" {...clockBindings}>
+          <div className="desktop-home__widget-lift"><DesktopClock now={now} dateId={dateId} locale={locale} label={copy.clock} /></div>
+        </div>
+      </div>
       {children}
-      <DesktopCalendar locale={locale} label={copy.calendar} year={year} month={month} today={day} />
+      <div className="desktop-home__widget-anchor desktop-home__calendar-anchor" ref={setCalendarAnchor}>
+        <div className="desktop-home__widget-position" data-widget="calendar" ref={setCalendarWidget}
+          role="group" aria-label={copy.calendar} aria-describedby={instructions} aria-keyshortcuts="Enter Space Shift+F10" {...calendarBindings}>
+          <div className="desktop-home__widget-lift"><DesktopCalendar locale={locale} label={copy.calendar} year={year} month={month} today={day} /></div>
+        </div>
+      </div>
     </>
+  );
+}
+
+function WidgetActions({ menu, copy, onMove, onReset, onResetAll, onClose }: {
+  menu: NonNullable<WidgetDrag["menu"]>;
+  copy: WidgetCopy;
+  onMove: () => void;
+  onReset: () => void;
+  onResetAll: () => void;
+  onClose: () => void;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = panel.current;
+    const home = element?.closest(".desktop-home");
+    if (!element || !home) return;
+    const place = () => {
+      const area = home.getBoundingClientRect();
+      element.style.maxWidth = `${Math.max(0, area.width - 12)}px`;
+      element.style.maxHeight = `${Math.max(0, area.height - 12)}px`;
+      const box = element.getBoundingClientRect();
+      element.style.left = `${Math.max(area.left + 6, Math.min(menu.x, area.right - box.width - 6))}px`;
+      element.style.top = `${Math.max(area.top + 6, Math.min(menu.y, area.bottom - box.height - 6))}px`;
+    };
+    place();
+    // A touch release can still update native focus after the menu mounts.
+    const focusFrame = requestAnimationFrame(() => element.querySelector("button")?.focus({ preventScroll: true }));
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
+    observer?.observe(element);
+    return () => { cancelAnimationFrame(focusFrame); observer?.disconnect(); };
+  }, [menu]);
+  return (
+    <div className="desktop-home__widget-actions" data-widget-actions ref={panel} role="dialog" aria-label={copy.widgetActions}
+      onKeyDown={event => {
+        if (event.key === "Tab") {
+          const buttons = event.currentTarget.querySelectorAll("button");
+          const first = buttons[0];
+          const last = buttons[buttons.length - 1];
+          if (event.shiftKey && event.target === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && event.target === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+          return;
+        }
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }}>
+      <button type="button" data-widget-action="move" onClick={onMove}>{copy.widgetMove}</button>
+      <button type="button" data-widget-action="reset" onClick={onReset}>{copy.widgetReset}</button>
+      <button type="button" data-widget-action="reset-all" onClick={onResetAll}>{copy.widgetResetAll}</button>
+    </div>
   );
 }
 
@@ -119,13 +195,20 @@ export function DesktopWallpaper() {
   );
 }
 
-export const DesktopHome = memo(function DesktopHome({ locale, copy, motto, covered }: {
-  locale: Locale; copy: WidgetCopy; motto: string; covered: boolean;
+export const DesktopHome = memo(function DesktopHome({ locale, copy, motto, covered, activeWindow }: {
+  locale: Locale; copy: WidgetCopy; motto: string; covered: boolean; activeWindow: string | null;
 }) {
+  const instructions = useId();
+  const [outcome, setOutcome] = useState<{ kind: WidgetOutcome } | null>(null);
+  const announce = useCallback((kind: WidgetOutcome) => setOutcome({ kind }), []);
+  const { setHome, phase, menu, closeMenu, startKeyboardMove, resetWidget, resetAll, focusWidget,
+    setClockAnchor, setCalendarAnchor, setClockWidget, setCalendarWidget, clockBindings, calendarBindings } = useDesktopWidgetDrag(covered, announce, activeWindow);
   return (
-    <section className="desktop-home" aria-label={copy.label} tabIndex={0} inert={covered}>
+    <section className="desktop-home" ref={setHome} aria-label={copy.label} tabIndex={0} inert={covered}>
       <div className="desktop-home__layout">
-        <DesktopWidgets locale={locale} copy={copy}>
+        <DesktopWidgets locale={locale} copy={copy} instructions={instructions}
+          setClockAnchor={setClockAnchor} setCalendarAnchor={setCalendarAnchor} setClockWidget={setClockWidget} setCalendarWidget={setCalendarWidget}
+          clockBindings={clockBindings} calendarBindings={calendarBindings}>
           <div className="desktop-home__brand">
             <div className="desktop-home__logo-wrap">
               {/* A local, lossless WebP made from assets/branding/same-studio-orbit-master.png. */}
@@ -138,6 +221,18 @@ export const DesktopHome = memo(function DesktopHome({ locale, copy, motto, cove
           </div>
         </DesktopWidgets>
       </div>
+      <span className="desktop-sr-only" id={instructions}>{copy.widgetInstructions}</span>
+      <span className="desktop-sr-only" role="status" aria-atomic="true">
+        {phase?.kind === "dragging" ? (phase.keyboard ? copy.widgetMoving : null) : outcome && copy[outcomeMessage[outcome.kind]]}
+      </span>
+      {menu && !covered && <WidgetActions menu={menu} copy={copy}
+        onMove={() => { setOutcome(null); startKeyboardMove(menu.id); }}
+        onReset={() => { resetWidget(menu.id); focusWidget(menu.id); }}
+        onResetAll={() => { resetAll(); focusWidget(menu.id); }}
+        onClose={() => {
+          closeMenu();
+          if (document.activeElement?.closest("[data-widget-actions]")) focusWidget(menu.id);
+        }} />}
     </section>
   );
 });
