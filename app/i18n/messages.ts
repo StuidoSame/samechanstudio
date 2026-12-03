@@ -19,7 +19,6 @@ const partialMessages: Record<Locale, DeepPartial<TranslationMessages>> = {
 
 const warnedMissingKeys = new Set<string>();
 const validatedLocales = new Set<Locale>();
-const DEVICE_IDS = ["phone", "tablet", "watch"] as const;
 
 function assertMeaningfulLines(
   locale: Locale,
@@ -45,41 +44,6 @@ function assertMeaningfulLines(
 
 function assertLocaleShape(locale: Locale, messages: TranslationMessages) {
   if (validatedLocales.has(locale)) return;
-
-  DEVICE_IDS.forEach((deviceId, deviceIndex) => {
-    const copy = messages.devicePhilosophy[deviceId];
-    const expectedIndex = String(deviceIndex + 1).padStart(2, "0");
-
-    if (copy.index !== expectedIndex || !copy.label.trim()) {
-      throw new Error(
-        `Translation "${locale}.devicePhilosophy.${deviceId}" has an invalid index or label.`,
-      );
-    }
-
-    assertMeaningfulLines(
-      locale,
-      `devicePhilosophy.${deviceId}.titleLines`,
-      copy.titleLines,
-    );
-    assertMeaningfulLines(
-      locale,
-      `devicePhilosophy.${deviceId}.descriptionLines`,
-      copy.descriptionLines,
-    );
-  });
-
-  if (
-    messages.dailyQuestion.questions.length !== 7 ||
-    messages.dailyQuestion.examples.length !== 7 ||
-    messages.dailyQuestion.examples.some(
-      (examples) =>
-        examples.length === 0 || examples.some((example) => !example.trim()),
-    )
-  ) {
-    throw new Error(
-      `Translation "${locale}.dailyQuestion" has an invalid weekly structure.`,
-    );
-  }
 
   if (
     messages.support.faq.length !== 12 ||
