@@ -1,10 +1,10 @@
 # 다음 작업
 
-## Phase 1 — UNUSED CODE & ASSET CLEANUP · 승인 대기
+## Phase 2 — CODE STRUCTURE & REFACTORING · 승인 대기
 
-1. 별도 사용자 승인 후 [Phase 0 기준선](FINAL_STABILIZATION_BASELINE.md)과 `outputs/stabilization-baseline/phase1-candidates.json`에서 `SAFE_CANDIDATE` 7개의 동적 import, 공개 URL, 빌드, SSR, 테스트, 매니페스트 참조를 다시 확인한다. 143,554 B는 해당 파일의 크기 합이다.
-2. `NEEDS_REVIEW` 10개의 외부 링크·CSS 계약·출처를 확인하고, `PROTECTED` 548개와 기존 사용자 변경을 보존한다. 목록에 없는 파일은 개별 증거와 승인 범위를 확인한다.
-3. Phase 0과 비교할 증거는 `outputs/stabilization-baseline/`에 있다. 인트로 CLS와 초기 이미지 크기는 Phase 3, Next 감사 경고의 운영 도달성은 Phase 4의 우선 검토 항목이다.
+1. 별도 승인 후 `DesktopExperience`, `desktopState`, `PageTransitionProvider`의 창·탐색 경계를 우선 검토한다. 홈 준비 표식, history, Genie, 창 독립 상태, compact 전환을 실제 동작과 대조한다. [Phase 1 결과와 우선순위](FINAL_STABILIZATION_PHASE_1.md).
+2. Dock·위젯·게임 입력 및 오디오 수명주기와 저장 계약은 현재 동작을 기준으로 조사한다. `outputs/stabilization-phase1/`의 단위·브라우저·빌드 증거 및 기존 Rhythm 작업을 보존한다. 이번 빌드 미리보기는 http://127.0.0.1:3011/ 이다.
+3. 인트로 CLS와 초기 이미지 크기는 Phase 3, Next 권고의 실제 운영 도달성은 Phase 4에서 검토한다. 외부 사용 미확인 공개 에셋은 Phase 1 후보 기록을 따른다. [Phase 0 기준선](FINAL_STABILIZATION_BASELINE.md).
 
 ## 데스크톱 위젯 배치 후속
 

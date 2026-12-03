@@ -45,9 +45,9 @@ codex mcp get same-studio-graft
 | MCP tool | 인자 예시 / CLI 대응 |
 | --- | --- |
 | `graft_repo_map` | `{ "max_dirs": 16 }` / `node scripts/graft.mjs map` |
-| `graft_find_code` | `{ "query": "HomeExperience", "limit": 3 }` / `ask "HomeExperience" --limit 3` |
+| `graft_find_code` | `{ "query": "DesktopExperience", "limit": 3 }` / `ask "DesktopExperience" --limit 3` |
 | `graft_find_all` | `{ "pattern": "createPageMetadata", "fixed": true, "in": "app" }` / `grep createPageMetadata` |
-| `graft_file_api` | `{ "file": "app/components/HomeExperience.tsx" }` / `skeleton app/components/HomeExperience.tsx` |
+| `graft_file_api` | `{ "file": "app/components/desktop/DesktopExperience.tsx" }` / `skeleton app/components/desktop/DesktopExperience.tsx` |
 | `graft_trace_calls` | `{ "symbol": "createPageMetadata", "direction": "in" }` / `callers createPageMetadata` |
 | `graft_check_freshness` | `{}` / `check` |
 

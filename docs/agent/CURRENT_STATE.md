@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_1_PASS`
+
+- 이전 우주 홈페이지 전용 코드와 검사, 초기 템플릿 아이콘, Finder 파일 30개·275,678 B를 제거했다. 번역은 로케일당 93개 말단 키, 직접 의존성은 3개 제거했다. Phase 0 보호 대상 548개와 기존 Rhythm 작업을 보존했다. [정리 보고서와 삭제 기록](FINAL_STABILIZATION_PHASE_1.md).
+- 최종 빌드 9.462초, 692파일·957,662,831 B. Edge 13/13, Windows WebKit 142/142, 단위 320/320, HTML 28/28, 현지화 10/10, TypeScript 및 ESLint 통과. 물리 macOS·모바일 및 Next 경고의 운영 영향은 미확인이다.
+- 새 미리보기 http://127.0.0.1:3011/ 과 기존 3002를 확인했다. 제품 변경 시점 HEAD `035e123`. Push·배포는 0회이며 Phase 2는 별도 승인 대기다.
+
 2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_0_PASS`
 
 - 시작·측정 HEAD `bd5428c216a138683d8929faa8265ae4a9fcba0f`의 기존 미커밋 작업을 포함해 조사했다. 초기 파일 52,284개, Git 관리 파일 925개, 프로덕션 빌드 13.172초와 957,860,784 B, 제거 검토 우선 후보 7개와 추가 검토 10개를 기록했다. [Phase 0 기준선](FINAL_STABILIZATION_BASELINE.md).
