@@ -1,5 +1,11 @@
 # 다음 작업
 
+## 데스크톱 위젯 배치 후속
+
+1. 로컬 미리보기 http://127.0.0.1:3002/ 에서 시계와 달력을 길게 눌러 이동하고, 우클릭 또는 터치로 길게 누른 뒤 손을 떼어 개별·전체 초기화를 확인한다. 키보드는 위젯에 포커스한 뒤 Enter 또는 Space로 조작 메뉴를 열 수 있다.
+2. 실제 macOS 브라우저와 iOS·iPadOS·Android·폴더블에서 롱프레스, 회전, Safe Area, 핀치 확대와 보조 기술을 확인한다. [위젯 보고서](DESKTOP_WIDGET_DRAG_REPORT.md)의 Windows 및 에뮬레이터 검증을 실제 기기 검증으로 대체하지 않는다.
+3. 재검증은 `node scripts/verify-desktop-widgets-browser.mjs --engine msedge` 또는 `--engine webkit`을 사용한다. 별도 명시 요청 전 운영 배포와 push는 하지 않는다.
+
 ## 2048 Fluid Puzzle 후속
 
 1. [로컬 미리보기](http://127.0.0.1:3002/)의 Game → 2048에서 Soft & Cozy UI·실제 접촉 병합·생성·점수 효과·mobile swipe를 사용자 검토한다. [보고서](2048_FLUID_PUZZLE_REPORT.md)의 정상 속도 영상·프레임/입력 ledger를 재사용하며, 포화 입력 제한을 모두 수락된 입력으로 보고하지 않는다. Reduced Motion 설정을 강제로 바꾸지 않는다.

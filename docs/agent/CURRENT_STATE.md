@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_DRAGGABLE_WIDGETS_PARTIAL`
+
+- 시계와 달력에 독립적인 500ms 롱프레스 이동, 키보드 이동, 개별·전체 초기화를 추가했다. 기존 위젯 카드와 기본 배치를 사용한다. 작업 공간에 맞춰 위치를 보정하고 화면 유형별 상대 좌표를 저장한다. [구현·검증 보고서](DESKTOP_WIDGET_DRAG_REPORT.md).
+- Edge 55/55 및 Windows WebKit 45/45, 각각 5개 화면 표본과 런타임·HTTP 오류 0건. Edge CDP 터치로 이동·취소·초기화·컴팩트 스크롤을 확인했다. 단위 39, 현지화 10, 렌더링 HTML 28, 타입·관련 lint·프로덕션 빌드 통과. 실제 Mac·모바일·폴더블은 미검증이다.
+- 로컬 미리보기 http://127.0.0.1:3002/ 유지. 구현 커밋 `1d26a6a`. 최종 HEAD는 Git에서 확인한다. 기존 Rhythm Pop 작업 트리 변경을 보존했고 push·배포는 없었다.
+
 2026-12-03 KST · `WEBSITE_2048_FLUID_PUZZLE_PARTIAL`
 
 - 2048을 cream/peach/caramel·따뜻한 brown, 두 score counter·기록/도움말·square board로 개편했다. 기존 ID/엔진/v1 save는 보존하고, 실제 slide 접촉 이후 merge/spawn·점수 피드백을 실행한다. active1+pending2 FIFO이며 포화 제한을 수락 입력과 구분한다. [원인·구현·검증 보고서](2048_FLUID_PUZZLE_REPORT.md).
