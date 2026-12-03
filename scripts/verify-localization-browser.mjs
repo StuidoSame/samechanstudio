@@ -35,7 +35,7 @@ async function loadPlaywright() {
 
 const locales = [...SUPPORTED_LOCALES];
 const fontFamilies = { ko: "NanumSquareRound", en: "Nunito", ja: "Zen Maru Gothic", "zh-CN": "Resource Han Rounded CN", "zh-TW": "Chiron GoRound TC" };
-const fontSamples = { ko: "가나다", en: "SAME STUDIO", ja: "日本語、。", "zh-CN": "简体中文，。", "zh-TW": "繁體中文，。" };
+const fontSamples = { ko: "가나다한글", en: "SAME Studio", ja: "ひらがなカタカナ日本語、。", "zh-CN": "简体中文，中国发展。", "zh-TW": "繁體中文，臺灣學習。" };
 const fontSizes = ["small", "medium", "large", "extra-large"];
 const themes = ["system", "light", "dark"];
 const gameIds = ["minesweeper", "game-2048", "rhythm"];
@@ -47,7 +47,7 @@ const viewportCases = [
   { width: 390, height: 844, locale: "ja", font: "extra-large", theme: "system", risk: "Japanese + XL" },
   { width: 430, height: 932, locale: "zh-TW", font: "extra-large", theme: "light", risk: "Traditional Chinese + XL" },
   { width: 844, height: 390, locale: "en", font: "large", theme: "system", risk: "landscape" },
-  { width: 360, height: 800, locale: "zh-CN", font: "large", theme: "dark", risk: "Simplified Chinese + dark" },
+  { width: 360, height: 800, locale: "zh-CN", font: "extra-large", theme: "dark", risk: "Simplified Chinese + XL + dark" },
   { width: 720, height: 900, locale: "ja", font: "large", theme: "dark", risk: "foldable inner" },
   { width: 768, height: 1024, locale: "zh-TW", font: "large", theme: "dark", risk: "tablet portrait + XL copy" },
   { width: 1024, height: 768, locale: "ko", font: "medium", theme: "system", risk: "tablet landscape" },
@@ -222,6 +222,16 @@ async function selectAppearance(page, setting, value) {
   await page.waitForFunction(([dataKey, expected]) => document.documentElement.dataset[dataKey] === expected, [key, value]);
 }
 
+async function testSystemAppearance(page) {
+  await selectAppearance(page, "theme", "system");
+  for (const colorScheme of ["dark", "light"]) {
+    await page.emulateMedia({ colorScheme });
+    await page.waitForFunction(value => document.documentElement.dataset.theme === value, colorScheme);
+    check(`System appearance reacts to a ${colorScheme} media preference`, await page.locator("html").getAttribute("data-theme-preference") === "system");
+  }
+  await page.emulateMedia({ colorScheme: null });
+}
+
 async function checkFonts(page, locale) {
   const family = fontFamilies[locale];
   const result = await page.evaluate(async ({ family, sample }) => {
@@ -239,17 +249,25 @@ async function checkFonts(page, locale) {
   return result;
 }
 
-async function capturePlatformFonts(page, locale, target = ".desktop-menu__items > button:nth-child(2)", sampleLabel) {
-  if (engine !== "msedge") return { status: "SKIP", reason: "Chromium CDP is available only in the Edge run" };
+async function readPlatformFonts(page, target) {
   const session = await page.context().newCDPSession(page);
   try {
     await session.send("DOM.enable");
     await session.send("CSS.enable");
     const { root: documentNode } = await session.send("DOM.getDocument");
     const { nodeId } = await session.send("DOM.querySelector", { nodeId: documentNode.nodeId, selector: target });
-    if (!nodeId) return { status: "UNKNOWN", reason: "font target node not found" };
+    if (!nodeId) throw new Error(`Font target ${target} not found`);
     const result = await session.send("CSS.getPlatformFontsForNode", { nodeId });
-    const fonts = (result.fonts ?? []).map(font => ({ familyName: font.familyName, isCustomFont: font.isCustomFont, glyphCount: font.glyphCount }));
+    return (result.fonts ?? []).map(font => ({ familyName: font.familyName, isCustomFont: font.isCustomFont, glyphCount: font.glyphCount }));
+  } finally {
+    await session.detach();
+  }
+}
+
+async function capturePlatformFonts(page, locale, target = ".desktop-menu__items > button:nth-child(2)", sampleLabel) {
+  if (engine !== "msedge") return { status: "SKIP", reason: "Chromium CDP is available only in the Edge run" };
+  try {
+    const fonts = await readPlatformFonts(page, target);
     const expectedFamily = fontFamilies[locale];
     // The official font name table can add a subfamily suffix.
     const matches = font => font.isCustomFont && font.glyphCount > 0 && font.familyName.startsWith(expectedFamily);
@@ -260,8 +278,6 @@ async function capturePlatformFonts(page, locale, target = ".desktop-menu__items
   } catch (error) {
     if (report.failures.some(item => error.message.startsWith(item.name))) throw error;
     return { status: "UNKNOWN", reason: safeText(error.message) };
-  } finally {
-    await session.detach();
   }
 }
 
@@ -307,6 +323,51 @@ async function screenshot(locator, filename) {
   await mkdir(dirname(path), { recursive: true });
   await locator.screenshot({ path, animations: "disabled", timeout: 20_000 });
   report.screenshots.push(relative(process.cwd(), path).split(sep).join("/"));
+}
+
+async function fontFailureSuite(browser) {
+  const context = await browser.newContext({ locale: "zh-TW", viewport: { width: 390, height: 844 }, colorScheme: "dark", reducedMotion: "reduce" });
+  const blockedFonts = new Set();
+  await context.route("**/fonts/rounded/chiron-goround-tc/*.woff2", route => {
+    blockedFonts.add(new URL(route.request().url()).pathname);
+    return route.abort();
+  });
+  await context.addCookies([{ name: "same-studio-locale-v1", value: "zh-TW", url: base }]);
+  try {
+    const page = await context.newPage();
+    page.on("pageerror", error => report.errors.push({ kind: "font-failure-page", message: safeText(error.message) }));
+    await page.goto(`${base}/`);
+    await pageReady(page);
+    const probes = { localized: "繁體中文臺灣學習", arrows: "←→↑↓", punctuation: "–—…・。", emoji: "🎵🥁", input: "Mapary 2026 龘こんにちは" };
+    const computed = await page.evaluate(async probes => {
+      const wrapper = document.createElement("div");
+      wrapper.lang = "zh-TW";
+      wrapper.setAttribute("aria-hidden", "true");
+      Object.assign(wrapper.style, { position: "fixed", clipPath: "inset(50%)", pointerEvents: "none" });
+      for (const [kind, text] of Object.entries(probes)) {
+        const probe = document.createElement("span");
+        probe.id = `font-fallback-${kind}`;
+        probe.textContent = text;
+        wrapper.append(probe);
+      }
+      document.body.append(wrapper);
+      wrapper.getBoundingClientRect();
+      await document.fonts.ready;
+      return { stack: getComputedStyle(wrapper).fontFamily, lang: document.documentElement.lang };
+    }, probes);
+    const samples = Object.fromEntries(await Promise.all(Object.keys(probes).map(async kind => [kind, await readPlatformFonts(page, `#font-fallback-${kind}`)])));
+    check("blocked Traditional Chinese font uses platform fallback while leaving local text and controls usable",
+      blockedFonts.size > 0 && computed.lang === "zh-TW" && computed.stack.includes(fontFamilies["zh-TW"])
+      && samples.localized.some(font => !font.isCustomFont && font.glyphCount > 0));
+    check("symbol, punctuation, emoji, and mixed-input samples produce glyph runs after a font failure",
+      Object.values(samples).every(fonts => fonts.some(font => font.glyphCount > 0)));
+    await openWindow(page, "contact");
+    await page.locator("#contact-message").fill(probes.input);
+    check("mixed user input stays intact when a regional font fails", await page.locator("#contact-message").inputValue() === probes.input);
+    report.fontFailure = { blockedFonts: [...blockedFonts], computed, samples };
+  } finally {
+    await context.close();
+  }
 }
 
 async function openWindow(page, id) {
@@ -549,6 +610,7 @@ async function runFontThemeMatrix(page) {
     await pulto.locator(".studio-window__controls button").nth(1).click();
     await page.waitForFunction(() => document.querySelector('[data-window-id="pulto"]')?.dataset.state === "minimized");
   }
+  const expectedOpenWindows = windowIds.filter(id => id !== "pulto");
   let tested = 0;
   for (const locale of locales) {
     await selectLocale(page, locale);
@@ -590,9 +652,12 @@ async function runFontThemeMatrix(page) {
             };
           });
         });
+        const expectedWindowsOpen = visibleWindowGeometry.length === expectedOpenWindows.length
+          && expectedOpenWindows.every(id => visibleWindowGeometry.some(item => item.id === id));
+        const unusableWindows = visibleWindowGeometry.filter(item => item.ariaHidden === "true" || !item.inViewport || !item.controlsFit);
         const stateRetained = contactRetained && maparySelected && pultoMinimized && aboutMaximized && documentsRetained
-          && visibleWindowGeometry.length === 8 && visibleWindowGeometry.every(item => item.ariaHidden !== "true" && item.inViewport && item.controlsFit);
-        check(`state and open-window geometry survive ${locale}/${font}/${theme}`, stateRetained, { locale, font, theme, contactRetained, maparySelected, pultoMinimized, aboutMaximized, documentsRetained, visibleWindowCount: visibleWindowGeometry.length });
+          && expectedWindowsOpen && unusableWindows.length === 0;
+        check(`state and open-window geometry survive ${locale}/${font}/${theme}`, stateRetained, { locale, font, theme, contactRetained, maparySelected, pultoMinimized, aboutMaximized, documentsRetained, visibleWindows: visibleWindowGeometry.map(item => item.id), unusableWindows });
         if (font === "extra-large" && theme === "dark") {
           await screenshot(page.locator('[data-window-id="contact"]'), `${locale}/contact-xl-dark.png`);
           await screenshot(page.locator('[data-window-id="privacy"]'), `${locale}/privacy-xl-dark.png`);
@@ -733,6 +798,8 @@ async function main() {
 
     await testStateRetention(page, context);
     if (engine === "msedge" && !smoke) {
+      await fontFailureSuite(browser);
+      await testSystemAppearance(page);
       await testFullLocaleScreenshots(page);
       await runFontThemeMatrix(page);
       await runViewportMatrix(page, viewportCases);
