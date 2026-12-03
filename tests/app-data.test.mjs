@@ -5,7 +5,6 @@ import { access, readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { apps } from "../app/lib/apps.ts";
-import { getAppDetailPlatforms } from "../app/lib/appDetailCapabilities.ts";
 import {
   DETAIL_SCREEN_ORDER,
   getAppScreenshotSet,
@@ -13,13 +12,7 @@ import {
   resolveScreenshotLocale,
 } from "../app/lib/appScreenshots.ts";
 import screenshotFiles from "../app/lib/screenshotFiles.json" with { type: "json" };
-import { APP_TRANSLATION_IDS } from "../app/i18n/types.ts";
 import { SEO_CONTENT } from "../app/lib/seo.ts";
-import { ko } from "../app/i18n/locales/ko.ts";
-import { en } from "../app/i18n/locales/en.ts";
-import { ja } from "../app/i18n/locales/ja.ts";
-import { zhCN } from "../app/i18n/locales/zh-CN.ts";
-import { zhTW } from "../app/i18n/locales/zh-TW.ts";
 
 test("keeps the screenshot manifest in sync with the actual numbered PNGs", () => {
   execFileSync(process.execPath, [
@@ -49,26 +42,6 @@ test("uses the current official app names and icon files", async () => {
     assert.equal(app.icon, icon);
     await access(new URL(`../public${icon}`, import.meta.url));
   }
-});
-
-test("cosmic showcase reuses two independent background materials without app-planet mappings", async () => {
-  const css = await readFile(new URL("../app/components/app-carousel/cosmic-showcase.css", import.meta.url), "utf8");
-  const paths = [...css.matchAll(/background-image: url\("([^"]+)"\)/g)].map(([, path]) => path);
-  assert.deepEqual(paths, ["/assets/cosmic-planets/moon.svg", "/assets/cosmic-planets/gas.svg"]);
-  assert.doesNotMatch(css, /data-planet|showcase-planets\//);
-  const hashes = new Set();
-  let totalBytes = 0;
-  for (const path of paths) {
-    const svg = await readFile(new URL(`../public${path}`, import.meta.url), "utf8");
-    assert.match(svg, /^<svg[^>]+viewBox="0 0 320 320">/);
-    assert.match(svg, /<feDistantLight azimuth="225" elevation="48"\/>/);
-    assert.match(svg, /<\/svg>\s*$/);
-    assert.doesNotMatch(svg, /<script|<animate|<foreignObject|\bhref=|url\((?!#)/i);
-    hashes.add(createHash("sha256").update(svg).digest("hex"));
-    totalBytes += Buffer.byteLength(svg);
-  }
-  assert.equal(hashes.size, 2);
-  assert.ok(totalBytes < 32_000, `background material budget: ${totalBytes}`);
 });
 
 test("keeps the seven remaining apps in their original relative order", () => {
@@ -146,7 +119,7 @@ test("resolves the exact assets for every app, locale and device", () => {
   }
 });
 
-test("uses app platform data as the platform-logo source of truth", () => {
+test("keeps supported platforms in the active app catalog", () => {
   for (const app of apps) {
     assert.deepEqual(
       app.platforms,
@@ -154,26 +127,6 @@ test("uses app platform data as the platform-logo source of truth", () => {
       app.id,
     );
   }
-});
-
-test("detail platform badges follow catalog support without inventing store links", () => {
-  for (const app of apps) {
-    const platforms = getAppDetailPlatforms(app);
-    assert.deepEqual(platforms.map(({ platform }) => platform), app.platforms, app.id);
-    assert.equal(platforms[0].url, app.appStoreUrl, app.id);
-    assert.equal(platforms[1].url, app.googlePlayUrl, app.id);
-  }
-  for (const id of ["tocklist", "skkoo"]) {
-    const app = apps.find((candidate) => candidate.id === id);
-    assert.equal(app.googlePlayUrl, undefined);
-    assert.equal(getAppDetailPlatforms(app)[1].url, undefined);
-  }
-  const sample = apps[0];
-  assert.deepEqual(getAppDetailPlatforms({ ...sample, platforms: ["android", "apple", "android"] })
-    .map(({ platform }) => platform), ["apple", "android"]);
-  assert.deepEqual(getAppDetailPlatforms({ ...sample, platforms: ["apple"] })
-    .map(({ platform }) => platform), ["apple"]);
-  assert.ok(getAppDetailPlatforms({ ...sample, id: "unknown" }).every(({ url }) => url === undefined));
 });
 
 test("keeps every app icon loadable", async () => {
@@ -201,12 +154,8 @@ test("TOCOBI preserves its identity, icon and store URL", () => {
   assert.equal(app.googlePlayUrl, undefined);
 });
 
-test("all five locale detail and SEO catalogs match the remaining apps", () => {
+test("all five SEO catalogs match the remaining apps", () => {
   const expected = apps.map((app) => app.id).sort();
-  assert.deepEqual([...APP_TRANSLATION_IDS].sort(), expected);
-  for (const messages of [ko, en, ja, zhCN, zhTW]) {
-    assert.deepEqual(Object.keys(messages.appDetail.apps).sort(), expected);
-  }
   for (const seo of Object.values(SEO_CONTENT)) {
     assert.deepEqual(Object.keys(seo.home.appDescriptions).sort(), expected);
     assert.match(seo.home.appDescriptions.tocklist, /TOCOBI/);

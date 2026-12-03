@@ -57,18 +57,18 @@
 }
 
 /* Persistent navigation stays still so a second pointer activation remains reliable. */
-body[data-warp-motion="full"][data-warp-phase="departing"] :is(.archive-main, .carousel-stage, .studio-about, .device-showcase, .contact-section) {
+body[data-warp-motion="full"][data-warp-phase="departing"] .archive-main {
   transform-origin: 50% 50%;
   animation: cosmic-warp-depart var(--warp-departure) cubic-bezier(.3, 0, .65, .7) both !important;
 }
 
-body[data-warp-motion="full"][data-warp-phase="travelling"] :is(.archive-main, .carousel-stage, .studio-about, .device-showcase, .contact-section) {
+body[data-warp-motion="full"][data-warp-phase="travelling"] .archive-main {
   transform-origin: 50% 50%;
   transform: perspective(1200px) translateZ(-70px) scale(.97);
   opacity: .82;
 }
 
-body[data-warp-motion="full"][data-warp-phase="arriving"] :is(.archive-main, .carousel-stage, .studio-about, .device-showcase, .contact-section) {
+body[data-warp-motion="full"][data-warp-phase="arriving"] .archive-main {
   transform-origin: 50% 50%;
   animation: cosmic-warp-arrive var(--warp-arrival) cubic-bezier(.2, .65, .25, 1) both !important;
 }

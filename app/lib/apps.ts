@@ -113,5 +113,3 @@ export const apps: AppItem[] = [
     screen: "waesseum",
   },
 ];
-
-export const DEFAULT_APP_INDEX = 0;

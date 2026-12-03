@@ -52,9 +52,9 @@ function request(method, params) {
 }
 const cases = [
   ["graft_repo_map", { max_dirs: 16 }, /app\/components\//],
-  ["graft_find_code", { query: "HomeExperience", limit: 2 }, /HomeExperience\.tsx/],
+  ["graft_find_code", { query: "DesktopExperience", limit: 2 }, /DesktopExperience\.tsx/],
   ["graft_find_all", { pattern: "createPageMetadata", fixed: true, in: "app" }, /app\/lib\/seo\.ts/],
-  ["graft_file_api", { file: "app/components/HomeExperience.tsx" }, /function HomeExperience/],
+  ["graft_file_api", { file: "app/components/desktop/DesktopExperience.tsx" }, /function DesktopExperience/],
   ["graft_trace_calls", { symbol: "createPageMetadata", direction: "in" }, /app\/page\.tsx/],
   ["graft_check_freshness", {}, /graph check: OK/],
 ];
