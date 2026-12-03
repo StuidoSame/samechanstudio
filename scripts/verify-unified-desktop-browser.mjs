@@ -17,6 +17,7 @@ assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(baseUrl.hostname), "Use a
 const engine = option("--engine", "webkit");
 assert.ok(["webkit", "msedge", "chrome", "chromium"].includes(engine), `Unsupported --engine: ${engine}`);
 const output = resolve(option("--output", `outputs/unified-desktop/${engine}`));
+const screenshots = !args.includes("--no-screenshots");
 const bundledBrowsers = resolve("outputs/tools/dock-playwright/browsers");
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(bundledBrowsers)) {
   process.env.PLAYWRIGHT_BROWSERS_PATH = bundledBrowsers;
@@ -37,6 +38,7 @@ const { webkit, chromium } = await loadPlaywright();
 const report = {
   status: "RUNNING",
   engine,
+  platform: process.platform,
   base,
   checks: [],
   errors: [],
@@ -44,6 +46,7 @@ const report = {
   screenshots: [],
   viewportResults: [],
   parityComparisons: [],
+  entryAnimations: [],
   fallback: [],
 };
 await mkdir(output, { recursive: true });
@@ -276,6 +279,7 @@ function compareVisualSignature(internal, direct, type, viewport) {
 }
 
 async function screenshot(name, target = page) {
+  if (!screenshots) return;
   const path = resolve(output, `${name}.png`);
   await target.screenshot({ path, animations: "disabled" });
   report.screenshots.push(path);
@@ -489,6 +493,7 @@ try {
       await waitForDesktop(type);
       await assertSingleDirectWindow(type);
       const entry = await page.evaluate(requestedType => window.__sameStudioWindowEntries.find(item => item.id === requestedType), type);
+      report.entryAnimations.push({ type, viewport, entry: entry ?? null });
       assert.ok(entry?.startedAt !== undefined && entry.endedAt !== null, `${type}: direct route records window animation start and end`);
       assert.ok(entry.durationMs >= 150 && entry.durationMs <= 1_500, `${type}: normal window entrance runs for a finite duration`);
       assert.ok(entry.elapsedTimeMs >= 150 && entry.elapsedTimeMs <= 1_500, `${type}: animationend reports its actual elapsed duration`);

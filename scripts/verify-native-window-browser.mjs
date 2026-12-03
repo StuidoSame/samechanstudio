@@ -21,6 +21,8 @@ assert.ok(["system", "no-preference"].includes(motion), "Use --motion system or 
 const engine = option("--engine", "webkit");
 assert.ok(["webkit", "msedge", "chrome", "chromium"].includes(engine), `Unsupported browser engine: ${engine}`);
 const output = resolve(option("--output", `outputs/native-window-qa/${engine}`));
+const screenshots = !args.includes("--no-screenshots");
+const captureVideo = !args.includes("--no-video");
 const modulePath = option("--module");
 const bundledBrowsers = resolve("outputs/tools/dock-playwright/browsers");
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(bundledBrowsers)) {
@@ -40,6 +42,7 @@ const report = {
   status: "RUNNING",
   startedAt: new Date().toISOString(),
   engine,
+  platform: process.platform,
   motionProfile: motion,
   systemBaseline: null,
   target: `${baseUrl.origin}/`,
@@ -136,7 +139,7 @@ try {
     viewport: { width: 1440, height: 900 },
     // null tells Playwright to leave the platform media preference in effect.
     reducedMotion: motion === "system" ? null : "no-preference",
-    recordVideo: { dir: resolve(output, "videos"), size: { width: 1440, height: 900 } },
+    recordVideo: captureVideo ? { dir: resolve(output, "videos"), size: { width: 1440, height: 900 } } : undefined,
   });
   context.setDefaultTimeout(12_000);
   const touchIconResponse = await context.request.get(`${base}/assets/favicon/orbit-v1/apple-touch-icon.png`, { timeout: 10_000 });
@@ -500,6 +503,12 @@ try {
   const settingPanel = id => setting(id).locator('[role="menu"]');
   const dockIcon = id => dock(id).locator(".studio-desktop__dock-icon");
   const control = (id, index) => win(id).locator(`.studio-window__controls button:nth-of-type(${index})`);
+  const takeScreenshot = async name => {
+    if (!screenshots) return;
+    const path = resolve(output, "screenshots", name);
+    await page.screenshot({ path });
+    report.screenshots.push(relative(process.cwd(), path).split(sep).join("/"));
+  };
   const checkWindowCount = async () => {
     const count = await page.locator("[data-window-id]").count();
     assert.equal(count, windowIds.length + 4, "the desktop keeps one registered window for every legacy app and four playable apps");
@@ -521,6 +530,10 @@ try {
       const element = document.querySelector(`[data-window-id="${expectedId}"]`);
       return element?.dataset.state === expectedState && element.dataset.windowMotion === "idle";
     }, { id, expectedState: state }, { timeout: 15_000 });
+  }
+
+  async function waitMotionPhase(id, phase) {
+    await page.locator(`[data-window-id="${id}"][data-window-motion="${phase}"]`).waitFor();
   }
 
   async function waitForRootClosed() {
@@ -1339,6 +1352,111 @@ try {
     await closeWindow(id);
   }
 
+  {
+    const id = "about";
+    const floor = await motionCount(id);
+    await dock(id).press("Enter");
+    await waitMotionPhase(id, "opening");
+    // The launcher hands focus to the title bar on the next frame. Wait for
+    // that handoff so it cannot steal the focus of the close key press.
+    await page.waitForFunction(expected => document.activeElement?.matches(
+      `[data-window-id="${expected}"] .studio-window__titlebar`), id);
+    const opening = await latestMotion(id, floor);
+    await control(id, 1).press("Enter");
+    await waitMotionIdle(id, "closed");
+    const closing = await waitMotionOutcome(id, opening.sequence);
+    const interruptedOpening = await page.evaluate(sequence => {
+      const record = window.__sameStudioNativeWindowQA.motions.find(item => item.sequence === sequence);
+      return { outcome: record.outcome, cancelledBox: record.cancelledBox };
+    }, opening.sequence);
+    assert.equal(interruptedOpening.outcome, "cancelled", "closing during entry cancels the opening animation");
+    assert.equal(closing.animationId, `native-window:${id}:closing`);
+    assert.equal(closing.outcome, "finished");
+    for (const key of ["left", "top", "width", "height"]) {
+      assert.ok(Math.abs(closing.firstFrameBox[key] - interruptedOpening.cancelledBox[key]) <= 2,
+        `closing continues from the interrupted opening's painted ${key}`);
+    }
+    await checkWindowCount();
+    addCheck("keyboard close interrupts opening from its painted bounds and returns the Window to closed", true, {
+      interruptedOpening, closing: primaryMotionMetrics(closing),
+    });
+  }
+
+  {
+    const id = "about";
+    await openFromDock(id);
+    const original = await readBounds(id);
+    const resize = win(id).locator(".studio-window__resize");
+    const handle = await resize.boundingBox();
+    assert.ok(handle, "floating Window has a pointer resize handle");
+    const x = handle.x + handle.width / 2;
+    const y = handle.y + handle.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    let resized;
+    let minimized;
+    try {
+      await page.mouse.move(x + 54, y + 44, { steps: 4 });
+      await page.waitForFunction(({ id: expectedId, width, height }) => {
+        const element = document.querySelector(`[data-window-id="${expectedId}"][data-dragging="true"]`);
+        const bounds = element?.getBoundingClientRect();
+        return bounds && bounds.width >= width + 25 && bounds.height >= height + 20;
+      }, { id, width: original.width, height: original.height });
+      resized = await readBounds(id);
+      const floor = await motionCount(id);
+      await control(id, 2).press("Enter");
+      await waitMinimized(id);
+      minimized = await waitMotionOutcome(id, floor);
+      assert.equal(minimized.animationId, `native-window:${id}:minimizing`);
+      assert.equal(minimized.outcome, "finished");
+      assert.notEqual(await win(id).getAttribute("data-dragging"), "true");
+      for (const key of ["left", "top", "width", "height"]) {
+        assert.ok(Math.abs(minimized.firstFrameBox[key] - resized[key]) <= 1.5,
+          `resize interruption starts Genie at the visible ${key} (${minimized.firstFrameBox[key]} vs ${resized[key]})`);
+      }
+    } finally {
+      await page.mouse.up();
+    }
+    await openFromDock(id);
+    const restored = await readBounds(id);
+    for (const key of ["left", "top", "width", "height"]) {
+      assert.ok(Math.abs(restored[key] - original[key]) <= 1.5, `restore returns to the last committed ${key}`);
+    }
+    await closeWindow(id);
+    addCheck("keyboard minimize begins at the visible resize preview and restores the last committed bounds", true, {
+      original, resized, restored, minimizing: primaryMotionMetrics(minimized),
+    });
+  }
+
+  {
+    const first = "mapary";
+    const second = "pulto";
+    const firstFloor = await motionCount(first);
+    const secondFloor = await motionCount(second);
+    await dock(first).press("Enter");
+    await waitMotionPhase(first, "opening");
+    await dock(second).press("Enter");
+    await waitMotionPhase(second, "opening");
+    await waitMotionIdle(first);
+    await waitMotionIdle(second);
+    const firstOpening = await waitMotionOutcome(first, firstFloor);
+    const secondOpening = await waitMotionOutcome(second, secondFloor);
+    assert.equal(firstOpening.outcome, "finished");
+    assert.equal(secondOpening.outcome, "finished");
+    assert.ok(firstOpening.createdAt < secondOpening.createdAt && secondOpening.createdAt < firstOpening.finishedAt,
+      "two Window opening animations really overlap");
+    assert.ok(await win(second).evaluate(element => element.classList.contains("is-active")), "latest launcher activates the top Window");
+    await dock(first).press("Enter");
+    await page.waitForFunction(expected => document.querySelector(`[data-window-id="${expected}"]`)?.classList.contains("is-active"), first);
+    assert.equal(await motionCount(first), firstOpening.sequence, "activating an existing Window creates no extra entry animation");
+    await closeWindow(first);
+    await closeWindow(second);
+    addCheck("overlapping Window openings settle independently and activation reuses the existing Window", true, {
+      first: { createdAt: firstOpening.createdAt, finishedAt: firstOpening.finishedAt },
+      second: { createdAt: secondOpening.createdAt, finishedAt: secondOpening.finishedAt },
+    });
+  }
+
   // Multiple actual windows can coexist. A sibling remains open at the same
   // bounds while another is minimized, restored and closed.
   {
@@ -1369,6 +1487,18 @@ try {
     await waitMotionIdle(id);
     await closeWindow(id);
     addCheck("a maximized window returns maximized at the same bounds after Genie", true);
+
+    await openFromDock(id);
+    await control(id, 3).click();
+    await waitMotionIdle(id);
+    assert.ok(await win(id).evaluate(element => element.classList.contains("is-maximized")));
+    await closeWindow(id);
+    await openFromDock(id);
+    assert.ok(await win(id).evaluate(element => element.classList.contains("is-maximized")), "closing and reopening preserve the maximize bookmark");
+    await control(id, 3).click();
+    await waitMotionIdle(id);
+    await closeWindow(id);
+    addCheck("closing a maximized Window completes its motion and reopening preserves its maximize bookmark", true);
   }
 
   // A real viewport change and an appearance preference update interrupt
@@ -1395,8 +1525,10 @@ try {
 
     const minimizeFloor = await motionCount(id);
     await control(id, 2).click();
-    await settingTrigger("font").click();
-    await settingPanel("font").locator('[data-setting-value="extra-large"]').click();
+    // Keyboard input reaches the font option during its popover entrance.
+    // Mouse actionability would wait for that separate animation to settle.
+    await settingTrigger("font").press("Enter");
+    await settingPanel("font").locator('[data-setting-value="extra-large"]').press("Enter");
     await page.waitForFunction(() => document.documentElement.dataset.fontSize === "extra-large");
     await page.waitForFunction(expected => {
       const node = document.querySelector(`[data-window-id="${expected}"]`);
@@ -1434,7 +1566,7 @@ try {
   await sourceEvidence("apps", appsFromMenu.motion, "menu", "opening", appsFromMenu.sourceLabel);
   await checkWindowCount();
   addCheck("Apps opens from both its actual Dock icon and its separate desktop-menu item", true, { dockOrigin: "dock", menuOrigin: appsFromMenu.motion.source });
-  await page.screenshot({ path: resolve(output, "screenshots/all-nine-windows.png") });
+  await takeScreenshot("all-nine-windows.png");
 
   const sizeSamples = {};
   for (const size of metricFontSizes) {
@@ -1530,7 +1662,7 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
   await waitForAppearanceMotion();
   await recordDarkContrast();
-  await page.screenshot({ path: resolve(output, "screenshots/dark-nine-window-appearance.png") });
+  await takeScreenshot("dark-nine-window-appearance.png");
 
   // The setting survives a full navigation, including the document-only
   // deletion page, and returns to the same direct support route on reload.
@@ -1554,7 +1686,7 @@ try {
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   assert.equal(await page.locator("html").getAttribute("data-font-size"), "extra-large");
   assert.equal(await page.locator("html").getAttribute("lang"), "zh-TW");
-  await page.screenshot({ path: resolve(output, "screenshots/direct-support-zh-tw-dark-xl.png") });
+  await takeScreenshot("direct-support-zh-tw-dark-xl.png");
   await control("support", 1).click();
   await waitForRootClosed();
   assert.equal(mainDeletionXL, deletionXL, "main persisted page and isolated deletion typography render the same Extra Large title size");
@@ -1629,7 +1761,7 @@ try {
   // dark, zh-TW and Extra Large are selected.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => document.querySelector(".studio-desktop")?.dataset.desktopLayout === "single");
-  await page.screenshot({ path: resolve(output, "screenshots/mobile-dark-zh-tw-xl.png") });
+  await takeScreenshot("mobile-dark-zh-tw-xl.png");
   await page.bringToFront();
   await page.waitForFunction(() => document.visibilityState === "visible" && document.hasFocus());
   await page.evaluate(() => document.fonts?.ready ?? Promise.resolve());
@@ -1671,7 +1803,7 @@ try {
     await ensureNoOverflow(width, height);
     await checkMenuPopoverBounds("font", width, height);
     if (width === 320 || width === 390 || width === 768 || width === 3440) {
-      await page.screenshot({ path: resolve(output, `screenshots/viewport-${width}x${height}.png`) });
+      await takeScreenshot(`viewport-${width}x${height}.png`);
     }
     const id = width <= 430 ? "support" : "mapary";
     await closeWindow(id);

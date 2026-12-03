@@ -16,24 +16,26 @@ const fullViewports = [
 const quickViewports = [[1280, 720], [320, 568], [844, 390], [1440, 900]];
 
 function parseArgs(argv) {
-  const options = { quick: false, output: "outputs/dock-browser" };
+  const options = { quick: false, screenshots: true, engine: "webkit", output: "outputs/dock-browser" };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--help" || arg === "-h") options.help = true;
     else if (arg === "--quick") options.quick = true;
-    else if (["--url", "--module", "--output"].includes(arg)) {
+    else if (arg === "--no-screenshots") options.screenshots = false;
+    else if (["--url", "--module", "--engine", "--output"].includes(arg)) {
       const value = argv[++index];
       if (!value || value.startsWith("--")) throw new Error(`${arg} requires a value`);
       options[arg.slice(2)] = value;
     } else throw new Error(`Unknown option: ${arg}`);
   }
   if (!options.help && !options.url) throw new Error("Pass an explicit local URL with --url");
+  if (!["webkit", "msedge"].includes(options.engine)) throw new Error("Use --engine webkit or --engine msedge");
   return options;
 }
 
 function usage() { return [
-  "Usage: npm run test:dock:browser -- --url http://127.0.0.1:3000 [--quick] [--module path] [--output dir]",
-  "Runs WebKit geometry checks at 19 viewports by default; --quick checks four representative sizes.",
+  "Usage: npm run test:dock:browser -- --url http://127.0.0.1:3000 [--engine webkit|msedge] [--quick] [--no-screenshots] [--module path] [--output dir]",
+  "Runs 19 viewport checks by default. Use --quick for four representative sizes.",
   "Playwright must already be available locally. This script never installs packages or downloads browsers.",
 ].join("\n"); }
 
@@ -127,18 +129,24 @@ async function main() {
   const reportPath = resolve(outputDir, "result.json");
   const viewports = options.quick ? quickViewports : fullViewports;
   const report = {
-    status: "RUNNING", startedAt: new Date().toISOString(), engine: "WebKit",
+    status: "RUNNING", startedAt: new Date().toISOString(), engine: options.engine === "webkit" ? "WebKit" : "Edge",
+    platform: process.platform,
     target: safeUrl(options.url), mode: options.quick ? "quick" : "full",
-    input: { locale: "ko-KR", deviceScaleFactor: 1, touchEnabled: false }, viewportCount: viewports.length,
+    input: { locale: "ko-KR", deviceScaleFactor: 1, touchEnabled: false, reducedMotion: "no-preference" }, viewportCount: viewports.length,
     results: [], consoleErrors: [], pageErrors: [], failedRequests: [], failures: [],
     output: relative(repoRoot, outputDir).split(sep).join("/"),
   };
   let browser;
   try {
-    const { webkit } = await loadPlaywright(options.module);
-    browser = await webkit.launch();
+    const { chromium, webkit } = await loadPlaywright(options.module);
+    browser = options.engine === "msedge" ? await chromium.launch({ channel: "msedge" }) : await webkit.launch();
     report.browserVersion = browser.version();
-    const context = await browser.newContext({ locale: "ko-KR", deviceScaleFactor: 1, viewport: { width: 1280, height: 720 } });
+    const context = await browser.newContext({
+      locale: report.input.locale,
+      deviceScaleFactor: report.input.deviceScaleFactor,
+      reducedMotion: report.input.reducedMotion,
+      viewport: { width: 1280, height: 720 },
+    });
     const page = await context.newPage();
     page.on("console", message => {
       if (message.type() !== "error") return;
@@ -164,8 +172,12 @@ async function main() {
         compact ? "single" : "floating", { timeout: 10_000 });
       await settleDock(page);
       await resetMagnification(page);
-      const result = { viewport: `${width}x${height}`, compact, checks: [], screenshot: `screenshots/dock-${width}x${height}.png` };
-      await page.screenshot({ path: resolve(screenshotsDir, `dock-${width}x${height}.png`), fullPage: false });
+      const result = { viewport: `${width}x${height}`, compact, checks: [] };
+      if (options.screenshots) {
+        const filename = `dock-${width}x${height}.png`;
+        await page.screenshot({ path: resolve(screenshotsDir, filename), fullPage: false });
+        result.screenshot = `screenshots/${filename}`;
+      }
       const base = await readGeometry(page);
       result.geometry = base;
       report.results.push(result);
