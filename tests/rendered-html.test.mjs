@@ -1068,7 +1068,7 @@ test("initializes and validates the saved font size before hydration", async () 
   });
   assert.deepEqual(executeFontSizeScript("invalid-size"), {
     fontSize: "medium",
-    persistedValues: ["medium"],
+    persistedValues: [],
   });
   assert.deepEqual(executeFontSizeScript(null, true), {
     fontSize: "medium",

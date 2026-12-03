@@ -29,11 +29,14 @@ for (const size of ["small", "medium", "large", "extra-large"]) test(`prepaint p
   assert.equal(f.dataset.fontSize, size);
   assert.ok(isFontSize(size));
 });
-test("invalid and unavailable preference storage remain usable", () => {
-  const bad = fixture({ [FONT_SIZE_STORAGE_KEY]: "invalid" });
+test("invalid and unavailable preference storage use view defaults without replacing saved values", () => {
+  const bad = fixture({ [FONT_SIZE_STORAGE_KEY]: "future-size", [THEME_STORAGE_KEY]: "dark" });
   initializeFontSize(bad.view, FONT_SIZE_STORAGE_KEY);
+  initializeTheme(bad.view, THEME_STORAGE_KEY);
   assert.equal(bad.dataset.fontSize, "medium");
-  assert.equal(bad.values.get(FONT_SIZE_STORAGE_KEY), "medium");
+  assert.equal(bad.values.get(FONT_SIZE_STORAGE_KEY), "future-size");
+  assert.equal(bad.dataset.theme, "dark");
+  assert.equal(bad.values.get(THEME_STORAGE_KEY), "dark");
   const denied = fixture({}, true, true);
   initializeTheme(denied.view, THEME_STORAGE_KEY);
   initializeFontSize(denied.view, FONT_SIZE_STORAGE_KEY);

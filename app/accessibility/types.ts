@@ -16,7 +16,6 @@ export function initializeFontSize(view: Window, storageKey: string) {
   try {
     const stored = view.localStorage.getItem(storageKey);
     if (stored === "small" || stored === "medium" || stored === "large" || stored === "extra-large") fontSize = stored;
-    else if (stored !== null) view.localStorage.setItem(storageKey, fontSize);
   } catch { /* Storage is optional. */ }
   view.document.documentElement.dataset.fontSize = fontSize;
 }
