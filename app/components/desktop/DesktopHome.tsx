@@ -211,8 +211,9 @@ export const DesktopHome = memo(function DesktopHome({ locale, copy, motto, cove
           clockBindings={clockBindings} calendarBindings={calendarBindings}>
           <div className="desktop-home__brand">
             <div className="desktop-home__logo-wrap">
-              {/* A local, lossless WebP made from assets/branding/same-studio-orbit-master.png. */}
-              <img className="desktop-home__logo" src="/assets/branding/same-studio-orbit.webp" width={720} height={687} alt="" decoding="async" fetchPriority="low" />
+              <img className="desktop-home__logo" src="/assets/branding/same-studio-orbit.webp"
+                srcSet="/assets/display/v1/studio-orbit-240.webp 240w, /assets/display/v1/studio-orbit-480.webp 480w, /assets/branding/same-studio-orbit.webp 720w"
+                sizes="(min-width: 900px) 232px, 156px" width={720} height={687} alt="" decoding="async" fetchPriority="low" />
             </div>
             <div className="desktop-home__identity">
               <p className="desktop-home__wordmark" lang="en">{STUDIO_INFORMATION.studioName}</p>

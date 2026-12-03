@@ -22,9 +22,12 @@ type DesktopDockProps = {
 function DockIcon({ id, icon }: { id: DesktopDockId; icon?: string }) {
   const source = id === "apps" ? "/assets/icons/apps-launcher.svg" : icon;
   if (source) {
+    const display = id === "mapary" || id === "zestoc" ? `/assets/display/v1/${id}` : null;
     // These are local official icons or the small, purpose-built launcher vector.
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={source} alt="" draggable={false} />;
+    return <img src={display ? `${display}-96.png` : source}
+      srcSet={display ? `${display}-96.png 96w, ${display}-240.png 240w` : undefined}
+      sizes={display ? "76px" : undefined} alt="" draggable={false} />;
   }
   if (id === "about") return <span className="studio-desktop__brand-icon" aria-hidden="true"><i /><i /><i /></span>;
   if (id === "contact") return <span className="studio-desktop__mail-icon" aria-hidden="true"><i /></span>;

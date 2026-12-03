@@ -269,7 +269,7 @@ test("desktop registry exposes eight dock actions and independent game windows",
   assert.deepEqual(THEME_PREFERENCES, ["light", "dark", "system"], "appearance exposes Light, Dark, and System");
   assert.match(menu, new RegExp(`<div class="desktop-menu__setting desktop-menu__setting--font"><button[^>]*aria-label="${appearance.textSize}"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"`));
   assert.match(menu, new RegExp(`<div class="desktop-menu__setting desktop-menu__setting--theme"><button[^>]*aria-label="${appearance.appearance}"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"`));
-  assert.match(html, /<a class="studio-desktop__wordmark desktop-menu__brand" href="\/"><img src="\/assets\/favicon\/orbit-v1\/favicon-512x512\.png" width="24" height="24" alt=""\/>SAME STUDIO<\/a>/);
+  assert.match(html, /<a class="studio-desktop__wordmark desktop-menu__brand" href="\/"><img src="\/assets\/favicon\/orbit-v1\/favicon-96x96\.png" width="24" height="24" alt=""\/>SAME STUDIO<\/a>/);
   assert.match(html, new RegExp(`<nav\\b[^>]*class="desktop-menu__items"[^>]*aria-label="${escapeSSRText(copy.menu.navigationLabel)}"`));
   assert.match(html, /<button[^>]*class="desktop-menu__toggle"[^>]*aria-label="[^"]+"[^>]*aria-expanded="false"/);
   for (const icon of ["globe", "chevron"]) {
