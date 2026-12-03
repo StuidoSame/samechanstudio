@@ -4,7 +4,7 @@
 
 1. 별도 승인 후 [Phase 3 보안 인수인계](FINAL_STABILIZATION_PHASE_3.md)와 [Phase 1 권고 목록](FINAL_STABILIZATION_PHASE_1.md)을 사용한다. 운영 도메인의 Worker 라우팅, 실제 revision, 해당 배포의 잠금 파일 및 번들에 연결할 수 있는 증거를 확인한다.
 2. Next Critical 권고별 운영 도달성과 패치 버전 호환성을 확인한다. 공개 에셋·Source Map, 보안 헤더, 외부 링크, Contact, 브라우저 저장 데이터 경계를 검토한다. 운영 변경과 배포는 별도 승인 대상이다.
-3. [Phase 3 미리보기](http://127.0.0.1:3013/)와 `outputs/stabilization-phase3/`의 로컬 성능 기준을 사용한다. 기존 운영 URL, 게임·설정 데이터와 Rhythm 사용자 변경 11개를 보호한다.
+3. [Phase 3 미리보기](http://127.0.0.1:3013/)와 `outputs/stabilization-phase3/`의 로컬 성능 기준을 사용한다. 기존 운영 URL과 게임·설정 데이터를 보호한다. Phase 4 전 Rhythm 작업 11개를 로컬 커밋으로 정리했다. [Rhythm 검증 기록](RHYTHM_POP_REPORT.md).
 
 ## 데스크톱 위젯 배치 후속
 
@@ -28,7 +28,7 @@
 
 1. [로컬 미리보기](http://127.0.0.1:3002/)에서 Drum 키보드/터치·음질·cold 첫 반응, Game 메뉴와 세 독립 창, 네 Rhythm 차트의 사람 기준 난이도를 검토한다. 자동 검증과 오디오 측정의 한계는 [통합 보고서](DRUM_ARCADE_REPORT.md), 출처와 manifest는 [Drum Audio](DRUM_AUDIO.md)에 있다. 연주 기록은 이벤트 저장이며 마이크 녹음/오디오 export가 아니다.
 2. 실제 macOS Safari/Chrome·iPhone/iPad·Android/태블릿/foldable에서 멀티터치·회전·safe area·가상 키보드·zoom·screen reader·오디오 resume·물리 지연을 확인한다. Windows WebKit은 Web Audio 미지원이며 실제 Safari를 대신하지 않는다. 단독 검사와 동시 브라우저 부하의 Genie 측정 차이를 구분한다. 남은 범위 전 `WEBSITE_DRUM_ARCADE_PARTIAL`을 유지한다.
-3. 승인 전 Push·운영 배포하지 않는다. 재검증은 `test:drum:browser`, `test:games:browser -- --all-charts`, `test:play:browser`, 기존 `test:native-window:browser`를 설치 엔진별로 사용한다. 모션 측정은 엔진을 단독 실행하며 기존 controller 변경 없이 재현 가능한 결과와 부하 조건을 기록한다.
+3. 승인 전 Push·운영 배포하지 않는다. 재검증은 `test:drum:browser`, `test:games:browser`, `test:rhythm:charts`, `test:play:browser`, 기존 `test:native-window:browser`를 설치 엔진별로 사용한다. 모션 측정은 엔진을 단독 실행하며 기존 controller 변경 없이 재현 가능한 결과와 부하 조건을 기록한다.
 
 ## Desktop Home 후속
 

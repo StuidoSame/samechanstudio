@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_PRE_PHASE_4_GIT_CONSOLIDATION_PASS`
+
+- Phase 3 이후 남은 Rhythm 작업 11개를 SHA-256으로 대조하고 포커스 복귀, 게임 화면 피드백, 전용 검사, 공통 게임 스모크, 문서로 커밋했다. 기존 소스·테스트 9개는 Phase 3 미리보기의 사본과 일치했다. 검증 결과와 인수인계만 보고서에 갱신했다. [Rhythm Pop 검증 기록](RHYTHM_POP_REPORT.md).
+- 기존 Phase 3 단위 328/328·Rhythm 77/77을 재사용했다. 추가로 Edge 공통 게임 17/17, Firefox 54/54, Rhythm 단위 13/13, 네 곡 신호 검사 4/4, 영향 범위 ESLint·스크립트 구문 검사를 통과했다. 코드·테스트 통합 HEAD `d9a473c`.
+- [로컬 미리보기](http://127.0.0.1:3013/)를 유지한다. Push·배포 0회. Next 권고 운영 도달성 및 실기기 검증은 미확인이고 Phase 4는 승인 대기다.
+
 2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_3_PASS`
 
 - 인트로 배경의 위치 이동을 제거하고 표시 크기별 이미지, 스토어 첫 열기 분리, 배포 PNG 무손실 처리로 초기 전송과 빌드 용량을 줄였다. 한국어 콜드 초기 전송은 데스크톱 4.99→1.70MB, 제한 모바일 4.99→1.90MB였다. CLS는 각각 0.139→0, 0.462→0.0053이었다. [Phase 3 성능·검증 보고서](FINAL_STABILIZATION_PHASE_3.md).
