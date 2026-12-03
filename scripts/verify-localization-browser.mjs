@@ -122,6 +122,15 @@ function installBrowserStubs(context) {
 
 function bindPageEvents(page) {
   const expectedNavigations = new Set();
+  const pendingRouteData = new Set();
+  const routeDataSupersededByGoto = new WeakSet();
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (url.origin === baseUrl.origin && request.resourceType() === "fetch" && url.pathname.endsWith(".rsc")) {
+      pendingRouteData.add(request);
+    }
+  });
+  page.on("requestfinished", request => pendingRouteData.delete(request));
   page.on("pageerror", error => report.errors.push(safeText(error.message)));
   page.on("console", message => {
     if (message.type() === "warning") report.warnings.push(safeText(message.text()));
@@ -151,9 +160,14 @@ function bindPageEvents(page) {
     }
   });
   page.on("requestfailed", request => {
+    pendingRouteData.delete(request);
     const requestUrl = new URL(request.url());
     const failure = request.failure()?.errorText ?? "unknown request failure";
     const item = { origin: requestUrl.origin, pathname: requestUrl.pathname, resourceType: request.resourceType(), error: safeText(failure) };
+    if (routeDataSupersededByGoto.has(request) && /ERR_ABORTED/i.test(failure)) {
+      report.expectedNavigationAborts.push({ ...item, reason: "outstanding route data when test navigated" });
+      return;
+    }
     if (requestUrl.origin === baseUrl.origin && request.isNavigationRequest() && /ERR_ABORTED/i.test(failure) && expectedNavigations.has(requestUrl.pathname + requestUrl.search)) {
       report.expectedNavigationAborts.push(item);
       return;
@@ -167,6 +181,7 @@ function bindPageEvents(page) {
   return {
     async goto(url, options = {}) {
       const target = new URL(url, baseUrl);
+      for (const request of pendingRouteData) routeDataSupersededByGoto.add(request);
       expectedNavigations.add(target.pathname + target.search);
       try { return await page.goto(target.href, options); }
       finally { expectedNavigations.delete(target.pathname + target.search); }

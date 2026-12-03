@@ -11,6 +11,7 @@ const base = value("--url", "http://127.0.0.1:3001");
 assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(new URL(base).hostname), "Use a local preview URL");
 const engine = value("--engine", "webkit");
 const output = resolve(value("--output", `outputs/three-documents/${engine}`));
+const screenshots = !args.includes("--no-screenshots");
 const bundledBrowsers = resolve("outputs/tools/dock-playwright/browsers");
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(bundledBrowsers)) process.env.PLAYWRIGHT_BROWSERS_PATH = bundledBrowsers;
 async function loadPlaywright() {
@@ -45,6 +46,8 @@ async function open(type) {
   await win(type).locator(".document-window").waitFor({ state: "visible" });
 }
 async function shot(name, target = page) {
+  // WebKit screenshot preparation can insert its own inline style under CSP.
+  if (!screenshots) return;
   const path = resolve(output, `${name}.png`);
   await target.screenshot({ path });
   report.screenshots.push(path);

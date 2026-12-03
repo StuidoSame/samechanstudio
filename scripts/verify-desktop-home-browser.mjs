@@ -76,8 +76,16 @@ try {
   if (!baseline) {
     check("exactly one home and no app showcase added", await page.locator(".desktop-home").count() === 1 && !/OUR APPS/i.test(await page.locator(".desktop-home").innerText()));
     check("home begins with all windows closed", await page.locator('[data-window-id][data-state="open"]').count() === 0);
-    const logo = await page.locator(".desktop-home__logo").evaluate(el => ({ width:el.naturalWidth,height:el.naturalHeight,src:el.getAttribute("src"),loaded:el.complete }));
-    check("official logo loads at sufficient resolution", logo.loaded && logo.width >= 400 && logo.height >= 400, logo);
+    const logo = await page.locator(".desktop-home__logo").evaluate(async el => {
+      await el.decode();
+      const selected = new Image();
+      selected.src = el.currentSrc;
+      await selected.decode();
+      return { width: selected.naturalWidth, height: selected.naturalHeight, src: new URL(el.currentSrc).pathname,
+        requiredWidth: Math.ceil(el.clientWidth * devicePixelRatio), requiredHeight: Math.ceil(el.clientHeight * devicePixelRatio) };
+    });
+    check("official logo loads at sufficient resolution", /^\/assets\/(branding\/same-studio-orbit|display\/v1\/studio-orbit-(240|480))\.webp$/.test(logo.src)
+      && logo.width >= logo.requiredWidth && logo.height >= logo.requiredHeight, logo);
     await verifyLayout("desktop-dark");
     const locales = ["ko","en","ja","zh-CN","zh-TW"];
     for (const locale of locales) {

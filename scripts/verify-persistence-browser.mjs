@@ -10,6 +10,8 @@ const base = new URL(option("--url", "http://127.0.0.1:3016/"));
 assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(base.hostname));
 const destination = resolve(option("--output", "outputs/stabilization-phase5/recovery-browser.json"));
 const caseFilter = option("--case", "");
+const rhythmStartTimeout = Number(option("--rhythm-start-timeout", "30000"));
+assert.ok(Number.isSafeInteger(rhythmStartTimeout) && rhythmStartTimeout > 0);
 let chromium;
 try {
   ({ chromium } = await import("playwright"));
@@ -27,6 +29,7 @@ const drum = "same-studio-drum-studio-v1";
 const mine = "same-studio-minesweeper-v1";
 const tile = "same-studio-2048-v1";
 const rhythm = "same-studio-rhythm-v2";
+const widgets = "same-studio-widget-positions-v1";
 const browser = await chromium.launch(launch);
 const report = { origin: base.origin, browser: browser.version(), cases: [], pageErrors: [] };
 
@@ -105,8 +108,109 @@ const tileSave = { version: 1, tiles: [{ id: 1, cell: 0, value: 2 }, { id: 2, ce
 const state = (page, key) => page.evaluate(key => localStorage.getItem(key), key);
 const seed = (page, key, data) => page.evaluate(({ key, data }) => localStorage.setItem(key, data), { key, data });
 const saved = async (page, key) => JSON.parse(await state(page, key));
+const widgetSlot = (id, layout = "wide") => `${widgets}:${layout}:${id}`;
+
+async function widgetAction(page, id, action) {
+  const widget = page.locator(`[data-widget="${id}"]`);
+  await widget.press("Enter");
+  await page.locator(`[data-widget-action="${action}"]`).click();
+  return widget;
+}
+
+async function moveWidget(page, id) {
+  const widget = await widgetAction(page, id, "move");
+  await widget.press("ArrowDown");
+  await widget.press("Enter");
+}
+
+function widgetOffset(page, id) {
+  return page.locator(`[data-widget="${id}"]`).evaluate(widget => ["--widget-x", "--widget-y"].map(property => Number.parseFloat(widget.style.getPropertyValue(property))));
+}
+
+function widgetStorage(page) {
+  return page.evaluate(prefix => Object.fromEntries(Object.keys(localStorage)
+    .filter(key => key === prefix || key.startsWith(`${prefix}:`))
+    .map(key => [key, localStorage.getItem(key)])), widgets);
+}
 
 try {
+  await run("Widget legacy positions carry forward and independent tabs restore both slots", () => isolated(async (first, context) => {
+    await home(first);
+    const legacy = JSON.stringify({ version: 1, layouts: { wide: { calendar: { x: .75, y: .45 } } } });
+    await seed(first, widgets, legacy);
+    await first.reload();
+    await ready(first);
+    const stale = monitor(await context.newPage());
+    await home(stale);
+    assert.ok((await widgetOffset(stale, "calendar")).some(offset => Math.abs(offset) > 10));
+    await first.bringToFront();
+    await moveWidget(first, "clock");
+    await stale.bringToFront();
+    await moveWidget(stale, "calendar");
+
+    await stale.close();
+    const reopened = monitor(await context.newPage());
+    await home(reopened);
+    const both = await widgetStorage(reopened);
+    assert.equal(both[widgets], legacy);
+    assert.deepEqual(Object.keys(both).sort(), [widgets, widgetSlot("calendar"), widgetSlot("clock")]);
+    assert.ok((await widgetOffset(reopened, "clock")).some(offset => Math.abs(offset) > 10));
+    assert.ok((await widgetOffset(reopened, "calendar")).some(offset => Math.abs(offset) > 10));
+
+    await widgetAction(reopened, "clock", "reset");
+    await reopened.reload();
+    await ready(reopened);
+    assert.deepEqual(await widgetOffset(reopened, "clock"), [0, 0]);
+    assert.ok((await widgetOffset(reopened, "calendar")).some(offset => Math.abs(offset) > 10));
+    await widgetAction(reopened, "calendar", "reset-all");
+    await reopened.reload();
+    await ready(reopened);
+    assert.deepEqual(await widgetOffset(reopened, "clock"), [0, 0]);
+    assert.deepEqual(await widgetOffset(reopened, "calendar"), [0, 0]);
+    assert.equal(await state(reopened, widgets), legacy);
+    return { widgetSlots: Object.keys(both).sort(), legacyUnchanged: true, singleReset: true, resetAll: true };
+  }));
+
+  await run("Widget malformed legacy data is preserved during move and reset attempts", () => isolated(async page => {
+    const raw = '{"version":2,"layouts":{}}';
+    await home(page);
+    await seed(page, widgets, raw);
+    await page.reload();
+    await ready(page);
+    await moveWidget(page, "clock");
+    await page.getByText(/Widget changes couldn’t be saved/).waitFor();
+    assert.deepEqual(await widgetStorage(page), { [widgets]: raw });
+    await widgetAction(page, "clock", "reset");
+    await widgetAction(page, "calendar", "reset-all");
+    assert.deepEqual(await widgetStorage(page), { [widgets]: raw });
+    return { preservedLegacyBytes: true, movedLocally: true, resetAttempts: 2 };
+  }));
+
+  await run("Widget quota failures keep existing placements after reset attempts and reload", () => isolated(async page => {
+    await home(page);
+    await moveWidget(page, "calendar");
+    const prior = await widgetStorage(page);
+    assert.ok(prior[widgetSlot("calendar")]);
+    const offset = await widgetOffset(page, "calendar");
+    await page.evaluate(prefix => {
+      const put = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key.startsWith(`${prefix}:`)) throw new DOMException("Synthetic fixture", "QuotaExceededError");
+        return put.call(this, key, value);
+      };
+    }, widgets);
+    await moveWidget(page, "clock");
+    await page.getByText(/Widget changes couldn’t be saved/).waitFor();
+    await widgetAction(page, "calendar", "reset");
+    await widgetAction(page, "clock", "reset-all");
+    assert.deepEqual(await widgetStorage(page), prior);
+    await page.reload();
+    await ready(page);
+    assert.deepEqual(await widgetOffset(page, "calendar"), offset);
+    assert.deepEqual(await widgetOffset(page, "clock"), [0, 0]);
+    return { quotaFailure: true, atomicReset: true, storedPlacementsUnchanged: true };
+  }));
+
   await run("Drum stale settings and destructive actions preserve a newer take", () => isolated(async (first, context) => {
     await home(first);
     await seed(first, drum, JSON.stringify(drumSave));
@@ -399,8 +503,15 @@ try {
     assert.equal(selected.songId, "candy-rush");
     assert.equal(selected.level, "normal");
     assert.deepEqual(selected.records, {});
+    const start = performance.now();
     await game.locator(".rhythm-play").click();
-    await page.waitForFunction(() => document.querySelector('[data-arcade="rhythm"]')?.dataset.phase === "playing", undefined, { timeout: 30_000 });
+    try {
+      await page.waitForFunction(() => document.querySelector('[data-arcade="rhythm"]')?.dataset.phase === "playing", undefined, { timeout: rhythmStartTimeout });
+    } catch (error) {
+      const details = await game.evaluate(root => ({ phase: root.dataset.phase, nativePlaybackStarted: !!window.__syntheticSong }));
+      throw new Error(`Rhythm startup reached ${details.phase} after ${rhythmStartTimeout}ms (native playback started: ${details.nativePlaybackStarted})`, { cause: error });
+    }
+    const startToPlayingMs = Math.round(performance.now() - start);
     await game.locator(".rhythm-board").focus();
     const judge = await game.locator(".rhythm-board").evaluate(board => new Promise(resolve => {
       const root = board.closest("[data-arcade]");
@@ -443,7 +554,7 @@ try {
     assert.equal(await game.getAttribute("data-phase"), "menu");
     assert.equal(await page.evaluate(() => window.__syntheticSong), undefined);
     assert.deepEqual(await saved(page, rhythm), completed);
-    return { key: rhythm, chart, before: selected.records, restored: record, autoplayAfterReload: false };
+    return { key: rhythm, chart, before: selected.records, restored: record, autoplayAfterReload: false, startToPlayingMs };
   }));
 } finally {
   await browser.close();
