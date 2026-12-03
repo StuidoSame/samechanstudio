@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DESKTOP_WINDOW_IDS, DESKTOP_WINDOW_MIN_BOUNDS, createDesktopState, desktopReducer,
-  getActiveWindowId, isCompactDesktop, GAME_WINDOW_IDS, getWindowDockId,
+  getActiveWindowId, getWindowGestureBounds, isCompactDesktop, GAME_WINDOW_IDS, getWindowDockId,
 } from "../app/components/desktop/desktopState.ts";
 
 const viewportMatrix = [
@@ -136,6 +136,43 @@ test("per-window resize minimums are enforced, then limited only by a smaller wo
     assert.equal(state.windows[id].bounds.height, 190, `${id} height fits a smaller workspace`);
     assertInvariants(state);
   }
+});
+
+test("pointer previews match committed movement and keep the resize origin at the workspace edge", () => {
+  const id = "mapary";
+  let state = desktopReducer(createDesktopState(1672, 941), { type: "open", id });
+  const moved = getWindowGestureBounds(state.windows[id].bounds, { x: 5000, y: -5000 }, state.workspace, id, "move");
+  state = desktopReducer(state, { type: "move", id, x: moved.x, y: moved.y });
+  assert.deepEqual(state.windows[id].bounds, moved);
+
+  const resized = getWindowGestureBounds(moved, { x: 5000, y: -5000 }, state.workspace, id, "resize");
+  assert.equal(resized.x, moved.x);
+  assert.equal(resized.width, moved.width);
+  assert.equal(resized.height, DESKTOP_WINDOW_MIN_BOUNDS[id].height);
+  const committed = desktopReducer(state, { type: "resize", id, width: resized.width, height: resized.height });
+  assert.deepEqual(committed.windows[id].bounds, resized);
+
+  const keyboard = desktopReducer(state, { type: "resize", id, width: moved.width + 40, height: moved.height });
+  assert.equal(keyboard.windows[id].bounds.width, moved.width + 40);
+  assert.equal(keyboard.windows[id].bounds.x, moved.x - 40);
+});
+
+test("document selection changes only its target reader and preserves a repeated no-op", () => {
+  const id = "support";
+  const initial = desktopReducer(createDesktopState(1440, 900), { type: "open-document", id, appId: "mapary" });
+  const update = { type: "document-reading", id, appId: "mapary", reading: { scrollTop: 180 } };
+  const updated = desktopReducer(initial, update);
+  const other = desktopReducer(updated, { type: "document-select", id, appId: "runtronome", reading: { view: "reader", scrollTop: -5 } });
+  assert.equal(other.documents[id].reading.mapary.scrollTop, 180);
+  assert.equal(other.documents[id].reading.runtronome.scrollTop, 0);
+  assert.equal(other.documents.privacy, initial.documents.privacy);
+  assert.equal(other.windows, initial.windows);
+
+  const select = { type: "document-select", id, appId: "mapary", reading: { view: "reader" } };
+  const restored = desktopReducer(other, select);
+  assert.equal(restored.documents[id].appId, "mapary");
+  assert.equal(restored.documents[id].reading, other.documents[id].reading);
+  assert.equal(desktopReducer(restored, select), restored);
 });
 
 test("focus reorders a bounded list without mutating state or duplicating IDs", () => {

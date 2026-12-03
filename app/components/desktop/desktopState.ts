@@ -1,4 +1,4 @@
-import { isDocumentWindowType, type DocumentReadingState, type DocumentWindowType } from "../../lib/documentRegistry.ts";
+import { DEFAULT_DOCUMENT_READING, isDocumentWindowType, type DocumentReadingState, type DocumentWindowType } from "../../lib/documentRegistry.ts";
 
 export const DESKTOP_DOCK_IDS = ["mapary", "pulto", "zestoc", "drum", "game", "apps", "about", "contact"] as const;
 export const GAME_WINDOW_IDS = ["minesweeper", "game-2048", "rhythm"] as const;
@@ -93,16 +93,38 @@ function fullBounds(workspace: DesktopSize): DesktopBounds {
   return { x: 0, y: 0, ...workspace };
 }
 
+function clampWindowPosition(bounds: DesktopBounds, workspace: DesktopSize): DesktopBounds {
+  return {
+    ...bounds,
+    x: Math.max(0, Math.min(bounds.x, workspace.width - bounds.width)),
+    y: Math.max(0, Math.min(bounds.y, workspace.height - bounds.height)),
+  };
+}
+
 /** Keep the complete title bar and its controls inside the usable desktop. */
 function clampBounds(bounds: DesktopBounds, workspace: DesktopSize, id: DesktopWindowId): DesktopBounds {
   const minimum = DESKTOP_WINDOW_MIN_BOUNDS[id];
   const width = Math.min(workspace.width, Math.max(Math.min(minimum.width, workspace.width), bounds.width));
   const height = Math.min(workspace.height, Math.max(Math.min(minimum.height, workspace.height), bounds.height));
+  return clampWindowPosition({ ...bounds, width, height }, workspace);
+}
+
+/** Pointer resize anchors the top-left corner, while keyboard resize may reposition the frame. */
+export function getWindowGestureBounds(
+  bounds: DesktopBounds,
+  offset: Pick<DesktopBounds, "x" | "y">,
+  workspace: DesktopSize,
+  id: DesktopWindowId,
+  kind: "move" | "resize",
+): DesktopBounds {
+  if (kind === "move") {
+    return clampWindowPosition({ ...bounds, x: bounds.x + offset.x, y: bounds.y + offset.y }, workspace);
+  }
+  const minimum = DESKTOP_WINDOW_MIN_BOUNDS[id];
   return {
-    x: Math.max(0, Math.min(bounds.x, workspace.width - width)),
-    y: Math.max(0, Math.min(bounds.y, workspace.height - height)),
-    width,
-    height,
+    ...bounds,
+    width: Math.max(Math.min(minimum.width, workspace.width), Math.min(workspace.width - bounds.x, bounds.width + offset.x)),
+    height: Math.max(Math.min(minimum.height, workspace.height), Math.min(workspace.height - bounds.y, bounds.height + offset.y)),
   };
 }
 
@@ -160,28 +182,41 @@ export function createDesktopState(width: number, height: number, measuredWorksp
   };
 }
 
+function updateDocument(
+  state: DesktopState,
+  id: DocumentWindowType,
+  appId: string,
+  changes: Partial<DocumentReadingState>,
+  select: boolean,
+): DesktopState {
+  if (!isDocumentWindowType(id) || !appId || appId.length > 100) return state;
+  const document = state.documents[id];
+  const current = document.reading[appId] ?? DEFAULT_DOCUMENT_READING;
+  const reading = { ...current, ...changes, scrollTop: Math.max(0, finite(changes.scrollTop ?? current.scrollTop, current.scrollTop)) };
+  const app = select ? appId : document.appId;
+  const unchanged = Object.keys(reading).every(key => reading[key as keyof DocumentReadingState] === current[key as keyof DocumentReadingState]);
+  if (unchanged && app === document.appId) return state;
+  return {
+    ...state,
+    documents: {
+      ...state.documents,
+      [id]: { appId: app, reading: unchanged ? document.reading : { ...document.reading, [appId]: reading } },
+    },
+  };
+}
+
 export function desktopReducer(state: DesktopState, action: DesktopAction): DesktopState {
   if (action.type === "restore") return action.state;
   if (action.type === "open-document") {
-    if (!["support", "privacy", "terms"].includes(action.id)) return state;
+    if (!isDocumentWindowType(action.id)) return state;
     const opened = desktopReducer(state, { type: "open", id: action.id });
     if (action.appId === undefined) return opened;
     // Contextual app links open the complete document. Menu restores (no appId)
     // retain the independent overview/reader state of the existing window.
-    return desktopReducer(opened, { type: "document-select", id: action.id, appId: action.appId, reading: { view: "reader" } });
+    return updateDocument(opened, action.id, action.appId, { view: "reader", mobileList: false }, true);
   }
-  if (action.type === "document-select" || action.type === "document-reading") {
-    if (!["support", "privacy", "terms"].includes(action.id) || !action.appId || action.appId.length > 100) return state;
-    const document = state.documents[action.id];
-    if (action.type === "document-select") {
-      const selected = document.appId === action.appId ? state : { ...state, documents: { ...state.documents, [action.id]: { ...document, appId: action.appId } } };
-      return desktopReducer(selected, { type: "document-reading", id: action.id, appId: action.appId, reading: { mobileList: false, ...action.reading } });
-    }
-    const current = document.reading[action.appId] ?? { scrollTop: 0, mobileList: true };
-    const reading = { ...current, ...action.reading, scrollTop: Math.max(0, finite(action.reading.scrollTop ?? current.scrollTop, current.scrollTop)) };
-    if (Object.keys(reading).every((key) => reading[key as keyof DocumentReadingState] === current[key as keyof DocumentReadingState])) return state;
-    return { ...state, documents: { ...state.documents, [action.id]: { ...document, reading: { ...document.reading, [action.appId]: reading } } } };
-  }
+  if (action.type === "document-select") return updateDocument(state, action.id, action.appId, { mobileList: false, ...action.reading }, true);
+  if (action.type === "document-reading") return updateDocument(state, action.id, action.appId, action.reading, false);
   if (action.type === "initialize") {
     if (state.viewportInitialized) return state;
     const measured = createDesktopState(action.width, action.height, action.workspace);
