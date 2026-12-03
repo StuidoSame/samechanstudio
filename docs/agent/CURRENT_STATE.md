@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_2_PASS`
+
+- 창 제스처를 분리하고 명령당 상태 계산을 한 번으로 정리했다. 현재 렌더링 경로를 전환 준비 판단에 연결했다. 지뢰찾기·2048 대화상자 키보드와 활동 정리를 공통화하고 SectionCosmos 중복 선언 20개를 제거했다. [Phase 2 구조·검증 보고서](FINAL_STABILIZATION_PHASE_2.md).
+- 단위 326/326, HTML 28/28, 현지화 10/10, Edge 스모크 13/13·창 167/167·위젯 55/55·게임 대화상자 9/9·Rhythm 77/77, Windows WebKit 142/142. 최종 빌드는 692파일·957,669,467 B. 실제 물리 macOS·모바일 및 Next 권고의 운영 도달성은 미확인이다.
+- 새 빌드 http://127.0.0.1:3012/ 와 Phase 1 비교본 3011을 유지한다. 제품 변경 HEAD `dd22ca7`. 기존 Rhythm 작업 11개를 해시로 확인했다. Push·배포 0회, Phase 3은 별도 승인 대기다.
+
 2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_1_PASS`
 
 - 이전 우주 홈페이지 전용 코드와 검사, 초기 템플릿 아이콘, Finder 파일 30개·275,678 B를 제거했다. 번역은 로케일당 93개 말단 키, 직접 의존성은 3개 제거했다. Phase 0 보호 대상 548개와 기존 Rhythm 작업을 보존했다. [정리 보고서와 삭제 기록](FINAL_STABILIZATION_PHASE_1.md).

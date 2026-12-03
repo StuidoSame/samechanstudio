@@ -1,10 +1,10 @@
 # 다음 작업
 
-## Phase 2 — CODE STRUCTURE & REFACTORING · 승인 대기
+## Phase 3 — WEBSITE PERFORMANCE OPTIMIZATION · 승인 대기
 
-1. 별도 승인 후 `DesktopExperience`, `desktopState`, `PageTransitionProvider`의 창·탐색 경계를 우선 검토한다. 홈 준비 표식, history, Genie, 창 독립 상태, compact 전환을 실제 동작과 대조한다. [Phase 1 결과와 우선순위](FINAL_STABILIZATION_PHASE_1.md).
-2. Dock·위젯·게임 입력 및 오디오 수명주기와 저장 계약은 현재 동작을 기준으로 조사한다. `outputs/stabilization-phase1/`의 단위·브라우저·빌드 증거 및 기존 Rhythm 작업을 보존한다. 이번 빌드 미리보기는 http://127.0.0.1:3011/ 이다.
-3. 인트로 CLS와 초기 이미지 크기는 Phase 3, Next 권고의 실제 운영 도달성은 Phase 4에서 검토한다. 외부 사용 미확인 공개 에셋은 Phase 1 후보 기록을 따른다. [Phase 0 기준선](FINAL_STABILIZATION_BASELINE.md).
+1. 별도 승인 후 [Phase 0 성능 기준선](FINAL_STABILIZATION_BASELINE.md) 및 [Phase 2 빌드와 후보](FINAL_STABILIZATION_PHASE_2.md)를 함께 사용한다. 운영 초기 이미지와 인트로 확대 구간 CLS부터 확인한다.
+2. 빌드 용량·정적 배포 입력·최초 전송·앱 첫 실행 전송을 각각 측정한다. 새 미리보기 http://127.0.0.1:3012/ 와 단위·브라우저·화면 비교 증거는 `outputs/stabilization-phase2/`에 연결한다.
+3. Next 권고의 실제 운영 도달성은 Phase 4에서 우선 검토한다. 구조 변경의 창·게임·저장 회귀 기준 및 기존 Rhythm 작업을 이어서 보호한다.
 
 ## 데스크톱 위젯 배치 후속
 
