@@ -27,6 +27,9 @@ export default defineConfig(async () => {
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,
+    environments: {
+      client: { build: { license: { fileName: "THIRD_PARTY_NOTICES.txt" } } },
+    },
     plugins: [
       documentRedirects(),
       vinext(),
