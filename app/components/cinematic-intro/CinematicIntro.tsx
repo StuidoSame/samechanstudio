@@ -82,10 +82,10 @@ export default function CinematicIntro({ onSkip, onDesktopReady, onComplete }: C
       // Paint the SVG and live type at their projected sizes, outside the frame's
       // transformed compositor surface. No low-resolution text texture is enlarged.
       const projection = getIntroTextureProjection(layout, camera);
-      displayLayer.style.left = projection.left + "px";
-      displayLayer.style.top = projection.top + "px";
-      displayLayer.style.width = projection.width + "px";
-      displayLayer.style.height = projection.height + "px";
+      // Project the texture within a stable viewport-sized box. Its layout
+      // stays fixed while the camera changes the SVG's paint geometry.
+      displayLayer.style.backgroundPosition = `${projection.left}px ${projection.top}px`;
+      displayLayer.style.backgroundSize = `${projection.width}px ${projection.height}px`;
       displayClip.style.clipPath = "polygon(" + getIntroDisplayProjection(layout, camera).map(point => point.x + "px " + point.y + "px").join(",") + ")";
       displayClip.style.opacity = reducedMotion ? "0" : String(motion.sceneOpacity);
       const type = getIntroWordmarkProjection(layout, camera, wordFontSize);

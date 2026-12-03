@@ -115,7 +115,7 @@ async function mountIntro({ decode = "resolve", font = "resolve", onComplete, se
     }
   };
   return {
-    window, document, media, visual, introElement, scene, displayClip, wallpaper, wordmark, ready, complete, skip, events, frames, timers, cleanup, advanceTo,
+    window, document, media, visual, introElement, scene, displayClip, display, wallpaper, wordmark, ready, complete, skip, events, frames, timers, cleanup, advanceTo,
     get now() { return now; }, get stage() { return stage; }, get characters() { return characters; },
     fontRequests, get wordMeasurements() { return wordMeasurements; },
     setHidden(hidden) { document.hidden = hidden; document.emit("visibilitychange"); },
@@ -160,6 +160,24 @@ test("production effect reveals the desktop and completes once, then cleans up",
     assert.equal(intro.characters, motion.INTRO_WORDMARK.length);
     assert.equal(intro.events.filter(event => event.type === "same-studio:intro-complete").length, 1);
     assert.equal(intro.frames.size, 0);
+  } finally { intro.assertClean(); }
+});
+
+test("zoom paints the screen texture at its projected size without moving its layout box", async () => {
+  const intro = await mountIntro();
+  try {
+    const layout = geometry.getIntroGeometry(1440, 900);
+    const backgroundSizes = [];
+    for (const time of [100, 4300, 5300, 6000]) {
+      intro.advanceTo(time);
+      const projection = geometry.getIntroTextureProjection(layout, intro.camera());
+      const { backgroundPosition, backgroundSize, left, top, width, height } = intro.display.style;
+      assert.equal(backgroundPosition, `${projection.left}px ${projection.top}px`);
+      assert.equal(backgroundSize, `${projection.width}px ${projection.height}px`);
+      assert.deepEqual([left, top, width, height], [undefined, undefined, undefined, undefined]);
+      backgroundSizes.push(backgroundSize);
+    }
+    assert.ok(new Set(backgroundSizes).size > 1, "camera zoom changes painted size");
   } finally { intro.assertClean(); }
 });
 

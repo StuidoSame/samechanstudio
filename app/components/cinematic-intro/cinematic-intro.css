@@ -17,6 +17,7 @@
 .cinematic-display-clip { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
 .cinematic-display-wallpaper {
   position: absolute;
+  inset: 0;
   background: url('/assets/cinematic-intro/lavender-display.svg') center / 100% 100% no-repeat;
 }
 .cinematic-wordmark {
