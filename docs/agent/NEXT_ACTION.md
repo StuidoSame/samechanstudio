@@ -1,10 +1,14 @@
 # 다음 작업
 
-## Phase 4 — SECURITY & PRIVACY REVIEW · 승인 대기
+## Phase 4 운영 및 권리 확인 · 별도 승인 대기
 
-1. 별도 승인 후 [Phase 3 보안 인수인계](FINAL_STABILIZATION_PHASE_3.md)와 [Phase 1 권고 목록](FINAL_STABILIZATION_PHASE_1.md)을 사용한다. 운영 도메인의 Worker 라우팅, 실제 revision, 해당 배포의 잠금 파일 및 번들에 연결할 수 있는 증거를 확인한다.
-2. Next Critical 권고별 운영 도달성과 패치 버전 호환성을 확인한다. 공개 에셋·Source Map, 보안 헤더, 외부 링크, Contact, 브라우저 저장 데이터 경계를 검토한다. 운영 변경과 배포는 별도 승인 대상이다.
-3. [Phase 3 미리보기](http://127.0.0.1:3013/)와 `outputs/stabilization-phase3/`의 로컬 성능 기준을 사용한다. 기존 운영 URL과 게임·설정 데이터를 보호한다. Phase 4 전 Rhythm 작업 11개를 로컬 커밋으로 정리했다. [Rhythm 검증 기록](RHYTHM_POP_REPORT.md).
+1. 운영 도메인의 Worker 라우팅과 활성 revision을 배포 lockfile 및 번들 증거에 연결한다. `wrangler whoami --json`에 운영 인증이 없었다. 공개 HTTP 200과 Cloudflare HTTPS 강제·로그 보존 설정을 확인한다. 실제 배포와 Cloudflare 설정 변경은 별도 승인 대상이다. [Phase 4 감사 보고서](FINAL_STABILIZATION_PHASE_4.md).
+2. Watch Pad 음원 세 개의 배포 권리와 사이트 개인정보 고지의 사실관계를 운영 담당자와 확인한다. 로케일 쿠키, 로컬 게임·위젯·Drum 데이터, 스토어 이미지와 메일 앱 인계를 다섯 언어로 검토한다.
+
+## Phase 5 — 사용자 데이터와 상태 복구 · 승인 대기
+
+1. [Phase 4 미리보기](http://127.0.0.1:3014/)의 검증용 브라우저 컨텍스트에서 로케일·외관·시계·달력·창 스냅샷과 각 게임·Drum의 저장 키 및 보존 범위를 기록한다.
+2. 이전 Rhythm v1·v2, 저장 실패, 잘못된 값, 버전 호환성과 새로고침·재접속 복구를 합성 데이터로 확인한다. [Rhythm 검증 기록](RHYTHM_POP_REPORT.md).
 
 ## 데스크톱 위젯 배치 후속
 

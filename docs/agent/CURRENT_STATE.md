@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_4_PARTIAL`
+
+- Next `16.5.0`, React·RSC `19.2.9`, Vite RSC 플러그인 `0.5.38`을 격리 빌드에서 확인했다. npm 운영 그래프 6→0건, 전체 Critical·High 0건, 개발 그래프 Moderate 8건. Contact 초안의 네이티브 직렬화를 제거하고 Worker CSP·프레이밍 제한·HTTPS 처리와 정적 헤더를 추가했다. [Phase 4 감사 보고서](FINAL_STABILIZATION_PHASE_4.md).
+- 최종 빌드 709파일·902,154,154 B. 단위 328/328, SSR 32/32, 정적 현지화 10/10, Edge 스모크 13/13·보안 14/14, Edge·Windows WebKit 현지화 각 143/143. 코드·테스트 HEAD `e7947d8`. [로컬 미리보기](http://127.0.0.1:3014/).
+- 운영 활성 Worker와 버전 증거가 없고 공개 HTTP는 200을 반환한다. 기존 Watch Pad 음원 권리와 사이트 개인정보 고지는 검토 대기다. Push·운영 배포 0회, Phase 5 승인 대기.
+
 2026-12-03 KST · `WEBSITE_PRE_PHASE_4_GIT_CONSOLIDATION_PASS`
 
 - Phase 3 이후 남은 Rhythm 작업 11개를 SHA-256으로 대조하고 포커스 복귀, 게임 화면 피드백, 전용 검사, 공통 게임 스모크, 문서로 커밋했다. 기존 소스·테스트 9개는 Phase 3 미리보기의 사본과 일치했다. 검증 결과와 인수인계만 보고서에 갱신했다. [Rhythm Pop 검증 기록](RHYTHM_POP_REPORT.md).
