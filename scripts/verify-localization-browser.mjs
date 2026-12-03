@@ -370,6 +370,29 @@ async function fontFailureSuite(browser) {
   }
 }
 
+async function introSkipFontSuite(browser) {
+  const context = await browser.newContext({ locale: "zh-TW", viewport: { width: 1280, height: 720 }, reducedMotion: "no-preference" });
+  await context.addCookies([{ name: "same-studio-locale-v1", value: "zh-TW", url: base }]);
+  try {
+    const page = await context.newPage();
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    const skip = page.locator(".cinematic-skip");
+    await skip.waitFor({ state: "attached" });
+    const hidden = await skip.evaluate(node => ({ width: node.getBoundingClientRect().width, family: getComputedStyle(node).fontFamily }));
+    check("clipped intro skip label does not request the regional font", hidden.width <= 2 && !hidden.family.includes(fontFamilies["zh-TW"]), { hidden });
+    await page.keyboard.press("Tab");
+    await page.waitForFunction(() => document.activeElement?.matches(".cinematic-skip:focus-visible"));
+    const focused = await skip.evaluate(node => ({ width: node.getBoundingClientRect().width, family: getComputedStyle(node).fontFamily, label: node.textContent }));
+    check("keyboard-visible intro skip label uses Traditional Chinese typography",
+      focused.width >= 24 && focused.family.includes(fontFamilies["zh-TW"]) && Boolean(focused.label?.trim()), { focused });
+    await page.keyboard.press("Enter");
+    await pageReady(page);
+    check("keyboard skips the intro into the usable desktop", await skip.count() === 0);
+  } finally {
+    await context.close();
+  }
+}
+
 async function openWindow(page, id) {
   if (gameIds.includes(id)) {
     await page.locator('[data-dock-id="game"]').click();
@@ -797,6 +820,7 @@ async function main() {
     check("local preview desktop shell is ready", await page.locator(".desktop-menu").count() === 1, { url: baseUrl.origin });
 
     await testStateRetention(page, context);
+    if (engine === "msedge") await introSkipFontSuite(browser);
     if (engine === "msedge" && !smoke) {
       await fontFailureSuite(browser);
       await testSystemAppearance(page);

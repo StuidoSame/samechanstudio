@@ -47,6 +47,8 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+  /* The clipped label needs the regional font only when displayed. */
+  font-family: system-ui, sans-serif;
 }
 .cinematic-skip:focus-visible {
   width: auto;
@@ -55,6 +57,7 @@
   left: calc(1rem + env(safe-area-inset-left, 0px));
   padding: .7rem 1rem;
   clip-path: none;
+  font-family: var(--font-ui);
   color: #241c32;
   background: #fff;
   border: 0;
