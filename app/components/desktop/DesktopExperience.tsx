@@ -424,7 +424,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
                   onOpenContact={openContact}
                 /></Suspense> : item.id === "drum" ? win.open && <Suspense fallback={<p role="status">{item.label}…</p>}><DrumStudio active={active === item.id && interactive} locale={locale}/></Suspense>
                 : isGameWindow(item.id) ? win.open && <Suspense fallback={<p role="status">{item.label}…</p>}><GameWindow id={item.id} active={active === item.id && interactive} locale={locale}/></Suspense>
-                : <DesktopWindowContent id={item.id} onOpen={open} contactRequest={contactRequest} />}</div>
+                : <DesktopWindowContent id={item.id} open={win.open} onOpen={open} contactRequest={contactRequest} />}</div>
                 <button
                   type="button"
                   hidden={mobile || win.maximized}

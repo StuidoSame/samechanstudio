@@ -10,11 +10,11 @@ import { FEATURED_APPS, getDesktopAppLabel, getFeaturedWindowId, type DesktopWin
 import "./desktop-content.css";
 import { ContactForm } from "./ContactForm";
 import type { ContactRequest } from "./contactMailto";
-import { StoreWindow } from "../store/StoreWindow";
+import { DeferredStoreWindow } from "../store/DeferredStoreWindow";
 import { DocumentLink } from "../documents/DocumentLink";
 import { STUDIO_INFORMATION } from "../../lib/studioInformation";
 
-function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
+function AppsPortfolio({ open, onOpen }: { open: boolean; onOpen: (id: DesktopWindowId) => void }) {
   const { locale } = useI18n();
   const copy = getDesktopMessages(locale);
   const [selected, setSelected] = useState<AppItem | null>(null);
@@ -59,7 +59,7 @@ function AppsPortfolio({ onOpen }: { onOpen: (id: DesktopWindowId) => void }) {
           ))}
         </ul>
       </div>
-      {selected && <div><button className="desktop-back" onClick={() => setSelected(null)}>{copy.apps.back}</button><StoreWindow key={selected.id} appId={selected.id} /></div>}
+      {selected && <div><button className="desktop-back" onClick={() => setSelected(null)}>{copy.apps.back}</button><DeferredStoreWindow key={selected.id} appId={selected.id} open={open} /></div>}
     </div>
   );
 }
@@ -141,10 +141,10 @@ export function AboutStudio({ onOpenContact }: { onOpenContact?: () => void }) {
   );
 }
 
-export function DesktopWindowContent({ id, onOpen, contactRequest }: { id: DesktopWindowId; onOpen: (id: DesktopWindowId) => void; contactRequest?: ContactRequest | null }) {
-  if (id === "mapary" || id === "pulto") return <StoreWindow appId={FEATURED_APPS[id].id} />;
-  if (id === "apps") return <AppsPortfolio onOpen={onOpen} />;
+export function DesktopWindowContent({ id, open, onOpen, contactRequest }: { id: DesktopWindowId; open: boolean; onOpen: (id: DesktopWindowId) => void; contactRequest?: ContactRequest | null }) {
+  if (id === "mapary" || id === "pulto") return <DeferredStoreWindow appId={FEATURED_APPS[id].id} open={open} />;
+  if (id === "apps") return <AppsPortfolio open={open} onOpen={onOpen} />;
   if (id === "about") return <AboutStudio onOpenContact={() => onOpen("contact")} />;
   if (id === "contact") return <ContactForm contactRequest={contactRequest} />;
-  return <StoreWindow appId="zestoc" />;
+  return <DeferredStoreWindow appId="zestoc" open={open} />;
 }

@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { PassThrough } from "node:stream";
 import { fileURLToPath } from "node:url";
 import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
 import react from "@vitejs/plugin-react";
 import { createServer } from "vite";
 import { getStoreListing } from "../app/lib/storeCatalog.ts";
@@ -35,9 +36,30 @@ function render(element) {
   return renderToStaticMarkup(React.createElement(I18nProvider, null, element));
 }
 
-test("store window renders both accessible platform tabs in the shared app windows", () => {
+function renderDesktopApp(id, open = true) {
+  const window = React.createElement(DesktopWindowContent, { id, open, onOpen() {} });
+  const desktop = React.createElement(I18nProvider, null, window);
+  return new Promise((resolve, reject) => {
+    const output = new PassThrough();
+    let html = "";
+    output.setEncoding("utf8");
+    output.on("data", chunk => { html += chunk; });
+    output.on("end", () => resolve(html));
+    output.on("error", reject);
+    const stream = renderToPipeableStream(desktop, { onAllReady: () => stream.pipe(output), onError: reject });
+  });
+}
+
+test("closed store windows do not render storefront data or a loading announcement", () => {
   for (const id of ["mapary", "pulto", "zestoc"]) {
-    const html = render(React.createElement(DesktopWindowContent, { id, onOpen() {} }));
+    const html = render(React.createElement(DesktopWindowContent, { id, open: false, onOpen() {} }));
+    assert.equal(html, "", `${id} should wait for a window open`);
+  }
+});
+
+test("store window renders both accessible platform tabs in the shared app windows", async () => {
+  for (const id of ["mapary", "pulto", "zestoc"]) {
+    const html = await renderDesktopApp(id);
     assert.match(html, /class="store-window"/, `${id} should use the shared store window`);
     assert.match(html, /App Store/);
     assert.match(html, /Google Play/);
@@ -53,9 +75,9 @@ test("store copy preserves the provider language and tags explicitly named langu
   assert.match(html, /한국어, <span lang="en">English<\/span>, <span lang="ja">日本語<\/span>, <span lang="zh-CN">简体中文<\/span>, <span lang="zh-TW">繁體中文<\/span> 지원/);
 });
 
-test("download links use the official URL in the current browsing context", () => {
+test("download links use the official URL in the current browsing context", async () => {
   const listing = getStoreListing("mapary", "apple", "ko");
-  const html = render(React.createElement(DesktopWindowContent, { id: "mapary", onOpen() {} }));
+  const html = await renderDesktopApp("mapary");
   const link = html.match(/<a class="store-window__download" href="([^"]+)"[^>]*>/);
   assert.ok(listing?.url);
   assert.ok(link, "a published listing should show its download link");
@@ -63,10 +85,10 @@ test("download links use the official URL in the current browsing context", () =
   assert.doesNotMatch(link[0], /\btarget=/, "the download link must not force a new tab or window");
 });
 
-test("unverified and coming-soon listings show status without a download link", () => {
+test("unverified and coming-soon listings show status without a download link", async () => {
   const unverified = getStoreListing("waesseum", "apple", "ko");
   const statusHtml = render(React.createElement(StoreWindow, { appId: "waesseum" }));
-  const comingSoonHtml = render(React.createElement(DesktopWindowContent, { id: "zestoc", onOpen() {} }));
+  const comingSoonHtml = await renderDesktopApp("zestoc");
 
   assert.equal(unverified?.status, "unverified");
   assert.doesNotMatch(statusHtml, /class="store-window__download"/);

@@ -20,7 +20,7 @@ export type DesktopMessages = {
   dock: { label: string; openWindow: string };
   window: { label: string; titlebar: string; titlebarSingle: string; close: string; minimize: string; maximize: string; restore: string; alreadyFull: string; resize: string };
   windowNames: { apps: string; about: string; contact: string };
-  apps: { intro: string; back: string; comingSoon: string; screenshotAlt: string; support: string };
+  apps: { intro: string; back: string; comingSoon: string; screenshotAlt: string; support: string; loadingStore: string; storeLoadFailed: string; retryStoreLoad: string };
   about: {
     motto: string;
     policies: string;
@@ -81,7 +81,7 @@ export const EN_DESKTOP_MESSAGES: DesktopMessages = {
   dock: { label: "Desktop dock", openWindow: "Open {name}" },
   window: { label: "{name} window", titlebar: "{name} window title bar. Use arrow keys to move.", titlebarSingle: "{name} window title bar", close: "Close {name}", minimize: "Minimize {name}", maximize: "Maximize {name}", restore: "Restore {name}", alreadyFull: "{name} already fills the available workspace", resize: "Resize {name} window with arrow keys" },
   windowNames: { apps: "Apps", about: "About", contact: "Contact" },
-  apps: { intro: "All SAME STUDIO apps in one place.", back: "Apps list", comingSoon: "Coming soon", screenshotAlt: "Actual {name} app screen", support: "Support" },
+  apps: { intro: "All SAME STUDIO apps in one place.", back: "Apps list", comingSoon: "Coming soon", screenshotAlt: "Actual {name} app screen", support: "Support", loadingStore: "Loading app details…", storeLoadFailed: "App details couldn’t load.", retryStoreLoad: "Try again" },
   about: { motto: "Small apps, made with a lot of care.", policies: "Support and policies", business: "Business information", deleteAccount: "Delete Account", studioType: "Independent App Studio", website: "Website", copy: "Copy", copied: "Copied.", copyFailed: "Couldn't copy to the clipboard.", developer: "Developer", businessType: "Business type", establishedDate: "Date established", businessAddress: "Business address", mailOrderRegistrationNumber: "Mail-order business registration number", officialLinks: "Official links", copyValue: "Copy {label}" },
   contact: {
     intro: "For app questions, partnerships, or bug reports, email us.",
@@ -125,7 +125,7 @@ const KO_DESKTOP_MESSAGES: DesktopMessages = {
   dock: { label: "데스크톱 Dock", openWindow: "{name} 열기" },
   window: { label: "{name} 창", titlebar: "{name} 창 제목 표시줄. 화살표 키로 이동하세요.", titlebarSingle: "{name} 창 제목 표시줄", close: "{name} 닫기", minimize: "{name} 최소화", maximize: "{name} 최대화", restore: "{name} 복원", alreadyFull: "{name} 창이 이미 작업 공간을 가득 채우고 있습니다", resize: "화살표 키로 {name} 창 크기 조절" },
   windowNames: { apps: "앱", about: "소개", contact: "문의" },
-  apps: { intro: "SAME STUDIO의 모든 앱을 한곳에서 만나보세요.", back: "앱 목록", comingSoon: "출시 예정", screenshotAlt: "실제 {name} 앱 화면", support: "고객 지원" },
+  apps: { intro: "SAME STUDIO의 모든 앱을 한곳에서 만나보세요.", back: "앱 목록", comingSoon: "출시 예정", screenshotAlt: "실제 {name} 앱 화면", support: "고객 지원", loadingStore: "앱 정보를 불러오는 중…", storeLoadFailed: "앱 정보를 불러오지 못했습니다.", retryStoreLoad: "다시 시도" },
   about: { motto: "작은 앱에 정성을 담습니다.", policies: "고객 지원 및 정책", business: "사업자 정보", deleteAccount: "계정 삭제", studioType: "독립 앱 스튜디오", website: "웹사이트", copy: "복사", copied: "복사했습니다.", copyFailed: "클립보드에 복사하지 못했습니다.", developer: "개발자", businessType: "사업자 유형", establishedDate: "개업일", businessAddress: "사업장 소재지", mailOrderRegistrationNumber: "통신판매업 신고번호", officialLinks: "공식 링크", copyValue: "{label} 복사" },
   contact: {
     intro: "앱 문의, 제휴 또는 오류 제보는 이메일로 보내주세요.",
@@ -169,7 +169,7 @@ const JA_DESKTOP_MESSAGES: DesktopMessages = {
   dock: { label: "デスクトップDock", openWindow: "{name}を開く" },
   window: { label: "{name}ウィンドウ", titlebar: "{name}ウィンドウのタイトルバー。矢印キーで移動できます。", titlebarSingle: "{name}ウィンドウのタイトルバー", close: "{name}を閉じる", minimize: "{name}を最小化", maximize: "{name}を最大化", restore: "{name}を元に戻す", alreadyFull: "{name}はすでに作業領域全体に表示されています", resize: "矢印キーで{name}ウィンドウのサイズを変更" },
   windowNames: { apps: "アプリ", about: "SAME STUDIOについて", contact: "お問い合わせ" },
-  apps: { intro: "SAME STUDIOのすべてのアプリをひとつの場所に。", back: "アプリ一覧", comingSoon: "近日公開", screenshotAlt: "{name}アプリの実際の画面", support: "サポート" },
+  apps: { intro: "SAME STUDIOのすべてのアプリをひとつの場所に。", back: "アプリ一覧", comingSoon: "近日公開", screenshotAlt: "{name}アプリの実際の画面", support: "サポート", loadingStore: "アプリ情報を読み込み中…", storeLoadFailed: "アプリ情報を読み込めませんでした。", retryStoreLoad: "もう一度試す" },
   about: { motto: "小さなアプリに、たくさんの思いやりを。", policies: "サポートと各種ポリシー", business: "事業者情報", deleteAccount: "アカウント削除", studioType: "独立系アプリスタジオ", website: "ウェブサイト", copy: "コピー", copied: "コピーしました。", copyFailed: "クリップボードにコピーできませんでした。", developer: "開発者", businessType: "事業形態", establishedDate: "開業日", businessAddress: "事業所所在地", mailOrderRegistrationNumber: "通信販売業の届出番号", officialLinks: "公式リンク", copyValue: "{label}をコピー" },
   contact: {
     intro: "アプリに関する質問、提携のご相談、不具合の報告はメールでお知らせください。",
@@ -213,7 +213,7 @@ const ZH_CN_DESKTOP_MESSAGES: DesktopMessages = {
   dock: { label: "桌面 Dock", openWindow: "打开{name}" },
   window: { label: "{name}窗口", titlebar: "{name}窗口标题栏。使用方向键移动。", titlebarSingle: "{name}窗口标题栏", close: "关闭{name}", minimize: "最小化{name}", maximize: "最大化{name}", restore: "还原{name}", alreadyFull: "{name}已占满可用工作区", resize: "使用方向键调整{name}窗口大小" },
   windowNames: { apps: "应用", about: "关于", contact: "联系我们" },
-  apps: { intro: "在一个地方查看 SAME STUDIO 的所有应用。", back: "应用列表", comingSoon: "即将推出", screenshotAlt: "{name}应用的实际界面", support: "帮助与支持" },
+  apps: { intro: "在一个地方查看 SAME STUDIO 的所有应用。", back: "应用列表", comingSoon: "即将推出", screenshotAlt: "{name}应用的实际界面", support: "帮助与支持", loadingStore: "正在加载应用详情…", storeLoadFailed: "无法加载应用详情。", retryStoreLoad: "重试" },
   about: { motto: "用心做好每一款小应用。", policies: "支持与政策", business: "企业信息", deleteAccount: "删除账户", studioType: "独立应用工作室", website: "网站", copy: "复制", copied: "已复制。", copyFailed: "无法复制到剪贴板。", developer: "开发者", businessType: "经营主体类型", establishedDate: "开业日期", businessAddress: "经营场所地址", mailOrderRegistrationNumber: "网络销售业务备案号", officialLinks: "官方链接", copyValue: "复制{label}" },
   contact: {
     intro: "如有应用问题、合作意向或错误反馈，请发送邮件联系我们。",
@@ -257,7 +257,7 @@ const ZH_TW_DESKTOP_MESSAGES: DesktopMessages = {
   dock: { label: "桌面 Dock", openWindow: "開啟{name}" },
   window: { label: "{name}視窗", titlebar: "{name}視窗標題列。使用方向鍵移動。", titlebarSingle: "{name}視窗標題列", close: "關閉{name}", minimize: "最小化{name}", maximize: "最大化{name}", restore: "還原{name}", alreadyFull: "{name}已填滿可用工作區", resize: "使用方向鍵調整{name}視窗大小" },
   windowNames: { apps: "應用程式", about: "關於", contact: "聯絡我們" },
-  apps: { intro: "在同一個地方瀏覽 SAME STUDIO 的所有應用程式。", back: "應用程式列表", comingSoon: "即將推出", screenshotAlt: "{name}應用程式的實際畫面", support: "支援" },
+  apps: { intro: "在同一個地方瀏覽 SAME STUDIO 的所有應用程式。", back: "應用程式列表", comingSoon: "即將推出", screenshotAlt: "{name}應用程式的實際畫面", support: "支援", loadingStore: "正在載入應用程式詳細資訊…", storeLoadFailed: "無法載入應用程式詳細資訊。", retryStoreLoad: "再試一次" },
   about: { motto: "用心做好每一款小應用程式。", policies: "支援與政策", business: "商業資訊", deleteAccount: "刪除帳戶", studioType: "獨立應用程式工作室", website: "網站", copy: "複製", copied: "已複製。", copyFailed: "無法複製到剪貼簿。", developer: "開發者", businessType: "營業主體類型", establishedDate: "開業日期", businessAddress: "營業場所地址", mailOrderRegistrationNumber: "網路銷售業務登記號碼", officialLinks: "官方連結", copyValue: "複製{label}" },
   contact: {
     intro: "如有應用程式問題、合作提案或錯誤回報，請寄信給我們。",
