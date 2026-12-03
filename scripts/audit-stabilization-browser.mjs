@@ -9,6 +9,13 @@ const local = ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname);
 if (!local && base.origin !== "https://samestudio.kr") throw new Error("Use the loopback build or SAME STUDIO public homepage");
 const mode = options.get("--mode") ?? "performance";
 const engine = options.get("--engine") ?? "msedge";
+const profile = options.get("--profile") ?? "desktop";
+const locale = options.get("--locale") ?? "ko";
+const browserLocales = new Map([["ko", "ko-KR"], ["en", "en-US"], ["ja", "ja-JP"], ["zh-CN", "zh-CN"], ["zh-TW", "zh-TW"]]);
+const lowSpecMobile = profile === "mobile";
+if (profile !== "desktop" && !lowSpecMobile) throw new Error("Use desktop or mobile profile");
+if (lowSpecMobile && (!local || mode !== "performance" || engine === "webkit")) throw new Error("Mobile throttling requires a local Chromium performance run");
+if (!browserLocales.has(locale)) throw new Error("Use a supported SAME STUDIO locale");
 const runs = Number(options.get("--runs") ?? 3);
 if (!Number.isSafeInteger(runs) || runs < 1 || runs > 10) throw new Error("Use 1–10 measurement pairs");
 if (!local && mode !== "performance") throw new Error("Public comparison is navigation-only");
@@ -23,8 +30,13 @@ catch (error) {
   playwright = await import(pathToFileURL(resolve(packageDirectory, "node_modules/playwright/index.mjs")).href);
 }
 const browser = await (engine === "webkit" ? playwright.webkit.launch() : playwright.chromium.launch({ channel: engine }));
-const contextOptions = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: "ko-KR", colorScheme: "dark", reducedMotion: "no-preference" };
-const report = { mode, engine, version: browser.version(), base: base.origin, contextOptions, observations: [], errors: [], cases: [], memory: [], actions: [], lazy: [] };
+const contextOptions = {
+  ...(lowSpecMobile ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+    : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }),
+  locale: browserLocales.get(locale), colorScheme: "dark", reducedMotion: "no-preference",
+};
+const throttle = lowSpecMobile ? { rate: 4, latency: 120, downloadThroughput: 500_000, uploadThroughput: 125_000 } : null;
+const report = { mode, engine, version: browser.version(), base: base.origin, profile, contextOptions, throttle, observations: [], errors: [], cases: [], memory: [], actions: [], lazy: [] };
 
 function performanceProbe() {
   const results = { entries: {}, stages: {}, resources: [], introStart: null, introEnd: null, ready: null };
@@ -122,7 +134,7 @@ async function contextFor(configuration = {}, probeResources = false) {
   const context = await browser.newContext({ ...contextOptions, ...configuration });
   await context.addInitScript(performanceProbe);
   if (probeResources) await context.addInitScript(lifecycleProbe);
-  if (local) await context.addCookies([{ name: "same-studio-locale-v1", value: "ko", url: base.origin }]);
+  if (local) await context.addCookies([{ name: "same-studio-locale-v1", value: locale, url: base.origin }]);
   const page = await context.newPage();
   page.setDefaultTimeout(8500);
   page.on("pageerror", error => report.errors.push({ kind: "pageerror", message: error.message }));
@@ -131,6 +143,13 @@ async function contextFor(configuration = {}, probeResources = false) {
   const pending = new Map();
   if (cdp) {
     await cdp.send("Network.enable");
+    if (throttle) {
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle.rate });
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline: false, latency: throttle.latency,
+        downloadThroughput: throttle.downloadThroughput, uploadThroughput: throttle.uploadThroughput,
+      });
+    }
     cdp.on("Network.requestWillBeSent", event => {
       const row = { path: pathOnly(event.request.url), kind: event.type, encoded: null, status: null, cache: false };
       pending.set(event.requestId, row);
@@ -235,10 +254,12 @@ async function runSmoke() {
   async function close(id) { await win(id).locator(".studio-window__controls button").first().click(); await state(id, "closed"); }
   async function lazy(name, action) {
     const index = requests.length;
+    const started = performance.now();
     await action();
+    const actionMs = performance.now() - started;
     await page.waitForTimeout(250);
     const actual = requests.slice(index);
-    report.lazy.push({ name, summary: networkSummary(actual), requests: actual });
+    report.lazy.push({ name, actionMs, summary: networkSummary(actual), requests: actual });
   }
 
   try {
@@ -285,7 +306,7 @@ async function runSmoke() {
       return ids;
     });
     await test("Mapary app, move, resize, maximize and Genie restore", async () => {
-      await open("mapary");
+      await lazy("mapary open", async () => { await open("mapary"); await win("mapary").locator(".store-window").waitFor(); });
       const initial = await win("mapary").boundingBox();
       const title = await win("mapary").locator(".studio-window__titlebar").boundingBox();
       await page.mouse.move(title.x + title.width / 2, title.y + title.height / 2);
@@ -305,7 +326,7 @@ async function runSmoke() {
       await state("mapary", "open");
       await win("mapary").locator(".studio-window__controls button").nth(1).click();
       await state("mapary", "minimized");
-      await open("mapary");
+      await lazy("mapary restore", () => open("mapary"));
       await heap("one representative app");
     });
     await test("independent PULTO, ZESTOC, Apps, About and Contact windows", async () => {
@@ -321,6 +342,8 @@ async function runSmoke() {
       const audio = await page.evaluate(() => window.studioLifecycle.startedAudioSources);
       verify(audio > 0 || engine === "webkit", "No audio source started after a Drum hit");
       await heap("drum after hit");
+      await close("drum");
+      await lazy("drum reopen", async () => { await open("drum"); await page.locator("[data-drum-instrument]").first().waitFor(); });
       await close("drum");
       return { audioSourcesStarted: audio };
     });
@@ -368,10 +391,11 @@ async function runSmoke() {
         await state(id, "minimized");
       }
       await heap("all three game windows minimized");
-      await open("rhythm", true);
+      await lazy("rhythm restore", () => open("rhythm", true));
       const phase = await page.locator('[data-arcade="rhythm"]').getAttribute("data-phase");
       verify(phase === "paused", `Rhythm restored in ${phase}`);
-      for (const id of ["rhythm", "game-2048", "minesweeper"]) { await open(id, true); await close(id); }
+      await close("rhythm");
+      for (const id of ["game-2048", "minesweeper"]) { await lazy(`${id} restore`, () => open(id, true)); await close(id); }
       await page.waitForTimeout(1000);
       await heap("all closed after 1s");
       for (let n = 0; n < 3; n++) { await open("about"); await close("about"); }
