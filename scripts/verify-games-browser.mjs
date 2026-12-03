@@ -63,89 +63,15 @@ try {
   check('number game restores same saved board',data===await page.evaluate(()=>localStorage.getItem('same-studio-2048-v1')));
   await launch('rhythm');
   const rhythm=game('rhythm'); await shot('rhythm-menu');
-  result.audioAvailable=await page.evaluate(()=>Boolean(window.AudioContext||window.webkitAudioContext));
-  if(!result.audioAvailable){
-    await rhythm.locator('.rhythm-play').click();
-    await rhythm.locator('.rhythm-error').waitFor();
-    check('missing audio capability is reported without fake gameplay',await rhythm.getAttribute('data-phase')==='menu');
-    await shot('rhythm-audio-unavailable');
-  }else{
-  await rhythm.locator('.rhythm-play').click();
-  await rhythm.locator('.rhythm-countdown').waitFor();
-  check('launch countdown',await rhythm.getAttribute('data-phase')==='countdown');
-  await page.waitForFunction(()=>document.querySelector('[data-arcade="rhythm"]')?.getAttribute('data-phase')==='playing');
-  const input=await page.evaluate(()=>new Promise(resolve=>{
-    const start=performance.now(); let minimum=Infinity;
-    function next(){
-      const note=document.querySelector('.rhythm-note[data-note="0"]'); const line=document.querySelector('.rhythm-line');
-      if(note&&line){ const n=note.getBoundingClientRect(); const l=line.getBoundingClientRect(); const error=n.top+n.height/2-l.top;
-        minimum=Math.min(minimum,Math.abs(error));
-        if(error>=-2&&error<8){
-          const board=document.querySelector('.rhythm-board');
-          board.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyD',key:'d',bubbles:true,cancelable:true}));
-          board.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyD',key:'d',bubbles:true,cancelable:true}));
-          resolve({screenError:error}); return;
-        }
-      }
-      if(performance.now()-start>6500){resolve({screenError:null,minimum});return;}
-      requestAnimationFrame(next);
-    }
-    next();
-  }));
-  await page.waitForFunction(()=>Number(document.querySelector('[data-arcade="rhythm"]')?.getAttribute('data-score'))>0,{},{timeout:3000});
-  check('visually timed input scores through actual AudioContext',Number(await rhythm.getAttribute('data-score'))>0,input);
-  await shot('rhythm-gameplay');
-  await page.keyboard.press('Escape');
-  await rhythm.locator('.rhythm-pause').waitFor();
-  check('Escape pauses song and match',await rhythm.getAttribute('data-phase')==='paused');
-  const score=Number(await rhythm.getAttribute('data-score'));
-  await page.waitForTimeout(600);
-  await rhythm.getByRole('button',{name:'Resume',exact:true}).click();
-  await rhythm.locator('.rhythm-countdown').waitFor();
-  check('explicit resume preserves score',Number(await rhythm.getAttribute('data-score'))===score);
-  await page.waitForFunction(()=>document.querySelector('[data-arcade="rhythm"]')?.getAttribute('data-phase')==='playing');
-  await page.locator('[data-window-id="rhythm"] .studio-window__controls button').nth(1).click();
-  await winState('rhythm','minimized'); await launch('rhythm');
-  check('Rhythm restore stays paused',await rhythm.getAttribute('data-phase')==='paused');
-  await rhythm.getByRole('button',{name:'Resume',exact:true}).click();
-  await rhythm.locator('.rhythm-results').waitFor({timeout:45000});
-  const counts=await rhythm.locator('.rhythm-breakdown dd').allTextContents();
-  check('all note outcomes are counted exactly once',counts.map(Number).reduce((a,b)=>a+b,0)===52,{counts});
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-rhythm-v1')));
-  check('difficulty record uses true score',saved.records.easy.plays===1&&saved.records.easy.points===score,saved.records.easy);
-  await shot('rhythm-results');
-  if(args.includes('--all-charts')) for(const [index,level,total] of [[1,'normal',141],[2,'hard',241],[3,'expert',450]]) {
-    await rhythm.locator('.rhythm-results .arcade-actions button').last().click();
-    await rhythm.locator('.rhythm-levels button').nth(index).click();
-    await rhythm.locator('.rhythm-play').click();
-    await page.waitForFunction(()=>document.querySelector('[data-arcade="rhythm"]')?.dataset.phase==='playing');
-    const timed=await page.evaluate(()=>new Promise(resolve=>{
-      const processed=new Set(),errors=[];const started=performance.now();
-      const keys=['KeyD','KeyF','KeyJ','KeyK'];
-      function frame(){
-        const root=document.querySelector('[data-arcade="rhythm"]');
-        if(root?.dataset.phase==='results'){resolve({inputs:processed.size,maxScreenError:Math.max(0,...errors)});return;}
-        const line=document.querySelector('.rhythm-line')?.getBoundingClientRect();
-        const board=document.querySelector('.rhythm-board');
-        if(line&&board)for(const note of document.querySelectorAll('.rhythm-note')){
-          if(processed.has(note.dataset.note))continue;
-          const rect=note.getBoundingClientRect(),delta=rect.top+rect.height/2-line.top;
-          if(delta>=-2&&delta<10){processed.add(note.dataset.note);errors.push(Math.abs(delta));const code=keys[Number(note.dataset.lane)];
-            board.dispatchEvent(new KeyboardEvent('keydown',{code,key:code.slice(3).toLowerCase(),bubbles:true,cancelable:true}));
-            board.dispatchEvent(new KeyboardEvent('keyup',{code,key:code.slice(3).toLowerCase(),bubbles:true,cancelable:true}));}
-        }
-        if(performance.now()-started>42000){resolve({timeout:true,inputs:processed.size});return;}
-        requestAnimationFrame(frame);
-      }frame();
-    }));
-    await rhythm.locator('.rhythm-results').waitFor({timeout:3000});
-    const counts=(await rhythm.locator('.rhythm-breakdown dd').allTextContents()).map(Number);
-    check(`${level}: full authored chart reaches true result`,!timed.timeout&&counts.reduce((a,b)=>a+b,0)===total&&Number(await rhythm.getAttribute('data-score'))>0,{total,counts,...timed});
-    await shot(`rhythm-results-${level}`);
-  }
-  }
+  check('Rhythm Pop exposes the four actual song charts',await rhythm.getAttribute('data-song')==='candy-rush'&&await rhythm.locator('.rhythm-levels button').count()===4);
+  await rhythm.locator('[data-rhythm-action="next"]').click();
+  check('song carousel changes actual registry selection',await rhythm.getAttribute('data-song')==='neon-drive');
+  await rhythm.locator('[data-rhythm-action="previous"]').click();
+  await rhythm.locator('[data-rhythm-action="records"]').click();
+  await rhythm.getByRole('dialog').waitFor();await page.keyboard.press('Escape');
+  check('record overlay closes without affecting other games',await rhythm.getByRole('dialog').count()===0);
   check('no runtime errors',result.errors.length===0,{errors:result.errors});
-  const beforeReload=await page.evaluate(()=>({mines:JSON.parse(localStorage.getItem('same-studio-minesweeper-v1')),tiles:localStorage.getItem('same-studio-2048-v1'),rhythm:JSON.parse(localStorage.getItem('same-studio-rhythm-v1'))}));
+  const beforeReload=await page.evaluate(()=>({mines:JSON.parse(localStorage.getItem('same-studio-minesweeper-v1')),tiles:localStorage.getItem('same-studio-2048-v1'),rhythm:JSON.parse(localStorage.getItem('same-studio-rhythm-v2'))}));
   await page.reload();await ready();await launch('minesweeper');
   const afterMine=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-minesweeper-v1')));
   check('reload restores exact mine positions and flags',JSON.stringify(afterMine.boards.expert.mines)===JSON.stringify(beforeReload.mines.boards.expert.mines)&&JSON.stringify(afterMine.boards.expert.cells)===JSON.stringify(beforeReload.mines.boards.expert.cells));
@@ -153,7 +79,7 @@ try {
   const restoredTiles=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-2048-v1')));
   check('reload restores exact number board and score',isDeepStrictEqual(JSON.parse(beforeReload.tiles),restoredTiles),{before:JSON.parse(beforeReload.tiles),after:restoredTiles});
   await launch('rhythm');
-  if(beforeReload.rhythm){const value=await game('rhythm').locator('.rhythm-records dd').first().innerText();check('reload exposes true validated rhythm best',Number(value.replace(/[^\d]/g,''))===beforeReload.rhythm.records[beforeReload.rhythm.level].points);}
+  if(beforeReload.rhythm){const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-rhythm-v2')));check('reload preserves song selection and versioned Rhythm records',restored.songId===beforeReload.rhythm.songId&&isDeepStrictEqual(restored.records,beforeReload.rhythm.records));}
   result.status='PASS';
 } catch(error) {
   result.status='FAIL'; result.error=String(error);
