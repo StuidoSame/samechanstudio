@@ -294,7 +294,23 @@ try {
       Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => { window.__syntheticCopy = text; } } });
     });
     await home(page);
+    const fontTrigger = page.locator(".desktop-menu__setting--font > button");
+    await fontTrigger.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "menuitemradio");
+    await page.keyboard.press("Tab");
+    assert.equal(await fontTrigger.getAttribute("aria-expanded"), "false");
+    assert.ok(await page.locator(".desktop-menu__setting--theme > button").evaluate(node => node === document.activeElement));
     await openDock(page, "contact");
+    await page.locator(".desktop-contact form").evaluate(form => {
+      form.addEventListener("focusin", event => {
+        if (event.target.id !== "contact-appId") return;
+        const descriptionId = event.target.getAttribute("aria-describedby");
+        window.__syntheticErrorFocus = event.target.getAttribute("aria-invalid") === "true" && Boolean(document.getElementById(descriptionId)?.textContent);
+      });
+    });
+    await page.locator(".desktop-contact button[type='submit']").click();
+    assert.equal(await page.evaluate(() => window.__syntheticErrorFocus), true);
     const paragraph = "SYNTHETIC_CONTACT_PAYLOAD\n".repeat(140).trim();
     await page.locator("#contact-appId").selectOption("etc");
     await page.locator("#contact-subject").fill("Synthetic recovery test");
@@ -322,7 +338,7 @@ try {
     await ready(page);
     await openDock(page, "contact");
     assert.equal(await page.locator("#contact-message").inputValue(), "");
-    return { fullCopyCharacters: paragraph.length, serializedFormFieldCount: 0, returnsAfterCloseWithinDocument: true, persisted: false };
+    return { submenuClosesOnTab: true, errorDescriptionAtFocus: true, fullCopyCharacters: paragraph.length, serializedFormFieldCount: 0, returnsAfterCloseWithinDocument: true, persisted: false };
   }));
 
   await run("Preferences and an exact Minesweeper board survive browser restart", async () => {

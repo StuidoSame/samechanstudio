@@ -1,11 +1,12 @@
-.desktop-contact { width: 100%; max-width: 640px; min-width: 0; margin-inline: auto; overflow-wrap: anywhere; }
+.desktop-contact { --contact-border: #847396; --contact-invalid: #a43d58; --contact-focus: #6043cb; width: 100%; max-width: 640px; min-width: 0; margin-inline: auto; overflow-wrap: anywhere; }
 .desktop-contact form { display: grid; gap: 6px; margin: 12px 0; }
 .desktop-contact label { font-size: max(14px, calc(14px * var(--font-scale, 1))); color: #61556f; }
-.desktop-contact input, .desktop-contact textarea, .desktop-contact select { box-sizing: border-box; min-width: 0; width: 100%; min-height: 44px; padding: 9px 10px; border: 1px solid #ffffffdd; border-radius: 10px; background: #ffffff7a; color: #231d2c; font: inherit; font-size: max(16px, calc(16px * var(--font-scale, 1))); outline-offset: 2px; }
+.desktop-contact input, .desktop-contact textarea, .desktop-contact select { box-sizing: border-box; min-width: 0; width: 100%; min-height: 44px; padding: 9px 10px; border: 1px solid var(--contact-border); border-radius: 10px; background: #ffffff7a; color: #231d2c; font: inherit; font-size: max(16px, calc(16px * var(--font-scale, 1))); outline-offset: 2px; }
 .desktop-contact select { appearance: none; padding-inline-end: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2361556f' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+.desktop-contact :is(input, textarea, select):focus-visible { outline: 2px solid var(--contact-focus); }
 .desktop-contact input:focus::placeholder, .desktop-contact textarea:focus::placeholder { opacity: 0; }
 .desktop-contact textarea { resize: vertical; min-height: 100px; }
-.desktop-contact [aria-invalid="true"] { border-color: #a43d58; }
+.desktop-contact [aria-invalid="true"] { border-color: var(--contact-invalid); }
 .desktop-contact__error { color: #8f2844; font-size: max(13px, calc(13px * var(--font-scale, 1))); }
 .desktop-contact__send, .desktop-contact__actions button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 999px; font-size: calc(14px * var(--font-scale, 1)); font-weight: 700; cursor: pointer; }
 .desktop-contact__send { color: #fff; background: #7855c2; margin-top: 6px; }
@@ -14,3 +15,5 @@
 .desktop-contact__actions button { color: #60478a; background: #ece3f8; }
 .studio-window__content .desktop-contact__notice { font-size: calc(12px * var(--font-scale, 1)); color: #6d617b; margin: 0; }
 .desktop-contact__manual { display: grid; gap: 6px; }
+html[data-theme="dark"] .desktop-contact { --contact-border: #9a84ad; --contact-invalid: #ffb4c7; --contact-focus: #e4d1ff; }
+html[data-theme="dark"] .desktop-contact select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23c2b4d1' stroke-width='1.5'/%3E%3C/svg%3E"); }

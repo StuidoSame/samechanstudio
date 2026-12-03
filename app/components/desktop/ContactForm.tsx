@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getDesktopMessages } from "../../i18n/desktopMessages";
 import { DocumentLink } from "../documents/DocumentLink";
@@ -22,6 +22,8 @@ export function ContactForm({ contactRequest }: { contactRequest?: ContactReques
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
   const [manualCopy, setManualCopy] = useState(false);
   const copyVersion = useRef(0);
+  const form = useRef<HTMLFormElement>(null);
+  const errorFocus = useRef<Field | null>(null);
 
   const requestKey = contactRequest ? `${contactRequest.sequence}:${contactRequest.appId}` : null;
   const [previousRequest, setPreviousRequest] = useState<string | null>(null);
@@ -40,6 +42,12 @@ export function ContactForm({ contactRequest }: { contactRequest?: ContactReques
     }
   }
   useEffect(() => { copyVersion.current += 1; }, [requestKey, locale]);
+  useLayoutEffect(() => {
+    const field = errorFocus.current;
+    if (!field) return;
+    errorFocus.current = null;
+    form.current?.querySelector<HTMLElement>(`#contact-${field}`)?.focus();
+  }, [errors]);
 
   const update = (field: Field, value: string) => {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -59,12 +67,10 @@ export function ContactForm({ contactRequest }: { contactRequest?: ContactReques
     if (!draft.email.trim()) next.email = "emailRequired";
     else if (emailInput?.validity.typeMismatch) next.email = "emailInvalid";
     if (!draft.message.trim()) next.message = "messageRequired";
-    setErrors(next);
     const first = Object.keys(next)[0] as Field | undefined;
-    if (first) {
-      (fields.namedItem(`contact-${first}`) as HTMLElement | null)?.focus();
-      return;
-    }
+    errorFocus.current = first ?? null;
+    setErrors(next);
+    if (first) return;
     setCopyStatus(null);
     if (generated.long) {
       setManualCopy(true);
@@ -97,7 +103,7 @@ export function ContactForm({ contactRequest }: { contactRequest?: ContactReques
       <p>{copy.intro}</p>
       <a className="desktop-text-link" href={`mailto:${CONTACT_RECIPIENT}`}>{CONTACT_RECIPIENT}</a>
       {/* Unnamed controls keep drafts out of a native submission before hydration. */}
-      <form onSubmit={submit} noValidate>
+      <form ref={form} onSubmit={submit} noValidate>
         <label htmlFor="contact-appId">{copy.application}</label>
         <select id="contact-appId" required value={draft.appId} onChange={(event) => update("appId", event.target.value)} aria-invalid={!!errors.appId} aria-describedby={describedBy("appId")}>
           <option value="" disabled>{copy.chooseApplication}</option>

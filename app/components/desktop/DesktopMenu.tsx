@@ -25,6 +25,11 @@ function AppearanceSetting({ setting, label, labels, values, selected, open, onT
   }, [open, present]);
   useEffect(() => { if (open) panel.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus(); }, [open]);
   const navigate = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Tab") {
+      onToggle();
+      trigger.current?.focus();
+      return;
+    }
     const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
     const current = options.indexOf(document.activeElement as HTMLButtonElement);
     const next = event.key === "ArrowDown" ? (current + 1) % options.length : event.key === "ArrowUp" ? (current - 1 + options.length) % options.length : event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : -1;
@@ -112,6 +117,11 @@ export function DesktopMenu({ onOpenApps, onOpenDocument, documentButtonsRef, me
     else { setExpanded(false); toggleRef.current?.focus(); }
   };
   const languageKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Tab") {
+      setLanguageOpen(false);
+      languageRef.current?.focus();
+      return;
+    }
     const current = SUPPORTED_LOCALES.findIndex(code => optionsRef.current[code] === document.activeElement);
     let next: number;
     if (event.key === "ArrowDown") next = (current + 1) % SUPPORTED_LOCALES.length;

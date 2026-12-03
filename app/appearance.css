@@ -28,8 +28,8 @@ html[data-theme="dark"] .studio-window__content:where(:not(.studio-window__conte
 html[data-theme="dark"] .desktop-contact label,
 html[data-theme="dark"] .desktop-app-list small,
 html[data-theme="dark"] .studio-window__content .desktop-contact__notice { color: #d5c9e2; }
-html[data-theme="dark"] .desktop-app-list button,
-html[data-theme="dark"] .desktop-contact :is(input, textarea, select) { background-color: #393047; border-color: #675676; color: #f4effa; }
+html[data-theme="dark"] .desktop-app-list button { background-color: #393047; border-color: #675676; color: #f4effa; }
+html[data-theme="dark"] .desktop-contact :is(input, textarea, select) { background-color: #393047; color: #f4effa; }
 html[data-theme="dark"] .desktop-contact :is(input, textarea)::placeholder { color: #c2b4d1; }
 html[data-theme="dark"] .desktop-text-link, html[data-theme="dark"] .desktop-policy-links a { color: #d6bbff; }
 html[data-theme="dark"] .desktop-back, html[data-theme="dark"] .desktop-contact__actions button { background: #514064; color: #f4effa; }
