@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  desktopWidgetLayout, emptyWidgetPositions, fitWidgetPosition, normalizeWidgetPosition, parseWidgetPositions,
-  recoverWidgetPositions, restoreWidgetPoint, withoutWidgetPosition, withWidgetPosition,
+  WIDGET_POSITION_KEY, desktopWidgetLayout, emptyWidgetPositions, fitWidgetPosition, normalizeWidgetPosition, parseWidgetPositions,
+  recoverWidgetPositions, restoreWidgetPoint, updateStoredWidgetPositions, withoutWidgetPosition, withWidgetPosition,
 } from "../app/components/desktop/desktopWidgetPositions.ts";
 
 const desktop = { width: 1440, height: 760 };
@@ -78,4 +78,73 @@ test("corrupt positions are isolated by widget and unsupported storage versions 
   const parsed = { version: 1, layouts: { compact: { clock: { x: .5, y: 1 } } } };
   assert.deepEqual(parseWidgetPositions(raw), parsed);
   assert.deepEqual(parseWidgetPositions(JSON.stringify(parsed)), parsed);
+});
+
+function widgetStorage(raw = null) {
+  const values = new Map([["unrelated", "keep"]]);
+  if (raw !== null) values.set(WIDGET_POSITION_KEY, raw);
+  const writes = [];
+  const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem(key, value) {
+      writes.push(["set", key]);
+      values.set(key, value);
+    },
+    removeItem(key) {
+      writes.push(["remove", key]);
+      values.delete(key);
+    },
+  };
+  return { values, writes, localStorage: storage };
+}
+
+test("independent edits use current storage, and reset only removes the selected widget across layouts", () => {
+  const browser = widgetStorage();
+  const placeClock = positions => withWidgetPosition(positions, "wide", "clock", { x: .8, y: .2 });
+  const placeCalendar = positions => withWidgetPosition(positions, "compact", "calendar", { x: .1, y: .9 });
+  const resetClock = positions => withoutWidgetPosition(positions, "clock");
+
+  assert.equal(updateStoredWidgetPositions(placeClock, browser), true);
+  assert.equal(updateStoredWidgetPositions(placeCalendar, browser), true);
+  assert.deepEqual(parseWidgetPositions(browser.localStorage.getItem(WIDGET_POSITION_KEY)), placeCalendar(placeClock(emptyWidgetPositions())));
+  assert.equal(updateStoredWidgetPositions(resetClock, browser), true);
+  assert.deepEqual(parseWidgetPositions(browser.localStorage.getItem(WIDGET_POSITION_KEY)), placeCalendar(emptyWidgetPositions()));
+  assert.equal(updateStoredWidgetPositions(resetClock, browser), true);
+  assert.equal(browser.writes.length, 3);
+  assert.equal(updateStoredWidgetPositions(emptyWidgetPositions, browser), true);
+  assert.equal(browser.localStorage.getItem(WIDGET_POSITION_KEY), null);
+  assert.equal(browser.localStorage.getItem("unrelated"), "keep");
+});
+
+test("a valid placement can be changed while other valid placements are recovered from a partially corrupt v1 value", () => {
+  const calendar = { x: .2, y: .7 };
+  const browser = widgetStorage(JSON.stringify({ version: 1, layouts: { wide: { clock: { x: 3, y: 0 }, calendar } } }));
+  const clock = { x: .75, y: .1 };
+  assert.equal(updateStoredWidgetPositions(positions => withWidgetPosition(positions, "wide", "clock", clock), browser), true);
+  assert.deepEqual(parseWidgetPositions(browser.localStorage.getItem(WIDGET_POSITION_KEY)).layouts.wide, { clock, calendar });
+});
+
+test("unreadable widget data stays byte-for-byte intact on move and reset", () => {
+  for (const raw of ["", "{", "null", "[]", '{"version":1,"layouts":null}', '{"version":2,"layouts":{}}', " ".repeat(16_385)]) {
+    const browser = widgetStorage(raw);
+    assert.deepEqual(parseWidgetPositions(raw), emptyWidgetPositions());
+    assert.equal(updateStoredWidgetPositions(positions => withWidgetPosition(positions, "wide", "clock", { x: 0, y: 0 }), browser), false);
+    assert.equal(updateStoredWidgetPositions(emptyWidgetPositions, browser), false);
+    assert.deepEqual(browser.writes, []);
+    assert.equal(browser.localStorage.getItem(WIDGET_POSITION_KEY), raw);
+  }
+});
+
+test("denied access, failed reads, quota errors and failed removals report failure without changing saved placements", () => {
+  const raw = JSON.stringify(withWidgetPosition(emptyWidgetPositions(), "wide", "calendar", { x: .5, y: .5 }));
+  const browser = widgetStorage(raw);
+  const denied = () => { throw new DOMException("Denied by fixture", "SecurityError"); };
+  const quota = () => { throw new DOMException("No space in fixture", "QuotaExceededError"); };
+  const move = positions => withWidgetPosition(positions, "wide", "clock", { x: .7, y: .2 });
+  assert.equal(updateStoredWidgetPositions(move, { get localStorage() { denied(); } }), false);
+  assert.equal(updateStoredWidgetPositions(move, { localStorage: { ...browser.localStorage, getItem: denied } }), false);
+  assert.equal(updateStoredWidgetPositions(move, { localStorage: { ...browser.localStorage, setItem: quota } }), false);
+  assert.equal(updateStoredWidgetPositions(emptyWidgetPositions, { localStorage: { ...browser.localStorage, removeItem: denied } }), false);
+  assert.deepEqual(browser.writes, []);
+  assert.equal(browser.localStorage.getItem(WIDGET_POSITION_KEY), raw);
 });

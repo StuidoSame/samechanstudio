@@ -11,6 +11,7 @@ type WidgetPlacement = Partial<Record<DesktopWidgetId, WidgetPoint>>;
 export type WidgetPositions = { version: 1; layouts: Partial<Record<WidgetLayout, WidgetPlacement>> };
 
 const LAYOUTS: readonly WidgetLayout[] = ["wide", "regular", "compact", "short"];
+const MAX_POSITION_LENGTH = 16_384;
 const EDGE = 8;
 const GAP = 8;
 const EPSILON = .01;
@@ -27,13 +28,14 @@ function ratio(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
 }
 
-export function parseWidgetPositions(raw: string | null): WidgetPositions {
-  const result = emptyWidgetPositions();
-  if (!raw) return result;
+function decodeWidgetPositions(raw: string | null): WidgetPositions | undefined {
+  if (raw === null) return emptyWidgetPositions();
+  if (raw.length > MAX_POSITION_LENGTH) return;
   try {
     const saved = object(JSON.parse(raw));
     const layouts = object(saved?.layouts);
-    if (saved?.version !== 1 || !layouts) return result;
+    if (saved?.version !== 1 || !layouts) return;
+    const result = emptyWidgetPositions();
     for (const layout of LAYOUTS) {
       const data = object(layouts[layout]);
       if (!data) continue;
@@ -44,10 +46,14 @@ export function parseWidgetPositions(raw: string | null): WidgetPositions {
       }
       if (Object.keys(placement).length) result.layouts[layout] = placement;
     }
+    return result;
   } catch {
     // A malformed browser preference falls back to the existing layout.
   }
-  return result;
+}
+
+export function parseWidgetPositions(raw: string | null): WidgetPositions {
+  return decodeWidgetPositions(raw) ?? emptyWidgetPositions();
 }
 
 export function readWidgetPositions(): WidgetPositions {
@@ -55,12 +61,24 @@ export function readWidgetPositions(): WidgetPositions {
   catch { return emptyWidgetPositions(); }
 }
 
-export function writeWidgetPositions(positions: WidgetPositions) {
+export function updateStoredWidgetPositions(
+  update: (positions: WidgetPositions) => WidgetPositions,
+  view: Pick<Window, "localStorage"> = window,
+): boolean {
   try {
-    if (Object.keys(positions.layouts).length) window.localStorage.setItem(WIDGET_POSITION_KEY, JSON.stringify(positions));
-    else window.localStorage.removeItem(WIDGET_POSITION_KEY);
+    const storage = view.localStorage;
+    const current = decodeWidgetPositions(storage.getItem(WIDGET_POSITION_KEY));
+    if (!current) return false;
+    // Use the latest placement so a stale tab does not replay unrelated edits.
+    const next = update(current);
+    const serialized = JSON.stringify(next);
+    if (serialized === JSON.stringify(current)) return true;
+    if (Object.keys(next.layouts).length) storage.setItem(WIDGET_POSITION_KEY, serialized);
+    else storage.removeItem(WIDGET_POSITION_KEY);
+    return true;
   } catch {
     // Keep the in-memory layout functional without storage permission.
+    return false;
   }
 }
 

@@ -13,6 +13,7 @@ type WidgetCopy = DesktopMessages["home"];
 type WidgetDrag = ReturnType<typeof useDesktopWidgetDrag>;
 const outcomeMessage = {
   saved: "widgetSaved",
+  notSaved: "widgetNotSaved",
   cancelled: "widgetCancelled",
   reset: "widgetResetDone",
   resetAll: "widgetsResetDone",

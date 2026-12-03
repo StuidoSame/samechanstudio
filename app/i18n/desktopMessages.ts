@@ -12,6 +12,7 @@ export type DesktopMessages = {
     widgetInstructions: string;
     widgetMoving: string;
     widgetSaved: string;
+    widgetNotSaved: string;
     widgetCancelled: string;
     widgetResetDone: string;
     widgetsResetDone: string;
@@ -76,6 +77,7 @@ export const EN_DESKTOP_MESSAGES: DesktopMessages = {
     widgetActions: "Widget actions", widgetMove: "Move widget", widgetReset: "Reset this widget’s position", widgetResetAll: "Reset all widget positions",
     widgetInstructions: "Hold to drag. Press Enter or Space for widget actions.", widgetMoving: "Use the arrow keys to move. Press Enter to save or Escape to cancel.",
     widgetSaved: "Widget position saved.", widgetCancelled: "Widget move cancelled.", widgetResetDone: "Widget position reset.", widgetsResetDone: "Widget positions reset.",
+    widgetNotSaved: "Widget changes couldn’t be saved. They apply in this tab for now.",
   },
   menu: { apps: "Apps", support: "Support", privacy: "Privacy", terms: "Terms", language: "Language", navigationLabel: "Site navigation", openMenu: "Open site menu", closeMenu: "Close site menu", languageOptions: "Choose a language" },
   dock: { label: "Desktop dock", openWindow: "Open {name}" },
@@ -120,6 +122,7 @@ const KO_DESKTOP_MESSAGES: DesktopMessages = {
     widgetActions: "위젯 작업", widgetMove: "위젯 이동", widgetReset: "이 위젯 위치 초기화", widgetResetAll: "모든 위젯 위치 초기화",
     widgetInstructions: "길게 눌러 드래그하세요. Enter 또는 Space를 눌러 위젯 작업을 여세요.", widgetMoving: "화살표 키로 이동하세요. Enter를 눌러 저장하거나 Escape를 눌러 취소하세요.",
     widgetSaved: "위젯 위치를 저장했습니다.", widgetCancelled: "위젯 이동을 취소했습니다.", widgetResetDone: "위젯 위치를 초기화했습니다.", widgetsResetDone: "위젯 위치를 모두 초기화했습니다.",
+    widgetNotSaved: "위젯 변경 사항을 저장하지 못했습니다. 현재 탭에서만 적용됩니다.",
   },
   menu: { apps: "앱", support: "고객지원", privacy: "개인정보", terms: "이용약관", language: "언어", navigationLabel: "사이트 탐색", openMenu: "사이트 메뉴 열기", closeMenu: "사이트 메뉴 닫기", languageOptions: "언어 선택" },
   dock: { label: "데스크톱 Dock", openWindow: "{name} 열기" },
@@ -164,6 +167,7 @@ const JA_DESKTOP_MESSAGES: DesktopMessages = {
     widgetActions: "ウィジェットの操作", widgetMove: "ウィジェットを移動", widgetReset: "このウィジェットの位置をリセット", widgetResetAll: "すべてのウィジェットの位置をリセット",
     widgetInstructions: "長押ししてドラッグします。Enter または Space キーでウィジェットの操作を開きます。", widgetMoving: "矢印キーで移動します。Enter キーで保存、Escape キーでキャンセルします。",
     widgetSaved: "ウィジェットの位置を保存しました。", widgetCancelled: "ウィジェットの移動をキャンセルしました。", widgetResetDone: "ウィジェットの位置をリセットしました。", widgetsResetDone: "すべてのウィジェットの位置をリセットしました。",
+    widgetNotSaved: "ウィジェットの変更を保存できませんでした。このタブ内でのみ反映されます。",
   },
   menu: { apps: "アプリ", support: "サポート", privacy: "プライバシー", terms: "利用規約", language: "言語", navigationLabel: "サイトナビゲーション", openMenu: "サイトメニューを開く", closeMenu: "サイトメニューを閉じる", languageOptions: "言語を選択" },
   dock: { label: "デスクトップDock", openWindow: "{name}を開く" },
@@ -208,6 +212,7 @@ const ZH_CN_DESKTOP_MESSAGES: DesktopMessages = {
     widgetActions: "小组件操作", widgetMove: "移动小组件", widgetReset: "重置此小组件的位置", widgetResetAll: "重置所有小组件的位置",
     widgetInstructions: "长按并拖动。按 Enter 或 Space 打开小组件操作。", widgetMoving: "使用方向键移动。按 Enter 保存，或按 Escape 取消。",
     widgetSaved: "已保存小组件的位置。", widgetCancelled: "已取消移动小组件。", widgetResetDone: "已重置小组件的位置。", widgetsResetDone: "已重置所有小组件的位置。",
+    widgetNotSaved: "无法保存小组件的更改。更改仅在当前标签页生效。",
   },
   menu: { apps: "应用", support: "帮助与支持", privacy: "隐私政策", terms: "服务条款", language: "语言", navigationLabel: "网站导航", openMenu: "打开网站菜单", closeMenu: "关闭网站菜单", languageOptions: "选择语言" },
   dock: { label: "桌面 Dock", openWindow: "打开{name}" },
@@ -252,6 +257,7 @@ const ZH_TW_DESKTOP_MESSAGES: DesktopMessages = {
     widgetActions: "小工具操作", widgetMove: "移動小工具", widgetReset: "重設此小工具的位置", widgetResetAll: "重設所有小工具的位置",
     widgetInstructions: "長按並拖曳。按 Enter 或 Space 開啟小工具操作。", widgetMoving: "使用方向鍵移動。按 Enter 儲存，或按 Escape 取消。",
     widgetSaved: "已儲存小工具的位置。", widgetCancelled: "已取消移動小工具。", widgetResetDone: "已重設小工具的位置。", widgetsResetDone: "已重設所有小工具的位置。",
+    widgetNotSaved: "無法儲存小工具的變更。變更僅在目前的分頁生效。",
   },
   menu: { apps: "應用程式", support: "支援", privacy: "隱私權政策", terms: "服務條款", language: "語言", navigationLabel: "網站導覽", openMenu: "開啟網站選單", closeMenu: "關閉網站選單", languageOptions: "選擇語言" },
   dock: { label: "桌面 Dock", openWindow: "開啟{name}" },
