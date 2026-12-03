@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, useCallback, useEffect, useState, type ComponentType, type ReactNode } from "react";
+import Script from "next/script";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getDesktopMessages } from "../../i18n/desktopMessages";
 import type { DocumentWindowType } from "../../lib/documentRegistry";
@@ -71,7 +72,7 @@ export function DesktopRoutePage({ type, initialAppId = "studio" }: { type: Docu
     };
   }, [fail]);
   return <div className="document-desktop-entry" data-studio-route={`/${fallback.type}`} data-desktop-enhancement={failed ? "failed" : enhanced ? "ready" : "loading"}>
-    <script dangerouslySetInnerHTML={{ __html: createDesktopEntryCoverScript() }} />
+    <Script id="initialize-desktop-entry" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: createDesktopEntryCoverScript() }} />
     {fallback.type === "about" ? <AboutFallback hidden={usable} /> : <DocumentFallback type={fallback.type} appId={fallback.appId} hidden={usable} />}
     <div className="document-desktop-host" data-desktop-host="" data-ready={usable} inert={!usable} aria-hidden={!usable || undefined}>
       {modules && !failed && <DesktopBoundary onFailure={fail}><modules.Entry><modules.Desktop initialTarget={initialTarget} onReady={ready} /></modules.Entry></DesktopBoundary>}

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { preload } from "react-dom";
 import { FontSizeProvider } from "./accessibility/FontSizeProvider";
 import { FONT_SIZE_STORAGE_KEY, initializeFontSize } from "./accessibility/types";
@@ -45,11 +46,11 @@ export default async function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         {FAVICON_LINKS.map(link => <link key={link.href} {...link} />)}
-        <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
-        <script
+        <Script id="initialize-theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
+        <Script id="initialize-font-size" strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: fontSizeInitializationScript }}
         />
-        <script dangerouslySetInnerHTML={{ __html: createCinematicIntroInitializationScript(process.env.NODE_ENV === "development") }} />
+        <Script id="initialize-cinematic-intro" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: createCinematicIntroInitializationScript(process.env.NODE_ENV === "development") }} />
       </head>
       <body>
         <PageTransitionProvider>
