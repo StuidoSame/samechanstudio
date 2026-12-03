@@ -31,6 +31,7 @@ test("Worker HTML has a fresh CSP nonce matching its executable scripts", async 
     assert.ok(policy);
     const nonce = policy.match(/script-src [^;]*'nonce-([^']+)'/)?.[1];
     assert.ok(nonce);
+    assert.match(policy, /manifest-src 'self'/);
     assert.match(policy, /frame-ancestors 'none'; form-action 'none'/);
     assert.doesNotMatch(policy, /request-header|unsafe-eval/);
     assert.ok(!nonces.has(nonce));

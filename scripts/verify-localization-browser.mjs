@@ -302,6 +302,7 @@ async function capturePlatformFontSamples(page, locale) {
 }
 
 async function screenshot(locator, filename) {
+  if (hasFlag("--no-screenshots")) return;
   const path = resolve(output, "screenshots", filename);
   await mkdir(dirname(path), { recursive: true });
   await locator.screenshot({ path, animations: "disabled", timeout: 20_000 });

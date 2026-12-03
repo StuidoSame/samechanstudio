@@ -15,6 +15,7 @@ export function createContentSecurityPolicy(nonce: string): string {
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: https://is1-ssl.mzstatic.com https://play-lh.googleusercontent.com",
     "font-src 'self'",
+    "manifest-src 'self'",
     "media-src 'self'",
     "connect-src 'self'",
     "base-uri 'none'",
