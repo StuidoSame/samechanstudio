@@ -102,10 +102,10 @@ try {
   const contact = page.locator('[data-window-id="contact"]');
   await officialLinks.getByRole("button").click();
   await contact.waitFor({ state: "visible" });
-  await contact.locator('textarea[name="message"]').fill("Local About QA draft");
+  await contact.locator('#contact-message').fill("Local About QA draft");
   await dock.click();
   await officialLinks.getByRole("button").click();
-  assert.equal(await contact.locator('textarea[name="message"]').inputValue(), "Local About QA draft");
+  assert.equal(await contact.locator('#contact-message').inputValue(), "Local About QA draft");
   await contact.locator(".studio-window__controls button").first().click();
   await contact.waitFor({ state: "hidden" });
   await dock.click();

@@ -414,7 +414,7 @@ async function assertWindowVisible(page, id, viewport) {
 
 async function testContactDraft(page) {
   const contactWindow = await openWindow(page, "contact");
-  const app = contactWindow.locator('select[name="appId"]');
+  const app = contactWindow.locator('#contact-appId');
   const options = await app.locator("option").evaluateAll(items => items.map(item => item.value));
   await app.selectOption(options.includes("mapary") ? "mapary" : options.find(value => value && value !== "etc"));
   const synthetic = {
@@ -422,9 +422,11 @@ async function testContactDraft(page) {
     email: "qa@example.test",
     message: "Synthetic draft: 안녕하세요 · 你好 · こんにちは · café",
   };
-  await contactWindow.locator('input[name="subject"]').fill(synthetic.subject);
-  await contactWindow.locator('input[name="email"]').fill(synthetic.email);
-  await contactWindow.locator('textarea[name="message"]').fill(synthetic.message);
+  await contactWindow.locator('#contact-subject').fill(synthetic.subject);
+  await contactWindow.locator('#contact-email').fill(synthetic.email);
+  await contactWindow.locator('#contact-message').fill(synthetic.message);
+  const nativeFields = await contactWindow.locator("form").evaluate(form => [...new FormData(form).keys()]);
+  check("Contact draft fields stay out of native form data", nativeFields.length === 0, { fieldCount: nativeFields.length });
   await contactWindow.locator(".desktop-contact__actions button").nth(1).click();
   const clipboardLength = await page.evaluate(() => window.__sameStudioI18nQA?.clipboardWriteLengths?.at(-1) ?? 0);
   check("synthetic multilingual draft uses the browser clipboard stub", clipboardLength > 0, { clipboardPayloadLength: clipboardLength });
@@ -461,9 +463,9 @@ async function testStateRetention(page, context) {
   for (const locale of locales) {
     await selectLocale(page, locale);
     const contactRetained = await draftState.contactWindow.evaluate(node => ({
-      subject: node.querySelector('[name="subject"]')?.value,
-      email: node.querySelector('[name="email"]')?.value,
-      message: node.querySelector('[name="message"]')?.value,
+      subject: node.querySelector('#contact-subject')?.value,
+      email: node.querySelector('#contact-email')?.value,
+      message: node.querySelector('#contact-message')?.value,
     }));
     const contactPassed = contactRetained.subject === draftState.synthetic.subject && contactRetained.email === draftState.synthetic.email && contactRetained.message === draftState.synthetic.message;
     const maparyTab = await page.locator('[data-window-id="mapary"] [role="tablist"] [role="tab"]').nth(1).getAttribute("aria-selected");
@@ -556,7 +558,7 @@ async function runFontThemeMatrix(page) {
         const snapshot = await page.evaluate(() => ({ locale: document.documentElement.lang, font: document.documentElement.dataset.fontSize, theme: document.documentElement.dataset.themePreference }));
         check(`locale/font/theme state ${locale}/${font}/${theme}`, snapshot.locale === locale && snapshot.font === font && snapshot.theme === theme, snapshot);
         await measureDesktopGeometry(page, [1280, 720]);
-        const contactValues = await page.locator('[data-window-id="contact"]').evaluate(node => ({ subject: node.querySelector('[name="subject"]')?.value, email: node.querySelector('[name="email"]')?.value, message: node.querySelector('[name="message"]')?.value }));
+        const contactValues = await page.locator('[data-window-id="contact"]').evaluate(node => ({ subject: node.querySelector('#contact-subject')?.value, email: node.querySelector('#contact-email')?.value, message: node.querySelector('#contact-message')?.value }));
         const contactRetained = contactValues.subject === "Localization QA – café and 日本語" && contactValues.email === "qa@example.test" && contactValues.message === "Synthetic draft: 안녕하세요 · 你好 · こんにちは · café";
         const maparySelected = await page.locator('[data-window-id="mapary"] [role="tablist"] [role="tab"]').nth(1).getAttribute("aria-selected") === "true";
         const pultoMinimized = await page.locator('[data-window-id="pulto"]').getAttribute("data-state") === "minimized";

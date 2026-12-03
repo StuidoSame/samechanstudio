@@ -109,7 +109,7 @@ export const EN_DESKTOP_MESSAGES: DesktopMessages = {
     copiedDraft: "Email draft copied.",
     copyFailed: "Couldn't copy to the clipboard.",
     manualCopy: "Select and copy the draft shown here, then paste it into your mail app.",
-    longDraft: "If the draft is too long to open in your mail app, copy it and paste it into a new email.",
+    longDraft: "This draft is too long to open directly. Copy it and paste it into a new email.",
     replyEmail: "Reply email",
   },
 };
@@ -153,7 +153,7 @@ const KO_DESKTOP_MESSAGES: DesktopMessages = {
     copiedDraft: "이메일 초안을 복사했습니다.",
     copyFailed: "클립보드에 복사하지 못했습니다.",
     manualCopy: "클립보드 복사에 실패하면 여기에 표시된 초안을 선택해 복사한 뒤 메일 앱에 붙여 넣어 주세요.",
-    longDraft: "초안이 길어 메일 앱에서 열리지 않으면 복사해 새 이메일에 붙여 넣어 주세요.",
+    longDraft: "초안이 길어 메일 앱에서 바로 열 수 없습니다. 초안을 복사해 새 이메일에 붙여 넣어 주세요.",
     replyEmail: "회신 이메일",
   },
 };
@@ -197,7 +197,7 @@ const JA_DESKTOP_MESSAGES: DesktopMessages = {
     copiedDraft: "メールの下書きをコピーしました。",
     copyFailed: "クリップボードにコピーできませんでした。",
     manualCopy: "コピーできない場合は、ここに表示された下書きを選択してコピーし、メールアプリに貼り付けてください。",
-    longDraft: "下書きが長くてメールアプリで開けない場合は、コピーして新しいメールに貼り付けてください。",
+    longDraft: "下書きが長いため、そのままメールアプリで開けません。コピーして新しいメールに貼り付けてください。",
     replyEmail: "返信先メールアドレス",
   },
 };
@@ -241,7 +241,7 @@ const ZH_CN_DESKTOP_MESSAGES: DesktopMessages = {
     copiedDraft: "已复制邮件草稿。",
     copyFailed: "无法复制到剪贴板。",
     manualCopy: "如果无法复制，请选择并复制此处显示的草稿，然后粘贴到邮件应用中。",
-    longDraft: "如果草稿过长而无法在邮件应用中打开，请复制草稿并粘贴到新邮件中。",
+    longDraft: "草稿过长，无法直接在邮件应用中打开。请复制草稿并粘贴到新邮件中。",
     replyEmail: "回复邮箱",
   },
 };
@@ -285,7 +285,7 @@ const ZH_TW_DESKTOP_MESSAGES: DesktopMessages = {
     copiedDraft: "已複製電子郵件草稿。",
     copyFailed: "無法複製到剪貼簿。",
     manualCopy: "如果無法複製，請選取並複製此處顯示的草稿，再貼到郵件應用程式中。",
-    longDraft: "如果草稿太長而無法在郵件應用程式中開啟，請複製草稿並貼到新郵件中。",
+    longDraft: "草稿太長，無法直接在郵件應用程式中開啟。請複製草稿並貼到新郵件中。",
     replyEmail: "回覆電子郵件",
   },
 };

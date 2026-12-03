@@ -21,7 +21,6 @@ export function ContactForm({ contactRequest }: { contactRequest?: ContactReques
   const [prepared, setPrepared] = useState(false);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
   const [manualCopy, setManualCopy] = useState(false);
-  const form = useRef<HTMLFormElement>(null);
   const copyVersion = useRef(0);
 
   const requestKey = contactRequest ? `${contactRequest.sequence}:${contactRequest.appId}` : null;
@@ -52,7 +51,8 @@ export function ContactForm({ contactRequest }: { contactRequest?: ContactReques
   const generated = createContactDraft(draft, copy);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const emailInput = form.current?.elements.namedItem("email") as HTMLInputElement | null;
+    const fields = event.currentTarget.elements;
+    const emailInput = fields.namedItem("contact-email") as HTMLInputElement | null;
     const next: Errors = {};
     if (!draft.appId) next.appId = "applicationRequired";
     if (!draft.subject.trim()) next.subject = "subjectRequired";
@@ -62,11 +62,15 @@ export function ContactForm({ contactRequest }: { contactRequest?: ContactReques
     setErrors(next);
     const first = Object.keys(next)[0] as Field | undefined;
     if (first) {
-      (form.current?.elements.namedItem(first) as HTMLElement | null)?.focus();
+      (fields.namedItem(`contact-${first}`) as HTMLElement | null)?.focus();
+      return;
+    }
+    setCopyStatus(null);
+    if (generated.long) {
+      setManualCopy(true);
       return;
     }
     setPrepared(true);
-    setCopyStatus(null);
     try {
       window.location.href = generated.mailto;
     } catch {
@@ -92,22 +96,23 @@ export function ContactForm({ contactRequest }: { contactRequest?: ContactReques
       <h2>{desktopCopy.windowNames.contact}</h2>
       <p>{copy.intro}</p>
       <a className="desktop-text-link" href={`mailto:${CONTACT_RECIPIENT}`}>{CONTACT_RECIPIENT}</a>
-      <form ref={form} onSubmit={submit} noValidate>
+      {/* Unnamed controls keep drafts out of a native submission before hydration. */}
+      <form onSubmit={submit} noValidate>
         <label htmlFor="contact-appId">{copy.application}</label>
-        <select id="contact-appId" name="appId" required value={draft.appId} onChange={(event) => update("appId", event.target.value)} aria-invalid={!!errors.appId} aria-describedby={describedBy("appId")}>
+        <select id="contact-appId" required value={draft.appId} onChange={(event) => update("appId", event.target.value)} aria-invalid={!!errors.appId} aria-describedby={describedBy("appId")}>
           <option value="" disabled>{copy.chooseApplication}</option>
           {CONTACT_APPS.map((app) => <option key={app.id} value={app.id}>{app.name}</option>)}
           <option value="etc">{copy.etc}</option>
         </select>
         {errors.appId && <span className="desktop-contact__error" id="contact-appId-error">{copy[errors.appId]}</span>}
         <label htmlFor="contact-subject">{copy.subject}</label>
-        <input id="contact-subject" name="subject" required maxLength={160} placeholder={copy.subjectPlaceholder} value={draft.subject} onChange={(event) => update("subject", event.target.value)} aria-invalid={!!errors.subject} aria-describedby={describedBy("subject")} />
+        <input id="contact-subject" required maxLength={160} placeholder={copy.subjectPlaceholder} value={draft.subject} onChange={(event) => update("subject", event.target.value)} aria-invalid={!!errors.subject} aria-describedby={describedBy("subject")} />
         {errors.subject && <span className="desktop-contact__error" id="contact-subject-error">{copy[errors.subject]}</span>}
         <label htmlFor="contact-email">{copy.email}</label>
-        <input id="contact-email" name="email" required type="email" autoComplete="email" inputMode="email" maxLength={254} placeholder={copy.emailPlaceholder} value={draft.email} onChange={(event) => update("email", event.target.value)} aria-invalid={!!errors.email} aria-describedby={describedBy("email")} />
+        <input id="contact-email" required type="email" autoComplete="email" inputMode="email" maxLength={254} placeholder={copy.emailPlaceholder} value={draft.email} onChange={(event) => update("email", event.target.value)} aria-invalid={!!errors.email} aria-describedby={describedBy("email")} />
         {errors.email && <span className="desktop-contact__error" id="contact-email-error">{copy[errors.email]}</span>}
         <label htmlFor="contact-message">{copy.message}</label>
-        <textarea id="contact-message" name="message" required maxLength={5000} placeholder={copy.messagePlaceholder} value={draft.message} onChange={(event) => update("message", event.target.value)} aria-invalid={!!errors.message} aria-describedby={describedBy("message")} />
+        <textarea id="contact-message" required maxLength={5000} placeholder={copy.messagePlaceholder} value={draft.message} onChange={(event) => update("message", event.target.value)} aria-invalid={!!errors.message} aria-describedby={describedBy("message")} />
         {errors.message && <span className="desktop-contact__error" id="contact-message-error">{copy[errors.message]}</span>}
         <button className="desktop-contact__send" type="submit">{copy.compose}</button>
         <p className="desktop-contact__notice" role="status">{prepared ? copy.prepared : copy.notice}</p>
