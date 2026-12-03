@@ -7,11 +7,37 @@ export function isGameKey(event: KeyboardEvent) {
     && !(event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]:not([contenteditable=false])"));
 }
 
+export function handleGameDialogKey(event: KeyboardEvent<HTMLElement>, focusable: string, onClose?: () => void) {
+  if (event.nativeEvent.isComposing) return;
+  if (event.key === "Escape" && onClose) {
+    event.preventDefault();
+    event.stopPropagation();
+    onClose();
+    return;
+  }
+  if (event.key !== "Tab") return;
+
+  const dialog = event.currentTarget;
+  const items = dialog.querySelectorAll<HTMLElement>(focusable);
+  if (items.length === 0) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const focused = dialog.ownerDocument.activeElement;
+  const boundary = event.shiftKey ? first : last;
+  if (focused !== boundary) return;
+
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus();
+}
+
 export function useGameActivity(active: boolean) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     if (!active) return;
-    const refresh = () => setVisible(!document.hidden);
+    let subscribed = true;
+    const refresh = () => {
+      if (subscribed) setVisible(!document.hidden);
+    };
     const blur = () => setVisible(false);
     queueMicrotask(refresh);
     document.addEventListener("visibilitychange", refresh);
@@ -19,6 +45,7 @@ export function useGameActivity(active: boolean) {
     window.addEventListener("focus", refresh);
     window.addEventListener("pageshow", refresh);
     return () => {
+      subscribed = false;
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("blur", blur);
       window.removeEventListener("focus", refresh);

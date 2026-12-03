@@ -1,9 +1,88 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
 import { GAME_LEVELS, MINE_CONFIG, mineFlag, mineReveal, neighbors, newMineBoard, newMineSave, updateMineSave, validateMineSave } from "../app/components/play/games/minesEngine.ts";
 import { newTileGame, shiftTiles, slideTiles, tileOutcome, validateTileSave } from "../app/components/play/games/tileEngine.ts";
 import { newLegacyRhythmSave, validateLegacyRhythmSave } from "../app/components/play/games/rhythmRecords.ts";
 import { getGameMessages } from "../app/i18n/gameMessages.ts";
+
+const gameUIFile = new URL("../app/components/play/games/gameUI.tsx", import.meta.url);
+const gameUIScript = ts.transpileModule(readFileSync(gameUIFile, "utf8"), {
+  fileName: gameUIFile.pathname,
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+}).outputText;
+
+function loadGameUI(react = {}, environment = {}) {
+  const exports = {};
+  runInNewContext(gameUIScript, {
+    exports,
+    require: name => {
+      if (name === "react") return react;
+      assert.equal(name, "react/jsx-runtime");
+      return {};
+    },
+    ...environment,
+  });
+  return exports;
+}
+
+test("game dialogs wrap only at the selected focus boundaries and leave IME and result Escape alone", () => {
+  const { handleGameDialogKey } = loadGameUI();
+  const ownerDocument = { activeElement: null };
+  const button = () => ({ focus() { ownerDocument.activeElement = this; } });
+  const first = button(), middle = button(), last = button();
+  const selector = "button:not(:disabled), select:not(:disabled)";
+  const currentTarget = {
+    ownerDocument,
+    querySelectorAll(value) { assert.equal(value, selector); return [first, middle, last]; },
+  };
+  let closed = 0;
+  function press(key, { reverse = false, composing = false, dismissible = true } = {}) {
+    let prevented = false, stopped = false;
+    const event = { key, currentTarget, shiftKey: reverse, nativeEvent: { isComposing: composing },
+      preventDefault() { prevented = true; }, stopPropagation() { stopped = true; } };
+    handleGameDialogKey(event, selector, dismissible ? () => { closed += 1; } : undefined);
+    return { prevented, stopped };
+  }
+  middle.focus();
+  assert.equal(press("Tab").prevented, false);
+  last.focus();
+  assert.equal(press("Tab", { composing: true }).prevented, false);
+  assert.equal(press("Tab").prevented, true);
+  assert.equal(ownerDocument.activeElement, first);
+  assert.equal(press("Tab", { reverse: true }).prevented, true);
+  assert.equal(ownerDocument.activeElement, last);
+  assert.equal(press("Escape", { dismissible: false }).prevented, false);
+  assert.equal(press("Escape", { composing: true }).prevented, false);
+  assert.deepEqual(press("Escape"), { prevented: true, stopped: true });
+  assert.equal(closed, 1);
+});
+
+test("deactivating a game removes listeners and discards its queued visibility refresh", () => {
+  const window = new EventTarget();
+  const document = Object.assign(new EventTarget(), { hidden: false });
+  const queued = [], updates = [];
+  let setup;
+  const { useGameActivity } = loadGameUI({
+    useState: initial => [initial, value => updates.push(value)],
+    useEffect: effect => { setup = effect; },
+  }, { window, document, queueMicrotask: callback => queued.push(callback) });
+
+  assert.equal(useGameActivity(true), true);
+  const cleanup = setup();
+  assert.equal(queued.length, 1);
+  window.dispatchEvent(new Event("blur"));
+  assert.deepEqual(updates, [false]);
+  cleanup();
+  queued[0]();
+  window.dispatchEvent(new Event("focus"));
+  window.dispatchEvent(new Event("pageshow"));
+  document.dispatchEvent(new Event("visibilitychange"));
+  window.dispatchEvent(new Event("blur"));
+  assert.deepEqual(updates, [false]);
+});
 
 function seeded(seed) {
   return () => {

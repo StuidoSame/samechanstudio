@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getGameMessages, type GameMessages } from "../../../i18n/gameMessages";
 import type { Locale } from "../../../i18n/types";
-import { elapsedLabel, useGameActivity } from "./gameUI";
+import { elapsedLabel, handleGameDialogKey, useGameActivity } from "./gameUI";
 import { readGame, saveGame } from "./gameStorage";
 import { GAME_LEVELS, MAX_MINE_TIME, MINE_CONFIG, MINE_SAVE, mineFlag, mineReveal, newMineBoard, newMineSave, updateMineSave, validateMineSave, type GameLevel, type MineBoard, type MineSave } from "./minesEngine";
 import { MineGrid, type MineAction } from "./MineGrid";
@@ -28,26 +28,8 @@ function MinePanel({ panel, title, closeLabel, active, onClose, children }: {
   }, [active, panel]);
   return <div className="mine-overlay" onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div ref={dialog} className={`mine-dialog${panel === "confirm" ? " arcade-confirm" : ""}`}
-      data-mine-panel={panel} role="dialog" aria-modal="true" aria-labelledby={id} onKeyDown={event => {
-        if (event.nativeEvent.isComposing) return;
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          onClose();
-        } else if (event.key === "Tab") {
-          const items = dialog.current?.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)");
-          if (!items?.length) return;
-          const first = items[0];
-          const last = items[items.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
-        }
-      }}>
+      data-mine-panel={panel} role="dialog" aria-modal="true" aria-labelledby={id}
+      onKeyDown={event => handleGameDialogKey(event, "button:not(:disabled), select:not(:disabled)", onClose)}>
       <header className="mine-dialog-header">
         <h3 id={id}>{title}</h3>
         {panel !== "confirm" && <button type="button" aria-label={closeLabel} onClick={onClose} data-initial-focus>

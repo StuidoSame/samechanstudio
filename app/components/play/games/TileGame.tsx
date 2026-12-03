@@ -3,7 +3,7 @@
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { getGameMessages, type GameMessages } from "../../../i18n/gameMessages";
 import type { Locale } from "../../../i18n/types";
-import { isGameKey, useGameActivity } from "./gameUI";
+import { handleGameDialogKey, isGameKey, useGameActivity } from "./gameUI";
 import { readGame, saveGame } from "./gameStorage";
 import { newTileGame, shiftTiles, TILE_SAVE, tileOutcome, validateTileSave, type Tile, type TileDirection, type TileSave } from "./tileEngine";
 import { TILE_MOTION, tileSwipe, tileTransform } from "./tileMotion";
@@ -51,20 +51,8 @@ function TileDialog({ name, title, active, close, children }: {
     if (active) dialog.current?.querySelector<HTMLElement>("[data-initial-focus]")?.focus({ preventScroll: true });
   }, [active, name]);
   return <div className="tile-overlay" onPointerDown={event => { if (event.target === event.currentTarget) close?.run(); }}>
-    <div ref={dialog} className={name === "won" || name === "lost" ? "tile-dialog tile-result" : "tile-dialog"} data-tile-panel={name} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={event => {
-      if (event.nativeEvent.isComposing) return;
-      if (event.key === "Escape" && close) {
-        event.preventDefault();
-        event.stopPropagation();
-        close.run();
-      } else if (event.key === "Tab") {
-        const items = dialog.current?.querySelectorAll<HTMLElement>("button:not(:disabled)");
-        if (!items?.length) return;
-        const next = event.shiftKey && document.activeElement === items[0] ? items[items.length - 1]
-          : !event.shiftKey && document.activeElement === items[items.length - 1] ? items[0] : null;
-        if (next) { event.preventDefault(); next.focus(); }
-      }
-    }}>
+    <div ref={dialog} className={name === "won" || name === "lost" ? "tile-dialog tile-result" : "tile-dialog"} data-tile-panel={name} role="dialog" aria-modal="true" aria-labelledby={titleId}
+      onKeyDown={event => handleGameDialogKey(event, "button:not(:disabled)", close?.run)}>
       <header className="tile-dialog-heading">
         <h3 id={titleId}>{title}</h3>
         {close && name !== "confirm" && <button type="button" className="tile-icon-button" aria-label={close.label} onClick={close.run} data-initial-focus><TileIcon name="close"/></button>}
