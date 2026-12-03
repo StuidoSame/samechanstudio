@@ -1,10 +1,10 @@
 # 다음 작업
 
-## Phase 3 — WEBSITE PERFORMANCE OPTIMIZATION · 승인 대기
+## Phase 4 — SECURITY & PRIVACY REVIEW · 승인 대기
 
-1. 별도 승인 후 [Phase 0 성능 기준선](FINAL_STABILIZATION_BASELINE.md) 및 [Phase 2 빌드와 후보](FINAL_STABILIZATION_PHASE_2.md)를 함께 사용한다. 운영 초기 이미지와 인트로 확대 구간 CLS부터 확인한다.
-2. 빌드 용량·정적 배포 입력·최초 전송·앱 첫 실행 전송을 각각 측정한다. 새 미리보기 http://127.0.0.1:3012/ 와 단위·브라우저·화면 비교 증거는 `outputs/stabilization-phase2/`에 연결한다.
-3. Next 권고의 실제 운영 도달성은 Phase 4에서 우선 검토한다. 구조 변경의 창·게임·저장 회귀 기준 및 기존 Rhythm 작업을 이어서 보호한다.
+1. 별도 승인 후 [Phase 3 보안 인수인계](FINAL_STABILIZATION_PHASE_3.md)와 [Phase 1 권고 목록](FINAL_STABILIZATION_PHASE_1.md)을 사용한다. 운영 도메인의 Worker 라우팅, 실제 revision, 해당 배포의 잠금 파일 및 번들에 연결할 수 있는 증거를 확인한다.
+2. Next Critical 권고별 운영 도달성과 패치 버전 호환성을 확인한다. 공개 에셋·Source Map, 보안 헤더, 외부 링크, Contact, 브라우저 저장 데이터 경계를 검토한다. 운영 변경과 배포는 별도 승인 대상이다.
+3. [Phase 3 미리보기](http://127.0.0.1:3013/)와 `outputs/stabilization-phase3/`의 로컬 성능 기준을 사용한다. 기존 운영 URL, 게임·설정 데이터와 Rhythm 사용자 변경 11개를 보호한다.
 
 ## 데스크톱 위젯 배치 후속
 

@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_3_PASS`
+
+- 인트로 배경의 위치 이동을 제거하고 표시 크기별 이미지, 스토어 첫 열기 분리, 배포 PNG 무손실 처리로 초기 전송과 빌드 용량을 줄였다. 한국어 콜드 초기 전송은 데스크톱 4.99→1.70MB, 제한 모바일 4.99→1.90MB였다. CLS는 각각 0.139→0, 0.462→0.0053이었다. [Phase 3 성능·검증 보고서](FINAL_STABILIZATION_PHASE_3.md).
+- 프로덕션 빌드 704파일·902,127,366 B, 단위 328/328, HTML 28/28, 현지화 10/10, Edge 13/13, Windows WebKit 142/142, Rhythm 77/77. 변환한 PNG 191개는 디코딩 픽셀 일치. 물리 macOS·모바일과 Next 권고의 운영 도달성은 미확인이다.
+- 새 미리보기는 [3013](http://127.0.0.1:3013/)이고 기준 3011·3012도 유지한다. 검증한 코드·테스트 HEAD `7fef761`. 기존 Rhythm 변경 11개를 해시로 확인했다. Push·배포 0회, Phase 4 승인 대기.
+
 2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_2_PASS`
 
 - 창 제스처를 분리하고 명령당 상태 계산을 한 번으로 정리했다. 현재 렌더링 경로를 전환 준비 판단에 연결했다. 지뢰찾기·2048 대화상자 키보드와 활동 정리를 공통화하고 SectionCosmos 중복 선언 20개를 제거했다. [Phase 2 구조·검증 보고서](FINAL_STABILIZATION_PHASE_2.md).
