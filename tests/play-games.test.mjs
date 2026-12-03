@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
-import { GAME_LEVELS, MINE_CONFIG, mineFlag, mineReveal, neighbors, newMineBoard, newMineSave, updateMineSave, validateMineSave } from "../app/components/play/games/minesEngine.ts";
-import { newTileGame, shiftTiles, slideTiles, tileOutcome, validateTileSave } from "../app/components/play/games/tileEngine.ts";
+import { readGame, updateGame } from "../app/components/play/games/gameStorage.ts";
+import { commitMineBoard, GAME_LEVELS, MINE_CONFIG, MINE_SAVE, mineFlag, mineReveal, neighbors, newMineBoard, newMineSave, selectMineLevel, updateMineSave, validateMineSave } from "../app/components/play/games/minesEngine.ts";
+import { commitTileGame, initializeTileGame, loadTileGame, newTileGame, shiftTiles, slideTiles, TILE_SAVE, tileOutcome, validateTileSave } from "../app/components/play/games/tileEngine.ts";
 import { newLegacyRhythmSave, validateLegacyRhythmSave } from "../app/components/play/games/rhythmRecords.ts";
 import { getGameMessages } from "../app/i18n/gameMessages.ts";
 
@@ -13,6 +14,29 @@ const gameUIScript = ts.transpileModule(readFileSync(gameUIFile, "utf8"), {
   fileName: gameUIFile.pathname,
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
+
+function storageFixture(t, entries) {
+  const values = new Map(entries);
+  const faults = { read: false, quota: false };
+  const writes = [];
+  const original = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage: {
+    getItem(key) {
+      if (faults.read) throw new DOMException("Synthetic blocked read", "SecurityError");
+      return values.get(key) ?? null;
+    },
+    setItem(key, raw) {
+      writes.push(key);
+      if (faults.quota) throw new DOMException("Synthetic quota", "QuotaExceededError");
+      values.set(key, raw);
+    },
+  } } });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, "window", original);
+    else Reflect.deleteProperty(globalThis, "window");
+  });
+  return { values, faults, writes };
+}
 
 function loadGameUI(react = {}, environment = {}) {
   const exports = {};
@@ -133,16 +157,68 @@ test("Minesweeper flags protect squares, chords reveal, and each terminal result
   assert.deepEqual(winning.records.easy,{ wins:1,losses:0,best:12_500 });
 });
 
-test("minefield save reconstitutes counts and rejects corrupted layouts, sizes and states", () => {
+test("minefield save reconstitutes counts and isolates corrupted layouts, sizes and states", () => {
   const board = mineReveal(newMineBoard("expert"),45,seeded(20));
   const data = updateMineSave(newMineSave(),board);
   assert.deepEqual(validateMineSave(JSON.parse(JSON.stringify(data))),data);
   const fix = patch => ({ ...data, boards:{...data.boards,expert:{...board,...patch}} });
-  assert.equal(validateMineSave(fix({ mines:[...board.mines.slice(1),board.mines[1]] })),null);
-  assert.equal(validateMineSave(fix({ mines:[...board.mines.slice(1),board.first] })),null);
-  assert.equal(validateMineSave(fix({ cells:board.cells.slice(0,-1) })),null);
-  assert.equal(validateMineSave(fix({ status:"won" })),null);
+  for (const patch of [{ mines: [...board.mines.slice(1), board.mines[1]] }, { mines: [...board.mines.slice(1), board.first] },
+    { cells: board.cells.slice(0, -1) }, { status: "won" }]) {
+    const corrupt = fix(patch);
+    corrupt.level = "unrecognized";
+    corrupt.records = { ...data.records, expert: { wins: 9, losses: -1, best: 9500 } };
+    assert.deepEqual(validateMineSave(corrupt).boards.expert, newMineBoard("expert"));
+    assert.deepEqual(validateMineSave(corrupt).records.expert, { wins: 9, losses: 0, best: 9500 });
+    assert.equal(validateMineSave(corrupt).level, "easy");
+  }
   assert.deepEqual(validateMineSave(fix({ counts:[1] })).boards.expert.counts,board.counts);
+  const badTimer = fix({ elapsed: -1 });
+  badTimer.records = { ...data.records, expert: { wins: 2, losses: 1, best: 5000 } };
+  assert.deepEqual(validateMineSave(badTimer).boards.expert, newMineBoard("expert"));
+  assert.deepEqual(validateMineSave(badTimer).records.expert, badTimer.records.expert);
+});
+
+test("minefield writes preserve other levels and an old timer or duplicate finish cannot replace the current round", t => {
+  const easy = mineReveal(newMineBoard("easy"), 40, seeded(57));
+  const original = updateMineSave(newMineSave(), easy);
+  const damaged = { marker: "uninterpretable-board" };
+  original.boards.expert = damaged;
+  original.records.expert = { wins: 2, losses: 0, best: 30_000 };
+  const { values, writes } = storageFixture(t, [[MINE_SAVE, JSON.stringify(original)]]);
+  const first = readGame(MINE_SAVE, validateMineSave);
+  const old = readGame(MINE_SAVE, validateMineSave);
+  const finished = mineReveal({ ...easy, elapsed: 8450 }, easy.mines[0]);
+  assert.equal(finished.status, "lost");
+  assert.equal(commitMineBoard(first, finished, "play").save.records.easy.losses, 1);
+  assert.equal(commitMineBoard(old, { ...easy, elapsed: 10_000 }, "checkpoint").conflicted, true);
+  assert.equal(commitMineBoard(old, finished, "play").save.records.easy.losses, 1);
+  assert.equal(commitMineBoard(old, newMineBoard("easy"), "reset").conflicted, true);
+  assert.equal(writes.length, 1);
+  const selected = selectMineLevel(old, "normal").save;
+  assert.equal(selected.level, "normal");
+  assert.deepEqual(selected.boards.easy, finished);
+  const normal = mineReveal(selected.boards.normal, 55, seeded(18));
+  const updated = commitMineBoard(selected, normal, "play").save;
+  const reset = commitMineBoard(updated, newMineBoard("normal"), "reset").save;
+  assert.deepEqual(reset.boards.easy, finished);
+  assert.deepEqual(reset.records.expert, original.records.expert);
+  assert.deepEqual(JSON.parse(values.get(MINE_SAVE)).boards.expert, damaged);
+});
+
+test("resetting a recovered terminal minefield persists the reconstructed record before removing the board", t => {
+  const opened = mineReveal(newMineBoard("easy"), 40, seeded(8));
+  const won = { ...opened, status: "won", elapsed: 230, cells: opened.cells.map((_, index) => opened.mines.includes(index) ? 0 : 2) };
+  const initial = updateMineSave(newMineSave(), won);
+  initial.records.easy = null;
+  initial.records.normal = { wins: 3, losses: 1, best: 4200 };
+  storageFixture(t, [[MINE_SAVE, JSON.stringify(initial)]]);
+  const visible = readGame(MINE_SAVE, validateMineSave);
+  assert.deepEqual(visible.records.easy, { wins: 1, losses: 0, best: 230 });
+  assert.equal(commitMineBoard(visible, newMineBoard("easy"), "reset").persisted, true);
+  const reopened = readGame(MINE_SAVE, validateMineSave);
+  assert.equal(reopened.boards.easy.status, "ready");
+  assert.deepEqual(reopened.records.easy, visible.records.easy);
+  assert.deepEqual(reopened.records.normal, initial.records.normal);
 });
 
 const tiles = (values, coordinates = values.map((_,index)=>index)) => values.flatMap((value,index)=>value?[{id:index+1,value,cell:coordinates[index]}]:[]);
@@ -181,23 +257,84 @@ test("number puzzle spawns once after a valid move and persists best, victory an
   assert.deepEqual(validateTileSave(JSON.parse(JSON.stringify(moved.state))),moved.state);
   assert.equal(validateTileSave({...moved.state,tiles:[moved.state.tiles[0],moved.state.tiles[0]]}),null);
   assert.equal(validateTileSave({...moved.state,tiles:[{...moved.state.tiles[0],value:6},moved.state.tiles[1]]}),null);
-  assert.equal(validateTileSave({...moved.state,best:0}),null);
+  assert.equal(validateTileSave({...moved.state,best:0}).best,moved.state.score);
   assert.equal(validateTileSave({...moved.state,moves:100}),null);
   assert.equal(validateTileSave({...moved.state,score:3}),null);
+});
+
+test("2048 recovers stable IDs and best separately and merges a newer best into an old tab's committed board", t => {
+  const current = shiftTiles(newTileGame(36, () => 0), "left", () => .99).state;
+  const damaged = { ...current, nextId: -1, tiles: current.tiles.map(tile => ({ ...tile, id: 999 })) };
+  const starting = JSON.stringify(damaged);
+  const { values, writes } = storageFixture(t, [[TILE_SAVE, starting]]);
+  const recovered = loadTileGame();
+  initializeTileGame(recovered);
+  assert.equal(writes.length, 0);
+  assert.equal(values.get(TILE_SAVE), starting);
+  assert.deepEqual(recovered.tiles.map(({ cell, value }) => ({ cell, value })), current.tiles.map(({ cell, value }) => ({ cell, value })));
+  assert.deepEqual(recovered.tiles.map(tile => tile.id), [1, 2]);
+  assert.equal(recovered.nextId, current.nextId);
+  values.set(TILE_SAVE, JSON.stringify({ ...current, best: 120 }));
+  const moved = shiftTiles(recovered, "down", () => .43).state;
+  assert.ok(moved.moves > recovered.moves);
+  const committed = commitTileGame(recovered, moved).state;
+  assert.equal(committed.best, 120);
+  assert.deepEqual(loadTileGame(), committed);
+  const newerBytes = values.get(TILE_SAVE);
+  const stale = commitTileGame(recovered, shiftTiles(recovered, "right", () => .2).state);
+  assert.equal(stale.conflicted, true);
+  assert.deepEqual(stale.state, committed);
+  assert.equal(values.get(TILE_SAVE), newerBytes);
+  const reset = commitTileGame(committed, newTileGame(recovered.best, () => .3)).state;
+  assert.equal(reset.moves, 0);
+  assert.equal(reset.best, committed.best);
+  const corruptBoard = JSON.stringify({ ...current, tiles: [], best: 108 });
+  values.set(TILE_SAVE, corruptBoard);
+  assert.equal(loadTileGame().best, 108);
+  initializeTileGame(loadTileGame());
+  assert.equal(values.get(TILE_SAVE), corruptBoard);
+});
+
+test("game storage distinguishes a missing value from corrupt bytes, future versions, read failures and quota", t => {
+  const { values, faults, writes } = storageFixture(t, []);
+  const initial = newTileGame(20, () => 0);
+  const update = () => updateGame(TILE_SAVE, validateTileSave, () => initial);
+  for (const raw of ["", "{", "null", JSON.stringify({ version: 2 }), "x".repeat(250_001)]) {
+    values.set(TILE_SAVE, raw);
+    initializeTileGame(initial);
+    assert.deepEqual(update(), { value: initial, persisted: false });
+    assert.equal(values.get(TILE_SAVE), raw);
+  }
+  const current = JSON.stringify(newTileGame(52, () => 0));
+  values.set(TILE_SAVE, current);
+  faults.read = true;
+  assert.deepEqual(update(), { value: initial, persisted: false });
+  assert.equal(writes.length, 0);
+  assert.equal(values.get(TILE_SAVE), current);
+  faults.read = false;
+  faults.quota = true;
+  assert.deepEqual(update(), { value: initial, persisted: false });
+  assert.equal(writes.length, 1);
+  assert.equal(values.get(TILE_SAVE), current);
+  faults.quota = false;
+  values.delete(TILE_SAVE);
+  initializeTileGame(initial);
+  assert.equal(writes.length, 2);
+  assert.deepEqual(loadTileGame(), initial);
 });
 
 test("Rhythm save validates record limits and preserves preferences when the chart version changes", () => {
   const save=newLegacyRhythmSave();
   assert.deepEqual(validateLegacyRhythmSave(save),save);
-  assert.equal(validateLegacyRhythmSave({...save,settings:{...save.settings,offset:151}}),null);
+  assert.deepEqual(validateLegacyRhythmSave({...save,settings:{...save.settings,offset:151}}),save);
   const old={...save,chartVersion:0,settings:{...save.settings,volume:30},records:{...save.records,easy:{points:500,accuracy:80,combo:5,plays:10,grade:"B"}}};
   assert.equal(validateLegacyRhythmSave(old).settings.volume,30);
   assert.equal(validateLegacyRhythmSave(old).records.easy.plays,0);
-  assert.equal(validateLegacyRhythmSave({...old,chartVersion:1,records:{...old.records,easy:{...old.records.easy,grade:"S"}}}),null);
+  assert.equal(validateLegacyRhythmSave({...old,chartVersion:1,records:{...old.records,easy:{...old.records.easy,grade:"S"}}}).records.easy.plays,0);
   const accuracy=500/5200*100;
   const current={...save,records:{...save.records,easy:{points:500,accuracy,combo:5,plays:1,grade:"D"}}};
   assert.deepEqual(validateLegacyRhythmSave(current),current);
-  assert.equal(validateLegacyRhythmSave({...current,records:{...current.records,easy:{...current.records.easy,plays:0}}}),null);
+  assert.equal(validateLegacyRhythmSave({...current,records:{...current.records,easy:{...current.records.easy,plays:0}}}).records.easy.points,0);
 });
 
 test("five game catalogs have matching labels, map placeholders and the agreed difficulty terms", () => {

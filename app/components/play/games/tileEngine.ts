@@ -1,4 +1,4 @@
-import { gameInt, gameObject } from "./gameStorage.ts";
+import { gameInt, gameObject, readGame, updateGame } from "./gameStorage.ts";
 
 export type TileDirection = "up" | "down" | "left" | "right";
 export type Tile = { id: number; value: number; cell: number };
@@ -77,20 +77,64 @@ export function tileOutcome(state: TileSave) {
 
 export function validateTileSave(value: unknown): TileSave | null {
   if (!gameObject(value) || value.version !== 1 || !Array.isArray(value.tiles) || value.tiles.length < 2 || value.tiles.length > 16 || typeof value.continued !== "boolean") return null;
-  if (!gameInt(value.moves, 0, 10_000_000) || !gameInt(value.score, 0, Number.MAX_SAFE_INTEGER) || !gameInt(value.best, value.score, Number.MAX_SAFE_INTEGER) || !gameInt(value.nextId, 3, 10_000_003)) return null;
+  if (!gameInt(value.moves, 0, 10_000_000) || !validTileScore(value.score)) return null;
+  const spawned = value.moves + 2;
+  const nextId = spawned + 1;
   const ids = new Set<number>();
   const cells = new Set<number>();
   const tiles: Tile[] = [];
+  let keepIds = value.nextId === nextId;
   for (const tile of value.tiles) {
-    if (!gameObject(tile) || !gameInt(tile.cell, 0, 15) || !gameInt(tile.id, 1, value.nextId - 1) || !gameInt(tile.value, 2, 2 ** 40) || !Number.isInteger(Math.log2(tile.value)) || ids.has(tile.id) || cells.has(tile.cell)) return null;
-    ids.add(tile.id);
+    if (!gameObject(tile) || !gameInt(tile.cell, 0, 15) || !gameInt(tile.value, 2, 2 ** 40) || !Number.isInteger(Math.log2(tile.value)) || cells.has(tile.cell)) return null;
+    const id = gameInt(tile.id, 1, nextId - 1) ? tile.id : 0;
+    if (!id || ids.has(id)) keepIds = false;
+    ids.add(id);
     cells.add(tile.cell);
-    tiles.push({ id: tile.id, value: tile.value, cell: tile.cell });
+    tiles.push({ id, value: tile.value, cell: tile.cell });
   }
   const total = tiles.reduce((sum, tile) => sum + tile.value, 0);
-  const spawned = value.moves + 2;
-  if (value.nextId !== spawned + 1 || total < spawned * 2 || total > spawned * 4 || value.score % 4 || value.best % 4) return null;
+  if (tiles.length > spawned || total < spawned * 2 || total > spawned * 4) return null;
   if (value.moves === 0 && (tiles.length !== 2 || value.score !== 0 || tiles.some(tile => tile.value > 4))) return null;
   if (value.continued && !tiles.some(tile => tile.value >= 2048)) return null;
-  return { version: 1, tiles, nextId: value.nextId, score: value.score, best: value.best, moves: value.moves, continued: value.continued };
+  const best = validTileScore(value.best) ? Math.max(value.best, value.score) : value.score;
+  return { version: 1, tiles: keepIds ? tiles : tiles.map((tile, index) => ({ ...tile, id: index + 1 })),
+    nextId, score: value.score, best, moves: value.moves, continued: value.continued };
+}
+
+function validTileScore(value: unknown): value is number {
+  return gameInt(value, 0, Number.MAX_SAFE_INTEGER) && value % 4 === 0;
+}
+
+function readTileProgress(value: unknown) {
+  if (!gameObject(value) || value.version !== 1) return null;
+  const game = validateTileSave(value);
+  if (game) return { game, best: game.best };
+  return validTileScore(value.best) ? { game: null, best: value.best } : null;
+}
+
+export function loadTileGame(): TileSave {
+  const previous = readGame(TILE_SAVE, readTileProgress);
+  return previous?.game ?? newTileGame(previous?.best);
+}
+
+export function initializeTileGame(initial: TileSave) {
+  updateGame(TILE_SAVE, readTileProgress, (_, missing) => missing ? initial : null);
+}
+
+function sameTileProgress(left: TileSave, right: TileSave) {
+  return left.score === right.score && left.moves === right.moves && left.continued === right.continued
+    && left.tiles.length === right.tiles.length
+    && left.tiles.every(tile => right.tiles.some(other => tile.cell === other.cell && tile.value === other.value));
+}
+
+export function commitTileGame(current: TileSave, next: TileSave) {
+  let newer: TileSave | undefined;
+  const result = updateGame(TILE_SAVE, readTileProgress, latest => {
+    if (latest?.game && !sameTileProgress(current, latest.game)) {
+      newer = latest.game;
+      return null;
+    }
+    return { ...next, best: Math.max(next.best, latest?.best ?? 0) };
+  });
+  return { state: newer ?? result.value ?? next, conflicted: newer !== undefined, persisted: result.persisted };
 }

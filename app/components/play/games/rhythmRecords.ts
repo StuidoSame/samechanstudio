@@ -1,4 +1,4 @@
-import { gameInt, gameObject, readGame, saveGame } from "./gameStorage.ts";
+import { gameInt, gameObject, readGame, updateGame } from "./gameStorage.ts";
 import { GAME_LEVELS, type GameLevel } from "./minesEngine.ts";
 import { rhythmGrade, RHYTHM_SCORING_VERSION, type RhythmGrade, type RhythmScore } from "./rhythmEngine.ts";
 import { getRhythmChart, RHYTHM_SONGS, type RhythmChart, type RhythmSongId } from "./rhythmSongs.ts";
@@ -47,14 +47,19 @@ export type RhythmResult = {
 const DEFAULT_SETTINGS: RhythmSettings = { volume: 70, music: 64, hits: 50, muted: false, speed: 1, offset: 0, guide: true };
 const EMPTY_RECORD: RhythmRecord = { points: 0, accuracy: 0, combo: 0, plays: 0, grade: "D" };
 
-function validateSettings(value: unknown, legacy = false): RhythmSettings | null {
-  if (!gameObject(value)) return null;
-  const { volume, music, hits, muted, speed, offset, guide } = value;
+function readSettings(value: unknown, defaults: RhythmSettings, legacy = false): RhythmSettings {
+  const raw = gameObject(value) ? value : {};
+  const { volume, music, hits, muted, speed, offset, guide } = raw;
   const limit = legacy ? 150 : 200;
-  if (!gameInt(volume, 0, 100) || !gameInt(music, 0, 100) || !gameInt(hits, 0, 100)
-    || typeof muted !== "boolean" || typeof guide !== "boolean" || !gameInt(offset, -limit, limit)
-    || typeof speed !== "number" || !(legacy ? gameInt(speed, 1, 4) : RHYTHM_SPEEDS.some(multiplier => multiplier === speed))) return null;
-  return { volume, music, hits, muted, speed, offset, guide };
+  return {
+    volume: gameInt(volume, 0, 100) ? volume : defaults.volume,
+    music: gameInt(music, 0, 100) ? music : defaults.music,
+    hits: gameInt(hits, 0, 100) ? hits : defaults.hits,
+    muted: typeof muted === "boolean" ? muted : defaults.muted,
+    speed: (legacy ? (gameInt(speed, 1, 4) ? speed : undefined) : RHYTHM_SPEEDS.find(multiplier => multiplier === speed)) ?? defaults.speed,
+    offset: gameInt(offset, -limit, limit) ? offset : defaults.offset,
+    guide: typeof guide === "boolean" ? guide : defaults.guide,
+  };
 }
 
 export function newLegacyRhythmSave(): LegacyRhythmSave {
@@ -62,21 +67,25 @@ export function newLegacyRhythmSave(): LegacyRhythmSave {
   return { version: 1, chartVersion: 1, level: "easy", settings: { ...DEFAULT_SETTINGS, speed: 2 }, records };
 }
 
-export function validateLegacyRhythmSave(value: unknown): LegacyRhythmSave | null {
-  if (!gameObject(value) || value.version !== 1 || !GAME_LEVELS.some(level => level === value.level) || !gameObject(value.records)) return null;
-  const settings = validateSettings(value.settings, true);
-  if (!settings) return null;
-  const clean = { ...newLegacyRhythmSave(), level: value.level as GameLevel, settings };
-  if (value.chartVersion !== 1) return clean;
+export function validateLegacyRhythmSave(value: unknown, fallback: LegacyRhythmSave | null = null): LegacyRhythmSave | null {
+  if (!gameObject(value) || value.version !== 1) return null;
+  const clean = fallback ? { ...fallback, records: { ...fallback.records } } : newLegacyRhythmSave();
+  clean.level = GAME_LEVELS.find(level => level === value.level) ?? clean.level;
+  clean.settings = readSettings(value.settings, clean.settings, true);
+  if (value.chartVersion !== 1 || !gameObject(value.records)) return clean;
   for (const level of GAME_LEVELS) {
     const record = value.records[level];
     const count = LEGACY_COUNTS[level];
     if (!gameObject(record) || !gameInt(record.points, 0, count * 100) || !gameInt(record.combo, 0, count)
-      || !gameInt(record.plays, 0, MAX_PLAYS) || typeof record.accuracy !== "number" || !Number.isFinite(record.accuracy)) return null;
-    if (record.points % 5 || record.combo * 40 > record.points || (record.plays === 0 && record.points > 0)) return null;
+      || !gameInt(record.plays, 0, MAX_PLAYS) || typeof record.accuracy !== "number" || !Number.isFinite(record.accuracy)) continue;
+    if (record.points % 5 || record.combo * 40 > record.points || (record.plays === 0 && record.points > 0)) continue;
     const accuracy = record.points / count;
-    if (Math.abs(record.accuracy - accuracy) > 1e-7 || record.grade !== rhythmGrade(record.accuracy)) return null;
-    clean.records[level] = { points: record.points, accuracy: record.accuracy, combo: record.combo, plays: record.plays, grade: rhythmGrade(record.accuracy) };
+    if (Math.abs(record.accuracy - accuracy) > 1e-7 || record.grade !== rhythmGrade(record.accuracy)) continue;
+    const prior = clean.records[level];
+    const points = Math.max(prior.points, record.points);
+    const bestAccuracy = record.points >= prior.points ? record.accuracy : prior.accuracy;
+    clean.records[level] = { points, accuracy: bestAccuracy, combo: Math.max(prior.combo, record.combo),
+      plays: Math.max(prior.plays, record.plays), grade: rhythmGrade(bestAccuracy) };
   }
   return clean;
 }
@@ -105,18 +114,9 @@ function validateRecord(value: unknown): RhythmRecord | null {
 
 export function validateRhythmPopSave(value: unknown, legacyFallback: LegacyRhythmSave | null = null): RhythmPopSave | null {
   if (!gameObject(value) || value.version !== 2) return null;
-  const legacy = validateLegacyRhythmSave(value.legacy) ?? legacyFallback;
+  const legacy = validateLegacyRhythmSave(value.legacy, legacyFallback) ?? legacyFallback;
   const defaults = newRhythmPopSave(legacy);
-  const raw = gameObject(value.settings) ? value.settings : {};
-  const settings: RhythmSettings = {
-    volume: gameInt(raw.volume, 0, 100) ? raw.volume : defaults.settings.volume,
-    music: gameInt(raw.music, 0, 100) ? raw.music : defaults.settings.music,
-    hits: gameInt(raw.hits, 0, 100) ? raw.hits : defaults.settings.hits,
-    muted: typeof raw.muted === "boolean" ? raw.muted : defaults.settings.muted,
-    speed: RHYTHM_SPEEDS.find(speed => speed === raw.speed) ?? defaults.settings.speed,
-    offset: gameInt(raw.offset, -200, 200) ? raw.offset : defaults.settings.offset,
-    guide: typeof raw.guide === "boolean" ? raw.guide : defaults.settings.guide,
-  };
+  const settings = readSettings(value.settings, defaults.settings);
   const records: RhythmPopSave["records"] = {};
   const validKey = /^(candy-rush|neon-drive|pixel-party|hypernova):(easy|normal|hard|expert):chart[1-9]\d{0,5}:score[1-9]\d{0,5}$/;
   for (const [key, record] of Object.entries(gameObject(value.records) ? value.records : {})) {
@@ -138,19 +138,16 @@ export function loadRhythmPopSave() {
   return readGame(RHYTHM_POP_SAVE, value => validateRhythmPopSave(value, legacy)) ?? newRhythmPopSave(legacy);
 }
 
-function saveRhythmPopSave(save: RhythmPopSave) {
-  // If an older client sees data written by a newer schema, leave it intact.
-  const unsupported = readGame(RHYTHM_POP_SAVE, value => gameObject(value) && typeof value.version === "number" && value.version !== 2);
-  if (!unsupported) saveGame(RHYTHM_POP_SAVE, save);
-}
-
 export function commitRhythmPopSave(current: RhythmPopSave, update: (latest: RhythmPopSave) => RhythmPopSave) {
   // Refresh just before writing so another tab's finished game is not lost
   // when this tab saves a selection or finishes a previously opened run.
-  const latest = readGame(RHYTHM_POP_SAVE, value => validateRhythmPopSave(value, current.legacy)) ?? current;
-  const next = update(latest);
-  saveRhythmPopSave(next);
-  return next;
+  const result = updateGame(RHYTHM_POP_SAVE, value => validateRhythmPopSave(value, current.legacy), latest => update(latest ?? current),
+    (save, source) => {
+      if (!gameObject(source)) return save;
+      const records = gameObject(source.records) ? source.records : {};
+      return { ...source, ...save, legacy: source.legacy ?? save.legacy, records: { ...records, ...save.records } };
+    });
+  return { save: result.value ?? current, persisted: result.persisted };
 }
 
 export function recordRhythmResult(save: RhythmPopSave, chart: RhythmChart, score: RhythmScore, accuracy: number): { save: RhythmPopSave; result: RhythmResult } {

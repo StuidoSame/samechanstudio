@@ -5,7 +5,7 @@ import { RhythmRun, RHYTHM_HOLD_RELEASE, RHYTHM_REGRIP, rhythmGrade, rhythmJudgm
 import { RhythmInputState } from "../app/components/play/games/rhythmInput.ts";
 import {
   commitRhythmPopSave, getRhythmRecord, loadRhythmPopSave, newLegacyRhythmSave, newRhythmPopSave, recordRhythmResult,
-  RHYTHM_LEGACY_SAVE, RHYTHM_POP_SAVE, rhythmRecordKey, validateRhythmPopSave,
+  RHYTHM_LEGACY_SAVE, RHYTHM_POP_SAVE, rhythmRecordKey, validateLegacyRhythmSave, validateRhythmPopSave,
 } from "../app/components/play/games/rhythmRecords.ts";
 import { composeRhythmSong, getRhythmChart, RHYTHM_SONGS } from "../app/components/play/games/rhythmSongs.ts";
 import { calibratedRhythmTime, rhythmAudioClock, rhythmAudioPosition } from "../app/components/play/games/rhythmTimeline.ts";
@@ -279,4 +279,53 @@ test("freshly committed preferences preserve another tab's results and leave v1 
   kv.set(RHYTHM_POP_SAVE, newer);
   commitRhythmPopSave(tabA, latest => ({ ...latest, level: "expert" }));
   assert.equal(kv.get(RHYTHM_POP_SAVE), newer);
+  const prior = loadRhythmPopSave();
+  const unknownScoreKey = "neon-drive:easy:chart2:score2";
+  const futureResult = { completion: 0.5, recorded: 3 };
+  const mixed = { ...tabB, records: { [unknownScoreKey]: futureResult }, legacy: { version: 2 } };
+  kv.set(RHYTHM_POP_SAVE, JSON.stringify(mixed));
+  assert.equal(commitRhythmPopSave(prior, latest => ({ ...latest, level: "hard" })).persisted, true);
+  const persisted = JSON.parse(kv.get(RHYTHM_POP_SAVE));
+  assert.deepEqual(persisted.records[unknownScoreKey], futureResult);
+  assert.deepEqual(persisted.legacy, mixed.legacy);
+  const broken = "{\"version\":2";
+  kv.set(RHYTHM_POP_SAVE, broken);
+  const session = commitRhythmPopSave(prior, latest => ({ ...latest, level: "normal" }));
+  assert.equal(session.save.level, "normal");
+  assert.equal(session.persisted, false);
+  assert.equal(kv.get(RHYTHM_POP_SAVE), broken);
+});
+
+test("legacy Rhythm corruption leaves separate valid difficulty records and preferences available", () => {
+  const prior = newLegacyRhythmSave();
+  const accuracy = 500 / 52;
+  const easy = { points: 500, accuracy, combo: 5, plays: 2, grade: rhythmGrade(accuracy) };
+  const partial = { ...prior, level: "wrong", settings: { ...prior.settings, volume: 25, speed: -1 },
+    records: { ...prior.records, easy, normal: { ...easy, accuracy: -5 } } };
+  const recovered = validateLegacyRhythmSave(partial);
+  assert.deepEqual(recovered.records.easy, easy);
+  assert.deepEqual(recovered.records.normal, prior.records.normal);
+  assert.equal(newRhythmPopSave(recovered).settings.volume, 25);
+  assert.equal(newRhythmPopSave(recovered).settings.speed, 1);
+  assert.equal(newRhythmPopSave(recovered).level, "easy");
+});
+
+test("an incomplete embedded legacy Rhythm copy preserves the standalone v1 records and settings", () => {
+  const standalone = newLegacyRhythmSave();
+  const accuracy = 3000 / 52;
+  standalone.level = "normal";
+  standalone.settings.volume = 30;
+  standalone.records.easy = { points: 3000, accuracy, combo: 15, plays: 6, grade: rhythmGrade(accuracy) };
+  const raw = { version: 2, legacy: { version: 1 } };
+  const loaded = validateRhythmPopSave(raw, standalone);
+  assert.deepEqual(loaded.legacy, standalone);
+  assert.equal(loaded.level, "normal");
+  assert.equal(loaded.settings.volume, 30);
+
+  const embedded = newLegacyRhythmSave();
+  embedded.records.easy = { points: 500, accuracy: 500 / 52, combo: 5, plays: 2, grade: "D" };
+  embedded.records.hard = { points: 750, accuracy: 750 / 241, combo: 5, plays: 1, grade: "D" };
+  const merged = validateRhythmPopSave({ ...raw, legacy: embedded }, standalone);
+  assert.deepEqual(merged.legacy.records.easy, standalone.records.easy);
+  assert.deepEqual(merged.legacy.records.hard, embedded.records.hard);
 });

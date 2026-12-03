@@ -1,4 +1,4 @@
-import { gameInt, gameObject } from "./gameStorage.ts";
+import { gameInt, gameObject, updateGame } from "./gameStorage.ts";
 
 export const GAME_LEVELS = ["easy", "normal", "hard", "expert"] as const;
 export type GameLevel = typeof GAME_LEVELS[number];
@@ -23,6 +23,7 @@ type MineRecord = { wins: number; losses: number; best: number | null };
 export type MineSave = { version: 1; level: GameLevel; boards: Record<GameLevel, MineBoard>; records: Record<GameLevel, MineRecord> };
 export const MINE_SAVE = "same-studio-minesweeper-v1";
 export const MAX_MINE_TIME = 100 * 60 * 60 * 1000;
+const MAX_MINE_ROUNDS = 1_000_000;
 
 export function newMineBoard(level: GameLevel): MineBoard {
   const { rows, columns } = MINE_CONFIG[level];
@@ -101,44 +102,97 @@ export function updateMineSave(saved: MineSave, board: MineBoard): MineSave {
   if ((previous.status === "ready" || previous.status === "playing") && (board.status === "won" || board.status === "lost")) {
     const record = saved.records[board.level];
     result.records = { ...saved.records, [board.level]: board.status === "won"
-      ? { ...record, wins: record.wins + 1, best: Math.min(record.best ?? board.elapsed, board.elapsed) }
-      : { ...record, losses: record.losses + 1 } };
+      ? { ...record, wins: Math.min(MAX_MINE_ROUNDS, record.wins + 1), best: Math.min(record.best ?? board.elapsed, board.elapsed) }
+      : { ...record, losses: Math.min(MAX_MINE_ROUNDS, record.losses + 1) } };
   }
   return result;
 }
 
 function validateBoard(value: unknown, level: GameLevel): MineBoard | null {
-  if (!gameObject(value) || value.level !== level || !gameInt(value.elapsed, 0, MAX_MINE_TIME)) return null;
+  if (!gameObject(value) || value.level !== level) return null;
+  const elapsed = gameInt(value.elapsed, 0, MAX_MINE_TIME) ? value.elapsed : null;
   const { rows, columns, mines } = MINE_CONFIG[level];
   const size = rows * columns;
   const { cells, exploded } = value;
   if (!Array.isArray(cells) || cells.length !== size || !cells.every(cell => gameInt(cell, 0, 2))) return null;
   if (value.status === "ready") {
-    if (!Array.isArray(value.mines) || value.mines.length || value.first !== null || exploded !== null || value.elapsed !== 0 || cells.includes(2)) return null;
+    if (!Array.isArray(value.mines) || value.mines.length || value.first !== null || exploded !== null || (elapsed ?? 0) !== 0 || cells.includes(2)) return null;
     return { ...newMineBoard(level), cells };
   }
   if (value.status !== "playing" && value.status !== "won" && value.status !== "lost") return null;
+  if (elapsed === null) return null;
   if (!Array.isArray(value.mines) || value.mines.length !== mines || new Set(value.mines).size !== mines || !value.mines.every(mine => gameInt(mine, 0, size - 1))) return null;
   if (!gameInt(value.first, 0, size - 1) || cells[value.first] !== 2) return null;
   const mineSet = new Set(value.mines);
   if ([value.first, ...neighbors(value.first, level)].some(cell => mineSet.has(cell)) || value.mines.some(mine => cells[mine] === 2)) return null;
   const solved = cells.filter(cell => cell === 2).length === size - mines;
   if ((value.status === "won") !== solved || (value.status === "lost" ? !gameInt(exploded, 0, size - 1) || !mineSet.has(exploded) || cells[exploded] !== 0 : exploded !== null)) return null;
-  return { level, status: value.status, mines: value.mines, counts: mineCounts(level, value.mines), cells, first: value.first, exploded: exploded as number | null, elapsed: value.elapsed };
+  return { level, status: value.status, mines: value.mines, counts: mineCounts(level, value.mines), cells, first: value.first, exploded: exploded as number | null, elapsed };
 }
 
 export function validateMineSave(value: unknown): MineSave | null {
-  if (!gameObject(value) || value.version !== 1 || !GAME_LEVELS.includes(value.level as GameLevel) || !gameObject(value.boards) || !gameObject(value.records)) return null;
+  if (!gameObject(value) || value.version !== 1) return null;
+  const boards = gameObject(value.boards) ? value.boards : null;
+  const records = gameObject(value.records) ? value.records : null;
+  const selected = GAME_LEVELS.find(level => level === value.level);
+  if (!boards && !records && !selected) return null;
   const data = newMineSave();
-  data.level = value.level as GameLevel;
+  data.level = selected ?? data.level;
   for (const level of GAME_LEVELS) {
-    const board = validateBoard(value.boards[level], level);
-    const record = value.records[level];
-    if (!board || !gameObject(record) || !gameInt(record.wins, 0, 1_000_000) || !gameInt(record.losses, 0, 1_000_000)) return null;
-    if (record.wins ? !gameInt(record.best, 0, MAX_MINE_TIME) : record.best !== null) return null;
-    if ((board.status === "won" && (!record.wins || Number(record.best) > board.elapsed)) || (board.status === "lost" && !record.losses)) return null;
-    data.boards[level] = board;
-    data.records[level] = { wins: record.wins, losses: record.losses, best: record.best as number | null };
+    const board = validateBoard(boards?.[level], level);
+    if (board) data.boards[level] = board;
+    const rawRecord = records?.[level];
+    const record = gameObject(rawRecord) ? rawRecord : {};
+    const wins = gameInt(record.wins, 0, MAX_MINE_ROUNDS) ? record.wins : 0;
+    const losses = gameInt(record.losses, 0, MAX_MINE_ROUNDS) ? record.losses : 0;
+    const recordedBest = gameInt(record.best, 0, MAX_MINE_TIME) ? record.best : null;
+    const best = board?.status === "won" ? Math.min(recordedBest ?? board.elapsed, board.elapsed) : recordedBest;
+    data.records[level] = { wins: Math.max(wins, Number(best !== null)), losses: Math.max(losses, Number(board?.status === "lost")), best };
   }
   return data;
+}
+
+function sameMineProgress(left: MineBoard, right: MineBoard) {
+  return left.status === right.status && left.first === right.first && left.exploded === right.exploded
+    && left.cells.every((cell, index) => cell === right.cells[index])
+    && left.mines.every((mine, index) => mine === right.mines[index]);
+}
+
+export function commitMineBoard(current: MineSave, board: MineBoard, change: "play" | "reset" | "checkpoint") {
+  const { level } = board;
+  const local = updateMineSave(current, board);
+  let updateRecord = local.records[level] !== current.records[level];
+  let conflicted = false;
+  const result = updateGame(MINE_SAVE, validateMineSave, latest => {
+    if (!latest) return local;
+    const previous = latest.boards[level];
+    if (!sameMineProgress(current.boards[level], previous)) {
+      // Another tab already advanced this board. An old timer or reveal cannot undo it
+      // or count the same completed round again.
+      conflicted = true;
+      return latest;
+    }
+    if (change === "checkpoint" && board.elapsed <= previous.elapsed) return latest;
+    // Resetting a terminal board can remove the only evidence for a recovered record.
+    if (change === "reset" && (previous.status === "won" || previous.status === "lost")) updateRecord = true;
+    const elapsed = change === "reset" ? board.elapsed : Math.max(previous.elapsed, board.elapsed);
+    return updateMineSave(latest, { ...board, elapsed });
+  }, (save, source) => {
+    if (!gameObject(source)) return save;
+    const boards = gameObject(source.boards) ? source.boards : {};
+    const records = gameObject(source.records) ? source.records : {};
+    const previousRecord = gameObject(records[level]) ? records[level] : {};
+    return { ...source, boards: { ...boards, [level]: save.boards[level] },
+      records: updateRecord ? { ...records, [level]: { ...previousRecord, ...save.records[level] } } : source.records };
+  });
+  const save = result.persisted && result.value && !(conflicted && change === "checkpoint")
+    ? { ...result.value, level: current.level }
+    : local;
+  return { save, persisted: result.persisted, conflicted };
+}
+
+export function selectMineLevel(current: MineSave, level: GameLevel) {
+  const result = updateGame(MINE_SAVE, validateMineSave, latest => ({ ...(latest ?? current), level }),
+    (save, source) => gameObject(source) ? { ...source, level } : save);
+  return { save: result.persisted && result.value ? result.value : { ...current, level }, persisted: result.persisted };
 }

@@ -4,8 +4,7 @@ import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, 
 import { getGameMessages, type GameMessages } from "../../../i18n/gameMessages";
 import type { Locale } from "../../../i18n/types";
 import { handleGameDialogKey, isGameKey, useGameActivity } from "./gameUI";
-import { readGame, saveGame } from "./gameStorage";
-import { newTileGame, shiftTiles, TILE_SAVE, tileOutcome, validateTileSave, type Tile, type TileDirection, type TileSave } from "./tileEngine";
+import { commitTileGame, initializeTileGame, loadTileGame, newTileGame, shiftTiles, tileOutcome, type Tile, type TileDirection, type TileSave } from "./tileEngine";
 import { TILE_MOTION, tileSwipe, tileTransform } from "./tileMotion";
 import { useTileMotion } from "./useTileMotion";
 import "./tile-game.css";
@@ -99,8 +98,9 @@ function TileRecords({ state, number, copy, summary = false }: { state: TileSave
 export function TileGame({ active, locale }: { active: boolean; locale: Locale }) {
   const { common, tiles: copy } = getGameMessages(locale);
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const [state, setState] = useState(() => readGame(TILE_SAVE, validateTileSave) ?? newTileGame());
+  const [state, setState] = useState(loadTileGame);
   const latest = useRef(state);
+  const sessionOnly = useRef(false);
   const [panel, setPanel] = useState<Panel | null>(null);
   const board = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -113,7 +113,7 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   const result = scene.phase === "sliding" ? "playing" : tileOutcome(scene.state);
   const modal = panel ?? (result === "playing" ? null : result);
 
-  useEffect(() => { saveGame(TILE_SAVE, latest.current); }, []);
+  useEffect(() => { initializeTileGame(latest.current); }, []);
   const clearPointer = useCallback(() => {
     const id = pointer.current?.id;
     pointer.current = null;
@@ -139,9 +139,11 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   }, [clearPointer, modal, playable]);
 
   function commit(next: TileSave) {
-    latest.current = next;
-    saveGame(TILE_SAVE, next);
-    setState(next);
+    const result = sessionOnly.current ? { state: next, conflicted: false, persisted: false } : commitTileGame(latest.current, next);
+    sessionOnly.current = !result.persisted;
+    latest.current = result.state;
+    setState(result.state);
+    return result;
   }
 
   function move(direction: TileDirection) {
@@ -149,8 +151,9 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
     const previous = latest.current;
     const next = shiftTiles(previous, direction);
     if (next.state === previous) return;
-    commit(next.state);
-    play(previous, next);
+    const { state, conflicted } = commit(next.state);
+    if (conflicted) settle(state);
+    else play(previous, { ...next, state });
   }
 
   function key(event: KeyboardEvent<HTMLDivElement>) {
@@ -197,8 +200,7 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   }
 
   function replace(next: TileSave) {
-    commit(next);
-    settle(next);
+    settle(commit(next).state);
     focusReturn.current = board.current;
     setPanel(null);
     // The board is already interactive when there was no dialog to close.
@@ -213,7 +215,7 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
     return value === undefined ? copy.emptyCell : number.format(value);
   }).join(", ")).join(". ");
   const feedback = scene.phase === "contact" ? scene.plan : undefined;
-  const record = Boolean(feedback && feedback.after.best > feedback.before.best);
+  const record = Boolean(feedback && feedback.after.best === feedback.after.score && feedback.after.best > feedback.before.best);
   const close = { label: copy.close, run: () => setPanel(null) };
   const dialogTitle = modal === "records" ? copy.records : modal === "help" ? copy.help : modal === "confirm" ? common.newGame : modal === "won" ? copy.win : copy.lost;
 

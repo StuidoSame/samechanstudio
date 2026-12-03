@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { readGame, saveGame } from "./gameStorage";
+import { gameObject, readGame, updateGame } from "./gameStorage";
 import type { GameLevel } from "./minesEngine";
 import {
   fitMineBoard, MINE_FIT_VIEW, MINE_TOUCH_CELL, MINE_VIEW_SAVE, panMineView,
@@ -11,7 +11,7 @@ export function useMineBoardView(level: GameLevel) {
   const board = useRef<HTMLDivElement>(null);
   const geometry = useRef<MineFit | null>(null);
   const camera = useRef(MINE_FIT_VIEW);
-  const lastSaved = useRef(MINE_FIT_VIEW);
+  const lastAttempted = useRef(MINE_FIT_VIEW);
   const [showZoom, setShowZoom] = useState(level !== "easy");
   const [zoomPercent, setZoomPercent] = useState(100);
 
@@ -38,10 +38,12 @@ export function useMineBoardView(level: GameLevel) {
   const remember = useCallback(() => {
     // Keep pointer movement on the board transform. Retune the bevel once the zoom settles.
     settleBevel();
-    if (camera.current === lastSaved.current) return;
-    const previous = readGame(MINE_VIEW_SAVE, validateMineViews);
-    saveGame(MINE_VIEW_SAVE, { version: 1, levels: { ...previous?.levels, [level]: camera.current } });
-    lastSaved.current = camera.current;
+    if (camera.current === lastAttempted.current) return;
+    updateGame(MINE_VIEW_SAVE, validateMineViews, previous => ({ version: 1, levels: { ...previous?.levels, [level]: camera.current } }),
+      (next, source) => gameObject(source) && gameObject(source.levels)
+        ? { ...source, levels: { ...source.levels, [level]: camera.current } }
+        : next);
+    lastAttempted.current = camera.current;
   }, [level, settleBevel]);
 
   useLayoutEffect(() => {
@@ -49,7 +51,7 @@ export function useMineBoardView(level: GameLevel) {
     const grid = board.current;
     if (!frame || !grid) return;
     camera.current = readGame(MINE_VIEW_SAVE, validateMineViews)?.levels[level] ?? MINE_FIT_VIEW;
-    lastSaved.current = camera.current;
+    lastAttempted.current = camera.current;
 
     const measure = () => {
       const layout = fitMineBoard(level, frame.clientWidth, frame.clientHeight, window.devicePixelRatio);

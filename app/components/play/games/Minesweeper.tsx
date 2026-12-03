@@ -4,8 +4,8 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { getGameMessages, type GameMessages } from "../../../i18n/gameMessages";
 import type { Locale } from "../../../i18n/types";
 import { elapsedLabel, handleGameDialogKey, useGameActivity } from "./gameUI";
-import { readGame, saveGame } from "./gameStorage";
-import { GAME_LEVELS, MAX_MINE_TIME, MINE_CONFIG, MINE_SAVE, mineFlag, mineReveal, newMineBoard, newMineSave, updateMineSave, validateMineSave, type GameLevel, type MineBoard, type MineSave } from "./minesEngine";
+import { readGame } from "./gameStorage";
+import { commitMineBoard, GAME_LEVELS, MAX_MINE_TIME, MINE_CONFIG, MINE_SAVE, mineFlag, mineReveal, newMineBoard, newMineSave, selectMineLevel, updateMineSave, validateMineSave, type GameLevel, type MineBoard, type MineSave } from "./minesEngine";
 import { MineGrid, type MineAction } from "./MineGrid";
 import { MineIcon, MineSmiley, MineSymbol, type MineFace } from "./MineSymbols";
 import { useMineBoardView } from "./useMineBoardView";
@@ -71,6 +71,7 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
   const copy = getGameMessages(locale);
   const [data, setData] = useState(() => readGame(MINE_SAVE, validateMineSave) ?? newMineSave());
   const live = useRef(data);
+  const sessionOnly = useRef(false);
   const [flagMode, setFlagMode] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -92,8 +93,17 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
 
   const commit = useCallback((next: MineSave) => {
     live.current = next;
-    saveGame(MINE_SAVE, next);
     setData(next);
+  }, []);
+  const changeBoard = useCallback((current: MineSave, next: MineBoard, change: "play" | "reset" | "checkpoint") => {
+    if (sessionOnly.current) return { save: updateMineSave(current, next), conflicted: false };
+    const result = commitMineBoard(current, next, change);
+    sessionOnly.current = !result.persisted;
+    if (result.conflicted && change !== "checkpoint" && running.current?.level === next.level) {
+      setClock(null);
+      running.current.start = performance.now() - result.save.boards[next.level].elapsed;
+    }
+    return result;
   }, []);
   const snapshot = useCallback((current: MineBoard) => {
     const run = running.current;
@@ -107,14 +117,20 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
     const base = live.current.boards[level].elapsed;
     running.current = { level, start: performance.now() - base };
     let lastSave = base;
+    let checkpointEnabled = true;
     const checkpoint = () => {
       const current = live.current;
       const currentBoard = current.boards[level];
       const next = snapshot(currentBoard);
       if (next === currentBoard) return;
-      const updated = { ...current, boards: { ...current.boards, [level]: next } };
-      live.current = updated;
-      saveGame(MINE_SAVE, updated);
+      if (next.elapsed === currentBoard.elapsed) return;
+      if (checkpointEnabled) {
+        const result = changeBoard(current, next, "checkpoint");
+        checkpointEnabled = !result.conflicted;
+        live.current = result.save;
+      } else {
+        live.current = { ...current, boards: { ...current.boards, [level]: next } };
+      }
     };
     const timer = setInterval(() => {
       const time = snapshot(live.current.boards[level]).elapsed;
@@ -128,15 +144,24 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
       clearInterval(timer);
       window.removeEventListener("pagehide", checkpoint);
     };
-  }, [confirming, data.level, playable, snapshot, started]);
+  }, [changeBoard, confirming, data.level, playable, snapshot, started]);
 
   const act = useCallback((action: MineAction, index: number, pointer = false) => {
     if ((!playable && !pointer) || panel || document.hidden) return;
     const current = live.current;
     const currentBoard = snapshot(current.boards[current.level]);
     const next = action === "flag" ? mineFlag(currentBoard, index) : mineReveal(currentBoard, index);
-    if (next !== currentBoard) commit(updateMineSave(current, next));
-  }, [commit, panel, playable, snapshot]);
+    if (next === currentBoard) return;
+    commit(changeBoard(current, next, "play").save);
+  }, [changeBoard, commit, panel, playable, snapshot]);
+
+  function chooseLevel(level: GameLevel) {
+    const current = live.current;
+    if (sessionOnly.current) { commit({ ...current, level }); return; }
+    const result = selectMineLevel(current, level);
+    sessionOnly.current = !result.persisted;
+    commit(result.save);
+  }
 
   function openPanel(next: Panel, trigger: Pick<HTMLElement, "focus">) {
     focusReturn.current = trigger;
@@ -158,7 +183,7 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
       openPanel("confirm", trigger);
       return;
     }
-    commit({ ...live.current, level });
+    chooseLevel(level);
   }
 
   function reset(trigger: HTMLButtonElement) {
@@ -170,15 +195,15 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
       return;
     }
     setClock(null);
-    commit(updateMineSave(current, newMineBoard(current.level)));
+    commit(changeBoard(current, newMineBoard(current.level), "reset").save);
   }
 
   function confirmAction() {
     const current = live.current;
     if (confirm === "reset") {
       setClock(null);
-      commit(updateMineSave(current, newMineBoard(current.level)));
-    } else if (confirm) commit({ ...current, level: confirm });
+      commit(changeBoard(current, newMineBoard(current.level), "reset").save);
+    } else if (confirm) chooseLevel(confirm);
     closePanel();
   }
 

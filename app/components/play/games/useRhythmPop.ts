@@ -37,6 +37,7 @@ function rawPosition(run: ActiveRun, audio: RhythmAudio, eventStamp?: number) {
 export function useRhythmPop(active: boolean) {
   const [save, setSave] = useState(loadRhythmPopSave);
   const stored = useRef(save);
+  const sessionOnly = useRef(false);
   const [phase, setPhase] = useState<Phase>("menu");
   const mode = useRef<Phase>("menu");
   const [preview, setPreview] = useState<Preview>("off");
@@ -71,6 +72,13 @@ export function useRhythmPop(active: boolean) {
   const persist = useCallback((next: RhythmPopSave) => {
     stored.current = next;
     setSave(next);
+  }, []);
+
+  const updateSave = useCallback((update: (latest: RhythmPopSave) => RhythmPopSave) => {
+    if (sessionOnly.current) return update(stored.current);
+    const result = commitRhythmPopSave(stored.current, update);
+    sessionOnly.current = !result.persisted;
+    return result.save;
   }, []);
 
   const resetInput = useCallback(() => {
@@ -190,22 +198,22 @@ export function useRhythmPop(active: boolean) {
     if (mode.current !== "menu" || songId === stored.current.songId) return;
     stopPreview();
     setError(false);
-    const next = commitRhythmPopSave(stored.current, latest => ({ ...latest, songId }));
+    const next = updateSave(latest => ({ ...latest, songId }));
     persist({ ...stored.current, records: next.records, songId });
-  }, [persist, stopPreview]);
+  }, [persist, stopPreview, updateSave]);
 
   const selectLevel = useCallback((level: GameLevel) => {
     if (mode.current !== "menu") return;
-    const next = commitRhythmPopSave(stored.current, latest => ({ ...latest, level }));
+    const next = updateSave(latest => ({ ...latest, level }));
     persist({ ...stored.current, records: next.records, level });
-  }, [persist]);
+  }, [persist, updateSave]);
 
   const updateSettings = useCallback((patch: Partial<RhythmSettings>) => {
     const settings = { ...stored.current.settings, ...patch };
-    const next = commitRhythmPopSave(stored.current, latest => ({ ...latest, settings: { ...latest.settings, ...patch } }));
+    const next = updateSave(latest => ({ ...latest, settings: { ...latest.settings, ...patch } }));
     persist({ ...stored.current, records: next.records, settings });
     audio.current?.setVolumes(settings);
-  }, [persist]);
+  }, [persist, updateSave]);
 
   const togglePreview = useCallback(async () => {
     if (mode.current !== "menu" || !allowed.current || document.hidden) return;
@@ -296,10 +304,12 @@ export function useRhythmPop(active: boolean) {
   const resume = useCallback(() => launch(true), [launch]);
 
   const finish = useCallback((current: ActiveRun) => {
+    if (run.current !== current) return;
+    run.current = null;
     audio.current?.stop();
     resetInput();
     let completed: RhythmResult | null = null;
-    const next = commitRhythmPopSave(stored.current, latest => {
+    const next = updateSave(latest => {
       const finished = recordRhythmResult(latest, current.chart, current.game.score, current.game.accuracy);
       completed = finished.result;
       return finished.save;
@@ -308,9 +318,8 @@ export function useRhythmPop(active: boolean) {
     setResult(completed);
     setProgress(1);
     setVisibleNotes([]);
-    run.current = null;
     transition("results");
-  }, [persist, resetInput, transition]);
+  }, [persist, resetInput, transition, updateSave]);
 
   const begin = useCallback((current: ActiveRun) => {
     if (current.started) return;
