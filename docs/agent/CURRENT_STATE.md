@@ -1,10 +1,16 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_5_PARTIAL`
+
+- 사용자 저장 10개 키와 임시 창·문의 수명주기를 조사했다. 위젯과 게임·Drum 기록을 보존하고 저장 실패 및 오래된 탭에 대한 보호를 추가했다. 서로 다른 프로세스가 같은 키에 동시에 쓰는 동작의 원자성은 보장되지 않는다. [Phase 5 보고서](FINAL_STABILIZATION_PHASE_5.md).
+- 집중 단위 160/160, SSR 32/32, 최종 Edge 복구 9/9 및 위젯 55/55를 통과했다. 제품 빌드 소스 `1864b7f`. [로컬 미리보기](http://127.0.0.1:3016/).
+- Phase 6 다국어·접근성 검증은 사용자 승인 대기다. Phase 4.2 운영 증거와 승인 항목도 계속 대기 중이다. Phase 5 Push·운영 배포 0회.
+
 2026-12-03 KST · `WEBSITE_PHASE_4_2_USER_ACTION_REQUIRED`
 
 - Wrangler `4.92.0`의 인증 부재와 OAuth 범위를 확인했다. 운영 Worker·배포 SHA·서버 버전은 `PRODUCTION_UNKNOWN`. Dashboard의 도메인 연결·버전·트래픽·배포 증거를 요청했다. [Phase 4.2 실행 준비](FINAL_STABILIZATION_PHASE_4_1.md#h-phase-42-실행-준비).
 - 운영 기준 SHA 확보 후 전체 리뉴얼에서 분리해 적용할 Contact·RSC·CSP 변경과 apex HTTPS 전환·복구 절차를 정리했다. Watch 음원 세 경로의 공개 제외 후보는 실제 빌드 목록 대조와 격리 GET·HEAD 12/12를 통과했다. [Studio 전용 개인정보 고지 승인표](WEBSITE_PRIVACY_NOTICE_DRAFT.md#공개-승인-항목)를 준비했다.
-- 같은 lockfile의 기존 Worker·SSR 검증을 재사용했다. 운영 그래프 0건, 전체 Critical·High 0건, 개발 Moderate 7행. 운영 설정 변경·Git Push·배포 0회. Phase 5 미착수.
+- 같은 lockfile의 기존 Worker·SSR 검증을 재사용했다. 운영 그래프 0건, 전체 Critical·High 0건, 개발 Moderate 7행. 운영 설정 변경·Git Push·배포 0회.
 
 2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_4_1_PARTIAL`
 
