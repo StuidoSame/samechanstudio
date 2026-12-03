@@ -67,6 +67,8 @@
 .rhythm-pads { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .25rem; margin-top: .25rem; }
 .rhythm-pads button { min-height: 44px; min-width: 0; padding: .3rem; border: 1px solid var(--lane-color); background: color-mix(in srgb,var(--lane-color) 15%, #202135); color: var(--lane-color); font: 700 1rem/1 var(--font-brand); touch-action: none; user-select: none; transition: background .14s, transform .14s; }
 .rhythm-pads button[data-pressed="true"] { background: color-mix(in srgb,var(--lane-color) 55%, #202135); color: #fff; transform: scale(.97); transition-duration: 0s; }
+.rhythm-pads button[data-pressed="true"]:is([data-lane="0"],[data-lane="3"]) { color: #151722; }
+.rhythm-pads kbd { font: inherit; }
 .rhythm-feedback { position: absolute; left: 50%; top: 68%; transform: translateX(-50%); z-index: 2; color: #f9df85; font: 700 1rem/1 var(--font-brand); animation: rhythm-feedback .6s ease-out forwards; pointer-events: none; }
 .rhythm-feedback[data-kind="great"] { color: #66e1ef; } .rhythm-feedback[data-kind="good"] { color: #ad94ff; } .rhythm-feedback[data-kind="miss"] { color: #ff83ba; }
 .rhythm-countdown { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: #15172270; font: 700 3rem/1 var(--font-brand); pointer-events: none; }
@@ -159,3 +161,12 @@
   .rhythm-selection { grid-column: 1; grid-row: 1 / 4; }
   .rhythm-dots { grid-column: 1; grid-row: 4; }
 }
+/* Accent only actual game events; note movement remains active in reduced motion. */
+.rhythm-combo { animation: rhythm-combo-pop 140ms ease-out both; }
+.rhythm-countdown span { display: inline-block; animation: rhythm-countdown-pop 160ms ease-out both; }
+.rhythm-results { animation: rhythm-result-in 220ms ease-out both; }
+[data-window-id="rhythm"] .studio-window__content .rhythm-game .rhythm-new-record { color: #f9df85; font-weight: 700; }
+@keyframes rhythm-combo-pop { 0% { transform: translateX(-50%) scale(1); } 45% { transform: translateX(-50%) scale(1.1); } 100% { transform: translateX(-50%) scale(1); } }
+@keyframes rhythm-countdown-pop { from { transform: scale(.85); opacity: .45; } to { transform: scale(1); opacity: 1; } }
+@keyframes rhythm-result-in { from { transform: translateY(.35rem); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rhythm-combo, .rhythm-countdown span, .rhythm-results { animation: none; } }

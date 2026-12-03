@@ -332,4 +332,3 @@ export function createRhythmAudio(): RhythmAudio | null {
   const audio = getPlayAudio();
   return audio ? new RhythmAudio(audio) : null;
 }
-
