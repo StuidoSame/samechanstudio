@@ -17,13 +17,69 @@ import { TERMS_MESSAGES } from "../app/terms/termsMessages.ts";
 import { getPageSeo, getOpenGraphLocale } from "../app/lib/seo.ts";
 import { STUDIO_INFORMATION } from "../app/lib/studioInformation.ts";
 
-async function render(pathname = "/", requestHeaders = {}) {
+test("Worker HTML has a fresh CSP nonce matching its executable scripts", async () => {
+  const nonces = new Set();
+  for (const pathname of ["/", "/support/", "/"]) {
+    const response = await render(pathname, {
+      "content-security-policy": "script-src 'nonce-request-header'",
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(response.headers.get("x-frame-options"), "DENY");
+    assert.equal(response.headers.get("cache-control"), "no-store, must-revalidate");
+    const policy = response.headers.get("content-security-policy");
+    assert.ok(policy);
+    const nonce = policy.match(/script-src [^;]*'nonce-([^']+)'/)?.[1];
+    assert.ok(nonce);
+    assert.match(policy, /frame-ancestors 'none'; form-action 'none'/);
+    assert.doesNotMatch(policy, /request-header|unsafe-eval/);
+    assert.ok(!nonces.has(nonce));
+    nonces.add(nonce);
+    const attributes = [...(await response.text()).matchAll(/<script\b([^>]*)>/gi)].map((match) => match[1]);
+    const executable = attributes.filter((attrs) => !/\btype="application\/ld\+json"/i.test(attrs) && !/\bsrc=/.test(attrs));
+    assert.ok(executable.length > 3);
+    for (const attrs of executable) assert.equal(attrs.match(/\bnonce="([^"]+)"/)?.[1], nonce, attrs);
+  }
+});
+
+test("Contact HTML has no named controls that a browser can serialize natively", async () => {
+  const response = await render();
+  const html = await response.text();
+  const form = [...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/gi)].map((match) => match[0]).find((markup) => markup.includes('id="contact-email"'));
+  assert.ok(form);
+  for (const id of ["contact-appId", "contact-subject", "contact-email", "contact-message"]) assert.ok(form.includes(`id="${id}"`));
+  assert.doesNotMatch(form, /<(?:input|select|textarea|button)\b[^>]*\sname=/i);
+});
+
+test("canonical Worker HTTPS redirect preserves the URL and scopes HSTS", async () => {
+  const redirect = await render("/support/?app=evrune", {}, "http://samestudio.kr");
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.headers.get("location"), "https://samestudio.kr/support/?app=evrune");
+  assert.equal(redirect.headers.get("strict-transport-security"), null);
+  const canonical = await render("/support/", {}, "https://samestudio.kr");
+  assert.equal(canonical.headers.get("strict-transport-security"), "max-age=86400");
+  await canonical.text();
+  const preview = await render("/support/", {}, "http://localhost");
+  assert.equal(preview.headers.get("strict-transport-security"), null);
+  await preview.text();
+});
+
+test("the informational Worker rejects unsupported methods before routing", async () => {
+  const response = await render("/", {}, "http://localhost", "POST");
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get("allow"), "GET, HEAD");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(await response.text(), "");
+});
+
+async function render(pathname = "/", requestHeaders = {}, origin = "http://localhost", method = "GET") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request(`http://localhost${pathname}`, {
+    new Request(new URL(pathname, origin), {
+      method,
       headers: { accept: "text/html", ...requestHeaders },
     }),
     {
@@ -961,7 +1017,7 @@ test("initializes the pre-paint theme from saved preference or system mode", asy
 test("initializes and validates the saved font size before hydration", async () => {
   const response = await render();
   const html = await response.text();
-  const scriptMatch = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(
+  const scriptMatch = [...html.matchAll(/<script\b[^>]*\bid="initialize-font-size"[^>]*>([\s\S]*?)<\/script>/g)].find(
     (match) => match[1].includes("same-studio-font-size"),
   );
 
@@ -1021,7 +1077,7 @@ test("initializes and validates the saved font size before hydration", async () 
 
 test("the built pre-paint script always marks the home intro despite session, history, hash, or production query", async () => {
   const html = await (await render()).text();
-  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(
+  const script = [...html.matchAll(/<script\b[^>]*\bid="initialize-cinematic-intro"[^>]*>([\s\S]*?)<\/script>/g)].find(
     (match) => match[1].includes("shouldPlayCinematicIntro"),
   );
   assert.ok(script, "intro initialization must be in the server-rendered head");
