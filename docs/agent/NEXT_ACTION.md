@@ -1,9 +1,10 @@
 # 다음 작업
 
-## Phase 4 운영 및 권리 확인 · 별도 승인 대기
+## Phase 4.1 운영 및 권리 확인 · 별도 승인 대기
 
-1. 운영 도메인의 Worker 라우팅과 활성 revision을 배포 lockfile 및 번들 증거에 연결한다. `wrangler whoami --json`에 운영 인증이 없었다. 공개 HTTP 200과 Cloudflare HTTPS 강제·로그 보존 설정을 확인한다. 실제 배포와 Cloudflare 설정 변경은 별도 승인 대상이다. [Phase 4 감사 보고서](FINAL_STABILIZATION_PHASE_4.md).
-2. Watch Pad 음원 세 개의 배포 권리와 사이트 개인정보 고지의 사실관계를 운영 담당자와 확인한다. 로케일 쿠키, 로컬 게임·위젯·Drum 데이터, 스토어 이미지와 메일 앱 인계를 다섯 언어로 검토한다.
+1. 운영 도메인의 실제 Worker와 활성 버전·트래픽·배포 SHA·lockfile을 읽기 전용으로 연결한다. Wrangler는 기존 인증 없음으로 종료했다. [Phase 4.1 릴리스 차단 목록](FINAL_STABILIZATION_PHASE_4_1.md#f-릴리스-차단-목록).
+2. 공개 HTTP의 apex HTTPS 전환과 운영 Contact의 기본 GET 보호 결손을 좁은 범위에서 해결한다. 실제 Cloudflare 규칙 적용과 배포는 별도 승인 대상이다. [HTTPS 적용 계획](FINAL_STABILIZATION_PHASE_4_1.md#적용-계획--cloudflare-변경-승인-대기).
+3. 공개 Watch Pad MP3 세 개의 권리 증빙 또는 안전한 공개 제외·대체 승인과, 운영 설정에 근거한 [5개 언어 웹사이트 개인정보 고지](WEBSITE_PRIVACY_NOTICE_DRAFT.md)의 공개 승인을 받는다. Moderate 개발 그래프 7행의 기능·도구 사용 방식 변경 시 도달성을 다시 검토한다.
 
 ## Phase 5 — 사용자 데이터와 상태 복구 · 승인 대기
 

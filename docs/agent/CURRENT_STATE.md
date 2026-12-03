@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_4_1_PARTIAL`
+
+- 클린 설치에서 Next `16.5.0`, Worker RSC `19.2.9`, Vite RSC 내장 수정판을 재현했다. `fflate`·`esbuild` 잠금 파일 패치 후 Moderate 8→7, 운영·Critical·High 0건. 격리 프로덕션 빌드, SSR 32/32, TypeScript, 집중 단위 14/14, Worker 루프백 10/10을 검증했다. [Phase 4.1 보고서](FINAL_STABILIZATION_PHASE_4_1.md).
+- 공개 HTTP 200과 운영 Contact의 기본 GET 보호 결손을 확인했다. 활성 Worker와 서버 패치 반영은 `PRODUCTION_UNKNOWN`. Watch Pad 3개는 현재 앱 호출 경로 미확인, 공개 배포 확인, 권리 미확인 상태다. [5개 언어 개인정보 고지 검토안](WEBSITE_PRIVACY_NOTICE_DRAFT.md)을 작성했다.
+- 보안·개인정보 변경 기록 HEAD `58254ed`. Git Push·운영 배포·설정 변경 0회. Phase 5는 승인 대기다.
+
 2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_4_PARTIAL`
 
 - Next `16.5.0`, React·RSC `19.2.9`, Vite RSC 플러그인 `0.5.38`을 격리 빌드에서 확인했다. npm 운영 그래프 6→0건, 전체 Critical·High 0건, 개발 그래프 Moderate 8건. Contact 초안의 네이티브 직렬화를 제거하고 Worker CSP·프레이밍 제한·HTTPS 처리와 정적 헤더를 추가했다. [Phase 4 감사 보고서](FINAL_STABILIZATION_PHASE_4.md).
