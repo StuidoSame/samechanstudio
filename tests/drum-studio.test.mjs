@@ -5,7 +5,7 @@ import test from "node:test";
 import { PlayAudio } from "../app/components/play/audio.ts";
 import { DRUM_INSTRUMENTS, drumSampleUrl } from "../app/components/play/drumSamples.ts";
 import {
-  appendDrumEvent, DRUM_KEYS, drumKey, finishDrumRecording, parseDrumSave,
+  appendDrumEvent, DRUM_KEYS, DRUM_STORAGE, drumKey, finishDrumRecording, parseDrumSave, persistDrumPatch,
   planMetronome, RECORDING_LIMIT, RECORDING_MS, tapTempo,
 } from "../app/components/play/drum/drumModel.ts";
 
@@ -48,6 +48,58 @@ test("local recording preserves ordered hits and rejects malformed, oversized or
   for (const invalid of invalids) assert.equal(parseDrumSave(JSON.stringify(invalid)).recording, null);
   assert.equal(parseDrumSave("{").recording, null);
   assert.equal(appendDrumEvent(Array(RECORDING_LIMIT).fill(take.events[0]), 0, 22, "kick", .75), false);
+});
+
+function drumStorage(value = null) {
+  return {
+    value,
+    writes: 0,
+    getItem(key) { assert.equal(key, DRUM_STORAGE); return this.value; },
+    setItem(key, serialized) { assert.equal(key, DRUM_STORAGE); this.value = serialized; this.writes += 1; },
+  };
+}
+
+test("drum settings merge with the latest take and stale take actions preserve the newer performance", () => {
+  const oldTake = { duration: 90, events: [{ instrument: "kick", at: 20, velocity: .8 }] };
+  const newTake = { duration: 140, events: [{ instrument: "ride", at: 12, velocity: .7 }] };
+  const storage = drumStorage(JSON.stringify({ version: 1, settings: { bpm: 90, master: .5 }, recording: oldTake }));
+  assert.equal(persistDrumPatch(storage, { recording: newTake }, oldTake), true);
+  assert.equal(persistDrumPatch(storage, { settings: { bpm: 128 } }, null), true);
+  assert.equal(persistDrumPatch(storage, { settings: { master: .7 } }, null), true);
+  assert.equal(persistDrumPatch(storage, { settings: { master: .7 } }, null), true);
+  assert.equal(persistDrumPatch(storage, { recording: null }, oldTake), false);
+  assert.equal(persistDrumPatch(storage, { recording: oldTake }, oldTake), false);
+  assert.equal(storage.writes, 3);
+  assert.deepEqual(JSON.parse(storage.value), { version: 1, settings: { bpm: 128, master: .7 }, recording: newTake });
+  assert.equal(persistDrumPatch(storage, { recording: null }, newTake), true);
+  assert.deepEqual(JSON.parse(storage.value), { version: 1, settings: { bpm: 128, master: .7 }, recording: null });
+});
+
+test("drum settings recovery preserves unrelated damaged fields and never overwrites an unknown root", () => {
+  const damagedRecording = { duration: 9, events: [{ instrument: "invalid" }] };
+  const storage = drumStorage(JSON.stringify({ version: 1, settings: { bpm: "bad", master: 2, guide: false }, recording: damagedRecording }));
+  assert.equal(parseDrumSave(storage.value).settings.bpm, 108);
+  assert.equal(parseDrumSave(storage.value).settings.master, .82);
+  assert.equal(parseDrumSave(storage.value).recording, null);
+  assert.equal(persistDrumPatch(storage, { settings: { bpm: 130 } }, null), true);
+  assert.deepEqual(JSON.parse(storage.value), { version: 1, settings: { bpm: 130, master: 2, guide: false }, recording: damagedRecording });
+  for (const raw of ["", "{", "null", "[]", '{"version":2}', "x".repeat(220_001)]) {
+    const protectedStorage = drumStorage(raw);
+    assert.equal(persistDrumPatch(protectedStorage, { settings: { bpm: 180 } }, null), false);
+    assert.equal(protectedStorage.value, raw);
+  }
+});
+
+test("drum read failure and quota failure preserve existing values", () => {
+  const raw = '{"version":1,"settings":{"bpm":120},"recording":null}';
+  const storage = drumStorage(raw);
+  const unreadable = { ...storage, getItem() { throw new DOMException("Unavailable", "SecurityError"); } };
+  const full = { ...storage, setItem() { throw new DOMException("Full", "QuotaExceededError"); } };
+  for (const affected of [unreadable, full]) {
+    assert.equal(persistDrumPatch(affected, { settings: { bpm: 180 } }, null), false);
+    assert.equal(affected.value, raw);
+    assert.equal(affected.writes, 0);
+  }
 });
 
 test("audio-clock metronome preserves accent phase, recovers overdue ticks and calculates tap tempo", () => {

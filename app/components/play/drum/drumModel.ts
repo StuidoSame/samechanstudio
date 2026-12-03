@@ -32,8 +32,10 @@ export type DrumSettings = {
 export type DrumEvent = { instrument: DrumInstrument; at: number; velocity: number };
 export type Recording = { duration: number; events: DrumEvent[] };
 export type DrumSave = { version: 1; settings: DrumSettings; recording: Recording | null };
+type DrumSavePatch = { settings?: Partial<DrumSettings>; recording?: Recording | null };
 
 export const DEFAULT_DRUM_SETTINGS: DrumSettings = { master: .82, metronome: .48, bpm: 108, muted: false, guide: true };
+const MAX_DRUM_SAVE_LENGTH = 220_000;
 
 function object(value: unknown): Record<string, unknown> | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
@@ -66,26 +68,52 @@ function validRecording(value: unknown): Recording | null {
   return { duration, events };
 }
 
-export function parseDrumSave(raw: string | null): DrumSave {
-  const defaults: DrumSave = { version: 1, settings: { ...DEFAULT_DRUM_SETTINGS }, recording: null };
-  if (!raw || raw.length > 220_000) return defaults;
+function readDrumObject(raw: string | null) {
+  if (raw === null) return { version: 1, settings: DEFAULT_DRUM_SETTINGS, recording: null };
+  if (raw.length > MAX_DRUM_SAVE_LENGTH) return undefined;
   try {
     const value = object(JSON.parse(raw));
-    if (value?.version !== 1) return defaults;
-    const settings = object(value.settings);
-    return {
-      version: 1,
-      settings: {
-        master: readNumber(settings?.master, 0, 1, defaults.settings.master),
-        metronome: readNumber(settings?.metronome, 0, 1, defaults.settings.metronome),
-        bpm: Math.round(readNumber(settings?.bpm, 40, 240, defaults.settings.bpm)),
-        muted: typeof settings?.muted === "boolean" ? settings.muted : defaults.settings.muted,
-        guide: typeof settings?.guide === "boolean" ? settings.guide : defaults.settings.guide,
-      },
-      recording: validRecording(value.recording),
-    };
+    return value?.version === 1 ? value : undefined;
   } catch {
-    return defaults;
+    return undefined;
+  }
+}
+
+export function parseDrumSave(raw: string | null): DrumSave {
+  const defaults: DrumSave = { version: 1, settings: { ...DEFAULT_DRUM_SETTINGS }, recording: null };
+  const value = readDrumObject(raw);
+  if (!value) return defaults;
+  const settings = object(value.settings);
+  return {
+    version: 1,
+    settings: {
+      master: readNumber(settings?.master, 0, 1, defaults.settings.master),
+      metronome: readNumber(settings?.metronome, 0, 1, defaults.settings.metronome),
+      bpm: Math.round(readNumber(settings?.bpm, 40, 240, defaults.settings.bpm)),
+      muted: typeof settings?.muted === "boolean" ? settings.muted : defaults.settings.muted,
+      guide: typeof settings?.guide === "boolean" ? settings.guide : defaults.settings.guide,
+    },
+    recording: validRecording(value.recording),
+  };
+}
+
+export function persistDrumPatch(storage: Pick<Storage, "getItem" | "setItem">, patch: DrumSavePatch, expectedRecording: Recording | null) {
+  try {
+    const raw = storage.getItem(DRUM_STORAGE);
+    const value = readDrumObject(raw);
+    if (!value) return false;
+    if (patch.recording !== undefined && JSON.stringify(validRecording(value.recording)) !== JSON.stringify(expectedRecording)) return false;
+    const next = {
+      ...value,
+      ...(patch.settings && { settings: { ...object(value.settings), ...patch.settings } }),
+      ...(patch.recording !== undefined && { recording: patch.recording }),
+    };
+    const serialized = JSON.stringify(next);
+    if (serialized.length > MAX_DRUM_SAVE_LENGTH) return false;
+    if (serialized !== raw) storage.setItem(DRUM_STORAGE, serialized);
+    return true;
+  } catch {
+    return false;
   }
 }
 
