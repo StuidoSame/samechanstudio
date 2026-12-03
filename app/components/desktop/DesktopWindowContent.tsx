@@ -96,7 +96,7 @@ export function AboutStudio({ onOpenContact }: { onOpenContact?: () => void }) {
     <article className="desktop-about">
       <header className="desktop-about__identity">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={info.logoPath} width={88} height={88} alt="" />
+        <img src={info.logoPath} width={88} height={88} alt="" loading={onOpenContact ? "lazy" : undefined} />
         <h2>{info.studioName}</h2>
         <p className="desktop-about__type">{copy.about.studioType}</p>
         <p className="desktop-about__motto">{copy.about.motto}</p>
