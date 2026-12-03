@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const selector = ".desktop-menu";
+const languageChevron = `${selector}__language ${selector}__chevron`;
 const viewports = [
   [320, 568], [360, 800], [375, 812], [390, 844], [430, 932], [844, 390], [360, 840],
   [720, 900], [600, 960], [768, 1024], [1024, 1366], [1024, 768], [1280, 720], [1366, 768],
@@ -18,6 +19,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") options.help = true;
     else if (arg === "--quick") options.quick = true;
+    else if (arg === "--no-screenshots") options.noScreenshots = true;
     else if (["--url", "--module", "--output"].includes(arg)) {
       const value = argv[++i];
       if (!value || value.startsWith("--")) throw new Error(`${arg} requires a value`);
@@ -30,7 +32,7 @@ function parseArgs(argv) {
 
 function usage() {
   return [
-    "Usage: npm run test:menu:browser -- --url http://127.0.0.1:3000 [--quick] [--module path] [--output dir]",
+    "Usage: npm run test:menu:browser -- --url http://127.0.0.1:3000 [--quick] [--no-screenshots] [--module path] [--output dir]",
     "Checks the desktop menu in WebKit at 19 viewports by default.",
     "Playwright and its browser must already be available; this script never installs or downloads either.",
   ].join("\n");
@@ -144,7 +146,9 @@ async function main() {
         naturalHeight: image?.naturalHeight, width: image?.getBoundingClientRect().width, height: image?.getBoundingClientRect().height };
     });
     addCheck(report, "brand-home-link-and-accessible-text", brandInfo.href === "/" && brandInfo.text === "SAME STUDIO" && brandInfo.alt === "", brandInfo);
-    addCheck(report, "brand-image-24px-and-decoded-512px-source", brandInfo.width === 24 && brandInfo.height === 24 && brandInfo.complete && brandInfo.naturalWidth === 512 && brandInfo.naturalHeight === 512, brandInfo);
+    addCheck(report, "24px brand image decodes the approved 96px source", brandInfo.width === 24 && brandInfo.height === 24
+      && brandInfo.complete && brandInfo.src === "/assets/favicon/orbit-v1/favicon-96x96.png"
+      && brandInfo.naturalWidth === 96 && brandInfo.naturalHeight === 96, brandInfo);
     addCheck(report, "brand-accessible-name", await page.getByRole("link", { name: "SAME STUDIO", exact: true }).count() === 1);
     const languageIcons = await page.locator(`${selector}__language > button`).evaluate(button => {
       const box = button.getBoundingClientRect();
@@ -199,8 +203,8 @@ async function main() {
       await trigger.click();
       await waitPopupOpen(page);
       await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "menuitemradio");
-      await page.waitForFunction(() => (document.querySelector(".desktop-menu__chevron")?.getAnimations() ?? []).every(animation => animation.playState !== "running"));
-      const openChevron = await page.locator(`${selector}__chevron`).evaluate(icon => getComputedStyle(icon).transform);
+      await page.waitForFunction(css => (document.querySelector(css)?.getAnimations() ?? []).every(animation => animation.playState !== "running"), languageChevron);
+      const openChevron = await page.locator(languageChevron).evaluate(icon => getComputedStyle(icon).transform);
       const openMatrix = openChevron.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
       addCheck(report, `${width}x${height}-open-chevron-rotates-180-degrees`, openMatrix.length >= 4 && openMatrix[0] < -0.99 && openMatrix[3] < -0.99, { transform: openChevron });
       const popup = page.locator(`${selector}__languages`);
@@ -262,8 +266,8 @@ async function main() {
       result.closing = closing;
       await waitPopupRemoved(page);
       addCheck(report, `${width}x${height}-popup-removed-after-close`, true);
-      await page.waitForFunction(() => (document.querySelector(".desktop-menu__chevron")?.getAnimations() ?? []).every(animation => animation.playState !== "running"));
-      const closedChevron = await page.locator(`${selector}__chevron`).evaluate(icon => getComputedStyle(icon).transform);
+      await page.waitForFunction(css => (document.querySelector(css)?.getAnimations() ?? []).every(animation => animation.playState !== "running"), languageChevron);
+      const closedChevron = await page.locator(languageChevron).evaluate(icon => getComputedStyle(icon).transform);
       addCheck(report, `${width}x${height}-closed-chevron-returns-to-neutral`, closedChevron === "none", { transform: closedChevron });
       if (compact) {
         addCheck(report, `${width}x${height}-escape-restores-language-focus`, await page.evaluate(() => document.activeElement?.matches(".desktop-menu__language > button")));
@@ -271,7 +275,7 @@ async function main() {
         await page.waitForFunction(() => document.querySelector(".desktop-menu__items")?.dataset.expanded === "false");
         addCheck(report, `${width}x${height}-second-escape-restores-hamburger`, await page.evaluate(() => document.activeElement?.matches(".desktop-menu__toggle")));
       } else addCheck(report, `${width}x${height}-escape-restores-language-trigger`, await page.evaluate(() => document.activeElement?.matches(".desktop-menu__language > button")));
-      await page.screenshot({ path: resolve(screenshotsDir, `menu-${width}x${height}.png`) });
+      if (!options.noScreenshots) await page.screenshot({ path: resolve(screenshotsDir, `menu-${width}x${height}.png`) });
     }
 
     await page.setViewportSize({ width: 320, height: 180 });
