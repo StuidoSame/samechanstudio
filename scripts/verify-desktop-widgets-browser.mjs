@@ -39,7 +39,10 @@ const check = (name, passed, evidence) => {
   report.checks.push({ name, passed: Boolean(passed), evidence });
   assert.ok(passed, name);
 };
-const saved = () => page.evaluate(key => localStorage.getItem(key), key);
+const saved = () => page.evaluate(key => {
+  const keys = Object.keys(localStorage).filter(candidate => candidate === key || candidate.startsWith(`${key}:`)).sort();
+  return keys.length ? JSON.stringify(Object.fromEntries(keys.map(candidate => [candidate, localStorage.getItem(candidate)]))) : null;
+}, key);
 const snapshot = () => page.evaluate(() => {
   const rect = selector => {
     const { x, y, width, height, right, bottom } = document.querySelector(selector).getBoundingClientRect();
@@ -225,7 +228,8 @@ try {
   check("calendar moves independently and clamps above Dock", !close(initial.calendar, afterCalendar.calendar) && close(afterClock.clock, afterCalendar.clock) && inside(afterCalendar.calendar, afterCalendar.workspace), afterCalendar);
   await page.screenshot({ path: resolve(output, "arranged.png") });
   const oldSave = await saved();
-  check("completed moves persist in a versioned store", JSON.parse(oldSave).version === 1);
+  const slots = JSON.parse(oldSave);
+  check("completed moves persist in independent versioned slots", ["clock", "calendar"].every(id => JSON.parse(slots[`${key}:wide:${id}`]).version === 1));
   await drag("clock", 610, 260, { cancel: true });
   check("Escape restores previous position and storage", close(afterCalendar.clock, (await snapshot()).clock) && await saved() === oldSave);
   const calendarPoint = await pointer("calendar");

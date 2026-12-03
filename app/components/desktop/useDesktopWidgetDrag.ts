@@ -2,8 +2,8 @@
 
 import { useLayoutEffect, useState, type KeyboardEvent as ReactKeyEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import {
-  DESKTOP_WIDGETS, WIDGET_HOLD_MS, desktopWidgetLayout, emptyWidgetPositions, fitWidgetPosition, normalizeWidgetPosition, readWidgetPositions, recoverWidgetPositions, updateStoredWidgetPositions, withoutWidgetPosition, withWidgetPosition,
-  type DesktopWidgetId, type WidgetLayout, type WidgetPoint, type WidgetPositions, type WidgetRect, type WidgetSize,
+  DESKTOP_WIDGETS, WIDGET_HOLD_MS, desktopWidgetLayout, emptyWidgetPositions, fitWidgetPosition, normalizeWidgetPosition, readWidgetPositions, recoverWidgetPositions, resetStoredWidgetPositions, storeWidgetPosition, withoutWidgetPosition, withWidgetPosition,
+  type DesktopWidgetId, type WidgetLayout, type WidgetPoint, type WidgetRect, type WidgetSize,
 } from "./desktopWidgetPositions";
 
 const PRESS_SLOP = 8;
@@ -191,11 +191,6 @@ function createWidgetDrag(setPhase: (phase: WidgetPhase | null) => void, setMenu
     });
   }
 
-  function updatePositions(update: (current: WidgetPositions) => WidgetPositions) {
-    positions = update(positions);
-    return updateStoredWidgetPositions(update);
-  }
-
   function finishMove(move: Move) {
     const { id, geometry } = move;
     const other = otherWidget(id);
@@ -205,7 +200,8 @@ function createWidgetDrag(setPhase: (phase: WidgetPhase | null) => void, setMenu
     paint(id, destination, geometry);
     if (!saved || samePoint(move.initial, destination)) return;
     placed = { ...placed, [id]: destination };
-    const persisted = updatePositions(current => withWidgetPosition(current, geometry.layout, id, saved));
+    positions = withWidgetPosition(positions, geometry.layout, id, saved);
+    const persisted = storeWidgetPosition(geometry.layout, id, saved);
     onOutcome?.(persisted ? "saved" : "notSaved");
   }
 
@@ -369,7 +365,8 @@ function createWidgetDrag(setPhase: (phase: WidgetPhase | null) => void, setMenu
   function resetWidget(id: DesktopWidgetId) {
     cancel(false, false);
     closeMenu();
-    const persisted = updatePositions(current => withoutWidgetPosition(current, id));
+    positions = withoutWidgetPosition(positions, id);
+    const persisted = resetStoredWidgetPositions(id);
     settle([id]);
     paintSaved();
     onOutcome?.(persisted ? "reset" : "notSaved");
@@ -378,7 +375,8 @@ function createWidgetDrag(setPhase: (phase: WidgetPhase | null) => void, setMenu
   function resetAll() {
     cancel(false, false);
     closeMenu();
-    const persisted = updatePositions(emptyWidgetPositions);
+    positions = emptyWidgetPositions();
+    const persisted = resetStoredWidgetPositions();
     settle(DESKTOP_WIDGETS);
     paintSaved();
     onOutcome?.(persisted ? "resetAll" : "notSaved");

@@ -9,9 +9,12 @@ export type WidgetSize = { width: number; height: number };
 export type WidgetRect = WidgetPoint & WidgetSize;
 type WidgetPlacement = Partial<Record<DesktopWidgetId, WidgetPoint>>;
 export type WidgetPositions = { version: 1; layouts: Partial<Record<WidgetLayout, WidgetPlacement>> };
+type PositionSlot = { version: 1; point: WidgetPoint; resetAll: string | null; resetWidget: string | null };
 
 const LAYOUTS: readonly WidgetLayout[] = ["wide", "regular", "compact", "short"];
 const MAX_POSITION_LENGTH = 16_384;
+const MAX_SLOT_LENGTH = 256;
+const RESET_TOKEN = /^[0-9a-f]{32}$/;
 const EDGE = 8;
 const GAP = 8;
 const EPSILON = .01;
@@ -56,30 +59,89 @@ export function parseWidgetPositions(raw: string | null): WidgetPositions {
   return decodeWidgetPositions(raw) ?? emptyWidgetPositions();
 }
 
-export function readWidgetPositions(): WidgetPositions {
-  try { return parseWidgetPositions(window.localStorage.getItem(WIDGET_POSITION_KEY)); }
+function positionKey(layout: WidgetLayout, id: DesktopWidgetId) {
+  return `${WIDGET_POSITION_KEY}:${layout}:${id}`;
+}
+
+function resetKey(id?: DesktopWidgetId) {
+  return id ? `${WIDGET_POSITION_KEY}:reset:${id}` : `${WIDGET_POSITION_KEY}:reset`;
+}
+
+function isResetToken(value: unknown): value is string | null {
+  return value === null || (typeof value === "string" && RESET_TOKEN.test(value));
+}
+
+function readReset(storage: Storage, id?: DesktopWidgetId) {
+  const raw = storage.getItem(resetKey(id));
+  return isResetToken(raw) ? raw : undefined;
+}
+
+function readSlot(raw: string | null): PositionSlot | null | undefined {
+  if (raw === null) return null;
+  if (raw.length > MAX_SLOT_LENGTH) return;
+  try {
+    const value = object(JSON.parse(raw));
+    const point = object(value?.point);
+    if (value?.version !== 1 || !ratio(point?.x) || !ratio(point?.y)
+      || !isResetToken(value.resetAll) || !isResetToken(value.resetWidget)) return;
+    return { version: 1, point: { x: point.x, y: point.y }, resetAll: value.resetAll, resetWidget: value.resetWidget };
+  } catch { /* A corrupt slot does not affect the other placements. */ }
+}
+
+export function readWidgetPositions(view: Pick<Window, "localStorage"> = window): WidgetPositions {
+  try {
+    const storage = view.localStorage;
+    const legacy = parseWidgetPositions(storage.getItem(WIDGET_POSITION_KEY));
+    const placements = emptyWidgetPositions();
+    const resetAll = readReset(storage);
+    if (resetAll === undefined) return placements;
+
+    for (const id of DESKTOP_WIDGETS) {
+      const resetWidget = readReset(storage, id);
+      if (resetWidget === undefined) continue;
+      for (const layout of LAYOUTS) {
+        const slot = readSlot(storage.getItem(positionKey(layout, id)));
+        let point: WidgetPoint | undefined;
+        if (slot && slot.resetAll === resetAll && slot.resetWidget === resetWidget) point = slot.point;
+        else if (slot === null && resetAll === null && resetWidget === null) point = legacy.layouts[layout]?.[id];
+        if (point) placements.layouts[layout] = { ...placements.layouts[layout], [id]: point };
+      }
+    }
+    return placements;
+  }
   catch { return emptyWidgetPositions(); }
 }
 
-export function updateStoredWidgetPositions(
-  update: (positions: WidgetPositions) => WidgetPositions,
+export function storeWidgetPosition(
+  layout: WidgetLayout, id: DesktopWidgetId, point: WidgetPoint,
   view: Pick<Window, "localStorage"> = window,
 ): boolean {
   try {
     const storage = view.localStorage;
-    const current = decodeWidgetPositions(storage.getItem(WIDGET_POSITION_KEY));
-    if (!current) return false;
-    // Use the latest placement so a stale tab does not replay unrelated edits.
-    const next = update(current);
-    const serialized = JSON.stringify(next);
-    if (serialized === JSON.stringify(current)) return true;
-    if (Object.keys(next.layouts).length) storage.setItem(WIDGET_POSITION_KEY, serialized);
-    else storage.removeItem(WIDGET_POSITION_KEY);
+    const key = positionKey(layout, id);
+    const resetAll = readReset(storage);
+    const resetWidget = readReset(storage, id);
+    if (resetAll === undefined || resetWidget === undefined || readSlot(storage.getItem(key)) === undefined
+      || !decodeWidgetPositions(storage.getItem(WIDGET_POSITION_KEY)) || !ratio(point.x) || !ratio(point.y)) return false;
+    // A move changes only this slot. Its reset tokens prevent a stale writer from reviving an older placement.
+    const next: PositionSlot = { version: 1, point, resetAll, resetWidget };
+    storage.setItem(key, JSON.stringify(next));
     return true;
   } catch {
     // Keep the in-memory layout functional without storage permission.
     return false;
   }
+}
+
+export function resetStoredWidgetPositions(id?: DesktopWidgetId, view: Pick<Window, "localStorage"> = window): boolean {
+  try {
+    const storage = view.localStorage;
+    if (readReset(storage) === undefined || (id && readReset(storage, id) === undefined)
+      || !decodeWidgetPositions(storage.getItem(WIDGET_POSITION_KEY))) return false;
+    const token = Array.from(crypto.getRandomValues(new Uint32Array(4)), word => word.toString(16).padStart(8, "0")).join("");
+    storage.setItem(resetKey(id), token);
+    return true;
+  } catch { return false; }
 }
 
 export function withWidgetPosition(positions: WidgetPositions, layout: WidgetLayout, id: DesktopWidgetId, point: WidgetPoint) {

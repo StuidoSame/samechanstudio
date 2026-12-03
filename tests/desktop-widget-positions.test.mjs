@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   WIDGET_POSITION_KEY, desktopWidgetLayout, emptyWidgetPositions, fitWidgetPosition, normalizeWidgetPosition, parseWidgetPositions,
-  recoverWidgetPositions, restoreWidgetPoint, updateStoredWidgetPositions, withoutWidgetPosition, withWidgetPosition,
+  readWidgetPositions, recoverWidgetPositions, resetStoredWidgetPositions, restoreWidgetPoint, storeWidgetPosition, withoutWidgetPosition, withWidgetPosition,
 } from "../app/components/desktop/desktopWidgetPositions.ts";
 
 const desktop = { width: 1440, height: 760 };
@@ -90,61 +90,88 @@ function widgetStorage(raw = null) {
       writes.push(["set", key]);
       values.set(key, value);
     },
-    removeItem(key) {
-      writes.push(["remove", key]);
-      values.delete(key);
-    },
   };
   return { values, writes, localStorage: storage };
 }
 
-test("independent edits use current storage, and reset only removes the selected widget across layouts", () => {
+test("stale views write independent widget and layout slots without replaying another move", () => {
   const browser = widgetStorage();
-  const placeClock = positions => withWidgetPosition(positions, "wide", "clock", { x: .8, y: .2 });
-  const placeCalendar = positions => withWidgetPosition(positions, "compact", "calendar", { x: .1, y: .9 });
-  const resetClock = positions => withoutWidgetPosition(positions, "clock");
-
-  assert.equal(updateStoredWidgetPositions(placeClock, browser), true);
-  assert.equal(updateStoredWidgetPositions(placeCalendar, browser), true);
-  assert.deepEqual(parseWidgetPositions(browser.localStorage.getItem(WIDGET_POSITION_KEY)), placeCalendar(placeClock(emptyWidgetPositions())));
-  assert.equal(updateStoredWidgetPositions(resetClock, browser), true);
-  assert.deepEqual(parseWidgetPositions(browser.localStorage.getItem(WIDGET_POSITION_KEY)), placeCalendar(emptyWidgetPositions()));
-  assert.equal(updateStoredWidgetPositions(resetClock, browser), true);
-  assert.equal(browser.writes.length, 3);
-  assert.equal(updateStoredWidgetPositions(emptyWidgetPositions, browser), true);
+  const stale = { localStorage: { ...browser.localStorage, getItem: () => null } };
+  const clock = { x: .8, y: .2 };
+  const calendar = { x: .1, y: .9 };
+  const compactClock = { x: .2, y: .7 };
+  assert.equal(storeWidgetPosition("wide", "clock", clock, stale), true);
+  assert.equal(storeWidgetPosition("wide", "calendar", calendar, stale), true);
+  assert.equal(storeWidgetPosition("compact", "clock", compactClock, stale), true);
+  assert.deepEqual(readWidgetPositions(browser).layouts, { wide: { clock, calendar }, compact: { clock: compactClock } });
+  assert.equal(new Set(browser.writes.map(([, key]) => key)).size, 3);
   assert.equal(browser.localStorage.getItem(WIDGET_POSITION_KEY), null);
   assert.equal(browser.localStorage.getItem("unrelated"), "keep");
 });
 
+test("single and all-widget resets atomically hide old slots and legacy defaults", () => {
+  const clock = { x: .5, y: .8 };
+  const calendar = { x: .1, y: .9 };
+  const raw = JSON.stringify({ version: 1, layouts: { wide: { clock, calendar } } });
+  const browser = widgetStorage(raw);
+  const stale = { localStorage: { ...browser.localStorage, getItem: key => key === WIDGET_POSITION_KEY ? raw : null } };
+  assert.deepEqual(readWidgetPositions(browser).layouts, { wide: { clock, calendar } });
+  assert.equal(storeWidgetPosition("compact", "clock", clock, browser), true);
+  assert.equal(resetStoredWidgetPositions("clock", browser), true);
+  assert.equal(storeWidgetPosition("wide", "clock", clock, stale), true);
+  assert.deepEqual(readWidgetPositions(browser).layouts, { wide: { calendar } });
+  assert.equal(storeWidgetPosition("regular", "clock", clock, browser), true);
+  assert.deepEqual(readWidgetPositions(browser).layouts, { wide: { calendar }, regular: { clock } });
+  assert.equal(resetStoredWidgetPositions(undefined, browser), true);
+  assert.equal(storeWidgetPosition("wide", "calendar", calendar, stale), true);
+  assert.deepEqual(readWidgetPositions(browser), emptyWidgetPositions());
+  assert.equal(storeWidgetPosition("wide", "calendar", calendar, browser), true);
+  assert.deepEqual(readWidgetPositions(browser).layouts, { wide: { calendar } });
+  assert.equal(browser.localStorage.getItem(WIDGET_POSITION_KEY), raw);
+});
+
 test("a valid placement can be changed while other valid placements are recovered from a partially corrupt v1 value", () => {
   const calendar = { x: .2, y: .7 };
-  const browser = widgetStorage(JSON.stringify({ version: 1, layouts: { wide: { clock: { x: 3, y: 0 }, calendar } } }));
+  const raw = JSON.stringify({ version: 1, layouts: { wide: { clock: { x: 3, y: 0 }, calendar } } });
+  const browser = widgetStorage(raw);
   const clock = { x: .75, y: .1 };
-  assert.equal(updateStoredWidgetPositions(positions => withWidgetPosition(positions, "wide", "clock", clock), browser), true);
-  assert.deepEqual(parseWidgetPositions(browser.localStorage.getItem(WIDGET_POSITION_KEY)).layouts.wide, { clock, calendar });
+  assert.equal(storeWidgetPosition("wide", "clock", clock, browser), true);
+  assert.deepEqual(readWidgetPositions(browser).layouts.wide, { clock, calendar });
+  assert.equal(browser.localStorage.getItem(WIDGET_POSITION_KEY), raw);
 });
 
 test("unreadable widget data stays byte-for-byte intact on move and reset", () => {
   for (const raw of ["", "{", "null", "[]", '{"version":1,"layouts":null}', '{"version":2,"layouts":{}}', " ".repeat(16_385)]) {
     const browser = widgetStorage(raw);
     assert.deepEqual(parseWidgetPositions(raw), emptyWidgetPositions());
-    assert.equal(updateStoredWidgetPositions(positions => withWidgetPosition(positions, "wide", "clock", { x: 0, y: 0 }), browser), false);
-    assert.equal(updateStoredWidgetPositions(emptyWidgetPositions, browser), false);
+    assert.equal(storeWidgetPosition("wide", "clock", { x: 0, y: 0 }, browser), false);
+    assert.equal(resetStoredWidgetPositions(undefined, browser), false);
     assert.deepEqual(browser.writes, []);
     assert.equal(browser.localStorage.getItem(WIDGET_POSITION_KEY), raw);
   }
 });
 
-test("denied access, failed reads, quota errors and failed removals report failure without changing saved placements", () => {
+test("a malformed slot only blocks writes and recovery for its own position", () => {
+  const browser = widgetStorage();
+  const corrupt = `${WIDGET_POSITION_KEY}:wide:clock`;
+  browser.values.set(corrupt, '{"version":2}');
+  assert.equal(storeWidgetPosition("wide", "clock", { x: 0, y: 0 }, browser), false);
+  assert.equal(storeWidgetPosition("wide", "calendar", { x: 0, y: 0 }, browser), true);
+  assert.deepEqual(readWidgetPositions(browser).layouts, { wide: { calendar: { x: 0, y: 0 } } });
+  assert.equal(browser.values.get(corrupt), '{"version":2}');
+});
+
+test("denied access, failed reads and quota errors leave placements unchanged", () => {
   const raw = JSON.stringify(withWidgetPosition(emptyWidgetPositions(), "wide", "calendar", { x: .5, y: .5 }));
   const browser = widgetStorage(raw);
   const denied = () => { throw new DOMException("Denied by fixture", "SecurityError"); };
   const quota = () => { throw new DOMException("No space in fixture", "QuotaExceededError"); };
-  const move = positions => withWidgetPosition(positions, "wide", "clock", { x: .7, y: .2 });
-  assert.equal(updateStoredWidgetPositions(move, { get localStorage() { denied(); } }), false);
-  assert.equal(updateStoredWidgetPositions(move, { localStorage: { ...browser.localStorage, getItem: denied } }), false);
-  assert.equal(updateStoredWidgetPositions(move, { localStorage: { ...browser.localStorage, setItem: quota } }), false);
-  assert.equal(updateStoredWidgetPositions(emptyWidgetPositions, { localStorage: { ...browser.localStorage, removeItem: denied } }), false);
+  const move = view => storeWidgetPosition("wide", "clock", { x: .7, y: .2 }, view);
+  assert.equal(move({ get localStorage() { denied(); } }), false);
+  assert.equal(move({ localStorage: { ...browser.localStorage, getItem: denied } }), false);
+  const full = { localStorage: { ...browser.localStorage, setItem: quota } };
+  assert.equal(move(full), false);
+  assert.equal(resetStoredWidgetPositions(undefined, full), false);
   assert.deepEqual(browser.writes, []);
   assert.equal(browser.localStorage.getItem(WIDGET_POSITION_KEY), raw);
 });
