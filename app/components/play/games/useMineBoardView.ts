@@ -14,7 +14,7 @@ export function useMineBoardView(level: GameLevel) {
   const geometry = useRef<MineFit | null>(null);
   const camera = useRef(MINE_FIT_VIEW);
   const lastAttempted = useRef(MINE_FIT_VIEW);
-  const viewGeneration = useRef(0);
+  const viewLifetime = useRef<{ active: boolean } | null>(null);
   const { status: storageStatus, setStatus: setStorageStatus } = useGameStorageStatus(MINE_VIEW_SAVE);
   const [showZoom, setShowZoom] = useState(level !== "easy");
   const [zoomPercent, setZoomPercent] = useState(100);
@@ -46,12 +46,12 @@ export function useMineBoardView(level: GameLevel) {
     const previousAttempt = lastAttempted.current;
     if (view === previousAttempt) return;
     lastAttempted.current = view;
-    const generation = viewGeneration.current;
+    const lifetime = viewLifetime.current;
     void transactGameStorage(MINE_VIEW_SAVE, raw => editGameRaw(MINE_VIEW_SAVE, raw, storage =>
       updateGame(MINE_VIEW_SAVE, validateMineViews, previous => ({ version: 1, levels: { ...previous?.levels, [level]: view } }),
         (next, source) => gameObject(source) && gameObject(source.levels) ? { ...source, levels: { ...source.levels, [level]: view } } : next, storage),
     )).then(result => {
-      if (generation !== viewGeneration.current || lastAttempted.current !== view) return;
+      if (!lifetime?.active || lastAttempted.current !== view) return;
       const success = result.status === "committed" && result.value.persisted;
       if (!success) lastAttempted.current = previousAttempt;
       setStorageStatus(success ? null : "failed");
@@ -62,7 +62,8 @@ export function useMineBoardView(level: GameLevel) {
     const frame = viewport.current;
     const grid = board.current;
     if (!frame || !grid) return;
-    const generation = ++viewGeneration.current;
+    const lifetime = { active: true };
+    viewLifetime.current = lifetime;
     camera.current = readGame(MINE_VIEW_SAVE, validateMineViews)?.levels[level] ?? MINE_FIT_VIEW;
     lastAttempted.current = camera.current;
     const initialView = camera.current;
@@ -83,7 +84,7 @@ export function useMineBoardView(level: GameLevel) {
 
     measure();
     void readGameStorage(MINE_VIEW_SAVE).then(result => {
-      if (generation !== viewGeneration.current || camera.current !== initialView) return;
+      if (!lifetime.active || camera.current !== initialView) return;
       if (result.status !== "committed") { setStorageStatus("failed"); return; }
       const view = editGameRaw(MINE_VIEW_SAVE, result.value, storage => readGame(MINE_VIEW_SAVE, validateMineViews, storage)).value?.levels[level];
       camera.current = view ?? MINE_FIT_VIEW;
@@ -95,7 +96,7 @@ export function useMineBoardView(level: GameLevel) {
     window.addEventListener("resize", measure);
     return () => {
       remember();
-      viewGeneration.current++;
+      lifetime.active = false;
       observer?.disconnect();
       window.removeEventListener("resize", measure);
     };

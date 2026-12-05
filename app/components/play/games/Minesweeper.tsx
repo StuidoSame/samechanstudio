@@ -83,6 +83,7 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
   const writing = useRef(false);
   const edits = useRef<MineEdit[]>([]);
   const conflicts = useRef(new Set<GameLevel>());
+  const [canRetry, setCanRetry] = useState(false);
   const { status: storageStatus, setStatus: setStorageStatus } = useGameStorageStatus(MINE_SAVE);
   const [flagMode, setFlagMode] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -123,7 +124,7 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
   const flush = useCallback(async () => {
     if (writing.current || !edits.current.length) return;
     writing.current = true;
-    if (mounted.current) setStorageStatus("pending");
+    if (mounted.current) { setCanRetry(false); setStorageStatus("pending"); }
     while (edits.current.length) {
       const edit = edits.current[0];
       const operationId = edit.kind === "board" && edit.change === "play" && (edit.next.status === "won" || edit.next.status === "lost")
@@ -133,7 +134,7 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
         : { ...selectMineLevel(edit.current, edit.level, storage), conflicted: false }), operationId);
       if (result.status === "failed" || (result.status === "committed" && !result.value.persisted)) {
         writing.current = false;
-        if (mounted.current) setStorageStatus("failed");
+        if (mounted.current) { setCanRetry(true); setStorageStatus("failed"); }
         return;
       }
       edits.current.shift();
@@ -324,7 +325,7 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
         </button>
       </div>
     </div>
-    <GameStorageNotice status={storageStatus ?? viewStorageStatus} locale={locale} onRetry={!panel && edits.current.length ? () => { void flush(); } : undefined}/>
+    <GameStorageNotice status={storageStatus ?? viewStorageStatus} locale={locale} onRetry={!panel && canRetry ? () => { void flush(); } : undefined}/>
 
     {panel && <MinePanel panel={panel} closeLabel={copy.mines.close} active={active} onClose={closePanel}
       title={panel === "records" ? copy.mines.records : panel === "help" ? copy.mines.help : confirm === "reset" ? copy.common.newGame : copy.common.level}>

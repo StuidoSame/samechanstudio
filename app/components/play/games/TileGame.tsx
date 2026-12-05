@@ -107,6 +107,7 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   const mounted = useRef(false);
   const writing = useRef(false);
   const queued = useRef<{ before: TileSave; next: TileSave } | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
   const { status: storageStatus, setStatus: setStorageStatus } = useGameStorageStatus(TILE_SAVE);
   const [panel, setPanel] = useState<Panel | null>(null);
   const board = useRef<HTMLDivElement>(null);
@@ -164,7 +165,7 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   async function flush() {
     if (writing.current || !queued.current) return;
     writing.current = true;
-    if (mounted.current) setStorageStatus("pending");
+    if (mounted.current) { setCanRetry(false); setStorageStatus("pending"); }
     let conflicted = false;
     while (queued.current) {
       const edit = queued.current;
@@ -172,7 +173,7 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
       const result = await transactGameStorage(TILE_SAVE, raw => editGameRaw(TILE_SAVE, raw, storage => commitTileGame(edit.before, edit.next, storage)));
       if (result.status !== "committed" || !result.value.persisted) {
         queued.current = { before: edit.before, next: latest.current };
-        if (mounted.current) setStorageStatus("failed");
+        if (mounted.current) { setCanRetry(true); setStorageStatus("failed"); }
         writing.current = false;
         return;
       }
@@ -268,7 +269,7 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   const record = Boolean(feedback && feedback.after.best === feedback.after.score && feedback.after.best > feedback.before.best);
   const close = { label: copy.close, run: () => setPanel(null) };
   const dialogTitle = modal === "records" ? copy.records : modal === "help" ? copy.help : modal === "confirm" ? common.newGame : modal === "won" ? copy.win : copy.lost;
-  const savingNotice = <GameStorageNotice status={storageStatus} locale={locale} onRetry={queued.current ? () => { void flush(); } : undefined}/>;
+  const savingNotice = <GameStorageNotice status={storageStatus} locale={locale} onRetry={canRetry ? () => { void flush(); } : undefined}/>;
 
   return <article className="arcade-game tile-game" data-arcade="game-2048" data-state={status} data-moves={state.moves} data-score={state.score} data-motion={scene.phase} data-pending={pending} data-save-state={storageStatus ?? "ready"}>
     <div className="tile-layout" inert={Boolean(modal)}>
