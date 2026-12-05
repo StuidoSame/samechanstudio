@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
-import type { DocumentWindowType } from "../../lib/documentRegistry";
+import { DOCUMENT_WINDOW_TYPES, getDocumentUrl, type DocumentWindowType } from "../../lib/documentRegistry";
 import { useI18n } from "../../i18n/I18nProvider";
 import { DESKTOP_APPEARANCE_MESSAGES, getDesktopMessages } from "../../i18n/desktopMessages";
 import { SUPPORTED_LOCALES, type Locale } from "../../i18n/types";
@@ -49,10 +49,10 @@ function AppearanceIcon({ value }: { value: string }) {
   return <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" focusable="false">{value === "system" ? <><rect x="2" y="2.5" width="12" height="9" rx="1.5"/><path d="M6 14h4M8 11.5V14"/></> : value === "dark" ? <path d="M12.8 10A5.8 5.8 0 0 1 6 3.2 5.8 5.8 0 1 0 12.8 10Z"/> : <><circle cx="8" cy="8" r="3"/><path d="M8 1v1.4M8 13.6V15M1 8h1.4M13.6 8H15M3 3l1 1M12 12l1 1M13 3l-1 1M4 12l-1 1"/></>}</svg>;
 }
 
-export function DesktopMenu({ onOpenApps, onOpenDocument, documentButtonsRef, menuRef }: {
+export function DesktopMenu({ onOpenApps, onOpenDocument, documentLinksRef, menuRef }: {
   onOpenApps: (source?: HTMLElement) => void;
   onOpenDocument: (type: DocumentWindowType, source?: HTMLElement) => void;
-  documentButtonsRef: RefObject<Partial<Record<DocumentWindowType, HTMLButtonElement | null>>>;
+  documentLinksRef: RefObject<Partial<Record<DocumentWindowType, HTMLAnchorElement | null>>>;
   menuRef: RefObject<HTMLElement | null>;
 }) {
   const { locale, messages, setLocale } = useI18n();
@@ -152,7 +152,14 @@ export function DesktopMenu({ onOpenApps, onOpenDocument, documentButtonsRef, me
         </button>
         <nav ref={navigationRef} id={navigationId} className="desktop-menu__items" data-expanded={expanded} aria-label={copy.menu.navigationLabel}>
           <button type="button" onClick={event => { onOpenApps(event.currentTarget); closeMenus(); }}>{copy.menu.apps}</button>
-          {(["support", "privacy", "terms"] as const).map(type => <button key={type} ref={node => { documentButtonsRef.current[type] = node; }} type="button" onClick={event => { onOpenDocument(type, event.currentTarget); closeMenus(); }}>{copy.menu[type]}</button>)}
+          {DOCUMENT_WINDOW_TYPES.map(type => (
+            <a key={type} href={getDocumentUrl(type)} data-document-link={type} ref={node => { documentLinksRef.current[type] = node; }} onClick={event => {
+              if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+              event.preventDefault();
+              onOpenDocument(type, event.currentTarget);
+              closeMenus();
+            }}>{copy.menu[type]}</a>
+          ))}
           {(["font", "theme"] as const).map(setting => <AppearanceSetting key={setting} setting={setting} label={setting === "font" ? settings.textSize : settings.appearance} labels={setting === "font" ? settings.sizes : settings.themes} values={setting === "font" ? FONT_SIZE_OPTIONS : THEME_PREFERENCES} selected={setting === "font" ? fontSize : preference} open={settingsOpen === setting} onToggle={() => { setLanguageOpen(false); setSettingsOpen(current => current === setting ? null : setting); }} onSelect={value => { if (setting === "font") setFontSize(value as FontSize); else setPreference(value as ThemePreference); setSettingsOpen(null); }} />)}
           <div className="desktop-menu__language">
             <button ref={languageRef} type="button" aria-haspopup="menu" aria-expanded={languageOpen} aria-controls={languageId} onClick={() => { if (languageOpen) { setLanguageOpen(false); languageRef.current?.focus(); } else openLanguage(); }} onKeyDown={event => {

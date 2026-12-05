@@ -7,7 +7,7 @@ import { SeoLocaleSync } from "./components/SeoLocaleSync";
 import { createCinematicIntroInitializationScript } from "./components/cinematic-intro/introPolicy";
 import { I18nProvider } from "./i18n/I18nProvider";
 import { getRequestLocale } from "./i18n/requestLocale";
-import { createPageMetadata, FAVICON_LINKS, ROOT_METADATA } from "./lib/seo";
+import { FAVICON_LINKS, ROOT_METADATA } from "./lib/seo";
 import { PageTransitionProvider } from "./navigation/PageTransitionProvider";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { THEME_STORAGE_KEY, initializeTheme } from "./theme/types";
@@ -20,9 +20,7 @@ const themeInitializationScript = `(${initializeTheme.toString()})(window, ${JSO
 
 const fontSizeInitializationScript = `(${initializeFontSize.toString()})(window, ${JSON.stringify(FONT_SIZE_STORAGE_KEY)});`;
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { ...ROOT_METADATA, ...createPageMetadata("home", await getRequestLocale()) };
-}
+export const metadata: Metadata = ROOT_METADATA;
 
 export const viewport: Viewport = {
   themeColor: "#191522",

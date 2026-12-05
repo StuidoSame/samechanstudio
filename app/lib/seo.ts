@@ -4,7 +4,14 @@ import type { Locale } from "../i18n/types";
 export const SITE_NAME = "SAME STUDIO";
 export const SITE_URL = "https://samestudio.kr";
 export const DEFAULT_LOCALE: Locale = "ko";
-export const SOCIAL_IMAGE_PATH = "/assets/icons/Mapary_icon.png";
+export const SOCIAL_IMAGE_PATH = "/assets/social/same-studio.png";
+const SOCIAL_IMAGE = {
+  url: SOCIAL_IMAGE_PATH,
+  width: 1200,
+  height: 630,
+  alt: SITE_NAME,
+  type: "image/png",
+};
 
 export type SeoPage =
   | "home"
@@ -354,28 +361,18 @@ export function createPageMetadata(page: SeoPage, locale: Locale = DEFAULT_LOCAL
       locale: getOpenGraphLocale(locale),
       title: content.title,
       description: content.description,
-      images: [
-        {
-          url: SOCIAL_IMAGE_PATH,
-          width: 1254,
-          height: 1254,
-          alt: "SAME STUDIO · Mapary",
-        },
-      ],
+      images: [SOCIAL_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: content.title,
       description: content.description,
-      images: [SOCIAL_IMAGE_PATH],
+      images: [{ url: SOCIAL_IMAGE_PATH, alt: SITE_NAME }],
     },
   };
 }
 
-export function getSeoPageFromPathname(pathname: string): SeoPage {
+export function getSeoPageFromPathname(pathname: string): SeoPage | undefined {
   const normalized = pathname === "/" ? "/" : `${pathname.replace(/\/+$/, "")}/`;
-  return (
-    Object.entries(PAGE_PATHS).find(([, path]) => path === normalized)?.[0] ??
-    "home"
-  ) as SeoPage;
+  return (Object.keys(PAGE_PATHS) as SeoPage[]).find(page => PAGE_PATHS[page] === normalized);
 }

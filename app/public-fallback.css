@@ -1,0 +1,25 @@
+@media (scripting: none) {
+  .cinematic-desktop[data-studio-route="/"] { display: none; }
+}
+
+.public-fallback {
+  box-sizing: border-box;
+  max-inline-size: 54rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.public-fallback h1,
+.public-fallback h2,
+.public-fallback h3 { line-height: 1.2; }
+.public-fallback p { margin-block: .375rem 1rem; }
+.public-fallback a { color: var(--theme-accent); text-decoration: underline; text-underline-offset: .15em; }
+.public-fallback a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.public-fallback__links,
+.public-fallback__apps { list-style: none; margin: 0; padding: 0; }
+.public-fallback__links { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.public-fallback__links a { display: inline-flex; align-items: center; min-block-size: 44px; }
+.public-fallback__apps > li { padding-block: .5rem; border-block-end: 1px solid var(--theme-border); }

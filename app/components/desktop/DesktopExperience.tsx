@@ -68,7 +68,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
     const menu = useRef<HTMLElement>(null);
     const dock = useRef<HTMLElement>(null);
     const docks = useRef<Partial<Record<DesktopDockId, HTMLButtonElement | null>>>({});
-    const documentButtons = useRef<Partial<Record<DocumentWindowType, HTMLButtonElement | null>>>({});
+    const documentLinks = useRef<Partial<Record<DocumentWindowType, HTMLAnchorElement | null>>>({});
     const titles = useRef<Partial<Record<DesktopWindowId, HTMLDivElement | null>>>({});
     const windows = useRef<Partial<Record<DesktopWindowId, HTMLElement | null>>>({});
     const motion = useRef<WindowMotionController | null>(null);
@@ -217,7 +217,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
         const selectedKind = kind ?? (source?.closest(".desktop-menu") || isDocumentWindowType(id) ? "menu" : "dock");
         const captured = captureMotionSource(source, selectedKind, viewport);
         if (captured) return captured;
-        if (isDocumentWindowType(id)) return captureMotionSource(documentButtons.current[id], "menu", viewport) ?? captureMotionSource(menu.current?.querySelector<HTMLElement>(".desktop-menu__toggle"), "menu", viewport);
+        if (isDocumentWindowType(id)) return captureMotionSource(documentLinks.current[id], "menu", viewport) ?? captureMotionSource(menu.current?.querySelector<HTMLElement>(".desktop-menu__toggle"), "menu", viewport);
         const dockId = getWindowDockId(id);
         return captureMotionSource(dockId ? docks.current[dockId]?.querySelector<HTMLElement>(".studio-desktop__dock-icon") : undefined, "dock", viewport);
     }, []);
@@ -246,6 +246,16 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
         dispatch({ type: "open", id });
         scheduleTitleFocus(id);
     }, [cancelGesture, dispatch, prepareOpening, scheduleTitleFocus]);
+    useEffect(() => {
+        const openHomeSection = () => {
+            if (window.location.pathname !== "/") return;
+            const section = window.location.hash.slice(1);
+            if (section === "about" || section === "apps" || section === "contact") open(section);
+        };
+        openHomeSection();
+        window.addEventListener("hashchange", openHomeSection);
+        return () => window.removeEventListener("hashchange", openHomeSection);
+    }, [open]);
     const openDocument = useCallback((type: DocumentWindowType, appId?: string, source?: HTMLElement) => {
         prepareOpening(type, source, "menu");
         const selectedApp = appId === undefined ? undefined : getDocumentApp(appId)?.id ?? (appId.slice(0, 100) || "unknown");
@@ -264,7 +274,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
     const documentNavigation = useMemo(() => ({ openDocument, openContact }), [openDocument, openContact]);
     const focusLauncher = (id: DesktopWindowId) => {
         const launcher = isDocumentWindowType(id)
-          ? mobile ? menu.current?.querySelector<HTMLButtonElement>(".desktop-menu__toggle") : documentButtons.current[id]
+          ? mobile ? menu.current?.querySelector<HTMLButtonElement>(".desktop-menu__toggle") : documentLinks.current[id]
           : docks.current[getWindowDockId(id) ?? "apps"];
         launcher?.focus({ preventScroll: true });
     };
@@ -276,10 +286,10 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
         const captureTarget = (target: HTMLElement | null | undefined, kind: MotionSource["kind"]) => {
             const read = () => captureMotionSource(target, kind, { width: window.innerWidth, height: window.innerHeight });
             const source = read();
-            return source ? { source, readDestination: () => read()?.rect, launcher: target?.closest("button") } : undefined;
+            return source ? { source, readDestination: () => read()?.rect, launcher: target?.closest<HTMLElement>("button, a[data-document-link]") } : undefined;
         };
         const target = !isMinimize ? undefined : isDocumentWindowType(id)
-            ? captureTarget(menu.current?.querySelector<HTMLElement>(".desktop-menu__toggle"), "menu") ?? captureTarget(documentButtons.current[id], "menu")
+            ? captureTarget(menu.current?.querySelector<HTMLElement>(".desktop-menu__toggle"), "menu") ?? captureTarget(documentLinks.current[id], "menu")
             : captureTarget((docks.current[getWindowDockId(id) ?? "apps"] ?? docks.current.apps)?.querySelector<HTMLElement>(".studio-desktop__dock-icon"), "dock");
         rememberContentScroll(id);
         // An interrupted pointer resize rolls back to committed layout. Start
@@ -359,7 +369,7 @@ export function DesktopExperience({ initialTarget, onReady }: DesktopExperienceP
         } else if (active && (event.target as HTMLElement).closest("[data-window-id]")) focusLauncher(active);
       }}>
         <DesktopWallpaper />
-        <DesktopMenu menuRef={menu} onOpenApps={source => open("apps", source, "menu")} onOpenDocument={(type, source) => openDocument(type, undefined, source)} documentButtonsRef={documentButtons} />
+        <DesktopMenu menuRef={menu} onOpenApps={source => open("apps", source, "menu")} onOpenDocument={(type, source) => openDocument(type, undefined, source)} documentLinksRef={documentLinks} />
         <div ref={workspace} className="studio-desktop__workspace">
           <DesktopHome locale={locale} copy={copy.home} motto={copy.about.motto} covered={homeCovered} activeWindow={active} />
           {DESKTOP_WINDOWS.map((registration) => {

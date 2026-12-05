@@ -14,7 +14,7 @@ import { THEME_PREFERENCES } from "../app/theme/types.ts";
 import { PRIVACY_MESSAGES } from "../app/privacy/privacyMessages.ts";
 import { PULTO_PRIVACY_MESSAGES } from "../app/privacy/pultoPrivacyMessages.ts";
 import { TERMS_MESSAGES } from "../app/terms/termsMessages.ts";
-import { getPageSeo, getOpenGraphLocale } from "../app/lib/seo.ts";
+import { getPageSeo, getOpenGraphLocale, SEO_CONTENT } from "../app/lib/seo.ts";
 import { STUDIO_INFORMATION } from "../app/lib/studioInformation.ts";
 
 test("Worker HTML has a fresh CSP nonce matching its executable scripts", async () => {
@@ -215,7 +215,7 @@ test("all public route heads use one same-origin favicon set and the versioned e
     const canonical = `https://samestudio.kr${path}`;
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`), path);
     assert.ok(html.includes(`<meta property="og:url" content="${canonical}"`), path);
-    assert.ok(html.includes('content="https://samestudio.kr/assets/icons/Mapary_icon.png"'), `${path}: social image remains canonical`);
+    assert.ok(html.includes('content="https://samestudio.kr/assets/social/same-studio.png"'), `${path}: social image is on the official origin`);
   }
 });
 
@@ -231,7 +231,7 @@ test("favicon server declarations stay identical across all five locale request 
 });
 
 test("initial HTML, font locale and metadata follow each request without a shared language cache", async () => {
-  const paths = [["/", "home"], ["/support/", "support"], ["/privacy/", "privacy"], ["/terms/", "terms"], ["/delete-account/", "delete-account"]];
+  const paths = [["/", "home"], ["/about/", "about"], ["/support/", "support"], ["/privacy/", "privacy"], ["/terms/", "terms"], ["/delete-account/", "delete-account"]];
   for (const locale of ["ko", "en", "ja", "zh-CN", "zh-TW"]) {
     for (const [path, page] of paths) {
       const response = await render(path, { "accept-language": locale });
@@ -242,6 +242,9 @@ test("initial HTML, font locale and metadata follow each request without a share
       assert.ok(root.includes(`lang="${locale}"`), `${path}: server text language`);
       assert.ok(root.includes(`data-font-locale="${locale}"`), `${path}: server font language`);
       assert.equal(decodeSSRText(html.match(/<title>(.*?)<\/title>/)?.[1] ?? ""), getPageSeo(page, locale).title, `${path} ${locale}: localized title`);
+      assert.equal(decodeSSRText(html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? ""), getPageSeo(page, locale).description, `${path} ${locale}: localized description`);
+      assert.match(html, new RegExp(`<link rel="canonical" href="https://samestudio\\.kr${path}"`));
+      assert.doesNotMatch(html, /<link[^>]*hreflang=/i, `${path} shares one actual URL across locales`);
       assert.ok(html.includes(`content="${getOpenGraphLocale(locale)}"`), `${path}: localized Open Graph locale`);
     }
   }
@@ -249,6 +252,50 @@ test("initial HTML, font locale and metadata follow each request without a share
   assert.match(saved, /<html lang="zh-TW" data-font-locale="zh-TW"/);
   const invalid = await (await render("/privacy/", { cookie: "same-studio-locale-v1=invalid", "accept-language": "en;q=0,ja;q=0.8" })).text();
   assert.match(invalid, /<html lang="ja" data-font-locale="ja"/);
+});
+
+test("the home page offers native document links and the same published content without scripts", async () => {
+  for (const locale of ["ko", "en", "ja", "zh-CN", "zh-TW"]) {
+    const html = await (await render("/", { "accept-language": locale })).text();
+    const fallback = html.match(/<noscript>\s*(<main class="public-fallback">[\s\S]*?<\/main>)\s*<\/noscript>/)?.[1];
+    assert.ok(fallback, locale);
+    const { heading, introduction, appDescriptions } = SEO_CONTENT[locale].home;
+    assertSourceTextSurvives(fallback, [heading, introduction, STUDIO_INFORMATION.email], `home fallback ${locale}`);
+    assert.match(fallback, /href="mailto:contact@samestudio\.kr"/);
+    for (const type of ["about", "support", "privacy", "terms", "delete-account"]) {
+      assert.ok(fallback.includes(`href="/${type}/"`), `${locale} no-script link to ${type}`);
+    }
+    for (const type of ["support", "privacy", "terms"]) {
+      assert.ok(html.includes(`href="/${type}/" data-document-link="${type}"`), `${locale} desktop link to ${type}`);
+    }
+    assert.doesNotMatch(fallback, /<form\b|<input\b|<script\b/);
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+    const organization = graph.find(entity => entity["@type"] === "Organization");
+    assert.equal(organization.email, STUDIO_INFORMATION.email);
+    assert.equal(new URL(organization.logo).pathname, STUDIO_INFORMATION.logoPath);
+    for (const app of apps) {
+      assertSourceTextSurvives(fallback, [appDescriptions[app.id]], `home fallback ${locale}`);
+      const listing = app.appStoreUrl ?? app.googlePlayUrl;
+      const entity = graph.find(entity => entity["@id"] === `https://samestudio.kr/#software-${app.id}`);
+      assert.equal(entity?.url, listing);
+      assert.equal(entity?.description, appDescriptions[app.id]);
+      for (const url of [app.appStoreUrl, app.googlePlayUrl].filter(Boolean)) {
+        assert.ok(fallback.includes(`href="${escapeSSRText(url)}"`), `${locale} ${app.id} official listing`);
+      }
+    }
+  }
+});
+
+test("unknown paths return a localized 404 with a native home link and no canonical", async () => {
+  const response = await render("/phase-eight-unregistered-route/", { "accept-language": "en" });
+  assert.equal(response.status, 404);
+  const html = await response.text();
+  const robots = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => tag).filter(tag => /\bname="robots"/.test(tag));
+  assert.equal(robots.length, 1);
+  assert.match(robots[0], /\bcontent="noindex"/);
+  assert.doesNotMatch(html, /<link[^>]*rel="canonical"/);
+  assert.match(html, /<h1>Page not found<\/h1>/);
+  assert.match(html, /<a href="\/">Home<\/a>/);
 });
 
 test("every route head preloads common Nunito Latin once without preloading any CJK font", async () => {
@@ -501,11 +548,7 @@ test("renders unique page metadata, canonical URLs, and social cards", async () 
     assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'));
     assert.ok(html.includes('<meta name="robots" content="index, follow'));
     assert.doesNotMatch(html, /hreflang=/i);
-    assert.equal(
-      (html.match(/<h1\b/gi) ?? []).length,
-      pathname === "/" ? 0 : 1,
-      pathname,
-    );
+    assert.equal((html.match(/<h1\b/gi) ?? []).length, 1, pathname);
     titles.add(title);
   }
 

@@ -5,6 +5,7 @@ html[data-theme="dark"] .document-desktop-cover {
 }
 html[data-theme="dark"] .studio-desktop__menu { background: rgba(37,30,50,.94); color: #f4effa; box-shadow: 0 1px #4b3f5d; }
 html[data-theme="dark"] .desktop-menu__items > button,
+html[data-theme="dark"] .desktop-menu__items > a[data-document-link],
 html[data-theme="dark"] .desktop-menu__language > button,
 html[data-theme="dark"] .desktop-menu__setting > button,
 html[data-theme="dark"] .desktop-menu__toggle { color: #f4effa; }
@@ -16,6 +17,7 @@ html[data-theme="dark"] .desktop-menu__languages button:focus-visible { backgrou
 @media (hover: hover) {
   html[data-theme="dark"] .desktop-menu__languages button:hover { background-color: #514064; }
   html[data-theme="dark"] .desktop-menu__items > button:hover,
+  html[data-theme="dark"] .desktop-menu__items > a[data-document-link]:hover,
   html[data-theme="dark"] .desktop-menu__setting > button:hover,
   html[data-theme="dark"] .desktop-menu__language > button:hover { color: #d6bbff; }
 }
