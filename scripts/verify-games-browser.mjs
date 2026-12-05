@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { readBrowserGameSave } from './fixtures/read-browser-game-save.mjs';
 const args=process.argv.slice(2);
 const option=(key,fallback)=>args.includes(key)?args[args.indexOf(key)+1]:fallback;
 const engine=option('--engine','msedge');
@@ -23,7 +24,13 @@ await context.addCookies([{name:'same-studio-locale-v1',value:'en',url:base}]);
 const page=await context.newPage();
 page.on('pageerror',error=>result.errors.push(error.message));
 const game = id=>page.locator(`[data-arcade="${id}"]`);
-async function launch(id){ await page.locator('[data-dock-id="game"]').click();await page.locator(`[data-game-id="${id}"]`).click();await game(id).waitFor(); }
+async function launch(id){ await page.locator('[data-dock-id="game"]').click();await page.locator(`[data-game-id="${id}"]`).click();await game(id).waitFor(); await saved(id); }
+const keys = { minesweeper: 'same-studio-minesweeper-v1', 'game-2048': 'same-studio-2048-v1', rhythm: 'same-studio-rhythm-v2' };
+async function saved(id) {
+  const status = id === 'rhythm' ? 'data-save-status' : 'data-save-state';
+  await game(id).locator(`xpath=self::*[@${status}='ready']`).waitFor({ state: 'attached' });
+  return readBrowserGameSave(page, keys[id]);
+}
 async function ready(){await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-cinematic-intro')&&document.querySelectorAll('[data-dock-id]').length===8);}
 async function shot(name){await page.screenshot({path:resolve(output,`${name}.png`)});}
 async function winState(id,state){await page.locator(`[data-window-id="${id}"][data-state="${state}"]`).waitFor({state:'attached'});}
@@ -42,7 +49,7 @@ try {
   const hidden=mine.locator('.mine-cell[data-state="hidden"]').first();
   await hidden.focus(); await page.keyboard.press('f');
   check('focused keyboard flag',await hidden.count()>0&&(await page.locator('.mine-cell[data-state="flag"]').count())===1);
-  const savedMines=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-minesweeper-v1')));
+  const savedMines=await saved('minesweeper');
   check('expert live storage mine count',savedMines.boards.expert.mines.length===180);
   await launch('game-2048');
   const tiles=game('game-2048');
@@ -57,10 +64,10 @@ try {
   await page.emulateMedia({reducedMotion:'reduce'});
   check('number game moves from board keyboard',Number(await tiles.getAttribute('data-moves'))>0);
   await shot('tiles-play');
-  const data=await page.evaluate(()=>localStorage.getItem('same-studio-2048-v1'));
+  const data=await saved('game-2048');
   await page.locator('[data-window-id="game-2048"] .studio-window__controls button').nth(1).click();
   await winState('game-2048','minimized'); await launch('game-2048');
-  check('number game restores same saved board',data===await page.evaluate(()=>localStorage.getItem('same-studio-2048-v1')));
+  check('number game restores same saved board',isDeepStrictEqual(data,await saved('game-2048')));
   await launch('rhythm');
   const rhythm=game('rhythm'); await shot('rhythm-menu');
   check('Rhythm Pop exposes the four actual song charts',await rhythm.getAttribute('data-song')==='candy-rush'&&await rhythm.locator('.rhythm-levels button').count()===4);
@@ -71,15 +78,15 @@ try {
   await rhythm.getByRole('dialog').waitFor();await page.keyboard.press('Escape');
   check('record overlay closes without affecting other games',await rhythm.getByRole('dialog').count()===0);
   check('no runtime errors',result.errors.length===0,{errors:result.errors});
-  const beforeReload=await page.evaluate(()=>({mines:JSON.parse(localStorage.getItem('same-studio-minesweeper-v1')),tiles:localStorage.getItem('same-studio-2048-v1'),rhythm:JSON.parse(localStorage.getItem('same-studio-rhythm-v2'))}));
+  const beforeReload={mines:await saved('minesweeper'),tiles:await saved('game-2048'),rhythm:await saved('rhythm')};
   await page.reload();await ready();await launch('minesweeper');
-  const afterMine=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-minesweeper-v1')));
+  const afterMine=await saved('minesweeper');
   check('reload restores exact mine positions and flags',JSON.stringify(afterMine.boards.expert.mines)===JSON.stringify(beforeReload.mines.boards.expert.mines)&&JSON.stringify(afterMine.boards.expert.cells)===JSON.stringify(beforeReload.mines.boards.expert.cells));
   await launch('game-2048');
-  const restoredTiles=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-2048-v1')));
-  check('reload restores exact number board and score',isDeepStrictEqual(JSON.parse(beforeReload.tiles),restoredTiles),{before:JSON.parse(beforeReload.tiles),after:restoredTiles});
+  const restoredTiles=await saved('game-2048');
+  check('reload restores exact number board and score',isDeepStrictEqual(beforeReload.tiles,restoredTiles),{before:beforeReload.tiles,after:restoredTiles});
   await launch('rhythm');
-  if(beforeReload.rhythm){const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-rhythm-v2')));check('reload preserves song selection and versioned Rhythm records',restored.songId===beforeReload.rhythm.songId&&isDeepStrictEqual(restored.records,beforeReload.rhythm.records));}
+  if(beforeReload.rhythm){const restored=await saved('rhythm');check('reload preserves song selection and versioned Rhythm records',restored.songId===beforeReload.rhythm.songId&&isDeepStrictEqual(restored.records,beforeReload.rhythm.records));}
   result.status='PASS';
 } catch(error) {
   result.status='FAIL'; result.error=String(error);

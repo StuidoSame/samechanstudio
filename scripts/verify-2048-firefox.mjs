@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { browserGameSaveParameters, readGameSave } from './fixtures/read-browser-game-save.mjs';
 
 const args=process.argv.slice(2),option=(name,fallback)=>args.includes(name)?args[args.indexOf(name)+1]:fallback;
 const base=option('--url','http://127.0.0.1:3002');assert.ok(['localhost','127.0.0.1','[::1]'].includes(new URL(base).hostname));
@@ -39,7 +40,7 @@ try{
   await wait("document.querySelector('[data-window-id=\"support\"]')?.dataset.state==='closed'");
   await evaluate(`localStorage.setItem('same-studio-2048-v1',JSON.stringify({version:1,tiles:[{id:1,cell:0,value:2},{id:2,cell:3,value:2}],nextId:3,score:0,best:0,moves:0,continued:false}));true`);
   await click('[data-dock-id="game"]');await click('[data-game-id="game-2048"]');
-  await wait("Boolean(document.querySelector('.tile-board'))&&document.querySelector('[data-window-id=\"game-2048\"]')?.dataset.windowMotion==='idle'");
+  await wait("document.querySelector('.tile-game')?.dataset.saveState==='ready'&&document.querySelector('[data-window-id=\"game-2048\"]')?.dataset.windowMotion==='idle'");
   const inspect=()=>{
     const root=document.querySelector('.tile-game');window.__firefoxTile={frames:[],trusted:[],errors:[]};const qa=window.__firefoxTile;
     window.addEventListener('error',event=>qa.errors.push(event.message));window.addEventListener('unhandledrejection',event=>qa.errors.push(String(event.reason)));
@@ -49,13 +50,14 @@ try{
   };
   report.environment=JSON.parse(await evaluate('('+inspect.toString()+')()'));check('isolated Firefox explicitly exercises normal motion',!report.environment.reduced);
   await click('.tile-board');await evaluate('window.__firefoxTile.start();true');await key('\uE012');
-  await wait("document.querySelector('.tile-game')?.dataset.motion==='idle'&&JSON.parse(localStorage.getItem('same-studio-2048-v1')).moves===1");await delay(400);
+  await wait("(()=>{const data=document.querySelector('.tile-game')?.dataset;return data?.motion==='idle'&&data?.moves==='1'&&data?.saveState==='ready';})()");await delay(400);
   report.frames=JSON.parse(await evaluate('JSON.stringify(window.__firefoxTile.frames)'));
   const moving=report.frames.filter(f=>f.phase==='sliding');
   check('Firefox source values survive real trusted slide',moving.length>=2&&moving.every(f=>f.tiles.length===2&&f.tiles.every(t=>t.value===2)));
   check('Firefox has physical in-between tile positions',Math.abs(moving[0].tiles.find(t=>t.id===2).x-moving.at(-1).tiles.find(t=>t.id===2).x)>10);
   check('Firefox executes slide merge spawn WAAPI',report.frames.some(f=>f.animations.some(a=>a.id.startsWith('tile-slide:')))&&report.frames.some(f=>f.animations.some(a=>a.id.startsWith('tile-merge:')))&&report.frames.some(f=>f.animations.some(a=>a.id.startsWith('tile-spawn:'))));
-  const state=JSON.parse(await evaluate("localStorage.getItem('same-studio-2048-v1')"));check('Firefox real engine score is four and DOM settles',state.score===4&&state.moves===1&&JSON.parse(await evaluate("JSON.stringify([...document.querySelectorAll('.tile-piece[data-tile-id]')].map(el=>Number(el.dataset.tileValue)).sort((a,b)=>a-b))")).join(',')==='2,4');
+  const saveParameters=JSON.stringify(browserGameSaveParameters('same-studio-2048-v1'));
+  const state=JSON.parse(await evaluate(`(${readGameSave})(${saveParameters}).then(value=>JSON.stringify(value))`));check('Firefox real engine score is four and DOM settles',state.score===4&&state.moves===1&&JSON.parse(await evaluate("JSON.stringify([...document.querySelectorAll('.tile-piece[data-tile-id]')].map(el=>Number(el.dataset.tileValue)).sort((a,b)=>a-b))")).join(',')==='2,4');
   await click('[data-tile-action="records"]');await wait("Boolean(document.querySelector('[data-tile-panel=\"records\"]'))");await key('\uE00C');
   await wait("!document.querySelector('[data-tile-panel=\"records\"]')");check('Firefox records dialog supports trusted Escape',true);
   for(const [width,height]of[[390,844],[844,390]]){await command('browsingContext.setViewport',{context,viewport:{width,height},devicePixelRatio:1});await delay(240);const layout=JSON.parse(await evaluate(`(()=>{const el=document.querySelector('.tile-game'),b=el.querySelector('.tile-board').getBoundingClientRect(),host=el.closest('.studio-window__content');return JSON.stringify({width:innerWidth,height:innerHeight,board:[b.width,b.height],client:[host.clientWidth,host.clientHeight],scroll:[host.scrollWidth,host.scrollHeight]});})()`));check(`Firefox ${width}x${height} keeps square board and no ordinary scroll`,Math.abs(layout.board[0]-layout.board[1])<.2&&layout.scroll[0]<=layout.client[0]+1&&layout.scroll[1]<=layout.client[1]+1,layout);}

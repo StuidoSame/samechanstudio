@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readBrowserGameSave } from "./fixtures/read-browser-game-save.mjs";
 
 const args = process.argv.slice(2);
 const option = (key, fallback) => args.includes(key) ? args[args.indexOf(key) + 1] : fallback;
@@ -11,6 +12,7 @@ assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(base.hostname));
 const engine = option("--engine", "msedge");
 assert.ok(["msedge", "webkit", "chrome"].includes(engine));
 const output = resolve(option("--output", `outputs/drum-browser/${engine}`));
+const takeKey = "same-studio-drum-studio-v1";
 const bundled = resolve("outputs/tools/dock-playwright");
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(resolve(bundled, "browsers"))) {
   process.env.PLAYWRIGHT_BROWSERS_PATH = resolve(bundled, "browsers");
@@ -240,7 +242,8 @@ try {
       await page.waitForTimeout(215);
       await key("KeyF");
       await action("record").click();
-      const take = await page.evaluate(() => JSON.parse(localStorage.getItem("same-studio-drum-studio-v1")).recording);
+      await page.locator('[data-drum-studio][data-save-status="ready"]').waitFor();
+      const take = (await readBrowserGameSave(page, takeKey)).recording;
       assert.deepEqual(take.events.map(event => event.instrument), ["kick", "snare"]);
       const before = await started();
       await action("play").click();
@@ -281,7 +284,8 @@ try {
       await kit.focus();
       await key("Space");
       await action("record").click();
-      const take = await page.evaluate(() => JSON.parse(localStorage.getItem("same-studio-drum-studio-v1")).recording);
+      await page.locator('[data-drum-studio][data-save-status="ready"]').waitFor();
+      const take = (await readBrowserGameSave(page, takeKey)).recording;
       assert.equal(take.events[0].instrument, "kick");
       assert.equal(await started(), 0);
       await page.locator(".drum-studio__error").waitFor();
@@ -338,6 +342,7 @@ try {
     await desktopReady();
     await page.locator('[data-dock-id="drum"]').click();
     await kit.waitFor();
+    await page.locator('[data-drum-studio][data-save-status="ready"]').waitFor();
     assert.equal(await action("play").isEnabled(), true);
     assert.equal(await action("mute").getAttribute("aria-pressed"), "true");
     assert.equal(await page.evaluate(() => window.__drumQA.contexts), 0);
@@ -352,8 +357,8 @@ try {
     const master = page.locator(".drum-studio__master input");
     await master.focus();
     await master.press("ArrowLeft");
-    const takeKey = "same-studio-drum-studio-v1";
-    const afterVolume = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), takeKey);
+    await page.locator('[data-drum-studio][data-save-status="ready"]').waitFor();
+    const afterVolume = await readBrowserGameSave(page, takeKey);
     assert.equal(afterVolume.settings.master, .81);
     await action("delete").click();
     const confirmation = page.locator(".drum-studio__confirm");
@@ -361,10 +366,41 @@ try {
     assert.equal(await action("play").isEnabled(), true);
     await action("delete").click();
     await confirmation.getByRole("button", { name: "Delete" }).click();
+    await page.locator('[data-drum-studio][data-save-status="ready"]').waitFor();
     assert.equal(await action("play").isEnabled(), false);
-    const final = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), takeKey);
+    const final = await readBrowserGameSave(page, takeKey);
     assert.equal(final.recording, null);
     assert.equal(await page.evaluate(() => window.__drumQA.contexts), 0);
+  });
+  await check("blurring an unedited tempo cannot erase another tab's tempo while saving volume", async () => {
+    const peer = await context.newPage();
+    const tempoSelector = ".drum-studio__tempo input";
+    const readySelector = '[data-drum-studio][data-save-status="ready"]';
+    try {
+      await peer.goto(base.href, { waitUntil: "domcontentloaded" });
+      await peer.locator('[data-dock-id="drum"]').click();
+      await peer.locator(readySelector).waitFor();
+      const original = await readBrowserGameSave(page, takeKey);
+      const tempo = original.settings.bpm === 146 ? 147 : 146;
+      await page.locator(tempoSelector).focus();
+      assert.ok(await page.evaluate(selector => document.activeElement?.matches(selector), tempoSelector));
+      // Change the peer's real React control without switching focus out of the first tab.
+      await peer.locator(tempoSelector).evaluate((field, value) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, String(value));
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }, tempo);
+      await peer.locator(readySelector).waitFor();
+      assert.equal((await readBrowserGameSave(peer, takeKey)).settings.bpm, tempo);
+      assert.ok(await page.evaluate(selector => document.activeElement?.matches(selector), tempoSelector));
+      await page.locator(".drum-studio__master input").press("ArrowRight");
+      await page.locator(readySelector).waitFor();
+      const result = await readBrowserGameSave(page, takeKey);
+      assert.equal(result.settings.bpm, tempo);
+      assert.ok(result.settings.master > original.settings.master);
+      return { bpm: result.settings.bpm, master: result.settings.master };
+    } finally {
+      await peer.close();
+    }
   });
   await check("no browser runtime or local HTTP errors", async () => assert.deepEqual(report.errors, []));
   report.status = report.audioSupported ? "PASS" : "PARTIAL";

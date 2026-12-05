@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import { readBrowserGameSave } from './fixtures/read-browser-game-save.mjs';
 import {RHYTHM_SONGS,getRhythmChart} from '../app/components/play/games/rhythmSongs.ts';
 const args=process.argv.slice(2),opt=(k,f)=>args.includes(k)?args[args.indexOf(k)+1]:f;
 const base=opt('--url','http://127.0.0.1:3002'),output=resolve(opt('--output','outputs/rhythm-pop/all-charts'));
+const rhythmKey='same-studio-rhythm-v2';
 assert.ok(['localhost','127.0.0.1','[::1]'].includes(new URL(base).hostname));await mkdir(output,{recursive:true});
 process.env.PLAYWRIGHT_BROWSERS_PATH??=resolve('outputs/tools/dock-playwright/browsers');
 let pw;try{pw=await import('playwright');}catch(e){if(e.code!=='ERR_MODULE_NOT_FOUND')throw e;pw=await import(pathToFileURL(resolve('outputs/tools/dock-playwright/node_modules/playwright/index.mjs')).href);}
@@ -43,11 +45,12 @@ try{
    }),{notes:chart.notes,duration:song.duration});
    assert.ok(!data.error,JSON.stringify(data));assert.equal(data.inputs,chart.notes.length);assert.equal(data.total,chart.notes.length);assert.equal(data.counts.reduce((a,b)=>a+b,0),chart.notes.length);assert.ok(data.score>0);assert.equal(data.counts[3],0,'All audio-clock test inputs must be judged; no missing hold completion');
    const sorted=data.frames.slice(1).sort((a,b)=>a-b);const record={song:song.id,level,noteCount:chart.notes.length,holds:chart.notes.filter(n=>n.endTime!==undefined).length,...data,wallMs:Date.now()-started,frameStats:{median:sorted[Math.floor(sorted.length/2)],p95:sorted[Math.floor(sorted.length*.95)],max:sorted.at(-1)}};report.charts.push(record);
-   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-rhythm-v2'))),stored=saved.records[`${song.id}:${level}:chart${chart.version}:score1`];assert.equal(stored.points,data.score);assert.equal(stored.plays,1);assert.equal(stored.grade,'S');record.stored=stored;await page.waitForTimeout(260);
+   await page.locator('[data-arcade="rhythm"][data-save-status="ready"]').waitFor();
+   const saved=await readBrowserGameSave(page,rhythmKey),stored=saved.records[`${song.id}:${level}:chart${chart.version}:score1`];assert.equal(stored.points,data.score);assert.equal(stored.plays,1);assert.equal(stored.grade,'S');record.stored=stored;await page.waitForTimeout(260);
    await page.screenshot({path:resolve(output,`${song.id}-${level}-results.png`)});await writeFile(resolve(output,'progress.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({song:song.id,level,score:data.score,counts:data.counts,wallMs:record.wallMs}));
    await root.locator('[data-rhythm-action="menu"]').click();await phase('menu');
   }
  }
- assert.equal(report.errors.length,0);report.saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-rhythm-v2')));await page.reload();await page.waitForFunction(()=>document.querySelectorAll('[data-dock-id]').length===8&&!document.documentElement.hasAttribute('data-cinematic-intro'));assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('same-studio-rhythm-v2'))),report.saved);report.reloadPreserved=true;report.status='PASS';
+ assert.equal(report.errors.length,0);report.saved=await readBrowserGameSave(page,rhythmKey);await page.reload();await page.waitForFunction(()=>document.querySelectorAll('[data-dock-id]').length===8&&!document.documentElement.hasAttribute('data-cinematic-intro'));assert.deepEqual(await readBrowserGameSave(page,rhythmKey),report.saved);report.reloadPreserved=true;report.status='PASS';
 }catch(e){report.status='FAIL';report.error=String(e);await page.screenshot({path:resolve(output,'failed.png')}).catch(()=>{});process.exitCode=1;}
 finally{await context.close();await browser.close();await writeFile(resolve(output,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,charts:report.charts.length,error:report.error}));}

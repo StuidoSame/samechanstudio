@@ -5,6 +5,8 @@ import { resolve, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { shiftTiles, validateTileSave } from "../app/components/play/games/tileEngine.ts";
+import { readBrowserGameSave } from "./fixtures/read-browser-game-save.mjs";
+import { seedBrowserGameSave } from "./fixtures/seed-browser-game-save.mjs";
 
 const args=process.argv.slice(2),option=(name,fallback)=>args.includes(name)?args[args.indexOf(name)+1]:fallback;
 const base=option('--url','http://127.0.0.1:3002'),engine=option('--engine','msedge');
@@ -25,12 +27,12 @@ const page=await context.newPage();page.on('pageerror',error=>report.errors.push
 const game=page.locator('[data-arcade="game-2048"]'),win=page.locator('[data-window-id="game-2048"]');
 const action=name=>game.locator(`[data-tile-action="${name}"]:visible`);
 const canonical=state=>({...state,tiles:[...state.tiles].sort((a,b)=>a.id-b.id)});
-async function saved(){return page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);}
+async function saved(){await game.locator("xpath=self::*[@data-save-state='ready']").waitFor({state:'attached'});return readBrowserGameSave(page,key);}
 async function ready(){await page.waitForFunction(()=>document.querySelectorAll('[data-dock-id]').length===8&&!document.documentElement.hasAttribute('data-cinematic-intro'));await page.evaluate(()=>document.fonts.ready);}
-async function launch(){await page.locator('[data-dock-id="game"]').click();await page.locator('[data-game-id="game-2048"]').click();await game.waitFor();await page.waitForFunction(()=>document.querySelector('[data-window-id="game-2048"]')?.dataset.windowMotion==='idle');}
+async function launch(){await page.locator('[data-dock-id="game"]').click();await page.locator('[data-game-id="game-2048"]').click();await game.waitFor();await page.waitForFunction(()=>document.querySelector('[data-window-id="game-2048"]')?.dataset.windowMotion==='idle');await saved();}
 async function idle(){await page.waitForFunction(()=>{const g=document.querySelector('[data-arcade="game-2048"]');return g?.dataset.motion==='idle'&&Number(g.dataset.pending||0)===0;},undefined,{timeout:5000});}
 async function shot(name){const path=resolve(output,`${name}.png`);await page.screenshot({path});report.screenshots.push(relative(process.cwd(),path).replaceAll('\\','/'));}
-async function fixture(value){assert.ok(validateTileSave(value),'QA fixture respects legacy save schema');if(await game.isVisible()){await win.locator('.studio-window__controls button').first().click();await page.waitForFunction(()=>document.querySelector('[data-window-id="game-2048"]')?.dataset.state==='closed');}await page.evaluate(({key,value})=>localStorage.setItem(key,JSON.stringify(value)),{key,value});await launch();await idle();}
+async function fixture(value){assert.ok(validateTileSave(value),'QA fixture respects legacy save schema');if(await game.isVisible()){await saved();await win.locator('.studio-window__controls button').first().click();await page.waitForFunction(()=>document.querySelector('[data-window-id="game-2048"]')?.dataset.state==='closed');}await seedBrowserGameSave(page,key,value);await launch();await idle();}
 async function matchesSaved(label){await idle();const logical=await saved();const visual=await game.locator('.tile-piece:not([data-retired="true"])').evaluateAll(nodes=>nodes.map(el=>({id:Number(el.dataset.tileId),value:Number(el.dataset.tileValue),cell:Number(el.dataset.coordinate)})).sort((a,b)=>a.id-b.id));check(label,isDeepStrictEqual(visual,canonical(logical).tiles),{visual,logical:canonical(logical).tiles});}
 async function probe(){await page.evaluate(()=>{
   const game=document.querySelector('[data-arcade="game-2048"]');let token=0;const nodes=new WeakMap();
@@ -38,10 +40,29 @@ async function probe(){await page.evaluate(()=>{
   const original=Element.prototype.animate;
   Element.prototype.animate=function(...args){const a=original.apply(this,args);if(game.contains(this)){const record={created:performance.now(),element:this,duration:a.effect.getTiming().duration,animation:a,outcome:null};qa.animations.push(record);a.finished.then(()=>{record.outcome='finished';record.finished=performance.now();},()=>{record.outcome='cancelled';record.finished=performance.now();});}return a;};
   let seed=731;Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;const value=seed/2**32;qa.random.push(value);return value;};
-  let down;game.addEventListener('keydown',event=>{if(!/^Arrow|^[wasd]$/i.test(event.key))return;down={key:event.key,time:performance.now(),before:JSON.parse(localStorage.getItem('same-studio-2048-v1')),randomStart:qa.random.length,trusted:event.isTrusted};},true);
-  game.addEventListener('keyup',()=>{if(!down)return;qa.ledger.push({...down,after:JSON.parse(localStorage.getItem('same-studio-2048-v1')),draws:qa.random.slice(down.randomStart)});down=null;});
+  const logical=()=>({moves:Number(game.dataset.moves),score:Number(game.dataset.score)});
+  let down;game.addEventListener('keydown',event=>{if(!/^Arrow|^[wasd]$/i.test(event.key))return;down={key:event.key,time:performance.now(),before:logical(),randomStart:qa.random.length,trusted:event.isTrusted};},true);
+  game.addEventListener('keyup',()=>{if(!down)return;qa.ledger.push({...down,after:logical(),draws:qa.random.slice(down.randomStart)});down=null;});
   qa.begin=()=>{qa.frames=[];qa.start=performance.now();qa.capture=true;const sample=()=>{if(!qa.capture)return;qa.frames.push({ms:performance.now()-qa.start,phase:game.dataset.motion,pending:Number(game.dataset.pending||0),displayScore:Number((game.querySelector('.tile-counter dd > span')?.textContent??'0').replace(/[^0-9]/g,'')),bursts:[...game.querySelectorAll('.tile-burst')].map(el=>Number(el.dataset.gain)),tiles:[...game.querySelectorAll('.tile-piece[data-tile-id]')].map(el=>{if(!nodes.has(el))nodes.set(el,++token);const r=el.getBoundingClientRect(),face=el.querySelector('.tile-face')??el,css=getComputedStyle(face);return{id:Number(el.dataset.tileId),value:Number(el.dataset.tileValue),cell:Number(el.dataset.coordinate),node:nodes.get(el),x:r.x,y:r.y,width:r.width,height:r.height,opacity:Number(css.opacity)*Number(getComputedStyle(el).opacity),transform:css.transform};})});requestAnimationFrame(sample);};requestAnimationFrame(sample);};
 });}
+async function inputLedger(initial) {
+  const observations = await page.evaluate(() => window.__tileQA.ledger);
+  let state = initial;
+  const ledger = observations.map(input => {
+    assert.deepEqual(input.before, { moves: state.moves, score: state.score });
+    const direction = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[input.key];
+    const before = state;
+    if (input.after.moves > before.moves) {
+      let draw = 0;
+      state = shiftTiles(before, direction, () => input.draws[draw++]).state;
+      assert.equal(draw, input.draws.length);
+    }
+    assert.deepEqual(input.after, { moves: state.moves, score: state.score });
+    return { ...input, before, after: state };
+  });
+  assert.deepEqual(canonical(await saved()), canonical(state));
+  return ledger;
+}
 async function capture(name,direction){await probe();await game.locator('.tile-board').focus();await page.evaluate(()=>window.__tileQA.begin());await page.keyboard.press(direction);const immediate=await saved();await idle();await page.waitForTimeout(220);const data=await page.evaluate(()=>{const q=window.__tileQA;q.capture=false;return{frames:q.frames,animations:q.animations.map(a=>({id:a.animation.id,created:a.created,duration:a.duration,outcome:a.outcome,finished:a.finished}))};});report.captures.push({name,...data});return{...data,immediate};}
 async function setting(type,value){const holder=type==='locale'?'.desktop-menu__language':`.desktop-menu__setting--${type}`;const trigger=page.locator(holder+' > button');if(!await trigger.isVisible())await page.locator('.desktop-menu__toggle').click();if(await trigger.getAttribute('aria-expanded')!=='true')await trigger.click();await page.locator(`${holder} [role="menuitemradio"]${type==='locale'?`[lang="${value}"]`:`[data-setting-value="${value}"]`}`).click();await page.keyboard.press('Escape');const toggle=page.locator('.desktop-menu__toggle');if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='true')await toggle.click();await page.evaluate(()=>document.fonts.ready);}
 async function layout(label,strict=true){await idle();const handle=await page.waitForFunction(strict=>{const root=document.querySelector('[data-arcade="game-2048"]'),board=root?.querySelector('.tile-board');if(!board)return false;const r=board.getBoundingClientRect();if(r.width<=0||Math.abs(r.width-r.height)>.15)return false;const rect=el=>{const b=el.getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height,right:b.right,bottom:b.bottom};};const host=root.closest('.studio-window__content');const data={viewport:[innerWidth,innerHeight],board:rect(board),host:{client:[host.clientWidth,host.clientHeight],scroll:[host.scrollWidth,host.scrollHeight]},controls:[...root.querySelectorAll('button')].filter(el=>el.getClientRects().length).map(rect),faces:[...root.querySelectorAll('.tile-face')].map(el=>({box:rect(el),text:(()=>{const range=document.createRange();range.selectNodeContents(el);return rect({getBoundingClientRect:()=>range.getBoundingClientRect()});})()})),overflow:document.documentElement.scrollWidth>innerWidth+1};const stage=root.querySelector('.tile-play').getBoundingClientRect();if(data.board.width>stage.width+1||data.board.height>stage.height+1||(strict&&(host.scrollWidth>host.clientWidth+1||host.scrollHeight>host.clientHeight+1)))return false;if(data.board.x < -1||data.board.right > innerWidth+1||data.faces.some(f=>f.text.x<f.box.x-1||f.text.right>f.box.right+1||f.text.y<f.box.y-1||f.text.bottom>f.box.bottom+1))return false;return data;},strict,{timeout:3000});const data=await handle.jsonValue();await handle.dispose();report.layouts.push({label,...data});check(`${label}: square board and no horizontal clipping`,!data.overflow&&data.board.x>=-1&&data.board.right<=data.viewport[0]+1&&data.controls.every(c=>c.x>=-1&&c.right<=data.viewport[0]+1));check(`${label}: large numerals remain inside their tiles`,data.faces.every(f=>f.text.x>=f.box.x-1&&f.text.right<=f.box.right+1&&f.text.y>=f.box.y-1&&f.text.bottom<=f.box.bottom+1));if(strict)check(`${label}: no ordinary outer scroll`,data.host.scroll[0]<=data.host.client[0]+1&&data.host.scroll[1]<=data.host.client[1]+1&&data.controls.every(c=>c.y>=-1&&c.bottom<=data.viewport[1]+1),data.host);if(data.viewport[0]<768||data.viewport[1]<600)check(`${label}: controls keep 44px touch targets`,data.controls.every(c=>c.width>=43.9&&c.height>=43.9));}
@@ -104,12 +125,12 @@ try{
   check('floating gains equal the real two merge results',simultaneous.frames.some(f=>f.bursts.reduce((sum,value)=>sum+value,0)===12));await matchesSaved('multiple merges settle to the exact engine board');
   await fixture(simple);await probe();await game.locator('.tile-board').focus();
   for(const direction of ['ArrowLeft','ArrowLeft','ArrowDown','ArrowRight','ArrowUp','ArrowUp','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ArrowLeft','ArrowDown'])await page.keyboard.press(direction);
-  await idle();const ledger=await page.evaluate(()=>window.__tileQA.ledger);let accepted=0,ignored=0,invalid=0;
+  await idle();const ledger=await inputLedger(simple);let accepted=0,ignored=0,invalid=0;
   for(const input of ledger){assert.ok(input.trusted,'rapid input uses browser trusted keyboard events');const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[input.key];if(input.after.moves===input.before.moves+1){let index=0;const expected=shiftTiles(input.before,direction,()=>input.draws[index++]);assert.ok(isDeepStrictEqual(canonical(expected.state),canonical(input.after)),'accepted move equals engine replay');assert.equal(index,input.draws.length);accepted++;}else{assert.ok(isDeepStrictEqual(input.before,input.after));assert.equal(input.draws.length,0);if(shiftTiles(input.before,direction,()=>.5).state===input.before)invalid++;else ignored++;}}
   report.rapid={attempts:ledger.length,accepted,ignoredValid:ignored,invalid,ledger};check('rapid burst preserves accepted order and reports bounded ignored input',accepted>=3&&accepted+ignored+invalid===ledger.length,report.rapid);await matchesSaved('rapid burst leaves no ghosts or duplicate tiles');
   await fixture(simple);await probe();await game.locator('.tile-board').focus();
   for(const direction of ['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ArrowUp']){await page.keyboard.press(direction);await page.waitForTimeout(190);}
-  await idle();const pacedLedger=await page.evaluate(()=>window.__tileQA.ledger);let pacedAccepted=0,pacedIgnored=0,pacedInvalid=0;
+  await idle();const pacedLedger=await inputLedger(simple);let pacedAccepted=0,pacedIgnored=0,pacedInvalid=0;
   for(const input of pacedLedger){const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[input.key];if(input.after.moves===input.before.moves+1){let index=0;assert.ok(isDeepStrictEqual(canonical(shiftTiles(input.before,direction,()=>input.draws[index++]).state),canonical(input.after)));pacedAccepted++;}else if(shiftTiles(input.before,direction,()=>.5).state===input.before)pacedInvalid++;else pacedIgnored++;}
   report.paced={attempts:pacedLedger.length,accepted:pacedAccepted,ignoredValid:pacedIgnored,invalid:pacedInvalid,spacingMs:190,observedSpacing:pacedLedger.slice(1).map((entry,index)=>entry.time-pacedLedger[index].time)};
   check('natural overlapping play accepts every valid 190ms input',pacedAccepted>=6&&pacedIgnored===0&&pacedAccepted+pacedInvalid===8,report.paced);await matchesSaved('paced play settles exactly without duplicate or missing tiles');

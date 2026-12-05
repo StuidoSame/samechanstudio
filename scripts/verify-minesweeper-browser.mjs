@@ -5,6 +5,8 @@ import { resolve, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { newMineSave, mineReveal, mineFlag } from "../app/components/play/games/minesEngine.ts";
+import { readBrowserGameSave } from "./fixtures/read-browser-game-save.mjs";
+import { seedBrowserGameSave } from "./fixtures/seed-browser-game-save.mjs";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => args.includes(name) ? args[args.indexOf(name) + 1] : fallback;
@@ -50,12 +52,12 @@ const key = "same-studio-minesweeper-v1";
 const shapes = { easy: [9, 9, 10], normal: [16, 16, 40], hard: [30, 16, 99], expert: [36, 24, 180] };
 async function shot(name) { const path = resolve(output, `${name}.png`); await page.screenshot({ path }); report.screenshots.push(relative(process.cwd(), path).replaceAll("\\", "/")); }
 async function ready() { await page.waitForFunction(() => document.querySelectorAll('[data-dock-id]').length === 8 && !document.documentElement.hasAttribute("data-cinematic-intro")); }
-async function launch() { await page.locator('[data-dock-id="game"]').click(); await page.locator('[data-game-id="minesweeper"]').click(); await game.waitFor(); await page.waitForFunction(() => document.querySelector('[data-window-id="minesweeper"]')?.dataset.windowMotion === "idle"); }
+async function launch() { await page.locator('[data-dock-id="game"]').click(); await page.locator('[data-game-id="minesweeper"]').click(); await game.locator("xpath=self::*[@data-save-state='ready']").waitFor(); await page.waitForFunction(() => document.querySelector('[data-window-id="minesweeper"]')?.dataset.windowMotion === "idle"); }
 async function level(value) { await game.locator("select").first().selectOption(value); if (await game.locator('.arcade-confirm').count()) await game.locator('.arcade-confirm button').last().click(); await page.waitForFunction(value => document.querySelector('[data-arcade="minesweeper"]')?.dataset.level === value, value); }
 async function revealMode() { if (await action('reveal').isVisible()) await action('reveal').click(); else if (await action('flag').getAttribute('aria-pressed') === 'true') await action('flag').click(); }
-async function readSave() { return page.evaluate(key => JSON.parse(localStorage.getItem(key)), key); }
+async function readSave() { if (await game.isVisible()) await game.locator("xpath=self::*[@data-save-state='ready']").waitFor(); return readBrowserGameSave(page, key); }
 async function boardIdentity() { const saved = await readSave(); const board = saved.boards[saved.level]; return { level: saved.level, mines: board.mines, cells: board.cells, first: board.first, status: board.status, records: saved.records }; }
-async function installFixture(saved) { if (await game.isVisible()) { await win.locator(".studio-window__controls button").first().click(); await page.waitForFunction(() => document.querySelector('[data-window-id="minesweeper"]')?.dataset.state === "closed"); } await page.evaluate(({ key, saved }) => { localStorage.setItem(key, JSON.stringify(saved)); }, { key, saved }); await page.reload(); await ready(); if (!await game.isVisible()) await launch(); await game.locator('.mine-cell').first().waitFor(); }
+async function installFixture(saved) { if (await game.isVisible()) { await win.locator(".studio-window__controls button").first().click(); await page.waitForFunction(() => document.querySelector('[data-window-id="minesweeper"]')?.dataset.state === "closed"); } await seedBrowserGameSave(page, key, saved); await page.reload(); await ready(); if (!await game.isVisible()) await launch(); await game.locator('.mine-cell').first().waitFor(); }
 async function setting(type, value) {
   const holder = type === "locale" ? ".desktop-menu__language" : `.desktop-menu__setting--${type}`;
   const trigger = page.locator(`${holder} > button`);
