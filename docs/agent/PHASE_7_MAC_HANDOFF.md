@@ -2,6 +2,8 @@
 
 macOS Safari·Chrome·Firefox, 물리 iPhone·Android·태블릿·폴더블, VoiceOver·TalkBack은 `NOT_TESTED`다. Windows WebKit 27.2와 CSS 뷰포트·터치 에뮬레이션의 결과는 [Phase 7 보고서](FINAL_STABILIZATION_PHASE_7.md)에 있다.
 
+2026-12-05 Phase 9A 기준으로 앞으로의 실기기 확인은 후보 `e91b0ca9f896149f97b711d89ef47a6fa5d65182`와 해당 lockfile로 빌드한다. 이 커밋은 로컬 브랜치에 있으며 기기 전달 방식에는 별도 승인이 필요하다. 아래 과거 Phase별 버전과 SHA는 비교용이다. [최신 후보·빌드 정체성](FINAL_STABILIZATION_PHASE_9A.md#동결한-검증-후보와-배포-dry-run) · [실기기 체크리스트](#phase-72-실기기-확인-대기).
+
 ## 동일 소스에서 시작
 
 Windows에서 빌드한 제품 커밋은 `ccd2d3bc5cd419213608aaf2c8f63a3b208a3300`이다. 최종 QA 러너는 같은 제품 소스를 포함한 전달 커밋으로 실행한다. Windows의 `origin/main` 기준 SHA는 `4a6bf68b780d3277d6d7adf495fb11223b1d3ece`다. 테스트 SHA를 `git cat-file -t`와 `git rev-parse HEAD`로 확인한다. 원격 브랜치에 해당 객체가 없으면 승인된 방법으로 커밋을 전달받은 뒤 동일 소스로 검증한다. Git bundle을 사용하려면 소스 전달을 별도로 승인받는다. [Phase 7 기준 및 전달 기록](FINAL_STABILIZATION_PHASE_7.md).

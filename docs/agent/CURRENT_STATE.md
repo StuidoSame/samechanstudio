@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-05 KST · `WEBSITE_PHASE_9A_USER_ACTION_REQUIRED` · `PRODUCTION_RELEASE_BLOCKED`
+
+- Vite 보안 권고를 공식 수정판 `8.1.7`로 반영했다. 동결 검증 후보 `e91b0ca`의 격리 설치·생산 빌드·Wrangler dry run 통과. Worker `2,606.46 KiB` 비압축, 정적 배포 대상 639파일. 운영 앱이나 인증 설정 변경은 없다. [Phase 9A 보고서](FINAL_STABILIZATION_PHASE_9A.md) · [후보 미리보기](http://127.0.0.1:3027/).
+- 후보 SSR·Contact 단위 42/42, Contact 브라우저 5/5, 공개 URL·SEO 9/9. 운영 공개 Contact에서는 보호가 관찰됐으며 일부 정적 URL은 HTTP 200, 활성 Worker와 서버 패치 출처는 미확인이다.
+- 운영 Dashboard 증거, 정적 경로 HTTPS, 음원 권리 또는 제외 승인, 개인정보 고지, 실기기와 데이터 복구 정책 승인이 남아 있다. Phase 9B는 별도 승인 대기다. [통합 차단 목록](FINAL_STABILIZATION_PHASE_9A.md#운영-확인과-통합-차단-목록).
+
 2026-12-05 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_8_PASS`
 
 - 공식 정규 URL 6개와 기존 문서 별칭을 검증했다. 스크립트 없이 홈페이지 앱·문서에 접근할 수 있고, 실제 404와 스튜디오 공유 카드를 제공한다. 다크 모드 문서 링크 대비를 수정했다. [Phase 8 보고서](FINAL_STABILIZATION_PHASE_8.md) · [로컬 미리보기](http://127.0.0.1:3026/).

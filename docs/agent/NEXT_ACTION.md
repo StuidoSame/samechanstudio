@@ -1,19 +1,15 @@
 # 다음 작업
 
-## Phase 4.2 운영 증거 및 별도 승인 대기
+## Phase 9A 사용자 확인 및 Phase 9B 승인 대기
 
-1. Dashboard에서 `samestudio.kr` 연결 Worker와 활성 버전별 트래픽·배포 시각을 확인하고 배포 SHA·lockfile 또는 검증 가능한 빌드 기록에 연결한다. Wrangler에는 로그인이 없다. 토큰이나 실제 사용자 로그 없이 Dashboard 증거를 받는다. [조회 범위](FINAL_STABILIZATION_PHASE_4_1.md#h1-cloudflare-조회에-필요한-증거).
-2. 운영 기준 SHA가 확인되면 최소 Contact 및 실제 영향받는 RSC·Next 패치를 격리해 준비한다. apex HTTPS는 별도 엣지 규칙으로 검토한다. 운영 배포와 Cloudflare 설정 변경에 각각 승인이 필요하다. [릴리스 조건](FINAL_STABILIZATION_PHASE_4_1.md#h2-최소-보안-릴리스-조건).
-3. Watch Pad의 권리 증빙을 확인하거나 원본을 유지하는 공개 제외안에 승인받는다. 웹사이트의 로그·메일 정책과 [다섯 언어 개인정보 고지](WEBSITE_PRIVACY_NOTICE_DRAFT.md#공개-승인-항목)를 공개 전에 확정한다. 개발 Moderate 7행은 해당 도구나 기능 사용이 달라지면 재검토한다.
+1. Dashboard에서 `samestudio.kr`을 연결한 Worker와 환경, 활성 버전 ID·비율·시각, 배포 SHA 또는 빌드 기록, Cloudflare Builds 자동 트리거·운영 브랜치를 확인한다. Wrangler는 인증되지 않았으며 운영 공개 Contact 보호와 정적 HTTP 잔여 경로는 Phase 9A에서 관찰했다. [운영 증거 및 인증 안내](FINAL_STABILIZATION_PHASE_9A.md#운영-확인과-통합-차단-목록).
+2. Watch Pad의 권리 증빙 또는 원본 보존형 공개 제외안을 결정한다. 실제 로그·메일 처리 정책을 확인하고 [다섯 언어 개인정보 고지](WEBSITE_PRIVACY_NOTICE_DRAFT.md#공개-승인-항목)의 공개를 승인한다. 정적 HTTPS 전환, 개발 Moderate 7행과 호환 복구 기준을 검토한다.
+3. 아래 실제 기기 QA를 완료한다. 승인으로 소스가 바뀌면 새 후보 SHA·빌드·dry run을 확정한다. 최종 SHA, push의 자동 배포 영향과 Cloudflare 반영에 승인받은 다음 Phase 9B를 진행한다. [후보 증거](FINAL_STABILIZATION_PHASE_9A.md#동결한-검증-후보와-배포-dry-run) · [실행 순서](FINAL_STABILIZATION_PHASE_9A.md#indexeddb-롤백과-phase-9b-계획).
 
 ## Phase 7 — 잔여 통합 QA
 
 1. Phase 7.2 사용 가능 범위의 Windows Chrome과 데이터 전환 검증은 완료했다. 실제 macOS Safari·Chrome·Firefox, iOS·Android 브라우저에서 동일 제품의 창·오디오·터치와 IndexedDB 복원을 확인한다. [Phase 7.2 결과](FINAL_STABILIZATION_PHASE_7_2.md) · [실기기 체크리스트](PHASE_7_MAC_HANDOFF.md#phase-72-실기기-확인-대기).
 2. 남은 Windows Narrator 발화와 실제 VoiceOver·TalkBack 조작을 확인한다. 사용 환경의 OS·브라우저, 뷰포트·DPR, 실제 터치·회전·소프트 키보드·발화·스피커 결과를 각각 기록한다. [스크린 리더 인수인계](FINAL_STABILIZATION_PHASE_7_2.md#windows-narrator와-키보드).
-
-## Phase 9 — 배포 및 최종 확인 · 승인 대기
-
-Phase 8의 로컬 SEO와 공개 URL 검증은 완료했다. 승인 후 활성 Worker·운영 보안과 개인정보·음원 승인, 실기기, IndexedDB 복구를 확인하고 운영 후보를 선정한다. 배포 후 공식 도메인·리다이렉트·스토어 등록 URL·검색 관리 도구를 검증한다. 계정·검증값·Sitemap 제출 및 운영 변경은 각각 승인 범위를 따른다. [배포 차단 및 승인 목록](FINAL_STABILIZATION_PHASE_8.md#phase-9-배포-차단-및-승인-목록).
 
 ## 데스크톱 위젯 배치 후속
 
