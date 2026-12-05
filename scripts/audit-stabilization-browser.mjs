@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readBrowserGameSave } from "./fixtures/read-browser-game-save.mjs";
 
 const options = new Map(process.argv.slice(2).filter((_, i) => i % 2 === 0).map((key, i) => [key, process.argv[3 + i * 2]]));
 const base = new URL(options.get("--url") ?? "http://127.0.0.1:3002/");
@@ -509,11 +510,11 @@ async function runSmoke() {
     });
     await test("2048 lazy game, keyboard merge and saved state", async () => {
       await page.evaluate(() => localStorage.setItem("same-studio-2048-v1", JSON.stringify({ version: 1, tiles: [{ id: 1, cell: 0, value: 2 }, { id: 2, cell: 3, value: 2 }], nextId: 3, score: 0, best: 0, moves: 0, continued: false })));
-      await lazy("2048 open", async () => { await open("game-2048", true); await page.locator(".tile-board").waitFor(); });
+      await lazy("2048 open", async () => { await open("game-2048", true); await page.locator('.tile-game[data-save-state="ready"] .tile-board').waitFor(); });
       await page.locator(".tile-board").focus();
       await page.keyboard.press("ArrowLeft");
-      await page.waitForFunction(() => document.querySelector('[data-arcade="game-2048"]')?.dataset.score === "4");
-      verify(await page.evaluate(() => JSON.parse(localStorage.getItem("same-studio-2048-v1"))?.moves === 1), "Move not saved");
+      await page.locator('.tile-game[data-score="4"][data-save-state="ready"]').waitFor();
+      verify((await readBrowserGameSave(page, "same-studio-2048-v1"))?.moves === 1, "Move not saved");
       await heap("two independent game windows");
     });
     await test("Rhythm Pop lazy songs and explicit preview/play", async () => {
