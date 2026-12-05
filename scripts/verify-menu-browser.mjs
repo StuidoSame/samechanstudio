@@ -193,7 +193,7 @@ async function main() {
       addCheck(report, `${width}x${height}-no-horizontal-overflow`, geometry.document.scrollWidth <= geometry.document.clientWidth + 1 && geometry.document.bodyScrollWidth <= geometry.document.clientWidth + 1, geometry.document);
       if (width === 1280 && height === 720) addCheck(report, "fine-pointer-header-is-38px", Math.abs(geometry.header.height - 38) <= 1, { height: geometry.header.height });
 
-      const navButtons = page.locator(`${selector}__items > button, ${selector}__language > button`);
+      const navButtons = page.locator(`${selector}__items > :is(button, a[data-document-link]), ${selector}__language > button`);
       addCheck(report, `${width}x${height}-all-five-navigation-actions`, await navButtons.count() === 5);
       if (compact) {
         const targetSizes = await navButtons.evaluateAll(items => items.map(item => ({ width: item.getBoundingClientRect().width, height: item.getBoundingClientRect().height })));
@@ -407,7 +407,7 @@ async function main() {
     addCheck(report, "coarse-pointer-menu-header-at-least-44px", input.headerHeight >= 44, input);
     await touchPage.locator(`${selector}__toggle`).tap();
     await touchPage.waitForFunction(() => document.querySelector(".desktop-menu__items")?.dataset.expanded === "true");
-    const touchTargets = await touchPage.locator(`${selector}__items > button, ${selector}__language > button`).evaluateAll(items => items.map(item => ({ width: item.getBoundingClientRect().width, height: item.getBoundingClientRect().height })));
+    const touchTargets = await touchPage.locator(`${selector}__items > :is(button, a[data-document-link]), ${selector}__language > button`).evaluateAll(items => items.map(item => ({ width: item.getBoundingClientRect().width, height: item.getBoundingClientRect().height })));
     addCheck(report, "touch-menu-actions-at-least-44px", touchTargets.every(box => box.width >= 44 && box.height >= 44), { touchTargets });
     await touchPage.locator(`${selector}__language > button`).tap();
     await waitPopupOpen(touchPage);

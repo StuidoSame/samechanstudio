@@ -189,7 +189,7 @@ async function openMenu(type) {
   const index = types.indexOf(type);
   assert.notEqual(index, -1, `Unknown document type ${type}`);
   // Existing menu order is Apps, Support, Privacy, Terms, Language.
-  await page.locator(".desktop-menu__items > button").nth(index + 1).click();
+  await page.locator(".desktop-menu__items > :is(button, a[data-document-link])").nth(index + 1).click();
   await waitForDesktop(type);
 }
 
@@ -228,7 +228,7 @@ async function snapshot(type) {
       canonical: document.querySelector('link[rel="canonical"]')?.href ?? null,
       openWindows,
       dockIds: [...(dock?.querySelectorAll("[data-dock-id]") ?? [])].map(node => node.getAttribute("data-dock-id")),
-      menu: { bounds: box(menu), style: style(menu), labels: [...(menu?.querySelectorAll(".desktop-menu__items > button") ?? [])].map(node => node.innerText.trim()) },
+      menu: { bounds: box(menu), style: style(menu), labels: [...(menu?.querySelectorAll(".desktop-menu__items > :is(button, a[data-document-link])") ?? [])].map(node => node.innerText.trim()) },
       dock: { bounds: box(dock), style: style(dock) },
       wallpaper: style(desktop?.querySelector(".studio-desktop__wallpaper")),
       desktopBackground: style(desktop),

@@ -42,7 +42,7 @@ async function ready() {
 async function open(type) {
   const toggle = page.locator(".desktop-menu__toggle");
   if (await toggle.isVisible() && await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
-  await page.locator(".desktop-menu__items > button").nth(["support", "privacy", "terms"].indexOf(type) + 1).click();
+  await page.locator(".desktop-menu__items > :is(button, a[data-document-link])").nth(["support", "privacy", "terms"].indexOf(type) + 1).click();
   await win(type).locator(".document-window").waitFor({ state: "visible" });
 }
 async function shot(name, target = page) {

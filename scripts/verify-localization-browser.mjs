@@ -279,7 +279,7 @@ async function readPlatformFonts(page, target) {
   }
 }
 
-async function capturePlatformFonts(page, locale, target = ".desktop-menu__items > button:nth-child(2)", sampleLabel) {
+async function capturePlatformFonts(page, locale, target = ".desktop-menu__items > :is(button, a[data-document-link]):nth-child(2)", sampleLabel) {
   if (engine !== "msedge") return { status: "SKIP", reason: "Chromium CDP is available only in the Edge run" };
   try {
     const fonts = await readPlatformFonts(page, target);
@@ -416,7 +416,7 @@ async function openWindow(page, id) {
     await page.locator(`[data-dock-id="${id}"]`).click();
   } else {
     await ensureNavigation(page);
-    await page.locator(".desktop-menu__items > button").nth(documentButtonIndex[id]).click();
+    await page.locator(".desktop-menu__items > :is(button, a[data-document-link])").nth(documentButtonIndex[id]).click();
   }
   const node = page.locator(`[data-window-id="${id}"]`);
   await page.waitForFunction(id => {
@@ -470,7 +470,7 @@ async function measureDesktopGeometry(page, viewport) {
     const menu = document.querySelector(".desktop-menu");
     const dock = document.querySelector(".studio-dock");
     const dockButtons = [...document.querySelectorAll(".studio-dock [data-dock-id]")];
-    const navButtons = [...document.querySelectorAll(".desktop-menu__items > button")].filter(node => node.getClientRects().length > 0);
+    const navButtons = [...document.querySelectorAll(".desktop-menu__items > :is(button, a[data-document-link])")].filter(node => node.getClientRects().length > 0);
     return {
       viewport: [innerWidth, innerHeight],
       document: [document.documentElement.clientWidth, document.documentElement.scrollWidth],

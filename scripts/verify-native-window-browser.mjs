@@ -214,14 +214,14 @@ try {
       const toggle = document.querySelector(".desktop-menu__toggle");
       if (toggle?.getBoundingClientRect().width) return { name: "menu-toggle", bounds: box(toggle) };
       const index = { support: 2, privacy: 3, terms: 4 }[id];
-      return { name: id, bounds: box(document.querySelector(`.desktop-menu__items > button:nth-of-type(${index})`)) };
+      return { name: id, bounds: box(document.querySelector(`.desktop-menu__items > :is(button, a[data-document-link]):nth-child(${index})`)) };
     };
     document.addEventListener("pointerdown", event => {
       qa.currentSource = null;
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
       const dockButton = target.closest("[data-dock-id]");
-      const menuButton = target.closest(".desktop-menu__items > button");
+      const menuButton = target.closest(".desktop-menu__items > :is(button, a[data-document-link])");
       const node = dockButton ?? menuButton;
       if (!node) return;
       const source = {
@@ -242,7 +242,7 @@ try {
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
       const dockButton = target.closest("[data-dock-id]");
-      const menuButton = target.closest(".desktop-menu__items > button");
+      const menuButton = target.closest(".desktop-menu__items > :is(button, a[data-document-link])");
       const node = dockButton ?? menuButton;
       if (!node) return;
       const kind = dockButton ? "dock" : "menu";
@@ -552,7 +552,7 @@ try {
       await page.locator(".desktop-menu__toggle").click();
       await page.waitForFunction(() => document.querySelector(".desktop-menu__items")?.dataset.expanded === "true");
     }
-    const candidate = menu.locator(":scope > button").nth(index);
+    const candidate = menu.locator(":scope > :is(button, a[data-document-link])").nth(index);
     const expected = labelByLocale[locale]?.[id];
     if (expected) assert.equal((await candidate.innerText()).trim(), expected, `${locale} ${id} menu order/label`);
     return candidate;
@@ -1100,7 +1100,7 @@ try {
   async function captureComputedAppearance(label) {
     const metrics = await page.evaluate(() => {
       const selectors = [
-        ["menu", ".desktop-menu__items > button"],
+        ["menu", ".desktop-menu__items > :is(button, a[data-document-link])"],
         ["dock", ".studio-desktop__dock-label"],
         ["windowTitle", '[data-window-id="contact"] .studio-window__title'],
         ["contactInput", '[data-window-id="contact"] .desktop-contact textarea'],

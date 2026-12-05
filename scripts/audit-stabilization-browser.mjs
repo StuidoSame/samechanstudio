@@ -314,7 +314,7 @@ async function runSmoke() {
 
           const doc = ["support", "privacy", "terms"][cycle % 3];
           steps.push(`${doc} document`);
-          await page.locator(".desktop-menu__items > button").nth(cycle % 3 + 1).click();
+          await page.locator(".desktop-menu__items > :is(button, a[data-document-link])").nth(cycle % 3 + 1).click();
           await state(doc, "open");
           await win(doc).locator(".document-experience").waitFor();
           await close(doc);

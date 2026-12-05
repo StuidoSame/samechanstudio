@@ -270,7 +270,7 @@ async function openWindow(page, id) {
   } else {
     const nav = page.locator(".desktop-menu__items");
     if (await nav.getAttribute("data-expanded") === "false" && !(await nav.isVisible())) await page.locator(".desktop-menu__toggle").click();
-    await page.locator(".desktop-menu__items > button").nth(documentMenuIndex[id]).click();
+    await page.locator(".desktop-menu__items > :is(button, a[data-document-link])").nth(documentMenuIndex[id]).click();
   }
   await waitForWindow(page, id);
   return page.locator(`[data-window-id="${id}"]`);
