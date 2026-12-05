@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-05 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_8_PASS`
+
+- 공식 정규 URL 6개와 기존 문서 별칭을 검증했다. 스크립트 없이 홈페이지 앱·문서에 접근할 수 있고, 실제 404와 스튜디오 공유 카드를 제공한다. 다크 모드 문서 링크 대비를 수정했다. [Phase 8 보고서](FINAL_STABILIZATION_PHASE_8.md) · [로컬 미리보기](http://127.0.0.1:3026/).
+- 최종 Worker SSR 34/34, Edge·Windows WebKit SEO 각 9/9, Edge 문서 30/30, 실제 Windows Chrome 집중 9/9. 초기 콜드 표본 약 1.93 MB, 인트로 6.90초, 초기 공유 이미지 요청 0개.
+- 운영 `PRODUCTION_RELEASE_BLOCKED`. 실제 기기·스토어 등록·검색 관리 도구 및 배포 후 결과가 남아 있다. [Phase 9 배포 차단 목록](FINAL_STABILIZATION_PHASE_8.md#phase-9-배포-차단-및-승인-목록).
+
 2026-12-05 KST · `WEBSITE_PHASE_7_2_USER_ACTION_REQUIRED`
 
 - 서명된 Windows Chrome Stable `158.0.8127.108`에서 스모크 13/13·보조 4/4, 실제 게임 창 저장 3/3, IndexedDB 15/15와 80쌍의 동시 저장, 실제 구버전↔최신 빌드 저장 전환 3/3을 확인했다. 기존 생산 빌드와 165개 소스 해시가 일치했다. [Phase 7.2 보고서](FINAL_STABILIZATION_PHASE_7_2.md) · [로컬 미리보기](http://127.0.0.1:3022/).
