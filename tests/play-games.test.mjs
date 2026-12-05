@@ -189,17 +189,17 @@ test("minefield writes preserve other levels and an old timer or duplicate finis
   const old = readGame(MINE_SAVE, validateMineSave);
   const finished = mineReveal({ ...easy, elapsed: 8450 }, easy.mines[0]);
   assert.equal(finished.status, "lost");
-  assert.equal(commitMineBoard(first, finished, "play").save.records.easy.losses, 1);
-  assert.equal(commitMineBoard(old, { ...easy, elapsed: 10_000 }, "checkpoint").conflicted, true);
-  assert.equal(commitMineBoard(old, finished, "play").save.records.easy.losses, 1);
-  assert.equal(commitMineBoard(old, newMineBoard("easy"), "reset").conflicted, true);
+  assert.equal(commitMineBoard(first, finished, "play", window.localStorage).save.records.easy.losses, 1);
+  assert.equal(commitMineBoard(old, { ...easy, elapsed: 10_000 }, "checkpoint", window.localStorage).conflicted, true);
+  assert.equal(commitMineBoard(old, finished, "play", window.localStorage).save.records.easy.losses, 1);
+  assert.equal(commitMineBoard(old, newMineBoard("easy"), "reset", window.localStorage).conflicted, true);
   assert.equal(writes.length, 1);
-  const selected = selectMineLevel(old, "normal").save;
+  const selected = selectMineLevel(old, "normal", window.localStorage).save;
   assert.equal(selected.level, "normal");
   assert.deepEqual(selected.boards.easy, finished);
   const normal = mineReveal(selected.boards.normal, 55, seeded(18));
-  const updated = commitMineBoard(selected, normal, "play").save;
-  const reset = commitMineBoard(updated, newMineBoard("normal"), "reset").save;
+  const updated = commitMineBoard(selected, normal, "play", window.localStorage).save;
+  const reset = commitMineBoard(updated, newMineBoard("normal"), "reset", window.localStorage).save;
   assert.deepEqual(reset.boards.easy, finished);
   assert.deepEqual(reset.records.expert, original.records.expert);
   assert.deepEqual(JSON.parse(values.get(MINE_SAVE)).boards.expert, damaged);
@@ -214,7 +214,7 @@ test("resetting a recovered terminal minefield persists the reconstructed record
   storageFixture(t, [[MINE_SAVE, JSON.stringify(initial)]]);
   const visible = readGame(MINE_SAVE, validateMineSave);
   assert.deepEqual(visible.records.easy, { wins: 1, losses: 0, best: 230 });
-  assert.equal(commitMineBoard(visible, newMineBoard("easy"), "reset").persisted, true);
+  assert.equal(commitMineBoard(visible, newMineBoard("easy"), "reset", window.localStorage).persisted, true);
   const reopened = readGame(MINE_SAVE, validateMineSave);
   assert.equal(reopened.boards.easy.status, "ready");
   assert.deepEqual(reopened.records.easy, visible.records.easy);
@@ -268,7 +268,7 @@ test("2048 recovers stable IDs and best separately and merges a newer best into 
   const starting = JSON.stringify(damaged);
   const { values, writes } = storageFixture(t, [[TILE_SAVE, starting]]);
   const recovered = loadTileGame();
-  initializeTileGame(recovered);
+  initializeTileGame(recovered, window.localStorage);
   assert.equal(writes.length, 0);
   assert.equal(values.get(TILE_SAVE), starting);
   assert.deepEqual(recovered.tiles.map(({ cell, value }) => ({ cell, value })), current.tiles.map(({ cell, value }) => ({ cell, value })));
@@ -277,31 +277,31 @@ test("2048 recovers stable IDs and best separately and merges a newer best into 
   values.set(TILE_SAVE, JSON.stringify({ ...current, best: 120 }));
   const moved = shiftTiles(recovered, "down", () => .43).state;
   assert.ok(moved.moves > recovered.moves);
-  const committed = commitTileGame(recovered, moved).state;
+  const committed = commitTileGame(recovered, moved, window.localStorage).state;
   assert.equal(committed.best, 120);
   assert.deepEqual(loadTileGame(), committed);
   const newerBytes = values.get(TILE_SAVE);
-  const stale = commitTileGame(recovered, shiftTiles(recovered, "right", () => .2).state);
+  const stale = commitTileGame(recovered, shiftTiles(recovered, "right", () => .2).state, window.localStorage);
   assert.equal(stale.conflicted, true);
   assert.deepEqual(stale.state, committed);
   assert.equal(values.get(TILE_SAVE), newerBytes);
-  const reset = commitTileGame(committed, newTileGame(recovered.best, () => .3)).state;
+  const reset = commitTileGame(committed, newTileGame(recovered.best, () => .3), window.localStorage).state;
   assert.equal(reset.moves, 0);
   assert.equal(reset.best, committed.best);
   const corruptBoard = JSON.stringify({ ...current, tiles: [], best: 108 });
   values.set(TILE_SAVE, corruptBoard);
   assert.equal(loadTileGame().best, 108);
-  initializeTileGame(loadTileGame());
+  initializeTileGame(loadTileGame(), window.localStorage);
   assert.equal(values.get(TILE_SAVE), corruptBoard);
 });
 
 test("game storage distinguishes a missing value from corrupt bytes, future versions, read failures and quota", t => {
   const { values, faults, writes } = storageFixture(t, []);
   const initial = newTileGame(20, () => 0);
-  const update = () => updateGame(TILE_SAVE, validateTileSave, () => initial);
+  const update = () => updateGame(TILE_SAVE, validateTileSave, () => initial, undefined, window.localStorage);
   for (const raw of ["", "{", "null", JSON.stringify({ version: 2 }), "x".repeat(250_001)]) {
     values.set(TILE_SAVE, raw);
-    initializeTileGame(initial);
+    initializeTileGame(initial, window.localStorage);
     assert.deepEqual(update(), { value: initial, persisted: false });
     assert.equal(values.get(TILE_SAVE), raw);
   }
@@ -318,7 +318,7 @@ test("game storage distinguishes a missing value from corrupt bytes, future vers
   assert.equal(values.get(TILE_SAVE), current);
   faults.quota = false;
   values.delete(TILE_SAVE);
-  initializeTileGame(initial);
+  initializeTileGame(initial, window.localStorage);
   assert.equal(writes.length, 2);
   assert.deepEqual(loadTileGame(), initial);
 });

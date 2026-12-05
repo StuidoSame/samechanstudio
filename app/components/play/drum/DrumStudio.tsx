@@ -5,11 +5,14 @@ import type { Locale } from "../../../i18n/types";
 import { getDrumMessages } from "../../../i18n/drumMessages";
 import { getPlayAudio, type PlayAudio } from "../audio";
 import { preparePlaySamples, type DrumInstrument } from "../drumSamples";
+import { editGameRaw } from "../games/gameStorage";
+import { GameStorageNotice, useGameStorageStatus } from "../games/GameStorageNotice";
+import { newGameOperationId, readGameStorage, transactGameStorage } from "../games/transactionalGameStorage";
 import { DrumKit } from "./DrumKit";
 import {
-  appendDrumEvent, clampBpm, DRUM_KEYS, DRUM_STORAGE, drumKey, finishDrumRecording,
-  parseDrumSave, persistDrumPatch, planMetronome, RECORDING_LIMIT, RECORDING_MS, tapTempo,
-  type DrumEvent, type DrumSettings, type MetronomeCursor, type Recording,
+  appendDrumEvent, clampBpm, DRUM_KEYS, DRUM_STORAGE, drumKey, editDrumRecording, finishDrumRecording,
+  parseDrumSave, persistDrumPatch, planMetronome, readDrumRecordingState, RECORDING_LIMIT, RECORDING_MS, tapTempo,
+  type DrumEvent, type DrumRecordingState, type DrumSave, type DrumSettings, type MetronomeCursor, type Recording,
 } from "./drumModel";
 import "./drum-studio.css";
 
@@ -20,18 +23,10 @@ const PLAY_HORIZON = .12;
 
 type PlayRun = { take: Recording; started: number; scheduled: number; visual: number };
 type ClickRun = { cursor: MetronomeCursor; scheduled: MetronomeCursor[] };
-type RecordRun = { started: number; events: DrumEvent[] };
-
-function loadDrum() {
-  if (typeof window === "undefined") return parseDrumSave(null);
-  try { return parseDrumSave(window.localStorage.getItem(DRUM_STORAGE)); }
-  catch { return parseDrumSave(null); }
-}
-
-function saveDrum(patch: Parameters<typeof persistDrumPatch>[1], expectedRecording: Recording | null) {
-  try { return persistDrumPatch(window.localStorage, patch, expectedRecording); }
-  catch { return false; }
-}
+type RecordRun = { started: number; events: DrumEvent[]; expected: DrumRecordingState };
+type TakeWrite = { recording: Recording | null; expected: DrumRecordingState; revision?: string };
+type TakeStatus = "pending" | "conflict" | "failed" | null;
+type TakeConfirmation = { kind: "replace" | "delete"; expected: DrumRecordingState; draft: TakeWrite | null };
 
 function applyVolumes(audio: PlayAudio, settings: DrumSettings) {
   const master = settings.muted ? 0 : settings.master;
@@ -62,14 +57,26 @@ const PULSE = [
 
 export function DrumStudio({ active, locale }: { active: boolean; locale: Locale }) {
   const copy = getDrumMessages(locale);
-  const [saved, setSaved] = useState(loadDrum);
+  const [saved, setSaved] = useState(() => parseDrumSave(null));
   const latest = useRef(saved);
-  const persistedRecording = useRef(saved.recording);
-  const unsavedSettings = useRef(new Set<string>());
+  const persistedTake = useRef<DrumRecordingState>({ recording: null, revision: null });
+  const queuedTake = useRef<TakeWrite | null>(null);
+  const writingTake = useRef(false);
+  const queuedSettings = useRef<Partial<DrumSettings>>({});
+  const writingSettings = useRef(false);
+  const settingsRetryRequired = useRef(false);
+  const openingStorage = useRef(false);
+  const storageReady = useRef(false);
+  const restoredOnce = useRef(false);
+  const [storageLoaded, setStorageLoaded] = useState(false);
+  const [storageReadFailed, setStorageReadFailed] = useState(false);
   const [settingsSaveFailed, setSettingsSaveFailed] = useState(false);
-  const [takeSaveFailed, setTakeSaveFailed] = useState(false);
+  const [settingsPending, setSettingsPending] = useState(false);
+  const [takeStatus, setTakeStatus] = useState<TakeStatus>(null);
+  const [draftTake, setDraftTake] = useState(false);
+  const { status: legacyStatus } = useGameStorageStatus(DRUM_STORAGE);
   const [showSettings, setShowSettings] = useState(false);
-  const [confirm, setConfirm] = useState<"replace" | "delete" | null>(null);
+  const [confirm, setConfirm] = useState<TakeConfirmation | null>(null);
   const [recording, setRecording] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [clicking, setClicking] = useState(false);
@@ -93,14 +100,98 @@ export function DrumStudio({ active, locale }: { active: boolean; locale: Locale
   const clickVersion = useRef(0);
   const lifecycleVersion = useRef(0);
 
-  const saveRecording = useCallback((recording: Recording | null) => {
-    const next = { ...latest.current, recording };
+  const showSave = useCallback((next: DrumSave) => {
     latest.current = next;
     setSaved(next);
-    const persisted = saveDrum({ recording }, persistedRecording.current);
-    if (persisted) persistedRecording.current = recording;
-    setTakeSaveFailed(!persisted);
   }, []);
+
+  const flushSettings = useCallback(async () => {
+    if (!storageReady.current || writingSettings.current || settingsRetryRequired.current || !Object.keys(queuedSettings.current).length) return;
+    writingSettings.current = true;
+    setSettingsPending(true);
+    try {
+      while (Object.keys(queuedSettings.current).length) {
+        const patch = queuedSettings.current;
+        queuedSettings.current = {};
+        const result = await transactGameStorage(DRUM_STORAGE, raw => editGameRaw(DRUM_STORAGE, raw, storage => {
+          if (!persistDrumPatch(storage, { settings: patch }, null)) throw new Error("Unreadable Drum save");
+          return true;
+        }));
+        if (result.status !== "committed") {
+          queuedSettings.current = { ...patch, ...queuedSettings.current };
+          settingsRetryRequired.current = true;
+          setSettingsSaveFailed(true);
+          return;
+        }
+      }
+      setSettingsSaveFailed(false);
+    } finally {
+      writingSettings.current = false;
+      setSettingsPending(false);
+    }
+  }, []);
+
+  const flushTake = useCallback(async () => {
+    const job = queuedTake.current;
+    if (!job || writingTake.current) return;
+    writingTake.current = true;
+    setTakeStatus("pending");
+    try {
+      const revision = job.revision ??= newGameOperationId();
+      const outcome = await transactGameStorage(DRUM_STORAGE, raw => editDrumRecording(raw, { ...job, revision }));
+      if (outcome.status !== "committed" || outcome.value === "failed") {
+        setTakeStatus("failed");
+      } else if (outcome.value === "conflict") {
+        setTakeStatus("conflict");
+      } else {
+        persistedTake.current = { recording: job.recording, revision };
+        queuedTake.current = null;
+        setDraftTake(false);
+        showSave({ ...latest.current, recording: job.recording });
+        setTakeStatus(null);
+      }
+    } catch {
+      setTakeStatus("failed");
+    } finally {
+      writingTake.current = false;
+    }
+  }, [showSave]);
+
+  const restoreStorage = useCallback(async () => {
+    if (openingStorage.current) return;
+    openingStorage.current = true;
+    try {
+      const result = await readGameStorage(DRUM_STORAGE);
+      const identity = result.status === "committed" ? readDrumRecordingState(result.value) : null;
+      if (result.status !== "committed" || !identity) {
+        setStorageReadFailed(true);
+        return;
+      }
+      persistedTake.current = identity;
+      const restored = parseDrumSave(result.value);
+      const settings = restoredOnce.current ? latest.current.settings : { ...restored.settings, ...queuedSettings.current };
+      restoredOnce.current = true;
+      showSave({ ...restored, settings, recording: queuedTake.current ? latest.current.recording : restored.recording });
+      if (audio.current) applyVolumes(audio.current, settings);
+      setStorageReadFailed(false);
+    } finally {
+      openingStorage.current = false;
+      storageReady.current = true;
+      setStorageLoaded(true);
+      void flushSettings();
+    }
+  }, [flushSettings, showSave]);
+
+  useEffect(() => { void restoreStorage(); }, [restoreStorage]);
+
+  const saveRecording = useCallback((recording: Recording | null, expected: DrumRecordingState) => {
+    queuedTake.current = { recording, expected };
+    setDraftTake(recording !== null);
+    // A newly recorded take is available for replay while its transaction commits.
+    // A destructive action removes the previous take from view only after success.
+    if (recording) showSave({ ...latest.current, recording });
+    void flushTake();
+  }, [flushTake, showSave]);
 
   const acquireAudio = useCallback(() => {
     const engine = getPlayAudio();
@@ -156,7 +247,7 @@ export function DrumStudio({ active, locale }: { active: boolean; locale: Locale
     setRecording(false);
     const result = finishDrumRecording(run.events, performance.now() - run.started);
     if (result) {
-      saveRecording(result);
+      saveRecording(result, run.expected);
       setReplay(false);
     }
   }, [saveRecording]);
@@ -319,15 +410,9 @@ export function DrumStudio({ active, locale }: { active: boolean; locale: Locale
 
   function updateSettings(patch: Partial<DrumSettings>) {
     const settings = { ...latest.current.settings, ...patch };
-    const next = { ...latest.current, settings };
-    latest.current = next;
-    setSaved(next);
-    const persisted = saveDrum({ settings: patch }, null);
-    for (const key of Object.keys(patch)) {
-      if (persisted) unsavedSettings.current.delete(key);
-      else unsavedSettings.current.add(key);
-    }
-    setSettingsSaveFailed(unsavedSettings.current.size > 0);
+    showSave({ ...latest.current, settings });
+    queuedSettings.current = { ...queuedSettings.current, ...patch };
+    void flushSettings();
     if (audio.current) applyVolumes(audio.current, settings);
     if (patch.bpm !== undefined && metronome.current && audio.current) {
       audio.current.stop(CLICK);
@@ -345,21 +430,52 @@ export function DrumStudio({ active, locale }: { active: boolean; locale: Locale
     if (bpm !== null) updateSettings({ bpm });
   }
 
-  function startRecording() {
-    if (!active || take.current) return;
+  function planTakeAction(kind: TakeConfirmation["kind"]) {
+    const draft = queuedTake.current?.recording ? queuedTake.current : null;
+    setConfirm({ kind, expected: persistedTake.current, draft });
+  }
+
+  function startRecording(expected = persistedTake.current) {
+    if (!active || take.current || !storageReady.current || writingTake.current) return;
     stopPlayback();
     setConfirm(null);
-    take.current = { started: performance.now(), events: [] };
+    take.current = { started: performance.now(), events: [], expected };
     recordTimer.current = window.setTimeout(stopRecording, RECORDING_MS);
     setRecording(true);
   }
 
+  function deleteRecording(action: TakeConfirmation) {
+    if (writingTake.current || take.current) return;
+    if (action.draft) {
+      if (queuedTake.current !== action.draft) { setConfirm(null); return; }
+      // The displayed take never committed. Discard just that take and reload the slot.
+      queuedTake.current = null;
+      setDraftTake(false);
+      setTakeStatus(null);
+      showSave({ ...latest.current, recording: persistedTake.current.recording });
+      void restoreStorage();
+    } else {
+      saveRecording(null, action.expected);
+    }
+    setReplay(false);
+    setConfirm(null);
+  }
+
+  function retryStorage() {
+    settingsRetryRequired.current = false;
+    if (storageReadFailed) void restoreStorage();
+    else void flushSettings();
+    if (takeStatus === "failed" && !take.current) void flushTake();
+  }
+
   const { settings, recording: savedTake } = saved;
+  const storageStatus = settingsSaveFailed || storageReadFailed || takeStatus === "failed" ? "failed"
+    : takeStatus ?? (!storageLoaded || settingsPending ? "pending" : legacyStatus);
   const percent = (volume: number) => new Intl.NumberFormat(locale, { style: "percent" }).format(volume);
   const decimal = new Intl.NumberFormat(locale);
 
   return (
-    <section className="drum-studio" data-drum-studio lang={locale} aria-label={copy.title}>
+    <section className="drum-studio" data-drum-studio data-save-status={storageStatus ?? "ready"} lang={locale} aria-label={copy.title}>
       <header className="drum-studio__header">
         <div>
           <h2>{copy.title}</h2>
@@ -386,7 +502,10 @@ export function DrumStudio({ active, locale }: { active: boolean; locale: Locale
             const value = event.currentTarget.valueAsNumber;
             if (value >= 40 && value <= 240) updateSettings({ bpm: clampBpm(value) });
           }} onBlur={event => {
-            if (event.currentTarget.value !== "") updateSettings({ bpm: clampBpm(event.currentTarget.valueAsNumber) });
+            if (tempoDraft !== null && event.currentTarget.value !== "") {
+              const bpm = clampBpm(event.currentTarget.valueAsNumber);
+              if (bpm !== latest.current.settings.bpm) updateSettings({ bpm });
+            }
             setTempoDraft(null);
           }} onKeyDown={event => {
             if (event.key === "Enter") event.currentTarget.blur();
@@ -394,9 +513,9 @@ export function DrumStudio({ active, locale }: { active: boolean; locale: Locale
           <span aria-hidden="true">BPM</span>
         </label>
         <button className="drum-studio__button drum-studio__tap" type="button" data-drum-action="tap" onClick={tap}>{copy.tap}</button>
-        <button className="drum-studio__button drum-studio__record" type="button" data-drum-action="record" aria-pressed={recording} onClick={() => {
+        <button className="drum-studio__button drum-studio__record" type="button" data-drum-action="record" aria-pressed={recording} disabled={!storageLoaded || takeStatus === "pending"} onClick={() => {
           if (recording) stopRecording();
-          else if (savedTake) setConfirm("replace");
+          else if (savedTake) planTakeAction("replace");
           else startRecording();
         }}><span aria-hidden="true" />{recording ? copy.stop : copy.record}</button>
         <button className="drum-studio__button" type="button" aria-expanded={showSettings} onClick={() => setShowSettings(value => !value)}>{copy.settings}</button>
@@ -418,7 +537,7 @@ export function DrumStudio({ active, locale }: { active: boolean; locale: Locale
 
       <section className="drum-studio__performance" aria-label={copy.eventRecord}>
         <div className="drum-studio__take">
-          <p role="status">{recording ? copy.recording : playing ? copy.playing : savedTake ? (takeSaveFailed ? copy.currentPerformance : copy.stored) : copy.empty}
+          <p role="status">{recording ? copy.recording : playing ? copy.playing : savedTake ? (draftTake ? copy.currentPerformance : copy.stored) : copy.empty}
             {savedTake && !recording && <> <strong>{durationLabel(savedTake.duration)}</strong> <small>· {decimal.format(savedTake.events.length)}</small></>}
           </p>
           <small>{copy.eventRecord} {copy.limit}</small>
@@ -427,19 +546,20 @@ export function DrumStudio({ active, locale }: { active: boolean; locale: Locale
           <button className="drum-studio__button" type="button" data-drum-action="play" disabled={!savedTake || recording} onClick={() => playing ? stopPlayback() : void startPlayback()}>
             {playing ? copy.stop : replay ? copy.replay : copy.play}
           </button>
-          <button className="drum-studio__button" type="button" data-drum-action="delete" disabled={!savedTake || recording || playing} onClick={() => setConfirm("delete")}>{copy.delete}</button>
+          <button className="drum-studio__button" type="button" data-drum-action="delete" disabled={!savedTake || recording || playing || takeStatus === "pending"} onClick={() => planTakeAction("delete")}>{copy.delete}</button>
         </div>
       </section>
-      {confirm && <div className="drum-studio__confirm" role="group" aria-label={confirm === "replace" ? copy.replaceQuestion : copy.deleteQuestion}>
-        <p>{confirm === "replace" ? copy.replaceQuestion : copy.deleteQuestion}</p>
+      {confirm && <div className="drum-studio__confirm" role="group" aria-label={confirm.kind === "replace" ? copy.replaceQuestion : copy.deleteQuestion}>
+        <p>{confirm.kind === "replace" ? copy.replaceQuestion : copy.deleteQuestion}</p>
         <button className="drum-studio__button" type="button" onClick={() => setConfirm(null)}>{copy.cancel}</button>
-        <button className="drum-studio__button" type="button" onClick={() => {
-          if (confirm === "replace") startRecording();
-          else { saveRecording(null); setReplay(false); setConfirm(null); }
-        }}>{confirm === "replace" ? copy.replace : copy.delete}</button>
+        <button className="drum-studio__button" type="button" disabled={takeStatus === "pending"} onClick={() => {
+          if (confirm.kind === "replace") startRecording(confirm.expected);
+          else deleteRecording(confirm);
+        }}>{confirm.kind === "replace" ? copy.replace : copy.delete}</button>
       </div>}
       {audioError && <p className="drum-studio__error" role="status">{copy.unavailable}</p>}
-      {(settingsSaveFailed || takeSaveFailed) && <p className="drum-studio__error" role="status">{copy.storageUnavailable}</p>}
+      <GameStorageNotice status={storageStatus} locale={locale} failureMessage={copy.storageUnavailable}
+        onRetry={recording && !settingsSaveFailed && !storageReadFailed ? undefined : retryStorage} />
     </section>
   );
 }

@@ -33,9 +33,12 @@ export type DrumEvent = { instrument: DrumInstrument; at: number; velocity: numb
 export type Recording = { duration: number; events: DrumEvent[] };
 export type DrumSave = { version: 1; settings: DrumSettings; recording: Recording | null };
 type DrumSavePatch = { settings?: Partial<DrumSettings>; recording?: Recording | null };
+export type DrumRecordingState = { recording: Recording | null; revision: string | null };
+export type DrumRecordingWrite = { recording: Recording | null; expected: DrumRecordingState; revision: string };
 
 export const DEFAULT_DRUM_SETTINGS: DrumSettings = { master: .82, metronome: .48, bpm: 108, muted: false, guide: true };
 const MAX_DRUM_SAVE_LENGTH = 220_000;
+const RECORDING_REVISION = /^[\da-f]{32}$/;
 
 function object(value: unknown): Record<string, unknown> | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
@@ -95,6 +98,32 @@ export function parseDrumSave(raw: string | null): DrumSave {
     },
     recording: validRecording(value.recording),
   };
+}
+
+function recordingState(value: Record<string, unknown>): DrumRecordingState | null {
+  const revision = value.recordingRevision;
+  if (revision !== undefined && (typeof revision !== "string" || !RECORDING_REVISION.test(revision))) return null;
+  return { recording: validRecording(value.recording), revision: revision ?? null };
+}
+
+export function readDrumRecordingState(raw: string | null) {
+  const value = readDrumObject(raw);
+  return value ? recordingState(value) : null;
+}
+
+export function editDrumRecording(raw: string | null, write: DrumRecordingWrite): { raw?: string; value: "saved" | "conflict" | "failed" } {
+  const value = readDrumObject(raw);
+  const latest = value && recordingState(value);
+  if (!value || !latest || !RECORDING_REVISION.test(write.revision)) return { value: "failed" };
+  // An acknowledged replacement or deletion has its own generation, including empty takes.
+  if (latest.revision === write.revision) {
+    return { value: JSON.stringify(latest.recording) === JSON.stringify(write.recording) ? "saved" : "failed" };
+  }
+  if (latest.revision !== write.expected.revision || (latest.revision === null
+    && JSON.stringify(latest.recording) !== JSON.stringify(write.expected.recording))) return { value: "conflict" };
+  if (write.recording !== null && !validRecording(write.recording)) return { value: "failed" };
+  const replacement = JSON.stringify({ ...value, recording: write.recording, recordingRevision: write.revision });
+  return replacement.length <= MAX_DRUM_SAVE_LENGTH ? { raw: replacement, value: "saved" } : { value: "failed" };
 }
 
 export function persistDrumPatch(storage: Pick<Storage, "getItem" | "setItem">, patch: DrumSavePatch, expectedRecording: Recording | null) {

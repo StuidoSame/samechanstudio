@@ -1,10 +1,12 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { gameObject, readGame, updateGame } from "./gameStorage";
+import { useGameStorageStatus } from "./GameStorageNotice";
+import { editGameRaw, gameObject, readGame, updateGame } from "./gameStorage";
 import type { GameLevel } from "./minesEngine";
 import {
   fitMineBoard, MINE_FIT_VIEW, MINE_TOUCH_CELL, MINE_VIEW_SAVE, panMineView,
   projectMineView, revealMineCellInView, validateMineViews, zoomMineView, type MineFit, type MineView,
 } from "./mineViewport";
+import { readGameStorage, transactGameStorage } from "./transactionalGameStorage";
 
 export function useMineBoardView(level: GameLevel) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -12,6 +14,8 @@ export function useMineBoardView(level: GameLevel) {
   const geometry = useRef<MineFit | null>(null);
   const camera = useRef(MINE_FIT_VIEW);
   const lastAttempted = useRef(MINE_FIT_VIEW);
+  const viewGeneration = useRef(0);
+  const { status: storageStatus, setStatus: setStorageStatus } = useGameStorageStatus(MINE_VIEW_SAVE);
   const [showZoom, setShowZoom] = useState(level !== "easy");
   const [zoomPercent, setZoomPercent] = useState(100);
 
@@ -38,20 +42,30 @@ export function useMineBoardView(level: GameLevel) {
   const remember = useCallback(() => {
     // Keep pointer movement on the board transform. Retune the bevel once the zoom settles.
     settleBevel();
-    if (camera.current === lastAttempted.current) return;
-    updateGame(MINE_VIEW_SAVE, validateMineViews, previous => ({ version: 1, levels: { ...previous?.levels, [level]: camera.current } }),
-      (next, source) => gameObject(source) && gameObject(source.levels)
-        ? { ...source, levels: { ...source.levels, [level]: camera.current } }
-        : next);
-    lastAttempted.current = camera.current;
-  }, [level, settleBevel]);
+    const view = camera.current;
+    const previousAttempt = lastAttempted.current;
+    if (view === previousAttempt) return;
+    lastAttempted.current = view;
+    const generation = viewGeneration.current;
+    void transactGameStorage(MINE_VIEW_SAVE, raw => editGameRaw(MINE_VIEW_SAVE, raw, storage =>
+      updateGame(MINE_VIEW_SAVE, validateMineViews, previous => ({ version: 1, levels: { ...previous?.levels, [level]: view } }),
+        (next, source) => gameObject(source) && gameObject(source.levels) ? { ...source, levels: { ...source.levels, [level]: view } } : next, storage),
+    )).then(result => {
+      if (generation !== viewGeneration.current || lastAttempted.current !== view) return;
+      const success = result.status === "committed" && result.value.persisted;
+      if (!success) lastAttempted.current = previousAttempt;
+      setStorageStatus(success ? null : "failed");
+    });
+  }, [level, setStorageStatus, settleBevel]);
 
   useLayoutEffect(() => {
     const frame = viewport.current;
     const grid = board.current;
     if (!frame || !grid) return;
+    const generation = ++viewGeneration.current;
     camera.current = readGame(MINE_VIEW_SAVE, validateMineViews)?.levels[level] ?? MINE_FIT_VIEW;
     lastAttempted.current = camera.current;
+    const initialView = camera.current;
 
     const measure = () => {
       const layout = fitMineBoard(level, frame.clientWidth, frame.clientHeight, window.devicePixelRatio);
@@ -68,15 +82,24 @@ export function useMineBoardView(level: GameLevel) {
     };
 
     measure();
+    void readGameStorage(MINE_VIEW_SAVE).then(result => {
+      if (generation !== viewGeneration.current || camera.current !== initialView) return;
+      if (result.status !== "committed") { setStorageStatus("failed"); return; }
+      const view = editGameRaw(MINE_VIEW_SAVE, result.value, storage => readGame(MINE_VIEW_SAVE, validateMineViews, storage)).value?.levels[level];
+      camera.current = view ?? MINE_FIT_VIEW;
+      lastAttempted.current = camera.current;
+      measure();
+    });
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(frame);
     window.addEventListener("resize", measure);
     return () => {
       remember();
+      viewGeneration.current++;
       observer?.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [level, paint, remember, settleBevel]);
+  }, [level, paint, remember, setStorageStatus, settleBevel]);
 
   const getView = useCallback(() => camera.current, []);
   const adjust = useCallback((next: MineView) => {
@@ -110,5 +133,5 @@ export function useMineBoardView(level: GameLevel) {
     remember();
   }, [adjust, remember]);
 
-  return { viewport, board, zoomPercent, showZoom, getView, pan, pinch, zoom, fit, showCell, remember };
+  return { viewport, board, zoomPercent, showZoom, getView, pan, pinch, zoom, fit, showCell, remember, storageStatus };
 }

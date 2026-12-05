@@ -5,8 +5,8 @@ import test from "node:test";
 import { PlayAudio } from "../app/components/play/audio.ts";
 import { DRUM_INSTRUMENTS, drumSampleUrl } from "../app/components/play/drumSamples.ts";
 import {
-  appendDrumEvent, DRUM_KEYS, DRUM_STORAGE, drumKey, finishDrumRecording, parseDrumSave, persistDrumPatch,
-  planMetronome, RECORDING_LIMIT, RECORDING_MS, tapTempo,
+  appendDrumEvent, DRUM_KEYS, DRUM_STORAGE, drumKey, editDrumRecording, finishDrumRecording, parseDrumSave, persistDrumPatch,
+  planMetronome, readDrumRecordingState, RECORDING_LIMIT, RECORDING_MS, tapTempo,
 } from "../app/components/play/drum/drumModel.ts";
 
 test("drum shortcuts map physical key codes and ignore held, repeat, modifier and IME input", () => {
@@ -73,6 +73,31 @@ test("drum settings merge with the latest take and stale take actions preserve t
   assert.deepEqual(JSON.parse(storage.value), { version: 1, settings: { bpm: 128, master: .7 }, recording: newTake });
   assert.equal(persistDrumPatch(storage, { recording: null }, newTake), true);
   assert.deepEqual(JSON.parse(storage.value), { version: 1, settings: { bpm: 128, master: .7 }, recording: null });
+});
+
+test("drum recording generations protect identical and empty slots across replacements, deletions and retries", () => {
+  const first = { duration: 100, events: [{ instrument: "kick", at: 20, velocity: .8 }] };
+  const second = { duration: 120, events: [{ instrument: "ride", at: 19, velocity: .6 }, { instrument: "snare", at: 19, velocity: .7 }] };
+  const legacy = JSON.stringify({ version: 1, recording: first, settings: { master: .3 } });
+  const expected = readDrumRecordingState(legacy);
+  const identical = { recording: first, expected, revision: "a".repeat(32) };
+  const firstSave = editDrumRecording(legacy, identical);
+  assert.equal(firstSave.value, "saved");
+  assert.deepEqual(editDrumRecording(firstSave.raw, identical), { value: "saved" });
+  assert.deepEqual(editDrumRecording(firstSave.raw, { ...identical, recording: second }), { value: "failed" });
+  assert.deepEqual(editDrumRecording(firstSave.raw, { recording: second, expected, revision: "b".repeat(32) }), { value: "conflict" });
+  const beforeDelete = readDrumRecordingState(firstSave.raw);
+  const deletion = { recording: null, expected: beforeDelete, revision: "c".repeat(32) };
+  const deleted = editDrumRecording(firstSave.raw, deletion);
+  assert.equal(deleted.value, "saved");
+  assert.equal(parseDrumSave(deleted.raw).recording, null);
+  assert.equal(parseDrumSave(deleted.raw).settings.master, .3);
+  const afterDelete = readDrumRecordingState(deleted.raw);
+  const replacement = editDrumRecording(deleted.raw, { recording: second, expected: afterDelete, revision: "d".repeat(32) });
+  assert.equal(replacement.value, "saved");
+  assert.deepEqual(parseDrumSave(replacement.raw).recording, second);
+  assert.deepEqual(editDrumRecording(replacement.raw, deletion), { value: "conflict" });
+  assert.deepEqual(editDrumRecording(deleted.raw, { ...identical, expected: readDrumRecordingState(null) }), { value: "conflict" });
 });
 
 test("drum settings recovery preserves unrelated damaged fields and never overwrites an unknown root", () => {

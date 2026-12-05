@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Keyb
 import { getGameMessages } from "../../../i18n/gameMessages";
 import type { Locale } from "../../../i18n/types";
 import { handleGameDialogKey, isGameKey } from "./gameUI";
+import { GameStorageNotice } from "./GameStorageNotice";
 import { GAME_LEVELS } from "./minesEngine";
 import { rhythmTravel, type Lane } from "./rhythmEngine";
 import { getRhythmRecord, RHYTHM_SPEEDS } from "./rhythmRecords";
@@ -147,7 +148,7 @@ export function Rhythm({ locale, active }: { locale: Locale; active: boolean }) 
   }
   const duration = `${Math.floor(song.duration / 60)}:${String(Math.floor(song.duration % 60)).padStart(2, "0")}`;
   const countText = (count: number) => text.noteCount.replace("{count}", number.format(count));
-  return <article className="arcade-game rhythm-game" data-arcade="rhythm" data-phase={phase} data-level={save.level} data-song={song.id} data-score={score.points} data-combo={score.combo}>
+  return <article className="arcade-game rhythm-game" data-arcade="rhythm" data-phase={phase} data-level={save.level} data-song={song.id} data-score={score.points} data-combo={score.combo} data-save-status={game.storageStatus ?? "ready"}>
     <div className="rhythm-shell" inert={panel ? true : undefined}>
       {!playingView && <header className="rhythm-header"><div className="rhythm-brand"><small>SAME STUDIO ARCADE</small><h2>RHYTHM <span>POP</span></h2></div><div className="rhythm-tools">
         {(["records", "help", "settings"] as const).map(name => <button key={name} type="button" className="rhythm-icon-button" data-rhythm-action={name} aria-label={name === "settings" ? copy.common.settings : text[name]} aria-haspopup="dialog" disabled={phase === "loading"} onClick={event => showPanel(name,event.currentTarget)}><Icon name={name}/></button>)}
@@ -190,11 +191,13 @@ export function Rhythm({ locale, active }: { locale: Locale; active: boolean }) 
         <dl className="rhythm-record-list rhythm-breakdown">{([[text.accuracy,percent.format(result.accuracy / 100)],[text.bestCombo,number.format(result.score.best)],[text.total,number.format(result.total)], ...(["perfect","great","good","miss"] as const).map(kind => [text[kind],number.format(result.score.counts[kind])])] as [string,string][]).map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <div className="rhythm-actions"><button className="arcade-primary" type="button" data-rhythm-action="retry" onClick={() => void game.start()}>{text.retry}</button><button type="button" data-rhythm-action="menu" onClick={showSongSelection}>{text.songSelect}</button></div>
       </div>}
+      {!playingView && !panel && <GameStorageNotice status={game.storageStatus} locale={locale} onRetry={game.retryStorage} />}
     </div>
     {panel && <Dialog title={panel === "settings" ? copy.common.settings : text[panel]} closeLabel={text.close} active={active} close={closePanel}>
       {panel === "help" && <><p>{text.instructions}</p><p>{text.holdHelp}</p><p>{text.holdPolicy}</p><p>{text.emptyInputHelp}</p><p>{text.offsetHelp}</p></>}
       {panel === "records" && <><p>{song.title} · {copy.levels[chart.level]}</p>{record ? <dl className="rhythm-record-list">{([[copy.common.best,number.format(record.points)],[text.accuracy,percent.format(record.accuracy / 100)],[text.bestCombo,number.format(record.combo)],[text.rank,record.grade],[copy.common.played,number.format(record.plays)]] as [string,string][]).map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : <p>{text.noRecord}</p>}{save.legacy && <><h4>{text.legacyRecords}</h4><p>{copy.levels[save.level]} · {copy.common.best} {number.format(save.legacy.records[save.level].points)} · {copy.common.played} {number.format(save.legacy.records[save.level].plays)}</p></>}</>}
       {panel === "settings" && <div className="rhythm-settings-grid">{(["volume","music","hits","speed","offset"] as const).map(name => <label className="rhythm-slider" key={name}><span>{text[name]} <output>{number.format(save.settings[name])}{name === "offset" ? ` ${text.timeUnit}` : name === "speed" ? "×" : "%"}</output></span><input type="range" min={name === "speed" ? RHYTHM_SPEEDS[0] : name === "offset" ? -200 : 0} max={name === "speed" ? RHYTHM_SPEEDS[RHYTHM_SPEEDS.length - 1] : name === "offset" ? 200 : 100} step={name === "speed" ? .25 : name === "offset" ? 5 : 1} value={save.settings[name]} onChange={event => game.updateSettings({ [name]: Number(event.target.value) })}/></label>)}<label><input type="checkbox" checked={save.settings.muted} onChange={event => game.updateSettings({ muted:event.target.checked })}/> {text.mute}</label><label><input type="checkbox" checked={save.settings.guide} onChange={event => game.updateSettings({ guide:event.target.checked })}/> {text.guide}</label><p>{text.offsetHelp}</p></div>}
+      <GameStorageNotice status={game.storageStatus} locale={locale} onRetry={game.retryStorage} />
     </Dialog>}
   </article>;
 }

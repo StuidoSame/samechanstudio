@@ -1,0 +1,15 @@
+.game-storage-notice {
+  min-width: 0;
+  margin: 0;
+  padding: .35em .6em;
+  font-size: .8em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.game-storage-notice button {
+  margin-inline-start: .5em;
+  padding-inline: .55em;
+  min-height: 2.75rem;
+  text-decoration: underline;
+}

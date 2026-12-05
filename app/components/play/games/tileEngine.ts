@@ -1,8 +1,8 @@
-import { gameInt, gameObject, readGame, updateGame } from "./gameStorage.ts";
+import { gameInt, gameObject, readGame, updateGame, type GameStorageAccess } from "./gameStorage.ts";
 
 export type TileDirection = "up" | "down" | "left" | "right";
 export type Tile = { id: number; value: number; cell: number };
-export type TileSave = { version: 1; tiles: Tile[]; nextId: number; score: number; best: number; moves: number; continued: boolean };
+export type TileSave = { version: 1; tiles: Tile[]; nextId: number; score: number; best: number; moves: number; continued: boolean; session?: string };
 export type TileTransition = { state: TileSave; merged: number[]; retired: Tile[]; spawned: number | null };
 export const TILE_SAVE = "same-studio-2048-v1";
 
@@ -97,8 +97,9 @@ export function validateTileSave(value: unknown): TileSave | null {
   if (value.moves === 0 && (tiles.length !== 2 || value.score !== 0 || tiles.some(tile => tile.value > 4))) return null;
   if (value.continued && !tiles.some(tile => tile.value >= 2048)) return null;
   const best = validTileScore(value.best) ? Math.max(value.best, value.score) : value.score;
+  const session = typeof value.session === "string" && /^[a-f\d]{32}$/.test(value.session) ? value.session : undefined;
   return { version: 1, tiles: keepIds ? tiles : tiles.map((tile, index) => ({ ...tile, id: index + 1 })),
-    nextId, score: value.score, best, moves: value.moves, continued: value.continued };
+    nextId, score: value.score, best, moves: value.moves, continued: value.continued, ...(session && { session }) };
 }
 
 function validTileScore(value: unknown): value is number {
@@ -112,29 +113,33 @@ function readTileProgress(value: unknown) {
   return validTileScore(value.best) ? { game: null, best: value.best } : null;
 }
 
-export function loadTileGame(): TileSave {
-  const previous = readGame(TILE_SAVE, readTileProgress);
-  return previous?.game ?? newTileGame(previous?.best);
+export function loadTileGame(storage?: Pick<Storage, "getItem">, initial?: TileSave): TileSave {
+  const previous = readGame(TILE_SAVE, readTileProgress, storage);
+  return previous?.game ?? (initial ? { ...initial, best: Math.max(initial.best, previous?.best ?? 0) } : newTileGame(previous?.best));
 }
 
-export function initializeTileGame(initial: TileSave) {
-  updateGame(TILE_SAVE, readTileProgress, (_, missing) => missing ? initial : null);
+export function initializeTileGame(initial: TileSave, storage: GameStorageAccess) {
+  const result = updateGame(TILE_SAVE, readTileProgress, (_, missing) => missing ? initial : null, undefined, storage);
+  return { state: result.value ?? loadTileGame(storage, initial), persisted: result.persisted };
 }
 
 function sameTileProgress(left: TileSave, right: TileSave) {
-  return left.score === right.score && left.moves === right.moves && left.continued === right.continued
+  return left.session === right.session && left.score === right.score && left.moves === right.moves && left.continued === right.continued
     && left.tiles.length === right.tiles.length
     && left.tiles.every(tile => right.tiles.some(other => tile.cell === other.cell && tile.value === other.value));
 }
 
-export function commitTileGame(current: TileSave, next: TileSave) {
+export function commitTileGame(current: TileSave, next: TileSave, storage: GameStorageAccess) {
+  let conflicted = false;
   let newer: TileSave | undefined;
   const result = updateGame(TILE_SAVE, readTileProgress, latest => {
+    const best = Math.max(next.best, latest?.best ?? 0);
     if (latest?.game && !sameTileProgress(current, latest.game)) {
+      conflicted = true;
       newer = latest.game;
-      return null;
+      return best === latest.game.best ? null : { ...latest.game, best };
     }
-    return { ...next, best: Math.max(next.best, latest?.best ?? 0) };
-  });
-  return { state: newer ?? result.value ?? next, conflicted: newer !== undefined, persisted: result.persisted };
+    return { ...next, best };
+  }, undefined, storage);
+  return { state: result.value ?? newer ?? next, conflicted, persisted: result.persisted };
 }

@@ -4,8 +4,10 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { getGameMessages, type GameMessages } from "../../../i18n/gameMessages";
 import type { Locale } from "../../../i18n/types";
 import { elapsedLabel, handleGameDialogKey, useGameActivity } from "./gameUI";
-import { readGame } from "./gameStorage";
-import { commitMineBoard, GAME_LEVELS, MAX_MINE_TIME, MINE_CONFIG, MINE_SAVE, mineFlag, mineReveal, newMineBoard, newMineSave, selectMineLevel, updateMineSave, validateMineSave, type GameLevel, type MineBoard, type MineSave } from "./minesEngine";
+import { GameStorageNotice, useGameStorageStatus } from "./GameStorageNotice";
+import { editGameRaw, readGame } from "./gameStorage";
+import { commitMineBoard, GAME_LEVELS, initializeMineSave, MAX_MINE_TIME, MINE_CONFIG, MINE_SAVE, mineFlag, mineReveal, newMineBoard, newMineSave, selectMineLevel, updateMineSave, validateMineSave, type GameLevel, type MineBoard, type MineSave } from "./minesEngine";
+import { newGameOperationId, readGameStorage, transactGameStorage } from "./transactionalGameStorage";
 import { MineGrid, type MineAction } from "./MineGrid";
 import { MineIcon, MineSmiley, MineSymbol, type MineFace } from "./MineSymbols";
 import { useMineBoardView } from "./useMineBoardView";
@@ -67,11 +69,21 @@ function MineRecords({ records, initialLevel, copy, locale }: {
   </>;
 }
 
+type MineEdit = { current: MineSave } & (
+  { kind: "board"; next: MineBoard; change: "play" | "reset" | "checkpoint" }
+  | { kind: "level"; level: GameLevel }
+);
+
 export function Minesweeper({ active, locale }: { active: boolean; locale: Locale }) {
   const copy = getGameMessages(locale);
   const [data, setData] = useState(() => readGame(MINE_SAVE, validateMineSave) ?? newMineSave());
   const live = useRef(data);
-  const sessionOnly = useRef(false);
+  const mounted = useRef(false);
+  const ready = useRef(false);
+  const writing = useRef(false);
+  const edits = useRef<MineEdit[]>([]);
+  const conflicts = useRef(new Set<GameLevel>());
+  const { status: storageStatus, setStatus: setStorageStatus } = useGameStorageStatus(MINE_SAVE);
   const [flagMode, setFlagMode] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -88,23 +100,65 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
   const number = useMemo(() => new Intl.NumberFormat(locale, { useGrouping: false }), [locale]);
   const percent = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }), [locale]);
   const numberOfFlags = useMemo(() => board.cells.filter(cell => cell === 1).length, [board.cells]);
-  const { viewport, board: grid, getView, pan, pinch, showCell, remember, zoom, fit, zoomPercent, showZoom } = useMineBoardView(data.level);
+  const { viewport, board: grid, getView, pan, pinch, showCell, remember, zoom, fit, zoomPercent, showZoom, storageStatus: viewStorageStatus } = useMineBoardView(data.level);
   const gridView = useMemo(() => ({ viewport, board: grid, getView, pan, pinch, showCell, remember }), [viewport, grid, getView, pan, pinch, showCell, remember]);
 
   const commit = useCallback((next: MineSave) => {
     live.current = next;
     setData(next);
   }, []);
-  const changeBoard = useCallback((current: MineSave, next: MineBoard, change: "play" | "reset" | "checkpoint") => {
-    if (sessionOnly.current) return { save: updateMineSave(current, next), conflicted: false };
-    const result = commitMineBoard(current, next, change);
-    sessionOnly.current = !result.persisted;
-    if (result.conflicted && change !== "checkpoint" && running.current?.level === next.level) {
-      setClock(null);
-      running.current.start = performance.now() - result.save.boards[next.level].elapsed;
+  useEffect(() => {
+    let active = true;
+    mounted.current = true;
+    setStorageStatus("pending");
+    void transactGameStorage(MINE_SAVE, raw => editGameRaw(MINE_SAVE, raw, storage => initializeMineSave(storage, newGameOperationId))).then(result => {
+      if (!active) return;
+      if (result.status === "committed" && result.value.save) commit(result.value.save);
+      ready.current = true;
+      setStorageStatus(result.status === "committed" && result.value.persisted ? null : "failed");
+    });
+    return () => { active = false; mounted.current = false; };
+  }, [commit, setStorageStatus]);
+
+  const flush = useCallback(async () => {
+    if (writing.current || !edits.current.length) return;
+    writing.current = true;
+    if (mounted.current) setStorageStatus("pending");
+    while (edits.current.length) {
+      const edit = edits.current[0];
+      const operationId = edit.kind === "board" && edit.change === "play" && (edit.next.status === "won" || edit.next.status === "lost")
+        ? edit.next.round : undefined;
+      const result = await transactGameStorage(MINE_SAVE, raw => editGameRaw(MINE_SAVE, raw, storage => edit.kind === "board"
+        ? commitMineBoard(edit.current, edit.next, edit.change, storage)
+        : { ...selectMineLevel(edit.current, edit.level, storage), conflicted: false }), operationId);
+      if (result.status === "failed" || (result.status === "committed" && !result.value.persisted)) {
+        writing.current = false;
+        if (mounted.current) setStorageStatus("failed");
+        return;
+      }
+      edits.current.shift();
+      let records: MineSave["records"] | undefined;
+      if (result.status === "committed") {
+        if (edit.kind === "board") {
+          if (result.value.conflicted) conflicts.current.add(edit.next.level);
+          else conflicts.current.delete(edit.next.level);
+        }
+        records = result.value.save.records;
+      } else {
+        const latest = await readGameStorage(MINE_SAVE);
+        if (latest.status === "committed") records = editGameRaw(MINE_SAVE, latest.value, storage => readGame(MINE_SAVE, validateMineSave, storage)).value?.records;
+      }
+      if (mounted.current && !edits.current.length && records) commit({ ...live.current, records });
     }
-    return result;
-  }, []);
+    writing.current = false;
+    if (mounted.current) setStorageStatus(conflicts.current.size ? "conflict" : null);
+  }, [commit, setStorageStatus]);
+
+  const changeBoard = useCallback((current: MineSave, next: MineBoard, change: "play" | "reset" | "checkpoint") => {
+    commit(updateMineSave(current, next));
+    edits.current.push({ kind: "board", current, next, change });
+    void flush();
+  }, [commit, flush]);
   const snapshot = useCallback((current: MineBoard) => {
     const run = running.current;
     return run?.level === current.level && current.status === "playing"
@@ -117,50 +171,46 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
     const base = live.current.boards[level].elapsed;
     running.current = { level, start: performance.now() - base };
     let lastSave = base;
-    let checkpointEnabled = true;
-    const checkpoint = () => {
+    const checkpoint = (lifecycle = false) => {
+      if (!ready.current || (!lifecycle && edits.current.length) || conflicts.current.has(level)) return;
       const current = live.current;
       const currentBoard = current.boards[level];
       const next = snapshot(currentBoard);
       if (next === currentBoard) return;
       if (next.elapsed === currentBoard.elapsed) return;
-      if (checkpointEnabled) {
-        const result = changeBoard(current, next, "checkpoint");
-        checkpointEnabled = !result.conflicted;
-        live.current = result.save;
-      } else {
-        live.current = { ...current, boards: { ...current.boards, [level]: next } };
-      }
+      changeBoard(current, next, "checkpoint");
     };
     const timer = setInterval(() => {
       const time = snapshot(live.current.boards[level]).elapsed;
       setClock({ level, time });
       if (time - lastSave >= 5000) { lastSave = time; checkpoint(); }
     }, 1000);
-    window.addEventListener("pagehide", checkpoint);
+    const checkpointBeforeHide = () => checkpoint(true);
+    window.addEventListener("pagehide", checkpointBeforeHide);
     return () => {
-      checkpoint();
+      checkpointBeforeHide();
       running.current = null;
       clearInterval(timer);
-      window.removeEventListener("pagehide", checkpoint);
+      window.removeEventListener("pagehide", checkpointBeforeHide);
     };
   }, [changeBoard, confirming, data.level, playable, snapshot, started]);
 
   const act = useCallback((action: MineAction, index: number, pointer = false) => {
-    if ((!playable && !pointer) || panel || document.hidden) return;
+    if (!ready.current || (!playable && !pointer) || panel || document.hidden) return;
     const current = live.current;
     const currentBoard = snapshot(current.boards[current.level]);
     const next = action === "flag" ? mineFlag(currentBoard, index) : mineReveal(currentBoard, index);
     if (next === currentBoard) return;
-    commit(changeBoard(current, next, "play").save);
-  }, [changeBoard, commit, panel, playable, snapshot]);
+    const startedRound = currentBoard.status === "ready" && next.status !== "ready";
+    changeBoard(current, startedRound ? { ...next, round: newGameOperationId() } : next, "play");
+  }, [changeBoard, panel, playable, snapshot]);
 
   function chooseLevel(level: GameLevel) {
+    if (!ready.current) return;
     const current = live.current;
-    if (sessionOnly.current) { commit({ ...current, level }); return; }
-    const result = selectMineLevel(current, level);
-    sessionOnly.current = !result.persisted;
-    commit(result.save);
+    commit({ ...current, level });
+    edits.current.push({ kind: "level", current, level });
+    void flush();
   }
 
   function openPanel(next: Panel, trigger: Pick<HTMLElement, "focus">) {
@@ -187,6 +237,7 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
   }
 
   function reset(trigger: HTMLButtonElement) {
+    if (!ready.current) return;
     const current = live.current;
     const currentBoard = current.boards[current.level];
     if (currentBoard.status === "playing" || (currentBoard.status === "ready" && currentBoard.cells.includes(1))) {
@@ -195,14 +246,14 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
       return;
     }
     setClock(null);
-    commit(changeBoard(current, newMineBoard(current.level), "reset").save);
+    changeBoard(current, { ...newMineBoard(current.level), round: newGameOperationId() }, "reset");
   }
 
   function confirmAction() {
     const current = live.current;
     if (confirm === "reset") {
       setClock(null);
-      commit(changeBoard(current, newMineBoard(current.level), "reset").save);
+      changeBoard(current, { ...newMineBoard(current.level), round: newGameOperationId() }, "reset");
     } else if (confirm) chooseLevel(confirm);
     closePanel();
   }
@@ -213,7 +264,7 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
       : board.status === "lost" ? copy.common.lose : playable ? copy.mines.playing : copy.common.paused;
   const face: MineFace = board.status === "won" || board.status === "lost" ? board.status : pressed ? "surprised" : "smile";
 
-  return <article className="arcade-game mine-game" data-arcade="minesweeper" data-level={data.level} data-state={board.status}>
+  return <article className="arcade-game mine-game" data-arcade="minesweeper" data-level={data.level} data-state={board.status} data-save-state={storageStatus ?? "ready"}>
     <div className="mine-layout" inert={Boolean(panel)}>
       <div className="mine-toolbar">
         <select className="mine-difficulty" aria-label={copy.common.level} value={data.level}
@@ -273,6 +324,7 @@ export function Minesweeper({ active, locale }: { active: boolean; locale: Local
         </button>
       </div>
     </div>
+    <GameStorageNotice status={storageStatus ?? viewStorageStatus} locale={locale} onRetry={!panel && edits.current.length ? () => { void flush(); } : undefined}/>
 
     {panel && <MinePanel panel={panel} closeLabel={copy.mines.close} active={active} onClose={closePanel}
       title={panel === "records" ? copy.mines.records : panel === "help" ? copy.mines.help : confirm === "reset" ? copy.common.newGame : copy.common.level}>

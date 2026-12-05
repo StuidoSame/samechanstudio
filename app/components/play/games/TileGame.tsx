@@ -3,9 +3,12 @@
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { getGameMessages, type GameMessages } from "../../../i18n/gameMessages";
 import type { Locale } from "../../../i18n/types";
+import { GameStorageNotice, useGameStorageStatus } from "./GameStorageNotice";
+import { editGameRaw } from "./gameStorage";
 import { handleGameDialogKey, isGameKey, useGameActivity } from "./gameUI";
-import { commitTileGame, initializeTileGame, loadTileGame, newTileGame, shiftTiles, tileOutcome, type Tile, type TileDirection, type TileSave } from "./tileEngine";
+import { commitTileGame, initializeTileGame, loadTileGame, newTileGame, shiftTiles, TILE_SAVE, tileOutcome, type Tile, type TileDirection, type TileSave } from "./tileEngine";
 import { TILE_MOTION, tileSwipe, tileTransform } from "./tileMotion";
+import { newGameOperationId, transactGameStorage } from "./transactionalGameStorage";
 import { useTileMotion } from "./useTileMotion";
 import "./tile-game.css";
 
@@ -98,9 +101,13 @@ function TileRecords({ state, number, copy, summary = false }: { state: TileSave
 export function TileGame({ active, locale }: { active: boolean; locale: Locale }) {
   const { common, tiles: copy } = getGameMessages(locale);
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const [state, setState] = useState(loadTileGame);
+  const [state, setState] = useState(() => loadTileGame());
   const latest = useRef(state);
-  const sessionOnly = useRef(false);
+  const ready = useRef(false);
+  const mounted = useRef(false);
+  const writing = useRef(false);
+  const queued = useRef<{ before: TileSave; next: TileSave } | null>(null);
+  const { status: storageStatus, setStatus: setStorageStatus } = useGameStorageStatus(TILE_SAVE);
   const [panel, setPanel] = useState<Panel | null>(null);
   const board = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -113,7 +120,23 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   const result = scene.phase === "sliding" ? "playing" : tileOutcome(scene.state);
   const modal = panel ?? (result === "playing" ? null : result);
 
-  useEffect(() => { initializeTileGame(latest.current); }, []);
+  useEffect(() => {
+    let active = true;
+    mounted.current = true;
+    setStorageStatus("pending");
+    const initial = { ...latest.current, session: latest.current.session ?? newGameOperationId() };
+    void transactGameStorage(TILE_SAVE, raw => editGameRaw(TILE_SAVE, raw, storage => initializeTileGame(initial, storage))).then(result => {
+      if (!active) return;
+      if (result.status === "committed") {
+        latest.current = result.value.state;
+        setState(result.value.state);
+        settle(result.value.state);
+      }
+      ready.current = true;
+      setStorageStatus(result.status === "committed" && result.value.persisted ? null : "failed");
+    });
+    return () => { active = false; mounted.current = false; };
+  }, [setStorageStatus, settle]);
   const clearPointer = useCallback(() => {
     const id = pointer.current?.id;
     pointer.current = null;
@@ -138,22 +161,47 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
     }
   }, [clearPointer, modal, playable]);
 
+  async function flush() {
+    if (writing.current || !queued.current) return;
+    writing.current = true;
+    if (mounted.current) setStorageStatus("pending");
+    let conflicted = false;
+    while (queued.current) {
+      const edit = queued.current;
+      queued.current = null;
+      const result = await transactGameStorage(TILE_SAVE, raw => editGameRaw(TILE_SAVE, raw, storage => commitTileGame(edit.before, edit.next, storage)));
+      if (result.status !== "committed" || !result.value.persisted) {
+        queued.current = { before: edit.before, next: latest.current };
+        if (mounted.current) setStorageStatus("failed");
+        writing.current = false;
+        return;
+      }
+      const confirmed = result.value.state;
+      conflicted ||= result.value.conflicted;
+      if (mounted.current && !queued.current && (conflicted || confirmed.best !== latest.current.best)) {
+        latest.current = confirmed;
+        setState(confirmed);
+        settle(confirmed);
+      }
+    }
+    writing.current = false;
+    if (mounted.current) setStorageStatus(conflicted ? "conflict" : null);
+  }
+
   function commit(next: TileSave) {
-    const result = sessionOnly.current ? { state: next, conflicted: false, persisted: false } : commitTileGame(latest.current, next);
-    sessionOnly.current = !result.persisted;
-    latest.current = result.state;
-    setState(result.state);
-    return result;
+    queued.current = { before: queued.current?.before ?? latest.current, next };
+    latest.current = next;
+    setState(next);
+    void flush();
   }
 
   function move(direction: TileDirection) {
-    if (!playable || modal || document.hidden || tileOutcome(latest.current) !== "playing" || full()) return;
+    if (!ready.current || !playable || modal || document.hidden || tileOutcome(latest.current) !== "playing" || full()) return;
     const previous = latest.current;
     const next = shiftTiles(previous, direction);
     if (next.state === previous) return;
-    const { state, conflicted } = commit(next.state);
-    if (conflicted) settle(state);
-    else play(previous, { ...next, state });
+    commit(next.state);
+    play(previous, next);
   }
 
   function key(event: KeyboardEvent<HTMLDivElement>) {
@@ -200,14 +248,16 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   }
 
   function replace(next: TileSave) {
-    settle(commit(next).state);
+    if (!ready.current) return;
+    commit(next);
+    settle(next);
     focusReturn.current = board.current;
     setPanel(null);
     // The board is already interactive when there was no dialog to close.
     board.current?.focus({ preventScroll: true });
   }
 
-  function beginOver() { replace(newTileGame(latest.current.best)); }
+  function beginOver() { replace({ ...newTileGame(latest.current.best), session: newGameOperationId() }); }
 
   const tileValues = new Map(scene.state.tiles.map(tile => [tile.cell, tile.value]));
   const boardText = Array.from({ length: 4 }, (_, row) => Array.from({ length: 4 }, (_, column) => {
@@ -218,8 +268,9 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
   const record = Boolean(feedback && feedback.after.best === feedback.after.score && feedback.after.best > feedback.before.best);
   const close = { label: copy.close, run: () => setPanel(null) };
   const dialogTitle = modal === "records" ? copy.records : modal === "help" ? copy.help : modal === "confirm" ? common.newGame : modal === "won" ? copy.win : copy.lost;
+  const savingNotice = <GameStorageNotice status={storageStatus} locale={locale} onRetry={queued.current ? () => { void flush(); } : undefined}/>;
 
-  return <article className="arcade-game tile-game" data-arcade="game-2048" data-state={status} data-moves={state.moves} data-score={state.score} data-motion={scene.phase} data-pending={pending}>
+  return <article className="arcade-game tile-game" data-arcade="game-2048" data-state={status} data-moves={state.moves} data-score={state.score} data-motion={scene.phase} data-pending={pending} data-save-state={storageStatus ?? "ready"}>
     <div className="tile-layout" inert={Boolean(modal)}>
       <header className="tile-header">
         <div className="tile-heading"><h2>2048</h2><p>{copy.tagline}</p></div>
@@ -249,7 +300,9 @@ export function TileGame({ active, locale }: { active: boolean; locale: Locale }
         <button type="button" data-tile-action="help" className="tile-icon-button" aria-label={copy.help} aria-haspopup="dialog" onClick={event => openPanel("help", event.currentTarget)}><TileIcon name="help"/></button>
       </div>
     </div>
+    {!modal && savingNotice}
     {modal && <TileDialog name={modal} title={dialogTitle} active={active} close={panel ? close : undefined}>
+      {savingNotice}
       {modal === "records" && <TileRecords state={state} number={number} copy={common}/>}
       {modal === "help" && <div className="tile-help"><p>{copy.guidance}</p><p>{copy.goal}</p></div>}
       {modal === "confirm" && <>

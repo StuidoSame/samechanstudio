@@ -1,4 +1,4 @@
-import { gameInt, gameObject, readGame, updateGame } from "./gameStorage.ts";
+import { gameInt, gameObject, readGame, updateGame, type GameStorageAccess } from "./gameStorage.ts";
 import { GAME_LEVELS, type GameLevel } from "./minesEngine.ts";
 import { rhythmGrade, RHYTHM_SCORING_VERSION, type RhythmGrade, type RhythmScore } from "./rhythmEngine.ts";
 import { getRhythmChart, RHYTHM_SONGS, type RhythmChart, type RhythmSongId } from "./rhythmSongs.ts";
@@ -138,15 +138,13 @@ export function loadRhythmPopSave() {
   return readGame(RHYTHM_POP_SAVE, value => validateRhythmPopSave(value, legacy)) ?? newRhythmPopSave(legacy);
 }
 
-export function commitRhythmPopSave(current: RhythmPopSave, update: (latest: RhythmPopSave) => RhythmPopSave) {
-  // Refresh just before writing so another tab's finished game is not lost
-  // when this tab saves a selection or finishes a previously opened run.
+export function commitRhythmPopSave(current: RhythmPopSave, update: (latest: RhythmPopSave) => RhythmPopSave, storage: GameStorageAccess) {
   const result = updateGame(RHYTHM_POP_SAVE, value => validateRhythmPopSave(value, current.legacy), latest => update(latest ?? current),
     (save, source) => {
       if (!gameObject(source)) return save;
       const records = gameObject(source.records) ? source.records : {};
       return { ...source, ...save, legacy: source.legacy ?? save.legacy, records: { ...records, ...save.records } };
-    });
+    }, storage);
   return { save: result.value ?? current, persisted: result.persisted };
 }
 

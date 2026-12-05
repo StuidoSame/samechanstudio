@@ -1,4 +1,4 @@
-import { gameInt, gameObject, updateGame } from "./gameStorage.ts";
+import { gameInt, gameObject, readGame, updateGame, type GameStorageAccess } from "./gameStorage.ts";
 
 export const GAME_LEVELS = ["easy", "normal", "hard", "expert"] as const;
 export type GameLevel = typeof GAME_LEVELS[number];
@@ -18,6 +18,7 @@ export type MineBoard = {
   first: number | null;
   exploded: number | null;
   elapsed: number;
+  round?: string;
 };
 type MineRecord = { wins: number; losses: number; best: number | null };
 export type MineSave = { version: 1; level: GameLevel; boards: Record<GameLevel, MineBoard>; records: Record<GameLevel, MineRecord> };
@@ -100,12 +101,17 @@ export function updateMineSave(saved: MineSave, board: MineBoard): MineSave {
   const previous = saved.boards[board.level];
   const result = { ...saved, boards: { ...saved.boards, [board.level]: board } };
   if ((previous.status === "ready" || previous.status === "playing") && (board.status === "won" || board.status === "lost")) {
-    const record = saved.records[board.level];
-    result.records = { ...saved.records, [board.level]: board.status === "won"
-      ? { ...record, wins: Math.min(MAX_MINE_ROUNDS, record.wins + 1), best: Math.min(record.best ?? board.elapsed, board.elapsed) }
-      : { ...record, losses: Math.min(MAX_MINE_ROUNDS, record.losses + 1) } };
+    result.records = countMineRound(saved, board).records;
   }
   return result;
+}
+
+function countMineRound(saved: MineSave, board: MineBoard): MineSave {
+  const record = saved.records[board.level];
+  const next = board.status === "won"
+    ? { ...record, wins: Math.min(MAX_MINE_ROUNDS, record.wins + 1), best: Math.min(record.best ?? board.elapsed, board.elapsed) }
+    : { ...record, losses: Math.min(MAX_MINE_ROUNDS, record.losses + 1) };
+  return { ...saved, records: { ...saved.records, [board.level]: next } };
 }
 
 function validateBoard(value: unknown, level: GameLevel): MineBoard | null {
@@ -114,10 +120,11 @@ function validateBoard(value: unknown, level: GameLevel): MineBoard | null {
   const { rows, columns, mines } = MINE_CONFIG[level];
   const size = rows * columns;
   const { cells, exploded } = value;
+  const round = typeof value.round === "string" && /^[a-f\d]{32}$/.test(value.round) ? { round: value.round } : {};
   if (!Array.isArray(cells) || cells.length !== size || !cells.every(cell => gameInt(cell, 0, 2))) return null;
   if (value.status === "ready") {
     if (!Array.isArray(value.mines) || value.mines.length || value.first !== null || exploded !== null || (elapsed ?? 0) !== 0 || cells.includes(2)) return null;
-    return { ...newMineBoard(level), cells };
+    return { ...newMineBoard(level), cells, ...round };
   }
   if (value.status !== "playing" && value.status !== "won" && value.status !== "lost") return null;
   if (elapsed === null) return null;
@@ -127,7 +134,7 @@ function validateBoard(value: unknown, level: GameLevel): MineBoard | null {
   if ([value.first, ...neighbors(value.first, level)].some(cell => mineSet.has(cell)) || value.mines.some(mine => cells[mine] === 2)) return null;
   const solved = cells.filter(cell => cell === 2).length === size - mines;
   if ((value.status === "won") !== solved || (value.status === "lost" ? !gameInt(exploded, 0, size - 1) || !mineSet.has(exploded) || cells[exploded] !== 0 : exploded !== null)) return null;
-  return { level, status: value.status, mines: value.mines, counts: mineCounts(level, value.mines), cells, first: value.first, exploded: exploded as number | null, elapsed };
+  return { level, status: value.status, mines: value.mines, counts: mineCounts(level, value.mines), cells, first: value.first, exploded: exploded as number | null, elapsed, ...round };
 }
 
 export function validateMineSave(value: unknown): MineSave | null {
@@ -153,46 +160,74 @@ export function validateMineSave(value: unknown): MineSave | null {
 }
 
 function sameMineProgress(left: MineBoard, right: MineBoard) {
-  return left.status === right.status && left.first === right.first && left.exploded === right.exploded
+  return left.round === right.round && left.status === right.status && left.first === right.first && left.exploded === right.exploded
     && left.cells.every((cell, index) => cell === right.cells[index])
+    && left.mines.length === right.mines.length
     && left.mines.every((mine, index) => mine === right.mines[index]);
 }
 
-export function commitMineBoard(current: MineSave, board: MineBoard, change: "play" | "reset" | "checkpoint") {
+export function initializeMineSave(storage: GameStorageAccess, newRound: () => string) {
+  const additions: Partial<Record<GameLevel, string>> = {};
+  const result = updateGame(MINE_SAVE, validateMineSave, latest => {
+    if (!latest) return null;
+    const boards = { ...latest.boards };
+    for (const level of GAME_LEVELS) {
+      const board = boards[level];
+      if (board.status !== "playing" || board.round) continue;
+      const round = newRound();
+      additions[level] = round;
+      boards[level] = { ...board, round };
+    }
+    return Object.keys(additions).length ? { ...latest, boards } : null;
+  }, (save, source) => {
+    if (!gameObject(source) || !gameObject(source.boards)) return save;
+    const boards = { ...source.boards };
+    for (const level of GAME_LEVELS) {
+      const entry = boards[level];
+      if (additions[level] && gameObject(entry)) boards[level] = { ...entry, round: additions[level] };
+    }
+    return { ...source, boards };
+  }, storage);
+  return { save: result.value ?? readGame(MINE_SAVE, validateMineSave, storage), persisted: result.persisted };
+}
+
+export function commitMineBoard(current: MineSave, board: MineBoard, change: "play" | "reset" | "checkpoint", storage: GameStorageAccess) {
   const { level } = board;
   const local = updateMineSave(current, board);
   let updateRecord = local.records[level] !== current.records[level];
   let conflicted = false;
+  let updateBoard = false;
   const result = updateGame(MINE_SAVE, validateMineSave, latest => {
     if (!latest) return local;
     const previous = latest.boards[level];
     if (!sameMineProgress(current.boards[level], previous)) {
-      // Another tab already advanced this board. An old timer or reveal cannot undo it
-      // or count the same completed round again.
       conflicted = true;
+      // An independent completed round contributes its result without replacing the shared board.
+      if (updateRecord && board.round && board.round !== previous.round) return countMineRound(latest, board);
       return latest;
     }
     if (change === "checkpoint" && board.elapsed <= previous.elapsed) return latest;
     // Resetting a terminal board can remove the only evidence for a recovered record.
     if (change === "reset" && (previous.status === "won" || previous.status === "lost")) updateRecord = true;
     const elapsed = change === "reset" ? board.elapsed : Math.max(previous.elapsed, board.elapsed);
+    updateBoard = true;
     return updateMineSave(latest, { ...board, elapsed });
   }, (save, source) => {
     if (!gameObject(source)) return save;
     const boards = gameObject(source.boards) ? source.boards : {};
     const records = gameObject(source.records) ? source.records : {};
     const previousRecord = gameObject(records[level]) ? records[level] : {};
-    return { ...source, boards: { ...boards, [level]: save.boards[level] },
-      records: updateRecord ? { ...records, [level]: { ...previousRecord, ...save.records[level] } } : source.records };
-  });
-  const save = result.persisted && result.value && !(conflicted && change === "checkpoint")
+    return { ...source, ...(updateBoard && { boards: { ...boards, [level]: save.boards[level] } }),
+      ...(updateRecord && { records: { ...records, [level]: { ...previousRecord, ...save.records[level] } } }) };
+  }, storage);
+  const save = result.persisted && result.value
     ? { ...result.value, level: current.level }
     : local;
   return { save, persisted: result.persisted, conflicted };
 }
 
-export function selectMineLevel(current: MineSave, level: GameLevel) {
+export function selectMineLevel(current: MineSave, level: GameLevel, storage: GameStorageAccess) {
   const result = updateGame(MINE_SAVE, validateMineSave, latest => ({ ...(latest ?? current), level }),
-    (save, source) => gameObject(source) ? { ...source, level } : save);
+    (save, source) => gameObject(source) ? { ...source, level } : save, storage);
   return { save: result.persisted && result.value ? result.value : { ...current, level }, persisted: result.persisted };
 }
