@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-05 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_7_1_PASS`
+
+- 2048·Minesweeper·Rhythm·Drum을 IndexedDB 트랜잭션으로 저장한다. 기존 기록을 처음 접근할 때 복원하며, 완료 ID로 중복을 막고 충돌 시 확정 보드·녹음을 보호한다. [Phase 7.1 보고서](FINAL_STABILIZATION_PHASE_7_1.md).
+- Edge·Firefox·Windows WebKit에서 게임별 100쌍씩 총 1,200쌍의 겹친 저장을 확인했다. 저장 정책 위반 0건, 위젯 동시 저장 회귀 0건. 생산 설정 빌드, 단위 340/340, SSR 32/32 통과. [로컬 미리보기](http://127.0.0.1:3022/).
+- 실제 macOS·물리 모바일·스크린 리더 검증이 남아 있다. 운영 `PRODUCTION_RELEASE_BLOCKED`, Phase 8 승인 대기. [최신 기기 인수인계](PHASE_7_MAC_HANDOFF.md#phase-71-저장-검증-추가).
+
 2026-12-03 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_7_PARTIAL`
 
 - 창 크기 조절 도중 최소화할 때 Genie가 화면에 보이는 경계에서 시작하도록 수정했다. 위젯 위치는 시계·달력과 레이아웃별로 독립 기록한다. 기존 위치 데이터는 복구에 계속 사용한다. [Phase 7 보고서](FINAL_STABILIZATION_PHASE_7.md).

@@ -8,8 +8,8 @@
 
 ## Phase 7 — 잔여 통합 QA
 
-1. 같은 프로필의 두 탭·창에서 2048·Minesweeper·Rhythm·Drum의 복합 저장을 보존할 설계를 검증한다. 실제 브라우저가 같은 값을 읽는 겹침과 앱 실행 경로의 회귀를 모두 확인한다. [동시 저장 재현과 범위](FINAL_STABILIZATION_PHASE_7.md#d-이전-단계-잔여-항목).
-2. Windows에서 확인한 후보와 같은 소스로 실제 macOS Safari·Chrome·Firefox, iPhone·Android·태블릿·폴더블, Narrator·VoiceOver·TalkBack을 검증한다. 실제 터치·회전·소프트 키보드·발화·스피커 결과를 별도로 기록한다. [기기와 macOS 인수인계](PHASE_7_MAC_HANDOFF.md).
+1. Phase 7.1의 로컬 동시 저장 수정은 완료했다. 실제 macOS Safari와 물리 iOS·Android에서 기존 데이터 가져오기, 두 탭 저장, 닫기·재실행 복원을 확인한다. [Phase 7.1 보고서](FINAL_STABILIZATION_PHASE_7_1.md) · [저장 검증 절차](PHASE_7_MAC_HANDOFF.md#phase-71-저장-검증-추가).
+2. 같은 제품 소스로 실제 macOS Chrome·Firefox, iPhone·Android·태블릿·폴더블, Narrator·VoiceOver·TalkBack 검증을 진행한다. 실제 터치·회전·소프트 키보드·발화·스피커 결과를 별도로 기록한다. [기기와 macOS 인수인계](PHASE_7_MAC_HANDOFF.md).
 
 ## Phase 8 — SEO 및 운영 URL · 승인 대기
 

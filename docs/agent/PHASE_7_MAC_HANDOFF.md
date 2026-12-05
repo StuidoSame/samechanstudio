@@ -65,3 +65,22 @@ Windows 기준 화면은 `outputs/stabilization-phase7/` 아래의 창·위젯·
 - 지뢰찾기 매우 어려움의 36×24 타일, 탭·Long Press·핀치·확대 후 같은 타일의 재입력을 확인한다. 2048 스와이프·빠른 역방향·회전 및 중간 새로고침을 검증한다. Drum과 Rhythm은 실제 멀티터치와 음성을 확인한다.
 - macOS·iPhone VoiceOver, Android TalkBack에서 메뉴바·Dock·창 제목과 컨트롤·Contact 오류·문서 읽기·Dialogs·게임 설정·결과의 실제 발화와 다음 포커스 위치를 기록한다. Windows에 검증자가 있다면 같은 체크리스트를 Narrator에 적용한다. 브라우저 접근성 트리 검사와 실제 발화 결과를 각각 기록한다.
 - 물리 모바일에 동일 빌드를 제공하려면 장치와 네트워크 접근 범위를 확인한다. 루프백 미리보기의 외부 공개와 방화벽 변경에는 별도 승인이 필요하다.
+
+## Phase 7.1 저장 검증 추가
+
+2026-12-05 KST. 최종 보고서가 들어간 HEAD에서 빌드한다. 검증한 제품 소스 커밋은 `6a6525a2a8e12fd3e5a3310e93e54d41a3f38729`이며 `package-lock.json` SHA-256은 `8a51fe9571d04d3f3a8074a9870b70d92a98d5aec9f0db1c5d4b4cad7ee846bd`다. Node `24.14.1`, npm `11.11.0`, Vinext `0.0.50`, Wrangler `4.92.0`에서 검증했다. `npm ci`와 `npm run build`를 실행한 뒤 포트 `3022`로 미리보기를 시작한다. [로컬 실행 절차](#동일-소스에서-시작).
+
+Windows Edge `158.0.4370.45`·Firefox `161.0.1`·Windows WebKit `27.2`에서 실제 두 탭의 IndexedDB 쓰기와 브라우저 재실행을 검증했다. 아래 자동 검사는 설치된 WebKit 러너를 사용한다. 실제 Safari와 물리 iOS·Android에서는 표의 조작을 반복한다. 저장소를 차단한 환경은 화면의 저장 안내와 기존 확정 데이터 보존을 확인한다. 이전 `localStorage` 값은 최초 접근에 가져오며, 이후 구버전 탭 쓰기는 격리된다. 테스트에는 만든 데이터와 별도 프로필을 사용한다. [Phase 7.1 보고서](FINAL_STABILIZATION_PHASE_7_1.md).
+
+```sh
+node scripts/verify-transactional-game-storage-browser.mjs --engine webkit --game-models --rounds 100 --reopen-profile
+node scripts/verify-concurrent-game-windows.mjs --engine webkit --url http://127.0.0.1:3022
+```
+
+| 실기기 조작 | 확인할 결과 |
+| --- | --- |
+| macOS Safari의 동일 프로필·Origin 두 탭 또는 두 창에서 2048 보드, 두 Minesweeper 라운드, 같은 결과 재시도, 서로 다른 Rhythm 곡, Drum 설정과 녹음 교체·삭제를 겹쳐 실행 | 한 개의 확정 보드, 유효한 최고 기록, 독립 완료 기록과 설정 필드가 남는다. 동일 실행은 한 번만 집계하고 녹음 충돌 안내가 나타난다. 두 탭 재로드와 Safari 재실행 후에도 확정 데이터가 보인다. |
+| iOS Safari·Android Chrome에서 기존 버전 합성 저장을 사용해 첫 실행하고, 탭 전환·백그라운드·회전 뒤 복원 또는 브라우저 재실행 | 로케일의 안내, 기존 데이터 보존, 확정된 최신 보드·기록·녹음 복원을 확인한다. 이전 탭의 쓰기는 기존 키에 남으며 최신 게임 상태는 새 저장에서 복원된다. |
+| VoiceOver·TalkBack·Narrator에서 저장 실패 안내와 재시도 조작 | 안내가 전달되고 게임 조작 포커스가 유지되는지 확인한다. 2048의 종료 대화상자에서도 저장 재시도 버튼으로 이동할 수 있다. |
+
+실제 macOS Safari·Chrome·Firefox, 물리 모바일 브라우저와 실제 스크린 리더는 `NOT_TESTED`다.
