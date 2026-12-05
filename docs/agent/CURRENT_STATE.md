@@ -2,9 +2,9 @@
 
 2026-12-05 KST · `WEBSITE_PHASE_9A_USER_ACTION_REQUIRED` · `PRODUCTION_RELEASE_BLOCKED`
 
-- Vite 보안 권고를 공식 수정판 `8.1.7`로 반영했다. 동결 검증 후보 `e91b0ca`의 격리 설치·생산 빌드·Wrangler dry run 통과. Worker `2,606.46 KiB` 비압축, 정적 배포 대상 639파일. 운영 앱이나 인증 설정 변경은 없다. [Phase 9A 보고서](FINAL_STABILIZATION_PHASE_9A.md) · [후보 미리보기](http://127.0.0.1:3027/).
-- 후보 SSR·Contact 단위 42/42, Contact 브라우저 5/5, 공개 URL·SEO 9/9. 운영 공개 Contact에서는 보호가 관찰됐으며 일부 정적 URL은 HTTP 200, 활성 Worker와 서버 패치 출처는 미확인이다.
-- 운영 Dashboard 증거, 정적 경로 HTTPS, 음원 권리 또는 제외 승인, 개인정보 고지, 실기기와 데이터 복구 정책 승인이 남아 있다. Phase 9B는 별도 승인 대기다. [통합 차단 목록](FINAL_STABILIZATION_PHASE_9A.md#운영-확인과-통합-차단-목록).
+- Watch Pad MP3 3개 공개 제외 승인 반영으로 검증 후보가 `9c3eee3`으로 바뀌었다. Vite `8.1.7`을 재사용한 생산 빌드·dry run 통과. 정적 배포 대상 636파일, Watch·Drum·Rhythm GET/HEAD 12/12. [Phase 9A 최신 기록](FINAL_STABILIZATION_PHASE_9A.md#배포-차단-후속--최신-기록) · [후보 미리보기](http://127.0.0.1:3028/).
+- 기존 SSR·Contact 단위 42/42, Contact 브라우저 5/5, 공개 URL·SEO 9/9와 운영 Contact 공개 표본을 재사용했다. 일부 운영 정적 URL은 HTTP 200이다. Wrangler는 미인증이며 활성 Worker와 서버 패치 출처는 미확인이다.
+- 개인정보 고지에는 운영 정책 사실과 공개 승인이 필요하다. Mac용 후보와 로컬 번들을 준비했다. 실제 기기, 데이터 복구, 운영 설정 및 최종 배포 승인은 대기 중이다. [남은 승인](FINAL_STABILIZATION_PHASE_9A.md#운영자-인증-및-남은-승인) · [후보 전달](PHASE_7_MAC_HANDOFF.md#phase-9a-후보-전달).
 
 2026-12-05 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_8_PASS`
 

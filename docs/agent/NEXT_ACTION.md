@@ -2,9 +2,9 @@
 
 ## Phase 9A 사용자 확인 및 Phase 9B 승인 대기
 
-1. Dashboard에서 `samestudio.kr`을 연결한 Worker와 환경, 활성 버전 ID·비율·시각, 배포 SHA 또는 빌드 기록, Cloudflare Builds 자동 트리거·운영 브랜치를 확인한다. Wrangler는 인증되지 않았으며 운영 공개 Contact 보호와 정적 HTTP 잔여 경로는 Phase 9A에서 관찰했다. [운영 증거 및 인증 안내](FINAL_STABILIZATION_PHASE_9A.md#운영-확인과-통합-차단-목록).
-2. Watch Pad의 권리 증빙 또는 원본 보존형 공개 제외안을 결정한다. 실제 로그·메일 처리 정책을 확인하고 [다섯 언어 개인정보 고지](WEBSITE_PRIVACY_NOTICE_DRAFT.md#공개-승인-항목)의 공개를 승인한다. 정적 HTTPS 전환, 개발 Moderate 7행과 호환 복구 기준을 검토한다.
-3. 아래 실제 기기 QA를 완료한다. 승인으로 소스가 바뀌면 새 후보 SHA·빌드·dry run을 확정한다. 최종 SHA, push의 자동 배포 영향과 Cloudflare 반영에 승인받은 다음 Phase 9B를 진행한다. [후보 증거](FINAL_STABILIZATION_PHASE_9A.md#동결한-검증-후보와-배포-dry-run) · [실행 순서](FINAL_STABILIZATION_PHASE_9A.md#indexeddb-롤백과-phase-9b-계획).
+1. Wrangler 브라우저 인증을 직접 완료하거나 Dashboard에서 `samestudio.kr`의 Worker·환경, 전체 활성 버전, 트래픽·배포 시각·SHA, Cloudflare Builds와 실제 HTTPS·로그 설정 증거를 확인한다. [인증 및 승인표](FINAL_STABILIZATION_PHASE_9A.md#운영자-인증-및-남은-승인).
+2. 실제 Cloudflare 로그·문의 메일 정책을 확인하고 [다섯 언어 개인정보 고지](WEBSITE_PRIVACY_NOTICE_DRAFT.md#공개-승인-항목)의 공개를 승인한다. Watch Pad 세 경로는 승인에 따라 `9c3eee3` 후보에서 제외했다. 운영 배포 뒤 직접 URL과 이전 캐시를 확인한다.
+3. [Mac 후보 전달](PHASE_7_MAC_HANDOFF.md#phase-9a-후보-전달) 후 아래 실제 기기 QA를 완료하고, 정적 HTTPS 및 IndexedDB 호환 복구 기준을 승인한다. 추가 승인으로 소스가 바뀌면 새 후보 SHA·빌드·dry run을 확정한다. push의 자동 배포 영향과 Cloudflare 반영에 대한 최종 승인 전까지 Phase 9B는 대기한다. [실행 순서](FINAL_STABILIZATION_PHASE_9A.md#indexeddb-롤백과-phase-9b-계획).
 
 ## Phase 7 — 잔여 통합 QA
 

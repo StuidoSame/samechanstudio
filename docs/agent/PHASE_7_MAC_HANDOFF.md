@@ -2,7 +2,36 @@
 
 macOS Safari·Chrome·Firefox, 물리 iPhone·Android·태블릿·폴더블, VoiceOver·TalkBack은 `NOT_TESTED`다. Windows WebKit 27.2와 CSS 뷰포트·터치 에뮬레이션의 결과는 [Phase 7 보고서](FINAL_STABILIZATION_PHASE_7.md)에 있다.
 
-2026-12-05 Phase 9A 기준으로 앞으로의 실기기 확인은 후보 `e91b0ca9f896149f97b711d89ef47a6fa5d65182`와 해당 lockfile로 빌드한다. 이 커밋은 로컬 브랜치에 있으며 기기 전달 방식에는 별도 승인이 필요하다. 아래 과거 Phase별 버전과 SHA는 비교용이다. [최신 후보·빌드 정체성](FINAL_STABILIZATION_PHASE_9A.md#동결한-검증-후보와-배포-dry-run) · [실기기 체크리스트](#phase-72-실기기-확인-대기).
+2026-12-05 이후 실기기 확인은 [Phase 9A 후보 전달](#phase-9a-후보-전달)의 버전과 잠금 파일을 기준으로 한다. 아래 과거 Phase별 버전과 SHA는 비교용이다. [최신 후보·빌드 정체성](FINAL_STABILIZATION_PHASE_9A.md#배포-차단-후속--최신-기록) · [실기기 체크리스트](#phase-72-실기기-확인-대기).
+
+## Phase 9A 후보 전달
+
+후보 SHA `9c3eee3a5ed6caf9b335614119995efa9e9e4736`, 선행 SHA `0597d502f7fde99032f9dad809ea82e1905061f1`, 잠금 파일 SHA-256 `e617c784d631d70c9d670c66e49f7e4900c95290156efe6bb64baffdc52f14ca`. `same-studio-9c3eee3.bundle`은 로컬 검증용 증분 번들이다. 이 번들은 선행 SHA를 이미 보유한 저장소가 필요하다. 추적 소스와 문서의 증분을 담고 있으며, 로컬 인증 파일·`node_modules`·사용자 프로필·운영 데이터를 전송 대상에 넣지 않는다. 세 Watch MP3의 객체는 선행 커밋과 같아서 증분에는 없으며, 수신 저장소의 소스 원본은 그대로 둔다. 승인된 기기와 전달 경로를 사용할 때 번들만 복사한다. [Git bundle](https://git-scm.com/docs/git-bundle).
+
+Mac에서 기존 저장소를 열고 `QA_BUNDLE`을 복사한 파일의 실제 경로로 설정한다. 선행 커밋이 없으면 공식 `origin`에서 기준 이력을 먼저 가져온다. 현재 작업과 분리된 새 작업 폴더를 쓴다.
+
+번들 크기는 `218,641 B`, SHA-256은 `05ef81540c14f41cbe58da589b02d7a75c9ef29415f6d13de22ac56b226b0f39`다. 선행 SHA만 넣은 별도 수신 저장소에서 `git bundle verify`와 가져오기를 마쳤고, 복원한 커밋·트리·잠금 파일 해시가 후보와 일치했다. 증거는 `outputs/final-release-closure/bundle-evidence.json`에 있다.
+
+```sh
+QA_BUNDLE="$HOME/Downloads/same-studio-9c3eee3.bundle"
+shasum -a 256 "$QA_BUNDLE"
+git cat-file -e '0597d502f7fde99032f9dad809ea82e1905061f1^{commit}'
+git bundle verify "$QA_BUNDLE"
+git fetch --no-tags "$QA_BUNDLE" refs/heads/qa-candidate:refs/heads/codex/qa-9c3eee3
+git worktree add --detach ../same-studio-device-qa 9c3eee3a5ed6caf9b335614119995efa9e9e4736
+cd ../same-studio-device-qa
+git rev-parse HEAD
+shasum -a 256 package-lock.json
+npm ci --ignore-scripts
+node -p "require('./node_modules/vite/package.json').version"
+node -p "require('./node_modules/next/package.json').version"
+node -p "require('./node_modules/react-server-dom-webpack/package.json').version"
+node -p "require('./node_modules/@vitejs/plugin-rsc/dist/vendor/react-server-dom/package.json').version"
+npm run build
+node scripts/with-wrangler.mjs vite preview --host 127.0.0.1 --port 3028 --strictPort
+```
+
+비교 기준은 Node `24.14.1`, npm `11.11.0`, Vite `8.1.7`, Next `16.5.0`, 직접 RSC `19.2.9`, 내장 RSC `19.3.1`이다. Safari·Chrome·Firefox, iPhone·Android, VoiceOver·TalkBack과 실제 Drum·Rhythm 소리를 [실기기 체크리스트](#phase-72-실기기-확인-대기)로 확인한다. Windows 자동화는 기존 결과를 참고한다. 휴대폰에서 Mac 미리보기가 필요할 경우에는 승인된 신뢰 네트워크와 HTTPS Origin을 별도로 정한다. 이 테스트는 합성 기록으로 진행하며 프로필이나 운영 기록을 복사하지 않는다.
 
 ## 동일 소스에서 시작
 

@@ -2,13 +2,46 @@
 
 2026-12-05 KST · `WEBSITE_PHASE_9A_USER_ACTION_REQUIRED` · `PRODUCTION_RELEASE_BLOCKED`
 
-## 기준과 이번 변경
+## 배포 차단 후속 · 최신 기록
+
+Watch Pad MP3 3개에 대한 웹사이트 공개 제외 승인을 받았다. 검증 후보는 `9c3eee3a5ed6caf9b335614119995efa9e9e4736`이다. 잠금 파일 SHA-256은 `e617c784d631d70c9d670c66e49f7e4900c95290156efe6bb64baffdc52f14ca`이고, 앱 소스 변경은 `public/.assetsignore`의 경로 3줄이다. 워크스페이스의 Vite `8.0.13`은 그대로 두고, 이전 격리 설치의 Vite `8.1.7`, Next `16.5.0`, 직접 RSC `19.2.9`, Vite RSC 플러그인에 포함된 별도 RSC `19.3.1`을 대조해 재사용했다. [검증 후보 미리보기](http://127.0.0.1:3028/).
+
+새 생산 빌드와 Wrangler dry run이 통과했다. 빌드 매니페스트 SHA-256은 `117307445624aa2d2a5168787691d3121e2c78da84d7e92710f4d97f40cc4a2b`다. Worker는 비압축 `2,613.85 KiB`·gzip `630.85 KiB`, 정적 배포 대상은 636개·`899,060,822 B`다. 같은 빌드에 이전 규칙과 승인된 규칙을 적용한 결과, 세 Watch 경로만 제외됐다. 로컬 GET·HEAD 12/12에서 세 파일은 308 뒤 404, Drum·Rhythm 런타임 제어 파일 3개는 200을 확인했다. Drum 자산 20개의 해시, 세 원본 MP3와 Git 이력은 그대로 유지했다. `WatchGroup`은 운영 진입점에서 참조되지 않아 UI 변경이 필요 없었다. 기존 운영 URL·캐시는 승인된 배포 후 별도로 확인한다. 증거는 `outputs/final-release-closure/`의 `build-evidence.json`, `build-manifest.json`, `dry-run/cli.log`, `watch/runtime-http-check.json`이다. [Cloudflare 자산 제외 규칙](https://developers.cloudflare.com/workers/static-assets/binding/#ignoring-assets).
+
+### 운영자 인증 및 남은 승인
+
+Wrangler `4.92.0`은 미인증 상태다. 터미널에서 저장소 루트 기준으로 아래 두 줄을 실행하고, 브라우저에서 운영 계정을 선택한 뒤 표시되는 권한을 검토하고 동의한다. 인증 완료 여부만 공유한다. 토큰·비밀번호·OAuth 링크와 콜백 내용은 로컬에 둔다. 이 버전의 OAuth 범위는 Worker 조회 전용 권한을 제공하지 않으므로 조회만 필요한 운영자는 Dashboard의 읽기 전용 권한으로 자료를 확인할 수 있다. [Wrangler 로그인](https://developers.cloudflare.com/workers/wrangler/commands/general/#login) · [Workers 읽기 권한](https://developers.cloudflare.com/workers/authorization/workers/).
+
+```powershell
+Set-Location outputs/stabilization-phase9a/release-preview
+node scripts/with-wrangler.mjs wrangler login
+```
+
+| 항목 | 현재 상태 | 필요한 사용자 행동 | 해결 조건과 이후 작업 | 배포 차단 |
+| --- | --- | --- | --- | --- |
+| 운영 Worker·버전·GitHub 자동 배포 | `USER_ACTION_REQUIRED` · CLI 미인증. 운영 Worker·서버 Next/RSC·배포 SHA 미확인. 공개 Contact 보호는 Phase 9A 증거를 재사용한다. | Wrangler 인증을 완료하거나 Dashboard에서 `samestudio.kr`의 Worker·환경, 전체 활성 Version ID·트래픽·시각, 연결 SHA 또는 빌드 기록 및 자동 트리거·운영 브랜치를 제공한다. | 관리 증거가 있으면 해당 운영 대상만 읽기 전용으로 대조하고 서버 패치 근거를 확인할 수 있다. | 예 |
+| HTTPS·Observability | `PRODUCTION_ACTION_REQUIRED` · HTML은 HTTPS 전환, 일부 정적 URL은 HTTP 200. 실제 운영 로그 설정은 미확인이다. | Dashboard의 도메인 연결·HTTPS/TLS·규칙 순서·Observability 증거를 제공한다. 확인 후 필요한 정책 변경을 별도로 승인한다. | 관리 설정과 기존 공개 응답을 검토한다. 필요한 운영 수정은 별도 승인에 따라 진행하고 직접 URL로 확인한다. | 예 |
+| Watch Pad 음원 | `LOCAL_RESOLVED` · 공개 제외 승인, 후보의 세 경로 제외 및 직접 URL 검증 완료. | 공개 제외 승인 완료. | 승인된 운영 반영 후 이전 버전·직접 URL·캐시 재노출 여부를 확인한다. | 해소 |
+| 개인정보 고지 | `USER_ACTION_REQUIRED` · 정책 사실과 문안의 공개 승인 대기. 다섯 언어 초안에 로컬 저장 구조를 반영했다. | 실제 Workers 로그 수집·보관·내보내기, 문의 메일 접근·보관·삭제, 운영 주체·시행일을 확인하고 문안 공개를 승인한다. | 확인된 사실로 다섯 문안을 정리한 뒤 승인된 문안을 Studio 웹 고지에 반영하고 검증한다. | 예 |
+| Mac·모바일·스크린 리더·청취 | `NOT_TESTED` · 번들 복원과 후보·잠금 파일 대조 완료. | 전달 방식을 정하고 실제 기기와 청취·보조 기술 결과를 제공한다. | [번들](PHASE_7_MAC_HANDOFF.md#phase-9a-후보-전달)의 동일 후보로 물리 기기 잔여 항목을 확인할 수 있다. | 예 |
+| IndexedDB 복구 | `USER_ACTION_REQUIRED` · 구버전과 신규 IndexedDB 기록은 별도로 유지된다. | 최신 저장 구조와 보안 패치를 유지하는 복구 기준을 승인한다. | 동일 Origin·프로필과 두 저장소를 보존한다. 호환 버전이 확인되면 해당 버전으로, 그렇지 않으면 fix-forward로 복구한다. | 예 |
+| 개발 의존성의 잔여 위험·최종 배포 | `USER_ACTION_REQUIRED` · 기존 감사의 운영 0건 및 전체 High·Critical 0건을 재사용한다. 개발용 Moderate 7행은 승인 대기다. | 잔여 위험의 수용 조건과 최종 SHA, 자동 배포가 연결된 경우 push의 효과까지 명시적으로 승인한다. | 선행 차단을 해결하고 최종 환경과 산출물을 대조한 뒤 승인된 실행 경로를 확정한다. | 예 |
+
+Phase 0–9A 전체 검사와 공개 운영 검사를 반복하지 않았다. Push·Cloudflare 운영 설정 변경·배포·소스 외부 전송 0회. Phase 9B는 승인 대기다. 원격을 fetch한 뒤 변경 수신이 필요한 커밋이 없어서 기존 로컬 이력을 유지했다.
+
+### 최종 배포 환경 확인 절차
+
+1. 승인으로 제품 소스가 바뀌면 먼저 새 후보를 확정한다. 최종 배포 환경의 별도 작업 폴더에서 `git rev-parse HEAD`와 `package-lock.json` SHA-256을 후보 기록과 대조한다. PowerShell은 `Get-FileHash -Algorithm SHA256 package-lock.json`, macOS는 `shasum -a 256 package-lock.json`을 쓴다.
+2. 승인된 후보의 잠금 파일로 `npm ci --ignore-scripts`를 실행한다. [Mac 전달 절차](PHASE_7_MAC_HANDOFF.md#phase-9a-후보-전달)의 명령으로 실제 Vite·Next·직접 RSC·내장 RSC를 읽고 `@vitejs/plugin-rsc`가 `0.5.38`인지 확인한다. 내장 RSC는 잠금 파일의 무결성 값으로 검증한 플러그인 배포본에서 재현한다. [내장 RSC 수정 근거](FINAL_STABILIZATION_PHASE_4_1.md).
+3. `npm run build` 후 운영 자격이 없는 격리 셸에서 `node scripts/with-wrangler.mjs wrangler deploy --config dist/server/wrangler.json --dry-run --outdir <local-directory>`를 실행한다. 생성 설정의 Worker 진입점과 정적 자산 디렉터리를 확인하고, Worker 크기·정적 자산 목록과 해시·Watch 세 경로 제외를 기록한다. 해시가 다르면 빌드 입력과 산출물 차이를 확인한 뒤 최종 승인을 요청한다.
+
+## 최초 Phase 9A 기준과 변경
 
 `samechanstudio` 저장소의 `main`에서 시작했다. 시작 HEAD `860bd81b5741a7a69f57b6b9578330ab2b8183c9`, fetch 후 `origin/main` `0597d502f7fde99032f9dad809ea82e1905061f1`, 앞섬 10·뒤처짐 0, 작업 트리는 깨끗했다. pull로 적용할 원격 커밋이 없었다. 이전 안정화 커밋을 보존했다. Git push·Cloudflare 운영 변경·배포·검색 도구 변경 0회. [Phase 8 검증](FINAL_STABILIZATION_PHASE_8.md).
 
 이번 재감사에서 확인한 Vite 개발 서버 권고 `GHSA-p4f5-76q4-ffq7`의 수정 버전 `8.1.7`로 직접 고정값을 올렸다. 변경은 `package.json`과 `package-lock.json`이며 Rolldown `1.1.8`을 유지한다. 이 권고의 대상은 네트워크에 노출된 Vite 개발 서버다. 운영 Worker 영향은 확인된 서버 버전과 실행 경로로 별도 판단한다. 새 잠금 파일을 정리한 뒤 공식 게시 권고도 별도로 대조했다. [Vite 권고](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7) · [공식 수정판](https://github.com/vitejs/vite/releases/tag/v8.1.7).
 
-## 동결한 검증 후보와 배포 dry run
+## 최초 동결 후보와 배포 dry run
 
 | 항목 | 실측 |
 | --- | --- |
@@ -30,7 +63,7 @@
 
 근거는 `outputs/stabilization-phase9a/`의 `source-hashes.json`, `candidate-build.log`, `build-manifest.json`, `candidate-build-evidence.json`, `candidate-dry-run/cli.log`, `candidate-audit/summary.json`, `candidate-ssr-contact.log`, `contact-browser.json`, `candidate-public-edge.json`, `candidate-performance/report.json`에 있다. 운영 준비 검토는 GPT-6.2 Sol High와 독립 GPT-6.2 Sol Extra High, 추가 보조 기술 확인은 GPT-6.1 Terra Medium 역할로 진행했다. RTK `1.3.0` 및 Graft를 사용했으며 확인된 조회 절감 추정은 약 2,739 토큰이다. 관리 세션의 실제 추론 수준·Fast Mode 관측은 `UNKNOWN`이다. 신규 로컬 커밋은 의존성 패치와 이 보고서 두 개다. 최종 문서 커밋 SHA와 작업 트리는 `git log -1 --format=%H -- docs/agent/FINAL_STABILIZATION_PHASE_9A.md`와 `git status -sb`로 확인한다.
 
-## 운영 확인과 통합 차단 목록
+## 최초 Phase 9A 운영 확인 근거
 
 | 항목 | 상태와 이번 증거 | 필요한 확인·승인 |
 | --- | --- | --- |
