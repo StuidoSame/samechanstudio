@@ -84,3 +84,17 @@ node scripts/verify-concurrent-game-windows.mjs --engine webkit --url http://127
 | VoiceOver·TalkBack·Narrator에서 저장 실패 안내와 재시도 조작 | 안내가 전달되고 게임 조작 포커스가 유지되는지 확인한다. 2048의 종료 대화상자에서도 저장 재시도 버튼으로 이동할 수 있다. |
 
 실제 macOS Safari·Chrome·Firefox, 물리 모바일 브라우저와 실제 스크린 리더는 `NOT_TESTED`다.
+
+## Phase 7.2 실기기 확인 대기
+
+Phase 7.2의 검증 대상 HEAD `fa152dc687ebd4c7543c90ef893bc7f45d171a89`의 제품 파일과 잠금 파일로 각 환경에서 `npm ci`, `npm run build`, `node scripts/with-wrangler.mjs vite preview --host 127.0.0.1 --port 3022 --strictPort`를 실행한다. 이번에는 보고·인수인계만 바뀌었다. 이 소스는 Windows 로컬 `main`에 있다. Mac의 소스가 다르면 승인된 소스 전달 또는 승인받은 신뢰할 수 있는 로컬 네트워크를 사용한다. 별도 기기의 `127.0.0.1`은 그 기기 자체를 가리킨다. 실제 모바일 공유 시 사용할 HTTPS Origin, 동일 프로필 조건, 운영 HTTPS와 다른 제한을 기록한다. 로컬 인터넷 공개와 방화벽 변경은 별도 승인 사항이다.
+
+| 확인 환경 | 실제 사용자 조작과 예상 결과 |
+| --- | --- |
+| Mac Safari·Chrome·Firefox | `ko`, 1440×900 CSS px, 100% 확대에서 DPR·모션·라이트/다크 상태를 기록한다. 대표 창과 정책, 실제 타이핑·Dock 확대·Genie를 정상 속도로 확인한다. Resize 중 최소화가 현재 화면 경계에서 시작하고 복원 뒤 크기·포커스를 유지해야 한다. 키보드·IME·화살표·Escape·닫기 복귀를 확인한다. |
+| Mac 실제 오디오 | Drum의 첫 타격·동시 타격·Choke·BPM·녹음 재생, Rhythm의 미리 듣기·D/F/J/K·판정·멈춤·재개를 직접 듣고 맞춘다. 닫은 뒤 소리가 멈춰야 한다. 초기 배경음 요청은 없어야 한다. |
+| iPhone·iPad Safari, Android 휴대폰·태블릿·폴더블 Chrome | 실제 터치와 세로·가로, 접힘·펼침, 주소창·Safe Area·소프트 키보드를 확인한다. 한 창을 열고 닫으며 필수 조작이 가려지지 않는지, 위젯의 좁은 배치가 넓은 배치를 덮어쓰지 않는지 확인한다. 지뢰찾기 36×24의 핀치·이동·깃발, 2048 연속 스와이프·병합, Rhythm 멀티터치·롱 노트, Drum 다중 타격과 저장을 실제로 조작한다. |
+| 동일 Origin의 저장 | 이전 합성 데이터와 독립 완료·중복·저장 실패·재시도, 탭 종료 후 복원을 확인한다. 이전 앱이 IndexedDB를 읽기 전 버전이면 기존 진행만 표시된다. 같은 Origin과 프로필로 최신 버전에 돌아오면 IndexedDB의 확정 진행이 복원된다. 롤백 중 진행은 기존 저장소에 남으므로 서로 다른 두 보드를 따로 기록한다. |
+| VoiceOver·TalkBack·남은 Narrator 발화 | 메뉴·Dock과 창 버튼, 문서·Contact·게임 설정과 결과·대화상자·저장 충돌을 순서대로 찾아 실제 발화와 조작, 다음 포커스 위치를 적는다. Windows Narrator는 이번에 메뉴 설정·문의 창과 오류·게임 선택의 발화 일부를 확인했다. |
+
+Windows 기준은 `outputs/stabilization-phase7-2/chrome-stable-smoke/desktop-final.png`와 Phase 7의 정상 속도 모션 자료다. Safari·모바일·보조기기별 결과에는 기기·OS·브라우저 버전, 실제 CSS 뷰포트와 DPR 및 입력 방식을 기록한다. [Windows 재현 결과](FINAL_STABILIZATION_PHASE_7_2.md) · [기존 Phase 7 증거](FINAL_STABILIZATION_PHASE_7.md#h-전달과-증거).

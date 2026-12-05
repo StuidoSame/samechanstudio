@@ -1,5 +1,11 @@
 # 현재 작업 상태
 
+2026-12-05 KST · `WEBSITE_PHASE_7_2_USER_ACTION_REQUIRED`
+
+- 서명된 Windows Chrome Stable `158.0.8127.108`에서 스모크 13/13·보조 4/4, 실제 게임 창 저장 3/3, IndexedDB 15/15와 80쌍의 동시 저장, 실제 구버전↔최신 빌드 저장 전환 3/3을 확인했다. 기존 생산 빌드와 165개 소스 해시가 일치했다. [Phase 7.2 보고서](FINAL_STABILIZATION_PHASE_7_2.md) · [로컬 미리보기](http://127.0.0.1:3022/).
+- Windows Narrator의 실제 Speech Recap에서 메뉴·문의 창·입력 오류·게임 선택 안내를 확인했다. 전체 발화 체크리스트, 스피커 청취, 실제 macOS와 물리 모바일은 확인이 남아 있다. [실기기 인수인계](PHASE_7_MAC_HANDOFF.md#phase-72-실기기-확인-대기).
+- 이전 코드로 롤백하면 기존 저장만 표시되며, 최신 저장은 같은 Origin과 프로필의 IndexedDB로 복귀할 때 복원된다. 운영 `PRODUCTION_RELEASE_BLOCKED`, Phase 8 승인 대기.
+
 2026-12-05 KST · `WEBSITE_FINAL_STABILIZATION_PHASE_7_1_PASS`
 
 - 2048·Minesweeper·Rhythm·Drum을 IndexedDB 트랜잭션으로 저장한다. 기존 기록을 처음 접근할 때 복원하며, 완료 ID로 중복을 막고 충돌 시 확정 보드·녹음을 보호한다. [Phase 7.1 보고서](FINAL_STABILIZATION_PHASE_7_1.md).

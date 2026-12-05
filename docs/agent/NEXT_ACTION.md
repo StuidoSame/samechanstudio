@@ -8,12 +8,12 @@
 
 ## Phase 7 — 잔여 통합 QA
 
-1. Phase 7.1의 로컬 동시 저장 수정은 완료했다. 실제 macOS Safari와 물리 iOS·Android에서 기존 데이터 가져오기, 두 탭 저장, 닫기·재실행 복원을 확인한다. [Phase 7.1 보고서](FINAL_STABILIZATION_PHASE_7_1.md) · [저장 검증 절차](PHASE_7_MAC_HANDOFF.md#phase-71-저장-검증-추가).
-2. 같은 제품 소스로 실제 macOS Chrome·Firefox, iPhone·Android·태블릿·폴더블, Narrator·VoiceOver·TalkBack 검증을 진행한다. 실제 터치·회전·소프트 키보드·발화·스피커 결과를 별도로 기록한다. [기기와 macOS 인수인계](PHASE_7_MAC_HANDOFF.md).
+1. Phase 7.2 사용 가능 범위의 Windows Chrome과 데이터 전환 검증은 완료했다. 실제 macOS Safari·Chrome·Firefox, iOS·Android 브라우저에서 동일 제품의 창·오디오·터치와 IndexedDB 복원을 확인한다. [Phase 7.2 결과](FINAL_STABILIZATION_PHASE_7_2.md) · [실기기 체크리스트](PHASE_7_MAC_HANDOFF.md#phase-72-실기기-확인-대기).
+2. 남은 Windows Narrator 발화와 실제 VoiceOver·TalkBack 조작을 확인한다. 사용 환경의 OS·브라우저, 뷰포트·DPR, 실제 터치·회전·소프트 키보드·발화·스피커 결과를 각각 기록한다. [스크린 리더 인수인계](FINAL_STABILIZATION_PHASE_7_2.md#windows-narrator와-키보드).
 
 ## Phase 8 — SEO 및 운영 URL · 승인 대기
 
-별도 요청이 오면 정규 도메인·리다이렉트, SEO 메타와 canonical, sitemap·robots, 소셜 카드·파비콘, 앱 스토어·정책 URL과 404를 점검한다. 운영 변경은 Phase 4.2 승인 범위에 따른다. [Phase 7 보고서](FINAL_STABILIZATION_PHASE_7.md).
+별도 요청이 오면 정규 도메인·리다이렉트, SEO 메타와 canonical, sitemap·robots, 소셜 카드·파비콘, 앱 스토어·정책 URL과 404를 점검한다. 운영 변경은 Phase 4.2 승인 범위에 따른다. [기존 자료 위치](FINAL_STABILIZATION_PHASE_7_2.md#phase-8-인수인계-후보).
 
 ## 데스크톱 위젯 배치 후속
 
